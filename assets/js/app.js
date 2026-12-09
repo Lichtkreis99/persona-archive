@@ -417,7 +417,7 @@
   const F_SANS = cssFont('--sans', 'sans-serif');
   const F_MONO = cssFont('--mono', 'monospace');
   const SW = 1080, SH = 1440, PAPER = '#F3F0E8', INK = '#1C1B19', MUTE = '#6F6A60', RULE = '#D3CCBC';
-  const plain = (t) => String(t || '').replace(/<br\s*\/?>/gi, '').replace(/<[^>]+>/g, '').replace(/^[“"「『]+|[”"」』]+$/g, '').trim();
+  const plain = (t) => String(t || '').replace(/\s*<br\s*\/?>\s*/gi, L('', ' ')).replace(/<[^>]+>/g, '').replace(/^[“"「『]+|[”"」』]+$/g, '').trim();
   const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   function coverImg(id, color) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 120 160"><style>*{fill:none;stroke:${color};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.f{fill:${color};stroke:none}.h{fill:${color};fill-opacity:.4}.t{stroke-width:1;opacity:.7}.w{opacity:.3}</style>${COVER[id] || ''}</svg>`;

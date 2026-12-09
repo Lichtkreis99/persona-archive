@@ -104,7 +104,7 @@
 
   /* ---------- 小工具 ---------- */
   const brk = (esc, s) => esc(s).replace(/&lt;br\s*\/?&gt;/gi, '<br>');
-  const flat = (esc, s) => esc(String(s || '').replace(/<br\s*\/?>/gi, ''));
+  const flat = (esc, s) => esc(String(s || '').replace(/\s*<br\s*\/?>\s*/gi, PA.lang === 'en' ? ' ' : '')); // 中文直接拼接，英文要补一个空格，否则两个词会粘在一起
   const tcOf = (ctx, seed) => {
     const r = ctx.seeded(seed);
     const two = (n) => String(Math.floor(r() * n)).padStart(2, '0');
