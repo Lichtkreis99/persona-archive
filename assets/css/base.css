@@ -195,12 +195,12 @@ html[data-fx="rich"] .board { display: block; height: 14px; background: var(--in
 
 /* ---------- 印章 ---------- */
 .stamp {
-  --c: var(--ink);
+  --c: var(--ink); --k: var(--c); /* --k 是实际着色，夜间模式在这里提亮 */
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 104px; height: 104px; border: 2px solid var(--c); border-radius: 50%;
-  color: var(--c); text-align: center; position: relative;
+  width: 104px; height: 104px; border: 2px solid var(--k); border-radius: 50%;
+  color: var(--k); text-align: center; position: relative;
   transform: rotate(var(--r, -6deg)); text-decoration: none;
-  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--c);
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--k);
   background: var(--card);
 }
 .stamp .s-vol { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; }
@@ -208,7 +208,7 @@ html[data-fx="rich"] .board { display: block; height: 14px; background: var(--in
 .stamp .s-code { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
 .stamp.empty { border-style: dashed; box-shadow: none; color: var(--mute); border-color: var(--rule); transform: none; background: transparent; }
 .stamp.empty .s-name { font-size: 13px; font-weight: 400; }
-.stamp.small { width: 74px; height: 74px; border-width: 1.5px; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--c); }
+.stamp.small { width: 74px; height: 74px; border-width: 1.5px; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px var(--k); }
 .stamp.small .s-name { font-size: 13px; max-width: 62px; }
 .stamp .s-name.long { font-size: 14.5px; letter-spacing: -.02em; max-width: 92px; } /* 五字名不折行 */
 .stamp.small .s-name.long { font-size: 11px; max-width: 64px; }
@@ -385,7 +385,7 @@ html[data-lang="en"] {
 .site-foot { display: flex; gap: 16px; justify-content: center; align-items: baseline; flex-wrap: wrap; padding: 40px var(--gutter) 56px; font-size: 13px; color: var(--mute); }
 .site-foot a { color: var(--ink-2); }
 .about-row { display: grid; grid-template-columns: 64px 110px 1fr; gap: 4px 16px; padding: 16px 0; border-top: 1px solid var(--rule); align-items: baseline; }
-.about-row .mono { font-size: 12px; color: var(--vol); }
+.about-row .mono { font-size: 12px; color: var(--k, var(--vol)); }
 .about-row i { grid-column: 3; font-style: normal; font-size: 13px; color: var(--mute); }
 .about-row a { color: inherit; }
 @media (max-width: 600px) { .about-row { grid-template-columns: 56px 1fr; } .about-row > span:not(.mono), .about-row i { grid-column: 2; } }
@@ -441,7 +441,48 @@ html[data-lang="en"] .hero h1 { letter-spacing: .01em; }
 .backup > .backup-tip { margin: 10px 0 0; font-size: 12.5px; line-height: 1.75; color: var(--mute); }
 
 /* ---------- 高维档案页（暗底） ---------- */
-body[data-tone="dark"]:not([data-vol]) { --paper: #12110f; --paper-2: #211e1a; --ink: #ece3d0; --ink-2: #cdc3af; --mute: #a39a88; --rule: #3a342b; background: #12110f; color: #ece3d0; }
+body[data-tone="dark"]:not([data-vol]), html[data-theme="dark"] body:not([data-vol]) { --paper: #12110f; --paper-2: #211e1a; --card: #1b1815; --ink: #ece3d0; --ink-2: #cdc3af; --mute: #a39a88; --rule: #3a342b; --rule-2: #26221c; background: #12110f; color: #ece3d0; color-scheme: dark; }
+
+/* ---------- 夜间模式 ----------
+   只管共用页面：书架、我的档案、朋友、对照、邀请、致谢。各册答题与结果页（body 带 data-vol）有自己的纸色，不动。
+   data-theme 由 index.html 开头的脚本写上，默认跟随系统，书架页脚可以手动改。 */
+html[data-theme="dark"] body:not([data-vol]) {
+  & .stamp, & .about-row { --k: color-mix(in oklab, var(--c, var(--vol)) 50%, #f6ead2); } /* 各册主题色偏深，压在暗底上要提亮才看得清 */
+  & [style*="--vol"] { --volk: color-mix(in oklab, var(--vol) 58%, #f6ead2); }
+  & [style*="--vol"] > * { --vol: var(--volk); } /* 对照、邀请里用到主题色的字和线，同样提亮 */
+  @supports (color: oklch(from red l c h)) { /* 支持的浏览器只提亮度、保住色相和饱和度，印章不发粉 */
+    & .stamp, & .about-row { --k: oklch(from var(--c, var(--vol)) .72 calc(c * .85) h); }
+    & [style*="--vol"] { --volk: oklch(from var(--vol) .72 calc(c * .85) h); }
+  }
+  & .book { filter: brightness(.9); }
+  & .book .stamp { --k: #fff; }
+  & .board { background: #4a3d2c; box-shadow: 0 14px 20px -12px #000; }
+  & .pp-well { border-color: color-mix(in oklab, var(--bg) 40%, #8d8473); color: color-mix(in oklab, var(--bg) 45%, #f6ead2); }
+  & .seal { color: #d9b565; mix-blend-mode: normal; }
+  & .idcard.gold { border-color: #8f7338; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px #a5874a; }
+  & .modal { background: rgba(0, 0, 0, .62); }
+  & .toast { box-shadow: 0 6px 24px #000; }
+  /* 对照页里各册自带的固定颜色，逐个换成暗底上看得清的 */
+  & .sm-cmp { --gold-t: #9dbde6;
+    & .sm-chart text .k { fill: #9dbde6; }
+    & .sm-ring.o, & .sm-shape.a { stroke: #7fa6d8; }
+    & .sm-shape.a { fill: rgba(127, 166, 216, .2); }
+    & .sm-star.a { fill: #9dbde6; }
+    & .sm-shape.b { stroke: #d59a68; fill: rgba(213, 154, 104, .14); }
+    & .sm-star.b { fill: #e0a878; }
+    & .legend i.a { background: #9dbde6; } & .legend i.b { background: #e0a878; } }
+  & .sm-diff, & .ph-diff { color: #e59a82; }
+  & .ph-cmp { --bronze: #d2a75f; --band: rgba(236, 227, 208, .1);
+    & .ph-code i:not(.n) { color: var(--paper); }
+    & .legend i.a { background: var(--bronze); } }
+  & .cp { --rose: #8fb0dc; }
+  & .cp-rel { --vol: #8f2c26; }
+  & .sb { --green-text: #a9cf7c; --alert: #f08b74;
+    & .lv-H { color: #1e2a12; }
+    & .sb-report { box-shadow: none; border-color: var(--rule); }
+    & .sb-cmp img { filter: brightness(.88); } }
+}
+.theme-sw { background: none; border: 0; padding: 10px 4px; margin: -10px 0; font: inherit; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .hyper { position: relative; height: max(560px, calc(100svh - 64px)); overflow: hidden; }
 .hy-cv { display: block; width: 100%; height: 100%; outline: none; }
 .hy-hit { position: absolute; border-radius: 50%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }

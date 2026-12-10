@@ -234,7 +234,8 @@
           <div class="board" aria-hidden="true"></div>
         </div>
       </section>
-      <footer class="wrap site-foot"><a href="#/about">${L('关于与致谢', 'About & Credits')}</a><span>${L('非商业 · 仅供朋友间娱乐', 'Non-commercial · Just for fun among friends')}</span></footer>`;
+      <footer class="wrap site-foot"><a href="#/about">${L('关于与致谢', 'About & Credits')}</a><button type="button" class="theme-sw">${themeLabel()}</button><span>${L('非商业 · 仅供朋友间娱乐', 'Non-commercial · Just for fun among friends')}</span></footer>`;
+    $('.theme-sw', view).addEventListener('click', (e) => { nextTheme(); e.target.textContent = themeLabel(); });
     // 电脑端书架：同一时刻翻开一本；默认翻开第一本还没盖章的
     const books = [...view.querySelectorAll('.book')];
     // 卡片布局（两列 / 三列）里最后一本落单时横跨整行；两种列数都按 7 本算
@@ -1300,8 +1301,24 @@
     delete document.body.dataset.vol; delete document.body.dataset.tone;
     fn();
     view.classList.remove('page-enter'); void view.offsetWidth; view.classList.add('page-enter');
+    tintBar();
     window.scrollTo(0, 0);
   }
+
+  /* ---------- 夜间模式 ----------
+     pa.theme：'light' / 'dark'，没有就跟随系统；写在 <html data-theme>，只影响共用页面（见 base.css）。 */
+  const THEME_KEY = 'pa.theme', sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const themePref = () => { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } };
+  const themeLabel = () => ({ auto: L('外观：跟随系统', 'Theme: System'), light: L('外观：浅色', 'Theme: Light'), dark: L('外观：深色', 'Theme: Dark') })[themePref()];
+  function applyTheme() { const p = themePref(); document.documentElement.dataset.theme = p === 'auto' ? (sysDark.matches ? 'dark' : 'light') : p; tintBar(); }
+  function nextTheme() { // 跟随系统 → 与系统相反的一种 → 另一种 → 跟随系统；第一下就能看到变化
+    const p = themePref(), flip = sysDark.matches ? 'light' : 'dark', same = sysDark.matches ? 'dark' : 'light', to = p === 'auto' ? flip : p === flip ? same : 'auto';
+    try { if (to === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, to); } catch (e) { /* 存不了就只在这次生效 */ }
+    applyTheme();
+  }
+  // 手机浏览器地址栏的颜色跟着页面走
+  function tintBar() { const m = $('meta[name="theme-color"]'), b = document.body.dataset; if (m) m.content = !b.vol && (b.tone === 'dark' || document.documentElement.dataset.theme === 'dark') ? '#12110f' : '#F3F0E8'; }
+  if (sysDark.addEventListener) sysDark.addEventListener('change', applyTheme);
 
   /* ---------- 动效分级 ----------
      rich：大屏 + 鼠标（电脑），各册的完整效果；lite：手机/平板，只留每册一两个记忆点；

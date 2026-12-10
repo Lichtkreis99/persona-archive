@@ -18,6 +18,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="人格档案馆">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <!-- 夜间模式：先于样式执行，免得深色时先闪一下白。pa.theme 为 light / dark，没选过就跟随系统 -->
+  <script>(function () { var t = null; try { t = localStorage.getItem('pa.theme'); } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', t); })();</script>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="tests/ppti/ppti.css">
