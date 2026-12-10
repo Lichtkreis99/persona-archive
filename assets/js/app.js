@@ -740,9 +740,9 @@
     });
   }
 
-  /* ---------- 档案图：高维档案坍缩成的曼陀罗 + 右下角的恢复二维码 ----------
+  /* ---------- 档案图：高维档案压平成的曼陀罗 + 右下角的恢复二维码 ----------
      二维码里是 #restore= 链接，带着自己的全部结果（不含朋友）。任何手机相机或微信扫一下，
-     就能在新设备、新浏览器上收回印章。上方的曼陀罗就是「高维档案」页按住时看到的那一幅（见 hyper.js），只由各轴分数决定。 */
+     就能在新设备、新浏览器上收回印章。上方的曼陀罗就是「高维档案」页压平后看到的那一幅（见 hyper.js），只由各轴分数决定。 */
   const KEY_SAVED = 'pa.keySaved'; // { n: 生成时的印章数, date }
   const restoreLink = () => (siteURL() ? siteURL() + '#restore=' + makeCode() : null);
   function qrFor(text) {
@@ -843,7 +843,7 @@
   /* ---------- 页面：高维档案 ----------
      七册结果放进同一个高维形体（见 hyper.js）。底部七个小窗是同一形体只看某一册的子空间，点一个就把它请到台前，
      旁边列出各轴分数和「这个顶点是哪一型」。鼠标靠近，形体会凑过来看你；拖动可转到任何一面；
-     按住不放坍缩成曼陀罗，松手恢复。#/hyper/demo 用示例分数。 */
+     点一下压平成曼陀罗，再点一下立起来。#/hyper/demo 用示例分数。 */
   // 墨底专用的七种矿物颜料：各册封面主色有三个红、两个蓝，叠在一起分不清
   const HY_PIGMENT = { ppti: ['#d94f33', L("朱砂", "Cinnabar")], lsti: ['#e2d8c4', L("蛤粉", "Shell White")], soulmap: ['#42a796', L("石绿", "Malachite")], aiti: ['#4a86cf', L("石青", "Azurite")], phitype: ['#e39a34', L("雄黄", "Realgar")], cpti: ['#b36aa6', L("紫矿", "Lac Purple")], sbti: ['#93b04a', L("草绿", "Sap Green")] };
   const HY_NUM = L("一二三四五六七", "1234567");
@@ -871,7 +871,7 @@
       if (at < 0 && x.cellAt) { at = x.cellAt(x.dims); cells[at] = x.stamp; }
       if (at < 0 && x.corner) at = cells.indexOf(x.corner(x.dims.map((d) => (d >= 0 ? 1 : -1))).name); // 「两型之间」落在略偏的那一型
     }
-    return { id: x.id, title: x.title, color: x.color, cells, at };
+    return { id: x.id, title: x.title, color: x.color, cells, at, signs: x.cells ? null : Wheel.gray(x.k) };
   }
   /* mode：'hyper' 高维体；'wheel' 式盘。两种摆法共用同一份数据、同一套手势和侧栏，只有画法不同 */
   function pageHyper(view, demo, mode) {
@@ -885,9 +885,9 @@
     const who = db.me.name || L('无名氏', 'Anonymous');
     view.innerHTML = `
       <section class="hyper">
-        <canvas class="hy-cv" tabindex="0" role="img" aria-label="${wheel ? L("式盘：拖动旋转，按住定盘。键盘：方向键旋转，按住空格定盘", "Wheel: drag to rotate, hold to align. Keyboard: arrows rotate, hold Space to align") : L("高维档案：靠近会转向你，拖动旋转，按住坍缩成曼陀罗。键盘：方向键旋转，按住空格坍缩", "Hyperdimensional file: it turns toward you, drag to rotate, hold to collapse into a mandala. Keyboard: arrows rotate, hold Space to collapse")}"></canvas>
+        <canvas class="hy-cv" tabindex="0" role="img" aria-label="${wheel ? L("式盘：拖动旋转，点空处定盘或散开，点一格细看。键盘：方向键旋转，空格切换，Esc 返回", "Wheel: drag to rotate, click empty space to align or scatter, click a cell for detail. Keyboard: arrows rotate, Space switches, Esc goes back") : L("高维档案：靠近会转向你，拖动旋转，点一下在立体与曼陀罗之间切换。键盘：方向键旋转，空格切换", "Hyperdimensional file: it turns toward you, drag to rotate, click to switch between solid and mandala. Keyboard: arrows rotate, Space switches")}"></canvas>
         <div class="hy-hit"></div>
-        <div class="hy-cap"><h2>${esc(wheel ? (demo ? L("式盘 · 示例", "Wheel File, a sample") : L(`${who}的式盘`, `${who}’s Wheel File`)) : demo ? L("高维档案 · 示例", "Hyperdimensional File, a sample") : L(`${who}的高维档案`, `${who}’s Hyperdimensional File`))}</h2><nav class="hy-tabs" aria-label="${L("换一种看法", "Switch view")}"><a href="#/hyper${demo ? '/demo' : ''}"${wheel ? '' : ' aria-current="page"'}>${L("高维体", "Solid")}</a><a href="#/wheel${demo ? '/demo' : ''}"${wheel ? ' aria-current="page"' : ''}>${L("式盘", "Wheel")}</a></nav><p class="hy-state"></p></div>
+        <div class="hy-cap"><h2>${esc(wheel ? (demo ? L("式盘 · 示例", "Wheel File, a sample") : L(`${who}的式盘`, `${who}’s Wheel File`)) : demo ? L("高维档案 · 示例", "Hyperdimensional File, a sample") : L(`${who}的高维档案`, `${who}’s Hyperdimensional File`))}</h2><div class="hy-row"><nav class="hy-tabs" aria-label="${L("换一种看法", "Switch view")}"><a href="#/hyper${demo ? '/demo' : ''}"${wheel ? '' : ' aria-current="page"'}>${L("高维体", "Hypersolid")}</a><a href="#/wheel${demo ? '/demo' : ''}"${wheel ? ' aria-current="page"' : ''}>${L("式盘", "Wheel")}</a></nav><div class="hy-seg" role="group" aria-label="${L("立体或平面", "Solid or flat")}"><button type="button" data-flat="0" aria-pressed="true">${wheel ? L("散开", "Scattered") : L("立体", "Solid")}</button><button type="button" data-flat="1" aria-pressed="false">${wheel ? L("定盘", "Aligned") : L("曼陀罗", "Mandala")}</button></div></div><p class="hy-state"></p></div>
         <div class="hy-strip">${items.map((x, i) => `<button type="button" data-b="${i}" style="--c:${x.color}" aria-pressed="false"><span>${esc(x.title)}</span></button>`).join('')}</div>
         <aside class="hy-panel" hidden></aside>
         ${got ? '' : `<p class="hy-empty">${wheel ? L("还没有任何结果，七圈盘上都没有落印。做完一册，就盖一枚。", "No results yet, so none of the seven rings is stamped. Finish a volume to stamp one.") : L("还没有任何结果，现在看到的是七个虚影。做完一册，它就有了形状。", "No results yet — these are seven ghosts. Finish a volume and it takes shape.")} <a href="#/${wheel ? 'wheel' : 'hyper'}/demo">${L("先看示例 →", "See a sample →")}</a></p>`}
@@ -897,22 +897,26 @@
         ${wheel ? `<dl>
           <div><dt>${L("圈", "Rings")}</dt><dd>${L("一圈是一册，圈上排着这一册的全部结果。格数越多越靠外。", "Each ring is one volume and carries every result that volume can give. Rings with more cells sit further out.")}</dd></div>
           <div><dt>${L("印", "Stamps")}</dt><dd>${L("上了色的那一格是你的结果。七枚印用金线按书架顺序连起来。", "The coloured cell is your result. A gold line links your stamps in shelf order.")}</dd></div>
-          <div><dt>${L("邻格", "Neighbours")}</dt><dd>${L("四轴的册，相邻两格只差一条轴。往旁边走一格，就是只改一处会变成的类型。", "On four-axis volumes, neighbouring cells differ by a single axis: one step sideways is who you’d be if one thing changed.")}</dd></div>
-          <div><dt>${L("定盘", "Aligning")}</dt><dd>${L("按住不放，七圈由内向外逐一放平、转正，你的七枚印对成一条线。", "Hold, and the rings level out from the centre, turning until your seven stamps fall in one line.")}</dd></div>
+          <div><dt>${L("邻格", "Neighbours")}</dt><dd>${L("四轴的册，相邻两格只差一条轴。往旁边走一格，就是只改一处会变成的类型。字下四道短线是四条轴，整条为正，断开为负。", "On four-axis volumes, neighbouring cells differ by a single axis: one step sideways is who you’d be if one thing changed. The four strokes under a name are its axes: solid for the positive end, broken for the negative.")}</dd></div>
+          <div><dt>${L("定盘", "Aligning")}</dt><dd>${L("点一下空处，七圈由内向外逐一放平、转正，七个结果排成一张签。这时拨动任一圈，签上会换成转到的那一格，松手弹回。", "Click empty space and the rings level out from the centre until your seven results line up on one slip. Turn any ring and the slip shows the cell you land on; let go and it springs back.")}</dd></div>
         </dl>
         <p>${L(`七圈共 ${S.rings.reduce((n, x) => n + x.n, 0)} 格，是七册所有可能的结果。每一圈都能独立转动，所以全部盘面合起来是一个七维的环面，你的档案是上面的一个点。LSTI 前十六格是常规原型，后八格是隐藏角色；CPTI 取最突出的两维，共四十种搭配；SBTI 按原站顺序排。`, `The seven rings hold ${S.rings.reduce((n, x) => n + x.n, 0)} cells: every result the seven volumes can give. Each ring turns on its own, so all possible positions together form a seven-dimensional torus, and your file is one point on it. On LSTI, sixteen regular archetypes are followed by eight hidden ones; CPTI pairs your two strongest traits, forty combinations in all; SBTI keeps its original order.`)}</p>` : `<dl>
           <div><dt>${L("顶点", "Corners")}</dt><dd>${L("四条轴、每条两端，正好 16 个顶点，也就是 16 种类型。填实的那个是你的类型。", "Four axes with two ends each make exactly 16 corners: the 16 types. The filled one is yours.")}</dd></div>
           <div><dt>${L("棱", "Edges")}</dt><dd>${L("沿一条棱走到邻居，就是只改变一条轴。某条轴上你越鲜明，这个方向的棱越长。", "Moving along an edge changes a single axis. The stronger you lean on an axis, the longer its edges.")}</dd></div>
           <div><dt>${L("白点", "White dot")}</dt><dd>${L("你的实际分数。越靠近你的顶点越典型，越靠近中心越摇摆。", "Your actual scores. Nearer your corner means more typical; nearer the centre, more undecided.")}</dd></div>
+          <div><dt>${L("曼陀罗", "Mandala")}</dt><dd>${L("点一下把立体压平。一册一层花瓣，每条轴两瓣，你偏向的那瓣着色，越鲜明越长。", "Click to flatten the solid. Each volume is one layer, each axis two petals; the one you lean toward is coloured, and longer when you lean harder.")}</dd></div>
           <div><dt>${L("金线", "Gold line")}</dt><dd>${L("把七册里属于你的顶点连起来，每个人的折线都不一样。", "It links your corners across all seven volumes. Everyone’s path is different.")}</dd></div>
         </dl>
-        <p>${L(`LSTI 有 56 个角色，CPTI 看五维组合，它们的顶点只表示倾向，不对应单一类型。SBTI 有十五条轴，每条轴高、低两端各一个顶点，你偏向哪端，哪端就亮。七个体住在互相垂直的子空间里，合起来是同一个 ${total} 维的形体；按住不放时，每个体压到对称平面上，叠成曼陀罗，外圈每条刻度是一条轴，越长越鲜明。`, `LSTI has 56 characters and CPTI reads a mix of five traits, so their corners show leanings rather than single types. SBTI has fifteen axes, each with a high and a low corner; the end you lean toward lights up. The seven solids sit in mutually perpendicular subspaces and form one ${total}-dimensional shape. Hold to press each solid onto a symmetric plane and stack them into a mandala; each tick on the rim is an axis, longer when you lean harder.`)}</p>`}
+        <p>${L(`LSTI 有 56 个角色，CPTI 看五维组合，它们的顶点只表示倾向，不对应单一类型。SBTI 有十五条轴，每条轴高、低两端各一个顶点，你偏向哪端，哪端就亮。七个体住在互相垂直的子空间里，合起来是同一个 ${total} 维的形体；压平时，每个体投影到对称平面上，叠成曼陀罗；外圈每条刻度是一条轴，越长越鲜明。`, `LSTI has 56 characters and CPTI reads a mix of five traits, so their corners show leanings rather than single types. SBTI has fifteen axes, each with a high and a low corner; the end you lean toward lights up. The seven solids sit in mutually perpendicular subspaces and form one ${total}-dimensional shape. Flattened, each solid projects onto a symmetric plane and the seven stack into a mandala; each tick on the rim is an axis, longer when you lean harder.`)}</p>`}
         <div class="btn-row">${demo ? `<a class="btn small" href="#/${wheel ? 'wheel' : 'hyper'}">${L("看我自己的", "See Mine")}</a>` : `<button class="btn small" id="hy-key">${L("保存档案图", "Save Archive Key")}</button><a class="btn small ghost" href="#/${wheel ? 'wheel' : 'hyper'}/demo">${L("看示例", "See a Sample")}</a>`}</div>
       </section>`;
     const cv = $('.hy-cv', view), hit = $('.hy-hit', view), box = $('.hyper', view), cap = $('.hy-cap', view), c = cv.getContext('2d'), stateEl = $('.hy-state', view), panel = $('.hy-panel', view), strip = [...view.querySelectorAll('.hy-strip button')];
     const stripEl = $('.hy-strip', view), key = $('#hy-key', view); if (key) key.addEventListener('click', openArchiveKey);
     const serif = F_SERIF;
-    let W = 0, Hh = 0, raf = 0, cells = [], col = 0, target = 0, pin = -1, hover = -1;
+    let W = 0, Hh = 0, raf = 0, cells = [], col = 0, flat = 0, peek = false, pin = -1, hover = -1; // flat：点一下切换的立体（0）或平面（1）；peek：按住时临时看另一面
+    const segs = [...view.querySelectorAll('.hy-seg button')], setFlat = (v) => { flat = v; box.classList.toggle('flat', !!v); segs.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.flat === v)); };
+    segs.forEach((b) => b.addEventListener('click', () => setFlat(+b.dataset.flat)));
+    const layer = document.createElement('canvas'), tmp = [document.createElement('canvas'), document.createElement('canvas')]; let focusTo = 0;
     const ptr = { x: 0, y: 0, in: false }, gaze = { x: 0, y: 0, vx: 0, vy: 0, att: 0 }, spinV = { x: 0, y: 0 };
     let press = null;
     const gr = Hyper.ground(760, 760, 'plate'); // 做旧墨底，生成一次
@@ -920,19 +924,19 @@
     const geo = { cx: 0, cy: 0, Q: 100 };
     function size() {
       const dpr = Math.min(2, devicePixelRatio || 1), rc = cv.getBoundingClientRect();
-      W = rc.width; Hh = rc.height; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      W = rc.width; Hh = rc.height; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); layer.width = cv.width; layer.height = cv.height; layer.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
       cells = strip.map((b) => { const r = b.getBoundingClientRect(); return { x: r.left - rc.left + r.width / 2, y: r.top - rc.top + r.height / 2 - 9, r: Math.min(r.width / 2, r.height / 2 - 9) * 0.5 }; });
-      // 刻度环就是拖动范围：环内转形体，环外照常滚动页面
+      // 触屏上刻度环就是拖动范围：环内转形体，环外照常滚动页面；鼠标不会和滚动冲突，整块画布都能拖
       const narrow = W < 760, side = pin >= 0 && !narrow ? 340 : 0, sh = narrow ? 96 : 128, top = narrow ? cap.offsetTop + cap.offsetHeight : 0;
       geo.cx = (W - side) / 2; geo.Q = Math.max(60, Math.min((W - side) / 2 - 24, (Hh - sh - top) / 2 - 32)); geo.cy = top + (Hh - sh - top) / 2;
-      Object.assign(hit.style, { left: geo.cx - geo.Q + 'px', top: geo.cy - geo.Q + 'px', width: geo.Q * 2 + 'px', height: geo.Q * 2 + 'px' });
+      Object.assign(hit.style, !touch ? { left: 0, top: 0, width: '100%', height: Hh + 'px', borderRadius: 0 } : { left: geo.cx - geo.Q + 'px', top: geo.cy - geo.Q + 'px', width: geo.Q * 2 + 'px', height: geo.Q * 2 + 'px' });
     }
     size();
     const ro = new ResizeObserver(size); ro.observe(cv);
 
     /* 把一册请到台前：右侧列出它的结果、最近的邻居与各轴分数 */
     function setPin(i) {
-      pin = pin === i ? -1 : i; strip.forEach((b, j) => b.setAttribute('aria-pressed', j === pin));
+      pin = pin === i ? -1 : i; if (wheel && pin >= 0) { setFlat(0); S.spin = 0; S.focus = focusTo = Math.max(0, S.rings[pin].at); } strip.forEach((b, j) => b.setAttribute('aria-pressed', j === pin));
       panel.hidden = pin < 0; box.classList.toggle('pinned', pin >= 0); size();
       if (pin < 0) return;
       const x = items[pin], B = H.bodies[pin];
@@ -961,12 +965,22 @@
       b.addEventListener('pointerleave', () => { hover = -1; });
     });
 
-    /* 指针：靠近＝注视；移动＝旋转；按住不动＝坍缩，松手恢复 */
+    /* 手势只有一条规则，两种摆法、两种形态都一样：
+       滑过＝看（注视、显出名字），拖动＝转（立体转整体；平面拨动指下那一圈，松手弹回），
+       点一下＝立体与平面互换（式盘上点到字则把那一圈请到眼前），按住＝临时看另一面，松手回来 */
     const at = (e) => { const r = cv.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; };
     const slop = (e) => (e.pointerType === 'mouse' ? 6 : 10);
+    const angle = () => Math.atan2(ptr.y - geo.cy, ptr.x - geo.cx);
+    function grabAt() { // 按下时抓住了什么：平面态是指下那一圈，式盘聚焦时是眼前那一圈，其余是整体
+      const r = Math.hypot(ptr.x - geo.cx, ptr.y - geo.cy) / geo.Q;
+      if (wheel && pin >= 0 && col < 0.5) return { spin: true };
+      if (col < 0.9) return null;
+      if (!wheel) { const i = Hyper.layerAt(H, r * Hyper.RING); return i < 0 ? null : { ring: i, o: H.bodies[i], a: angle() }; }
+      let best = null, m = 0.09; for (const x of S.rings) { const d = Math.abs(x.r * 0.95 * 0.95 - r); if (d < m) { m = d; best = x; } } return best && { ring: best.i, o: best, a: angle() };
+    }
     hit.addEventListener('pointerdown', (e) => {
-      if (e.button) return; at(e); try { hit.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件没有指针可捕获 */ } spinV.x = spinV.y = 0;
-      press = { x: e.clientX, y: e.clientY, mode: '', timer: setTimeout(() => { if (press && !press.mode) { press.mode = 'hold'; target = 1; } }, 260) };
+      if (e.button) return; at(e); cv.focus({ preventScroll: true }); try { hit.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件没有指针可捕获 */ } spinV.x = spinV.y = 0;
+      press = { x: e.clientX, y: e.clientY, mode: '', grab: grabAt(), timer: setTimeout(() => { if (press && !press.mode) { press.mode = 'hold'; peek = true; } }, 320) };
     });
     box.addEventListener('pointermove', (e) => { at(e); ptr.in = e.pointerType === 'mouse'; });
     box.addEventListener('pointerleave', () => { ptr.in = false; });
@@ -975,20 +989,36 @@
       const dx = e.clientX - press.x, dy = e.clientY - press.y;
       if (!press.mode) { if (Math.hypot(dx, dy) < slop(e)) return; press.mode = 'drag'; clearTimeout(press.timer); hit.classList.add('drag'); }
       press.x = e.clientX; press.y = e.clientY;
+      if (press.grab && press.grab.spin) { S.spin -= dx / (geo.Q * 0.42); return; }
+      if (press.grab) { at(e); const t = angle(), d = t - press.grab.a; press.grab.o.tw = (press.grab.o.tw || 0) + Math.atan2(Math.sin(d), Math.cos(d)); press.grab.a = t; return; }
+      if (flat && col > 0.5) return;
       if (e.shiftKey) { H.a += dx * 0.008; H.b += dy * 0.008; return; }
       spinV.x = -dx * 0.007; spinV.y = dy * 0.007; H.yaw += spinV.x; H.pitch += spinV.y; H.a += dx * 0.002; press.at = performance.now();
     });
-    let cellHits = [], cellHover = null; // 式盘：每格的屏幕位置与指针下的那一格
-    const cellUnder = (rad) => { let best = null, m = rad; for (const q of cellHits) { const d = Math.hypot(q[0] - ptr.x, q[1] - ptr.y); if (d < m) { m = d; best = { ring: q[2], cell: q[3], x: q[0], y: q[1] }; } } return best; };
-    const release = (e) => { if (!press) return; clearTimeout(press.timer); if (wheel && !press.mode && e.type === 'pointerup') { const q = cellUnder(touch ? 26 : 18); if (q && q.ring !== pin) setPin(q.ring); } if (press.mode === 'drag' && performance.now() - press.at > 60) spinV.x = spinV.y = 0; press = null; target = 0; hit.classList.remove('drag'); };
+    let cellHits = [], cellHover = null, spotHover = null, lastP = null; // 指针下的那一格（式盘）或那一个顶点（高维体）
+    const cellUnder = (rad) => { let best = null, m = rad; for (const q of cellHits) { if (pin >= 0 && col < 0.5 && q[2] !== pin) continue; const d = Math.hypot(q[0] - ptr.x, q[1] - ptr.y) - q[4] * 4; if (d < m) { m = d; best = { ring: q[2], cell: q[3], x: q[0], y: q[1] }; } } return best; };
+    function tap() {
+      if (wheel && col < 0.5) {
+        const q = cellUnder(touch ? 26 : 20);
+        if (q) { if (q.ring !== pin) setPin(q.ring); focusTo = q.cell; return; }
+        if (pin >= 0) { setPin(pin); return; } // 聚焦时点空处先退回全盘
+      }
+      setFlat(1 - flat);
+    }
+    const release = (e) => {
+      if (!press) return; clearTimeout(press.timer); const p = press; press = null; peek = false; hit.classList.remove('drag');
+      if (!p.mode && e.type === 'pointerup') tap();
+      if (p.grab && p.grab.spin) { focusTo = Math.round(S.focus + S.spin); S.focus += S.spin; S.spin = 0; }
+      if (p.mode === 'drag' && performance.now() - p.at > 60) spinV.x = spinV.y = 0;
+    };
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) hit.addEventListener(t, release);
+    cv.addEventListener('click', (e) => { if (touch) { at(e); tap(); } }); // 触屏点在环外也算点一下
     hit.addEventListener('contextmenu', (e) => e.preventDefault());
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (pin >= 0) setPin(pin); else setFlat(0); } });
     cv.addEventListener('keydown', (e) => {
       const m = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
-      if (m) { H.yaw += m[0]; H.pitch += m[1]; e.preventDefault(); } else if (e.key === ' ') { target = 1; e.preventDefault(); } else if (e.key === 'Escape' && pin >= 0) setPin(pin);
+      if (m && wheel && pin >= 0 && m[0]) { focusTo += m[0] > 0 ? -1 : 1; e.preventDefault(); } else if (m) { H.yaw += m[0]; H.pitch += m[1]; e.preventDefault(); } else if (e.key === ' ' || e.key === 'Enter') { if (wheel && pin >= 0) setPin(pin); if (!e.repeat) setFlat(1 - flat); e.preventDefault(); }
     });
-    cv.addEventListener('keyup', (e) => { if (e.key === ' ') target = 0; });
-    cv.addEventListener('blur', () => { if (!press) target = 0; });
 
     let last = performance.now();
     // 标签朝外摆，放不下才换边；和已有标签相撞的次要标签不画
@@ -1003,8 +1033,8 @@
       c.strokeText(text, x, p[1]); c.fillStyle = main ? `rgba(255,250,238,${a})` : `rgba(${Hyper.BONE},${0.92 * a})`; c.fillText(text, x, p[1]);
     }
     function frame(now) {
-      const dt = Math.min(3, ((now || last) - last) / 16.7) || 1; last = now || last; H.t += dt;
-      col += (target - col) * (1 - Math.pow(target ? 0.93 : 0.91, dt)); if (Math.abs(target - col) < 0.0015 || still) col = target;
+      const dt = Math.min(3, ((now || last) - last) / 16.7) || 1, target = peek ? 1 - flat : flat; last = now || last; H.t += dt;
+      col += (target - col) * (1 - Math.pow(wheel ? 0.955 : target ? 0.94 : 0.92, dt)); if (Math.abs(target - col) < 0.0015 || still) col = target;
       const e = col * col * (3 - 2 * col), { cx, cy, Q } = geo, R = Q * 0.66, flatR = Q / Hyper.RING;
       // 注视：离得越近越专注，自转放慢，朝指针偏转并微微凑过去（弹簧跟随）
       const dx = (ptr.x - cx) / R, dy = (ptr.y - cy) / R, d = Math.hypot(dx, dy) || 1, near = ptr.in && !still && !press && d < 2.1 ? Math.min(1, (2.1 - d) / 0.7) : 0;
@@ -1016,8 +1046,17 @@
       if (!still) { const v = (1 - 0.8 * gaze.att) * (1 - e) * (press ? 0.15 : 1) * dt; H.a += 0.0046 * v; H.b += 0.0029 * v; H.yaw += 0.0016 * v; }
       if (!press) { H.yaw += spinV.x * dt; H.pitch += spinV.y * dt; spinV.x *= Math.pow(0.95, dt); spinV.y *= Math.pow(0.95, dt); }
       // 主角：选中的，或小窗上悬停的；都没有就没有主角，七册一样亮
-      cellHover = wheel && ptr.in && !press ? cellUnder(18) : null;
-      const lead = pin >= 0 ? pin : hover >= 0 ? hover : cellHover ? cellHover.ring : -1;
+      cellHover = wheel && ptr.in && !press && e < 0.5 ? cellUnder(20) : null;
+      let under = -1; // 高维体：平面态看指下是哪一层；立体态看靠近哪个亮顶点，抓住后要走开一段才放手，免得来回跳
+      const pr = Math.hypot(ptr.x - cx, ptr.y - cy) / Q;
+      if (ptr.in && !press && e > 0.8) { if (wheel) { let m = 0.07; for (const r of S.rings) { const q = Math.abs(r.r * 0.9 - pr); if (q < m) { m = q; under = r.i; } } } else under = Hyper.layerAt(H, pr * Hyper.RING); }
+      else if (!wheel && ptr.in && !press && pin < 0 && e < 0.2 && lastP) {
+        if (spotHover && Math.hypot(ptr.x - spotHover.x, ptr.y - spotHover.y) > 30) spotHover = null;
+        if (!spotHover) { let m = 20; lastP.forEach((p, i) => { if (!p.mark) return; const q = Math.hypot(p.mark[0] - ptr.x, p.mark[1] - ptr.y); if (q < m) { m = q; spotHover = { i, x: ptr.x, y: ptr.y }; } }); }
+        if (spotHover) under = spotHover.i;
+      } else spotHover = null;
+      const lead = pin >= 0 ? pin : hover >= 0 ? hover : cellHover ? cellHover.ring : press && press.grab && press.grab.ring != null ? press.grab.ring : under;
+      if (!wheel) H.bodies.forEach((B) => { if (press && press.grab && press.grab.o === B) return; B.twV = ((B.twV || 0) - (B.tw || 0) * 0.02 * dt) * Math.pow(0.86, dt); B.tw = (B.tw || 0) + B.twV * dt; if (Math.abs(B.tw) < 1e-4) B.tw = 0; });
       H.bodies.forEach((B, i) => { const k = still ? 1 : 1 - Math.pow(0.92, dt); B.on += ((i === lead ? 1 : 0) - B.on) * k; B.pin += ((i === pin ? 1 : 0) - B.pin) * k; });
       const anyPin = Math.max(...H.bodies.map((B) => B.pin)), rest = 1 - Math.max(...H.bodies.map((B) => B.on));
 
@@ -1025,24 +1064,33 @@
       c.fillStyle = HY_INK; c.fillRect(0, 0, W, Hh); c.drawImage(gr, (W - gs) / 2 - px, (Hh - gs) / 2 - py, gs, gs);
       const fade = c.createLinearGradient(0, Hh - 90, 0, Hh); fade.addColorStop(0, 'rgba(18,17,15,0)'); fade.addColorStop(1, HY_INK); c.fillStyle = fade; c.fillRect(0, Hh - 90, W, 90);
       if (wheel) {
-        S.t += dt * (1 - e) * (still || press ? 0 : 1); S.rings.forEach((r, i) => { r.on = H.bodies[i].on; r.pin = H.bodies[i].pin; if (!still) r.ang += r.speed * dt * (1 - e) * (1 - r.pin) * (1 - 0.75 * gaze.att) * (press ? 0.2 : 1); });
-        Hyper.bezel(c, cx, cy, Q, lerp2(0.5, 1, e));
-        cellHits = Wheel.draw(c, S, H, { cx: ox, cy: oy, R: Q * lerp2(lerp2(1.12, 0.97, anyPin), 0.95, e), e, dpr: cv.width / W, hover: cellHover, calm: still });
-        if (cellHover) { boxes = []; label(S.rings[cellHover.ring].cells[cellHover.cell], [cellHover.x, cellHover.y], 1, true, 16); }
-        // 盘心：选中一册时放它的高维体，定盘时写上名字
-        if (pin >= 0 || anyPin > 0.02) H.bodies.forEach((B, i) => { if (B.pin > 0.02) Hyper.body(c, B, Hyper.place(H, B, ox, oy, Q * 0.4), { on: 0.75 * B.pin * (1 - e), alpha: B.pin * (1 - e), lw: 0.9 }); });
+        H.pitch = Math.max(-0.6, Math.min(0.16, H.pitch));
+        S.rings.forEach((r, i) => { r.on = H.bodies[i].on; r.pin = H.bodies[i].pin; });
+        if (pin >= 0 && !press) { const n = S.rings[pin].n, d = focusTo - S.focus; S.focus += (d - Math.round(d / n) * n) * (still ? 1 : 1 - Math.pow(0.88, dt)); }
+        Wheel.step(S, dt, { v: still ? 0 : (1 - e) * (1 - 0.75 * gaze.att) * (press ? 0.15 : 1), grab: press && press.grab });
+        Hyper.bezel(c, cx, cy, Q, lerp2(0.22, 1, e) * (1 - 0.6 * anyPin));
+        const lc = layer.getContext('2d'); lc.clearRect(0, 0, W, Hh);
+        cellHits = Wheel.draw(lc, S, H, { cx: lerp2(ox, cx, e), cy: lerp2(oy, cy, e), R: Q, e, dpr: cv.width / W, hover: cellHover, zoom: W < 760 ? 1.85 : 1.3 });
+        // 聚焦时，这一册的高维体悬在圈心
+        H.bodies.forEach((B) => { if (B.pin > 0.02) Hyper.body(lc, B, Hyper.place(H, B, ox, oy - Q * 0.27, Q * 0.29), { on: 0.8 * B.pin, alpha: B.pin * (1 - e), lw: 0.9 }); });
+        c.drawImage(layer, 0, 0, W, Hh); Wheel.bloom(c, layer, tmp, W, Hh, lerp2(0.5, 0.28, e));
+        Wheel.slip(c, S, { cx, cy, R: Q, e });
+        if (e > 0.8 && under >= 0 && !press) { boxes = []; label(S.rings[under].title, [ptr.x, ptr.y - 4], 1, true, 16); }
+        if (cellHover && cellHover.ring !== pin) { boxes = []; const r = S.rings[cellHover.ring]; label(`${r.title}${L('：', ': ')}${r.cells[cellHover.cell]}`, [cellHover.x, cellHover.y - 34], 1, true, 8); }
         if (e > 0.6) {
-          const nm = demo ? L("示例", "Sample") : who; let fs = Q * 0.085; c.font = `400 ${fs}px ${serif}`; fs = Math.max(9, Math.min(fs, fs * Q * 0.36 / c.measureText(nm).width)); c.font = `400 ${fs}px ${serif}`;
-          c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = `rgba(255,250,238,${(e - 0.6) / 0.4})`; c.fillText(nm, ox, oy);
+          const nm = demo ? L("示例", "Sample") : who; let fs = Q * 0.085; c.font = `400 ${fs}px ${serif}`; fs = Math.max(9, Math.min(fs, fs * Q * 0.3 / c.measureText(nm).width)); c.font = `400 ${fs}px ${serif}`;
+          c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = `rgba(255,250,238,${(e - 0.6) / 0.4})`; c.fillText(nm, cx, cy);
         }
       } else {
       Hyper.ring(c, H, cx, cy, Q, e, { font: `400 ${W < 760 ? 12 : 15}px ${serif}`, gap: W < 760 ? 11 : 15, track: 2 });
-      const P = H.bodies.map((B) => Hyper.place(H, B, ox, oy, R * lerp2(0.3 + 0.7 * B.layer / (H.n - 1), 1, Math.max(B.pin, B.on * 0.62)), { e, flatSize: flatR, fx: cx, fy: cy }));
+      const P = H.bodies.map((B) => Hyper.place(H, B, ox, oy, R * lerp2(0.3 + 0.7 * B.layer / (H.n - 1), 1, Math.max(B.pin, B.on * 0.62)), { e, flatSize: flatR, fx: cx, fy: cy })); lastP = P;
       const lw = Math.max(0.72, Math.min(1, Q / 250)), dim = (B) => lerp2(1, 0.3, Math.max(0, anyPin - B.pin) * (1 - e)), on = (B) => B.on * (1 - e);
+      const open = Math.max(0, Math.min(1, (e - 0.45) / 0.55)), anyOn = 1 - rest;
       order.forEach((i) => { if (i !== lead || e > 0.25) Hyper.body(c, H.bodies[i], P[i], { e, lw, rest, on: on(H.bodies[i]), alpha: dim(H.bodies[i]) }); }); // 坍缩时从外层画到内层
-      Hyper.thread(c, P.map((p) => p.mark), lerp2(0.5 * (1 - anyPin), 0.85, e), 1);
+      Hyper.thread(c, P.map((p) => p.mark), 0.5 * (1 - anyPin) * Math.max(0, 1 - e * 1.8), 1);
       if (lead >= 0 && e <= 0.25) Hyper.body(c, H.bodies[lead], P[lead], { e, lw, on: on(H.bodies[lead]) });
-      if (e > 0.25) Hyper.marks(c, H, P, e);
+      Hyper.bloom(c, H, cx, cy, flatR, { open, dpr: cv.width / W, shift: [gaze.x, gaze.y], dim: (B) => 1 - 0.62 * Math.max(0, anyOn - B.on) });
+      if (e > 0.8 && lead >= 0 && ptr.in && under === lead) { boxes = []; label(`${items[lead].title}${L('：', ': ')}${items[lead].dims ? items[lead].stamp : L('还没测', 'Not taken yet')}`, [ptr.x, ptr.y - 4], 1, true, 18); }
       // 台前这一册的文字：属于你的顶点写类型名；选中时把只差一条轴的邻居也标出来
       if (lead >= 0 && e < 0.4 && items[lead].dims && P[lead].mark) {
         const B = H.bodies[lead], x = items[lead], a = B.on * (1 - e / 0.4);
@@ -1057,7 +1105,11 @@
       // 底部小窗：同一形体，只看一册的子空间
       if (e < 0.98) H.bodies.forEach((B, i) => { const q = cells[i]; if (q && wheel) Wheel.icon(c, S.rings[i], q.x, q.y, q.r * 1.15, (1 - e) * (i === lead ? 1 : 0.7)); else if (q) Hyper.body(c, B, Hyper.place(H, B, q.x, q.y, q.r), { small: true, alpha: (1 - e) * (i === lead ? 1 : 0.7) }); });
       stripEl.style.opacity = 1 - e;
-      const tip = wheel ? (e > 0.95 ? L("七枚印对成一线，松手散开", "Your stamps are in line. Release to scatter") : target ? L("正在定盘", "Aligning") : touch ? L("在环内拖动旋转，按住定盘；点任一格细看", "Drag inside the rim to rotate, hold to align. Tap any cell.") : L("拖动旋转，按住定盘，点任一格细看", "Drag to rotate, hold to align, click any cell.")) : e > 0.9 ? L("松手展开", "Release to unfold") : target ? L("正在坍缩", "Collapsing") : touch ? L("在环内拖动旋转，按住坍缩；点下方任一册细看", "Drag inside the ring to rotate, hold to collapse. Tap a volume below.") : L("靠近它，它会看向你。拖动旋转，按住坍缩", "Come closer and it turns to you. Drag to rotate, hold to collapse.");
+      const go = touch ? L("点一下", "Tap") : L("点一下", "Click"), tip = wheel
+        ? (pin >= 0 && e < 0.5 ? L("左右拖动转圈，点空处退回全盘", "Drag sideways to turn the ring. Tap empty space to go back.")
+          : e > 0.5 ? L(`拨动任一圈看看别的可能，松手弹回。${go}散开`, `Turn any ring to try another result; it springs back. ${go} to scatter.`)
+          : L(`拖动旋转，点一格细看，点空处定盘`, `Drag to rotate. ${go} a cell for detail, or empty space to align.`))
+        : e > 0.5 ? L(`拨动任一层花瓣，松手弹回。${go}立起来`, `Turn any layer of petals; it springs back. ${go} to raise it.`) : L(`拖动旋转。${go}压成曼陀罗，按住则松手复原`, `Drag to rotate. ${go} to flatten into a mandala, or hold to peek.`);
       if (stateEl.textContent !== tip) stateEl.textContent = tip;
       raf = requestAnimationFrame(frame);
     }

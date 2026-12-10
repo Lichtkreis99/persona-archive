@@ -1,126 +1,153 @@
-/* 式盘：同一份档案的另一种摆法。七册各是一圈盘，盘上排着这一册的全部结果，盖了印的那一格是你。
-   平时七圈各自倾斜、各自转动；按住时由内向外逐圈放平、转正，七枚印对成一条线，叫「定盘」。
-   四轴的册按格雷码排：相邻两格只差一条轴，所以邻格就是「只改一条轴」会变成的类型。
-   形式参考了 zaoxu001/celestial-wheel（MIT，「周天」）的多重字环，这里用二维画布重写，没有引用它的代码。
-   rings：[{ id, title, color, cells: [名称…], at: 你的格号或 -1 }]，按书架顺序。 */
+/* 式盘：同一份档案的另一种摆法。七册各是一圈字环，环上排着这一册的全部结果，盖了朱印的那一格是你。
+   三种状态：
+   散开——字立起来，七圈像冠冕一样各自倾斜、各自转动，不时换个姿态；
+   定盘——由内向外逐圈放平、转正，七枚印对成一条线；
+   聚焦——点中的那一圈转到眼前，正对你的是选中的那一格，其余隐入暗处。
+   四轴的册按格雷码排：相邻两格只差一条轴。字下的小图是四条轴的正负，画成爻的样子：整条为正，断开为负。
+   「字环立起、往复于平面与立体、点字聚焦」的形式参考了 zaoxu001/celestial-wheel（MIT，「周天」）；这里用二维画布重写，没有引用它的代码。
+   rings：[{ id, title, cells: [名称…], signs: [[±1…] 或 null…], at: 你的格号或 -1 }]，按书架顺序。 */
 (function () {
   'use strict';
-  const BONE = '#d8ceb8', INK = '#12110f', TAU = Math.PI * 2, FS = 44; // FS：字格贴图的字号
+  const TAU = Math.PI * 2, FS = 60, D = 2.3, RED = [176, 58, 38], BONE = [232, 224, 206], GOLD = [206, 168, 104];
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-  const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
-  const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`, GOLD = [206, 168, 104], BONE3 = [216, 206, 184];
+  const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x)), rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
   /* 四条轴的 16 种正负组合，按格雷码绕一圈 */
   const gray = (k) => Array.from({ length: 1 << k }, (_, i) => { const g = i ^ (i >> 1); return Array.from({ length: k }, (_, d) => ((g >> d) & 1 ? 1 : -1)); });
 
   function build(rings) {
-    const n = rings.length, order = rings.map((_, i) => i).sort((a, b) => rings[a].cells.length - rings[b].cells.length || a - b);
+    const n = rings.length, order = rings.map((_, i) => i).sort((a, b) => rings[a].cells.length - rings[b].cells.length || a - b), R = rng(20261210);
     const list = rings.map((r, i) => {
-      const f = order.indexOf(i), h = parseInt(r.color.slice(1), 16), w = 0.088;
-      return { ...r, i, f, n: r.cells.length, r: lerp(0.3, 0.955, n > 1 ? f / (n - 1) : 1), w, rgb: [h >> 16, (h >> 8) & 255, h & 255],
-        ang: f * 1.9, speed: (f % 2 ? -1 : 1) * lerp(0.0026, 0.0011, f / n), ax: f * TAU * 3 / 7 + 0.5, tilt: [0.75, 0.4, 0.85, 0.55, 0.7, 0.3, 0.6][f % 7], on: 0, pin: 0 };
+      const f = order.indexOf(i);
+      return { ...r, i, f, n: r.cells.length, r: lerp(0.36, 0.95, f / (n - 1)), ang: f * 1.9, speed: (f % 2 ? -1 : 1) * lerp(0.0032, 0.0012, f / n),
+        ax: 0.5 + f * 0.62, tl: [0.5, 0.34, 0.46, 0.22, 0.4, 0.16, 0.3][f % 7], axT: 0, tlT: 0, next: 200 + R() * 500, on: 0, pin: 0, tw: 0, twV: 0 };
     });
-    return { rings: list, order, n, t: 0, tex: null };
+    list.forEach((r) => { r.axT = r.ax; r.tlT = r.tl; });
+    const dust = Array.from({ length: 520 }, () => { const q = 0.25 + R() * 1.9, t = R() * TAU; return [q * Math.cos(t), (R() - 0.5) * 1.5, q * Math.sin(t), R()]; });
+    return { rings: list, order, n, t: 0, dust, R, focus: 0, spin: 0 };
   }
-  /* 把每格的名称画成贴图；字体到齐后会再画一次 */
+  /* 名称与爻象各画一张贴图；字体到齐后会再画一次 */
   function texture(S, font) {
     const m = document.createElement('canvas').getContext('2d'); m.font = `400 ${FS}px ${font}`;
+    const sheet = (n, w, h, fn) => { const cols = Math.max(1, Math.min(n, Math.floor(2400 / w))), cv = document.createElement('canvas'); cv.width = cols * w; cv.height = Math.ceil(n / cols) * h; const c = cv.getContext('2d'); c.fillStyle = rgba(BONE, 1); c.font = m.font; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < n; i++) { c.save(); c.translate((i % cols + 0.5) * w, (Math.floor(i / cols) + 0.5) * h); fn(c, i); c.restore(); } return { cv, cols, w, h }; };
     for (const r of S.rings) {
       r.lab = r.cells.map((s) => { // 英文长名折成两行
         const w = s.split(/\s+/); if (s.length < 11 || w.length < 2) return [s];
         let best = 1, d = 1e9; for (let i = 1; i < w.length; i++) { const x = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length); if (x < d) { d = x; best = i; } }
         return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
       });
-      r.tw = r.lab.map((ls) => Math.ceil(Math.max(...ls.map((x) => m.measureText(x).width))) + 8);
-      r.cw = Math.max(...r.tw); r.ch = Math.max(...r.lab.map((l) => l.length)) * FS * 1.12 + 10;
-      const cols = Math.ceil(Math.sqrt(r.n * r.ch / r.cw)) || 1, cv = document.createElement('canvas'); r.cols = cols;
-      cv.width = cols * r.cw; cv.height = Math.ceil(r.n / cols) * r.ch;
-      const c = cv.getContext('2d'); c.font = m.font; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = BONE;
-      r.lab.forEach((ls, i) => ls.forEach((x, j) => c.fillText(x, (i % cols + 0.5) * r.cw, (Math.floor(i / cols) + 0.5) * r.ch + (j - (ls.length - 1) / 2) * FS * 1.12)));
-      r.tex = cv; r.q = r.tw.slice().sort((a, b) => a - b)[Math.floor(r.n * 0.75)]; // 一圈里大多数名称用同一个字号，只有特别长的才缩小
+      r.tw0 = r.lab.map((ls) => Math.ceil(Math.max(...ls.map((x) => m.measureText(x).width))) + 10);
+      r.q = r.tw0.slice().sort((a, b) => a - b)[Math.floor(r.n * 0.75)]; // 一圈里大多数名称同一字号，特别长的才缩小
+      r.rows = Math.max(...r.lab.map((l) => l.length));
+      r.tex = sheet(r.n, Math.max(...r.tw0), Math.ceil(r.rows * FS * 1.12 + 12), (c, i) => r.lab[i].forEach((x, j, l) => c.fillText(x, 0, (j - (l.length - 1) / 2) * FS * 1.12)));
+      r.sig = r.signs ? sheet(r.n, 64, 64, (c, i) => { const s = r.signs[i]; if (!s) return; const g = 56 / s.length, h = g * 0.46; s.forEach((v, d) => { const y = 28 - (d + 0.5) * g - h / 2; if (v > 0) c.fillRect(-28, y, 56, h); else if (v < 0) { c.fillRect(-28, y, 23, h); c.fillRect(5, y, 23, h); } else { c.globalAlpha = 0.4; c.fillRect(-3, y, 6, h); c.globalAlpha = 1; } }); }) : null;
     }
     S.font = font;
   }
 
-  /* 一圈盘的两个基向量（盘面的 x、y 方向在空间里的指向）。lv：放平的程度 */
-  function basis(S, r, H, lv, calm) {
-    const t = S.t, a = r.ax + (calm ? 0 : Math.sin(t * 0.0021 + r.f) * 0.35), tl = (r.tilt + (calm ? 0 : Math.sin(t * 0.0033 + r.f * 1.7) * 0.16)) * (1 - lv);
-    // 绕盘面内的轴 (cos a, sin a, 0) 倾斜 tl
-    const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tl), st = Math.sin(tl), rot = (v) => { const d = v[0] * ca + v[1] * sa; return [v[0] * ct + ca * d * (1 - ct) + sa * v[2] * st, v[1] * ct + sa * d * (1 - ct) - ca * v[2] * st, v[2] * ct + (ca * v[1] - sa * v[0]) * st]; };
-    // 再随整体视角转动
-    const Y = (H.yaw + H.gy) * (1 - lv) + H.gy * 0.35 * lv, P = (H.pitch + H.gp - 0.4) * (1 - lv) + H.gp * 0.35 * lv, cY = Math.cos(Y), sY = Math.sin(Y), cP = Math.cos(P), sP = Math.sin(P);
-    const world = (v) => { const x = v[0] * cY + v[2] * sY, z = -v[0] * sY + v[2] * cY; return [x, v[1] * cP - z * sP, v[1] * sP + z * cP]; };
-    return [world(rot([1, 0, 0])), world(rot([0, 1, 0]))];
+  /* 推进一步：各圈自转，不时换一个倾角 */
+  function step(S, dt, o) {
+    S.t += dt * o.v;
+    for (const r of S.rings) {
+      r.ang += r.speed * dt * o.v * (1 - r.pin);
+      if (o.v > 0.5 && (r.next -= dt) < 0) { r.next = 380 + S.R() * 720; r.axT = 0.5 + r.f * 0.62 + (S.R() - 0.5) * 1.1; r.tlT = 0.08 + S.R() * 0.45; }
+      const k = 1 - Math.pow(0.985, dt); r.ax += (r.axT - r.ax) * k; r.tl += (r.tlT - r.tl) * k;
+      if (!o.grab || o.grab.ring !== r.i) { r.twV = (r.twV - r.tw * 0.02 * dt) * Math.pow(0.86, dt); r.tw += r.twV * dt; if (Math.abs(r.tw) < 1e-4) r.tw = 0; } // 拨开的圈松手弹回
+    }
+  }
+  const mul = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /* 一圈的标架：U、V 张成环面，N 是字立起来的方向。lv 放平，pin 聚焦 */
+  function frame3(r, H, lv, pin) {
+    const free = (1 - lv) * (1 - pin), tl = r.tl * free, ca = Math.cos(r.ax), sa = Math.sin(r.ax), ct = Math.cos(tl), st = Math.sin(tl);
+    const tilt = (v) => { const d = v[0] * ca + v[1] * sa; return [v[0] * ct + ca * d * (1 - ct) + sa * v[2] * st, v[1] * ct + sa * d * (1 - ct) - ca * v[2] * st, v[2] * ct + (ca * v[1] - sa * v[0]) * st]; };
+    // 左右拖：绕盘自己的轴转，像转台；上下拖：改俯仰，限在字能看清的范围；指针靠近时再微微偏一点
+    const A = lerp(lerp(clamp(1.08 - (H.pitch + 0.3), 0.45, 1.38), 1.18, pin), 0, lv) - H.gp * 0.35, cA = Math.cos(A), sA = Math.sin(A), lay = (v) => [v[0], v[1] * cA - v[2] * sA, v[1] * sA + v[2] * cA];
+    const T = wrap(H.yaw) * free, cT = Math.cos(T), sT = Math.sin(T), turn = (v) => [v[0] * cT - v[1] * sT, v[0] * sT + v[1] * cT, v[2]];
+    const Y = H.gy * lerp(0.45, 0.2, pin), cY = Math.cos(Y), sY = Math.sin(Y), view = (v) => [v[0] * cY + v[2] * sY, v[1], -v[0] * sY + v[2] * cY];
+    const U = view(lay(turn(tilt([1, 0, 0])))), V = view(lay(turn(tilt([0, 1, 0])))); return [U, V, mul(U, V)];
   }
 
-  /* 画一帧。o：{ cx, cy, R, e 定盘进度, dpr, hover: {ring, cell}, calm, text 定盘字号 }；返回每格的屏幕位置，供指针命中 */
+  /* 画一帧到 c（透明底）。o：{ cx, cy, R, e 定盘进度, dpr, hover, dim } ；返回可点的格子 */
   function draw(c, S, H, o) {
-    const { cx, cy, R, e, dpr } = o, D = lerp(2.15, 2.9, e), hits = [], seals = [], anyPin = Math.max(...S.rings.map((r) => r.pin)), anyOn = Math.max(...S.rings.map((r) => r.on));
-    const proj = (p) => { const f = D / (D - p[2]); return [cx + p[0] * R * f, cy + p[1] * R * f, p[2]]; };
+    const { cx, e, dpr } = o, hits = [], seals = [], foc = Math.max(...S.rings.map((r) => r.pin)) * (1 - e), anyOn = Math.max(...S.rings.map((r) => r.on)) * (1 - foc);
+    const R = o.R * lerp(lerp(1.16, o.zoom || 1.3, foc), 0.95, e), cy = o.cy - o.R * 0.12 * foc, Dz = lerp(D, 3.2, e);
+    const proj = (p) => { const f = Dz / Math.max(0.5, Dz - p[2]); return [cx + p[0] * R * f, cy + p[1] * R * f, p[2]]; };
+    // 远处的尘与几道大圆
+    const cY = Math.cos(-H.yaw * 0.6 + S.t * 0.0004), sY = Math.sin(-H.yaw * 0.6 + S.t * 0.0004), P0 = (H.pitch + H.gp) * 0.6 + 0.5, cP = Math.cos(P0), sP = Math.sin(P0), world = (v) => { const x = v[0] * cY + v[2] * sY, z = -v[0] * sY + v[2] * cY; return [x, v[1] * cP - z * sP, v[1] * sP + z * cP]; };
+    for (const d of S.dust) { const p = proj(world(d)), a = smooth((p[2] + 1.6) / 2.6) * (0.16 + 0.6 * d[3] * d[3]) * (1 - 0.55 * e); if (p[2] > 1.9) continue; const s = (0.5 + 1.1 * d[3] * d[3]) * lerp(0.7, 1.3, (p[2] + 1.5) / 3); c.fillStyle = rgba(BONE, a); c.fillRect(p[0], p[1], s, s); }
+    if (e < 0.98) for (const [q, a, b] of [[1.22, 0.5, 0.2], [1.4, -0.9, 0.5], [1.62, 1.25, -0.4], [1.85, -0.3, 1.1]]) { c.strokeStyle = rgba(BONE, 0.11 * (1 - e) * (1 - 0.5 * foc)); c.lineWidth = 0.7; c.beginPath(); for (let k = 0; k <= 96; k++) { const t = k / 96 * TAU, x = q * Math.cos(t), z = q * Math.sin(t), y = x * Math.sin(b) + z * Math.sin(a), p = proj(world([x * Math.cos(b), y, z * Math.cos(a)])); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); }
+
     const jobs = S.rings.map((r) => {
-      const es = smooth(e * 1.75 - r.f * 0.125), lv = Math.max(es, r.pin * 0.9), step = TAU / r.n; // 定盘：由内向外逐圈落位
-      const want = -Math.PI / 2 - Math.max(0, r.at) * step, ang = r.ang + wrap(want - r.ang) * Math.max(es, r.pin);
-      const rr = lerp(r.r, 0.86, r.pin * (1 - e)), w = r.w * lerp(1, 1.5, r.pin * (1 - e)), [U, V] = basis(S, r, H, lv, o.calm);
+      const es = smooth(e * 1.75 - r.f * 0.125), pin = r.pin * (1 - es), st = TAU / r.n;
+      const top = -Math.PI / 2 - Math.max(0, r.at) * st, front = Math.PI / 2 - (S.focus + S.spin) * st; // 定盘时你的格在正上方；聚焦时选中的格在正前方
+      let ang = r.ang + wrap(top - r.ang) * es + r.tw; if (pin > 0.001) ang += wrap(front - ang) * smooth(pin);
+      const [U, V, N] = frame3(r, H, es, pin), rr = lerp(r.r, 0.95, pin), w = lerp(0.1, lerp(0.1, 0.17, clamp(r.n / 30, 0.5, 1)), pin);
       const at = (q, t) => { const x = q * Math.cos(t), y = q * Math.sin(t); return [U[0] * x + V[0] * y, U[1] * x + V[1] * y, U[2] * x + V[2] * y]; };
-      const vis = lerp(1, 0.13, clamp(anyPin - r.pin, 0, 1) * (1 - e)) * lerp(1, 0.5, clamp(anyOn - r.on, 0, 1) * (1 - e) * (1 - anyPin));
-      return { r, es, step, ang, rr, w, at, vis, hot: Math.max(r.on, r.pin) * (1 - e) };
+      const vis = lerp(1, 0.07, clamp(foc - r.pin, 0, 1)) * lerp(1, 0.55, clamp(anyOn - r.on, 0, 1));
+      return { r, es, st, ang, rr, w, at, N, vis, pin, hot: Math.max(r.on, r.pin), stand: (1 - es) * (1 - smooth((Math.abs(N[2]) - 0.42) / 0.36)) }; // 侧看时字立着，俯看时字躺平，总是朝着你
     });
-    // 先画远半边，再画近半边，环与环才有前后
+    const line = (J, q, al, lw, near) => { const M = 80; for (let k = 0; k < M; k++) { const a = J.at(q, k / M * TAU), b = J.at(q, (k + 1) / M * TAU), z = (a[2] + b[2]) / 2; if ((z >= 0) !== near) continue; const p = proj(a), p2 = proj(b); c.strokeStyle = rgba(BONE, al * J.shade(z)); c.lineWidth = lw * lerp(0.7, 1.5, smooth((z + 1) / 2)); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p2[0], p2[1]); c.stroke(); } };
     for (const near of [false, true]) for (const J of jobs) {
-      const { r, es, step, ang, rr, w, at, vis, hot } = J, ghost = r.at < 0 ? 0.45 : 1, N = 72;
-      const shade = (z) => lerp(lerp(0.16, 1, smooth((z + 0.8) / 1.5)), 0.92, es) * vis * ghost;
-      const side = (z) => (z >= 0) === near;
-      c.lineCap = 'butt';
-      for (const [q, al] of [[rr - w / 2, 0.42], [rr + w / 2, 0.42]]) for (let k = 0; k < N; k++) {
-        const a = at(q, k / N * TAU), b = at(q, (k + 1) / N * TAU), z = (a[2] + b[2]) / 2; if (!side(z)) continue;
-        const p = proj(a), p2 = proj(b); c.strokeStyle = rgba(hot > 0.3 ? r.rgb : GOLD, al * shade(z) * lerp(1, 1.7, hot)); c.lineWidth = lerp(0.6, 1.2, smooth((z + 1) / 2)); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p2[0], p2[1]); c.stroke();
+      const { r, es, st, ang, rr, w, at, N, vis, hot, stand, pin } = J, ghost = r.at < 0 ? 0.6 : 1;
+      J.shade = (z) => lerp(lerp(0.1, 1, smooth((z + 0.75) / 1.5)), 0.9, es) * vis * ghost;
+      line(J, rr - w * 0.56 * es, 0.34 + 0.2 * hot, 0.8, near);
+      if (r.f === S.n - 1 || pin > 0.02) { // 最外一圈和聚焦的那圈带度数
+        const a0 = r.f === S.n - 1 ? 1 - foc * (r.pin ? 0 : 1) : pin; c.lineWidth = 0.7;
+        for (let k = 0; k < 180; k++) { const t = ang + k / 180 * TAU, p = at(rr + w * 0.6, t); if ((p[2] >= 0) !== near) continue; const q = proj(p), q2 = proj(at(rr + w * (k % 15 ? (k % 5 ? 0.7 : 0.78) : 0.95), t)); c.strokeStyle = rgba(BONE, 0.5 * J.shade(p[2]) * a0); c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q2[0], q2[1]); c.stroke(); }
       }
-      c.strokeStyle = rgba(BONE3, 0.3 * vis * ghost); c.lineWidth = 0.6; c.beginPath(); // 格与格之间的短刻度
-      for (let k = 0; k < r.n; k++) { const t = ang + (k + 0.5) * step, a = at(rr - w / 2, t), b = at(rr - w * 0.36, t), d = at(rr + w / 2, t), g = at(rr + w * 0.36, t); if (!side(a[2])) continue; for (const [x, y] of [[a, b], [d, g]]) { const p = proj(x), q = proj(y); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); } }
-      c.stroke();
+      const fs = w * (r.rows > 1 ? 0.33 : r.sig ? 0.5 : 0.6), img = (t, k, s, p, a, b, g, d) => { c.setTransform(a * s * dpr, b * s * dpr, g * s * dpr, d * s * dpr, p[0] * dpr, p[1] * dpr); c.drawImage(t.cv, (k % t.cols) * t.w, Math.floor(k / t.cols) * t.h, t.w, t.h, -t.w / 2, -t.h / 2, t.w, t.h); c.setTransform(dpr, 0, 0, dpr, 0, 0); };
       for (let k = 0; k < r.n; k++) {
-        const t = ang + k * step, P = at(rr, t); if (!side(P[2])) continue;
-        const me = k === r.at, hv = o.hover && o.hover.ring === r.i && o.hover.cell === k, p = proj(P);
-        const fs = Math.min(w * (r.ch > FS * 1.6 ? 0.34 : 0.5), rr * step * 0.9 / (Math.max(r.q, r.tw[k]) / FS)), s = fs / FS; // 贴图一像素对应的盘面长度
-        const px = proj(at(rr, t).map((v, i) => v + (at(1, t + Math.PI / 2)[i]) * s * 40)), py = proj(at(rr - s * 40, t)); // 字向右、字向下各走 40 像素落在哪里
-        let a = (px[0] - p[0]) / 40, b = (px[1] - p[1]) / 40; const g = (py[0] - p[0]) / 40, d = (py[1] - p[1]) / 40;
-        if (a * d - b * g < 0) { a = -a; b = -b; } // 转到背面时不让字反着
-        if (P[2] > -0.5 || e > 0.5) hits.push([p[0], p[1], r.i, k]);
+        const t = ang + k * st, base = at(rr, t); if ((base[2] >= 0) !== near) continue;
+        const rad = at(1, t), tan = at(1, t + Math.PI / 2), out = lerp(-clamp(base[2] * 5, -1, 1), 1, es), up = [0, 1, 2].map((i) => lerp(rad[i] * out, N[i], Math.max(stand, 0.02))), ul = Math.hypot(...up) || 1; up.forEach((x, i) => { up[i] = x / ul; });
+        const lift = (h) => base.map((v, i) => v + up[i] * h), put = (h) => { // 在离环线 h 处，字向右、字向下各走一小步落在哪里
+          const O = lift(h), p = proj(O), px = proj(O.map((v, i) => v + tan[i] * 0.02)), py = proj(O.map((v, i) => v - up[i] * 0.02));
+          let a = (px[0] - p[0]) / 0.02, b = (px[1] - p[1]) / 0.02; const g = (py[0] - p[0]) / 0.02, d = (py[1] - p[1]) / 0.02; if (a * d - b * g < 0) { a = -a; b = -b; } return [p, a, b, g, d]; };
+        const s = Math.min(fs / FS, rr * st * 0.92 / Math.max(r.q, r.tw0[k])), hT = (r.sig ? 0.62 : 0.45) * w * lerp(1, 0.35, es), T = put(hT), p = T[0], me = k === r.at, hv = o.hover && o.hover.ring === r.i && o.hover.cell === k, cur = pin > 0.5 && k === ((Math.round(S.focus + S.spin) % r.n) + r.n) % r.n;
+        if (p[2] > -0.25 || es > 0.5) hits.push([p[0], p[1], r.i, k, p[2]]);
+        c.globalAlpha = Math.min(1, J.shade(p[2]) * (hv || cur ? 1.5 : 0.95));
         if (me) {
-          const hw = Math.max(r.tw[k] * s * 0.62, w * 0.5) / rr, q = []; // 印：一块矿物色的扇形
-          for (let i = 0; i <= 4; i++) q.push(proj(at(rr + w * 0.42, t - hw + hw * i / 2))); for (let i = 4; i >= 0; i--) q.push(proj(at(rr - w * 0.42, t - hw + hw * i / 2)));
-          c.globalAlpha = lerp(0.5, 1, smooth((P[2] + 0.9) / 1.5)) * lerp(1, vis, 0.75) * (1 - smooth(es * 4 - 3)); c.fillStyle = rgba(r.rgb, 1);
-          c.beginPath(); q.forEach((x, i) => (i ? c.lineTo(x[0], x[1]) : c.moveTo(x[0], x[1]))); c.closePath(); c.fill();
-          c.save(); c.transform(a, b, g, d, p[0], p[1]); c.font = `400 ${FS}px ${S.font}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; r.lab[k].forEach((x, j, l) => c.fillText(x, 0, (j - (l.length - 1) / 2) * FS * 1.12)); c.restore();
-          seals[r.i] = [p[0], p[1], P[2]];
-        } else {
-          c.globalAlpha = Math.min(1, (hv ? 1 : lerp(0.78, 0.95, hot)) * shade(P[2]) * (hv ? 1.6 : 1));
-          c.setTransform(a * dpr, b * dpr, g * dpr, d * dpr, p[0] * dpr, p[1] * dpr);
-          c.drawImage(r.tex, (k % r.cols) * r.cw, Math.floor(k / r.cols) * r.ch, r.cw, r.ch, -r.cw / 2, -r.ch / 2, r.cw, r.ch);
-          c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const hw = Math.max(r.tw0[k] * s * 0.58, 0.02), hh = s * FS * (r.lab[k].length > 1 ? 1.3 : 0.78), O = lift(hT), q = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => proj(O.map((v, n) => v + tan[n] * hw * i + up[n] * hh * j)));
+          c.globalAlpha = Math.max(c.globalAlpha, 0.5 * vis) * (1 - smooth(es * 4 - 3)); c.fillStyle = rgba(RED, 1); c.beginPath(); q.forEach((x, i) => (i ? c.lineTo(x[0], x[1]) : c.moveTo(x[0], x[1]))); c.closePath(); c.fill(); seals[r.i] = p;
         }
+        img(r.tex, k, s, ...T);
+        if (r.sig && r.signs[k]) { c.globalAlpha *= 0.8; img(r.sig, k, Math.min(w * 0.36, rr * st * 0.5) / 64, ...put(w * lerp(0.2, -0.28, es))); }
+        if (hv || cur) { const q = proj(base), z = proj(lift(-w * 0.14)); c.globalAlpha = 1; c.strokeStyle = rgba(GOLD, 0.95); c.lineWidth = 1.4; const h2 = r.tw0[k] * s * 0.5, A = proj(lift(-w * 0.06).map((v, i) => v - tan[i] * h2)), B = proj(lift(-w * 0.06).map((v, i) => v + tan[i] * h2)); c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); void q; void z; }
         c.globalAlpha = 1;
       }
     }
-    // 金线把七枚印按书架顺序连起来；定盘后收成一条竖线
-    const m = seals.filter(Boolean); S.seals = seals;
-    if (m.length > 1 && anyPin < 0.95) { c.strokeStyle = rgba(GOLD, lerp(0.55, 0.9, e) * (1 - anyPin * (1 - e))); c.lineWidth = 1; c.lineJoin = 'round'; c.beginPath(); m.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); }
-    // 定盘后在正上方开一道窗：各圈的印正着写出来
-    for (const { r, es, rr, w } of jobs) {
-      const a = smooth(es * 4 - 3); if (r.at < 0 || a < 0.01) continue;
-      const y = cy - rr * R, h = w * R * 0.94, fs = Math.min(h * 0.56, 17); c.font = `400 ${fs}px ${S.font}`; const tw = c.measureText(r.cells[r.at]).width + fs * 1.5;
-      c.globalAlpha = a; c.fillStyle = INK; c.fillRect(cx - tw / 2 - 5, y - h / 2 - 1, tw + 10, h + 2); c.fillStyle = rgba(r.rgb, 1); c.fillRect(cx - tw / 2, y - h / 2 + 1, tw, h - 2);
-      c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r.cells[r.at], cx, y + fs * 0.04); c.globalAlpha = 1;
-    }
+    // 金线按书架顺序连起七枚印；定盘后收成一条
+    const m = seals.filter(Boolean);
+    if (m.length > 1 && foc < 0.95) { c.strokeStyle = rgba(GOLD, 0.42 * (1 - foc) * (1 - smooth(e * 2 - 1))); c.lineWidth = 0.9; c.lineJoin = 'round'; c.beginPath(); m.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); }
     return hits;
+  }
+  /* 定盘后的签条：一张朱红长签压在正上方，从盘心到外缘写着七册的结果。拨动某一圈时，那一行换成此刻转到签下的类型 */
+  function slip(c, S, o) {
+    const R = o.R * 0.95, rows = S.rings.map((r) => ({ r, a: smooth(smooth(o.e * 1.75 - r.f * 0.125) * 4 - 3), k: (((Math.max(0, r.at) - Math.round(r.tw / (TAU / r.n))) % r.n) + r.n) % r.n })).filter((x) => x.a > 0.01 && (x.r.at >= 0 || Math.abs(x.r.tw) > 0.02)); if (!rows.length) return;
+    const h = R * 0.11, fs = Math.min(h * 0.54, 18); c.font = `400 ${fs}px ${S.font}`; const W = Math.max(R * 0.2, ...S.rings.filter((r) => r.at >= 0).map((r) => c.measureText(r.cells[r.at]).width + fs * 1.6)), x = o.cx, all = Math.min(...S.rings.map((r) => smooth(o.e * 1.75 - r.f * 0.125)));
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const { r, a, k } of rows) {
+      const y = o.cy - r.r * R, off = r.at < 0 || k !== r.at; c.globalAlpha = a; c.fillStyle = off ? '#2b2620' : rgba(RED, 1); c.fillRect(x - W / 2, y - h / 2, W, h + 0.6);
+      let f = fs; const w = c.measureText(r.cells[k]).width; if (w > W - 10) { f = fs * (W - 10) / w; c.font = `400 ${f}px ${S.font}`; }
+      c.fillStyle = '#fbf4e4'; c.fillText(r.cells[k], x, y + fs * 0.04); if (f !== fs) c.font = `400 ${fs}px ${S.font}`;
+      if (r.f) { c.fillStyle = 'rgba(251,244,228,.32)'; c.fillRect(x - W / 2 + 6, y + h / 2, W - 12, 0.7); }
+    }
+    c.globalAlpha = smooth(all * 2 - 1); c.strokeStyle = rgba(GOLD, 0.9); c.lineWidth = 1; const t = o.cy - S.rings.find((r) => r.f === S.n - 1).r * R - h / 2, b = o.cy - S.rings.find((r) => r.f === 0).r * R + h / 2; c.strokeRect(x - W / 2 - 3, t - 3, W + 6, b - t + 6); c.globalAlpha = 1;
   }
   /* 小窗：一圈刻度，印在你的格上 */
   function icon(c, r, x, y, rad, a) {
-    c.globalAlpha = a * (r.at < 0 ? 0.5 : 1); c.strokeStyle = BONE; c.lineWidth = 0.7;
-    for (const q of [1, 0.72]) { c.beginPath(); c.arc(x, y, rad * q, 0, 7); c.stroke(); }
-    c.beginPath(); for (let k = 0; k < r.n; k++) { const t = r.ang + (k + 0.5) * TAU / r.n; c.moveTo(x + rad * 0.72 * Math.cos(t), y + rad * 0.72 * Math.sin(t)); c.lineTo(x + rad * Math.cos(t), y + rad * Math.sin(t)); } c.globalAlpha *= 0.6; c.stroke();
-    if (r.at >= 0) { const t = r.ang + r.at * TAU / r.n, h = Math.max(0.5, 1.4 / r.n * Math.PI) * 0.5; c.globalAlpha = a; c.strokeStyle = rgba(r.rgb, 1); c.lineWidth = rad * 0.34; c.beginPath(); c.arc(x, y, rad * 0.86, t - h, t + h); c.stroke(); }
+    c.globalAlpha = a * (r.at < 0 ? 0.45 : 0.85); c.strokeStyle = rgba(BONE, 1); c.lineWidth = 0.7;
+    for (const q of [1, 0.74]) { c.beginPath(); c.arc(x, y, rad * q, 0, 7); c.stroke(); }
+    c.beginPath(); for (let k = 0; k < r.n; k++) { const t = r.ang + (k + 0.5) * TAU / r.n; c.moveTo(x + rad * 0.74 * Math.cos(t), y + rad * 0.74 * Math.sin(t)); c.lineTo(x + rad * Math.cos(t), y + rad * Math.sin(t)); } c.globalAlpha *= 0.6; c.stroke();
+    if (r.at >= 0) { const t = r.ang + r.at * TAU / r.n, h = Math.max(0.28, Math.PI / r.n); c.globalAlpha = a; c.strokeStyle = rgba([206, 74, 48], 1); c.lineWidth = rad * 0.26; c.beginPath(); c.arc(x, y, rad * 0.87, t - h, t + h); c.stroke(); }
     c.globalAlpha = 1;
   }
-  window.Wheel = { icon, build, texture, draw, gray };
+  /* 辉光：把这一层缩小两次再放大叠回去 */
+  function bloom(c, layer, tmp, W, H, a) {
+    const [t1, t2] = tmp, w1 = Math.ceil(W / 4), h1 = Math.ceil(H / 4), w2 = Math.ceil(W / 12), h2 = Math.ceil(H / 12);
+    for (const [t, w, h] of [[t1, w1, h1], [t2, w2, h2]]) { if (t.width !== w || t.height !== h) { t.width = w; t.height = h; } t.getContext('2d').clearRect(0, 0, w, h); }
+    t1.getContext('2d').drawImage(layer, 0, 0, w1, h1); t2.getContext('2d').drawImage(t1, 0, 0, w2, h2);
+    c.globalCompositeOperation = 'lighter'; c.globalAlpha = a * 0.55; c.drawImage(t1, 0, 0, W, H); c.globalAlpha = a; c.drawImage(t2, 0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  window.Wheel = { build, texture, step, draw, slip, icon, bloom, gray, RED: '#ce4a30' };
 })();

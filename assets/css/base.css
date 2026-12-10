@@ -455,6 +455,10 @@ body[data-tone="dark"]:not([data-vol]) { --paper: #12110f; --paper-2: #211e1a; -
 .hy-tabs a { font: 400 15px/1.4 var(--serif); color: #a39a88; text-decoration: none; padding: 6px 0 5px; border-bottom: 1px solid transparent; }
 .hy-tabs a:hover { color: #ece3d0; }
 .hy-tabs a[aria-current] { color: #fffaee; border-bottom-color: #cea868; }
+.hy-seg { display: inline-flex; margin: 0 0 12px; border: 1px solid #4d4538; pointer-events: auto; }
+.hy-seg button { min-height: 36px; padding: 0 14px; background: none; border: 0; color: #a39a88; font: 400 14px/1 var(--serif); cursor: pointer; }
+.hy-seg button:hover { color: #fffaee; }
+.hy-seg button[aria-pressed="true"] { background: #cea868; color: #1a1712; }
 .hy-strip { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0 auto; width: min(820px, 100%); display: grid; grid-template-columns: repeat(7, 1fr); }
 .hy-strip button { height: 112px; padding: 0 0 4px; background: none; border: 0; color: #d8ceb8; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; font: 400 14px/1.2 var(--serif); opacity: .8; }
 .hy-strip button:hover, .hy-strip button[aria-pressed="true"] { opacity: 1; }
@@ -484,6 +488,7 @@ body[data-tone="dark"]:not([data-vol]) { --paper: #12110f; --paper-2: #211e1a; -
 .hy-panel.many li .p { grid-column: 4; grid-row: 1; }
 .hy-go { color: #cea868; font: 400 15px/1.6 var(--serif); }
 .hyper .hy-empty { position: absolute; left: 20px; right: 20px; bottom: 136px; margin: 0; text-align: center; font: 400 15px/1.8 var(--serif); color: #cdc3af; pointer-events: none; }
+.hyper.flat .hy-empty { bottom: 44px; }
 .hyper .hy-empty a { pointer-events: auto; color: #cea868; white-space: nowrap; }
 .hy-legend { padding-top: 36px; padding-bottom: 70px; }
 
@@ -502,8 +507,12 @@ body[data-tone="dark"]:not([data-vol]) { --paper: #12110f; --paper-2: #211e1a; -
   .hy-cap { left: 20px; right: 20px; top: 18px; max-width: none; }
   .hy-cap h2 { font-size: 25px; margin-bottom: 4px; }
   .hy-cap p { font-size: 13px; }
+  .hy-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .hy-row .hy-tabs, .hy-row .hy-seg { margin: 0; }
+  .hy-seg button { min-height: 44px; }
   .hyper.pinned .hy-strip { width: 100%; margin: 0; }
   .hy-panel { position: relative; inset: auto; width: auto; padding: 20px; }
   .hy-x { right: 12px; top: 12px; }
   .hyper .hy-empty { top: calc(var(--h) - 160px); bottom: auto; }
+  .hyper.flat .hy-empty { top: calc(var(--h) - 72px); bottom: auto; }
 }
