@@ -135,7 +135,7 @@
     const st = ctx.kv.get(PROGRESS_KEY);
     if (!st || !Array.isArray(st.order)) { location.hash = '#/v/sbti'; return; }
     const { esc } = ctx;
-    let timer;
+    let timer, shown = []; // shown：当前题按显示顺序排列的选项
     function draw() {
       const list = visible(st);
       if (st.step >= list.length) st.step = list.length - 1;
@@ -149,7 +149,7 @@
           <p class="sb-q${q.text.length > 80 ? ' long' : ''}">${esc(q.text)}</p>
           <div class="sb-sheet" data-answers data-noring>
             <div class="sb-sheet-h mono"><span>${PA.L("检测项 · 单选", "Select one answer")}</span><span>${PA.L(`${q.options.length} 项`, `${q.options.length} options`)}</span></div>
-            ${q.options.map(([label, v], k) => `<button class="sb-opt${sel === v ? ' sel' : ''}" data-v="${v}"><span class="bx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="mono">${'ABCD'[k]}</span><span class="lb">${esc(label)}</span><span class="tag mono" aria-hidden="true">${PA.L("已采样", "SAMPLED")}</span></button>`).join('')}
+            ${(shown = ctx.optOrder(st, id, q.options.length, 'flip').map((k) => q.options[k])).map(([label, v], k) => `<button class="sb-opt${sel === v ? ' sel' : ''}" data-v="${v}"><span class="bx" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="mono">${'ABCD'[k]}</span><span class="lb">${esc(label)}</span><span class="tag mono" aria-hidden="true">${PA.L("已采样", "SAMPLED")}</span></button>`).join('')}
           </div>
           <div class="sb-qnav">
             <button class="btn ghost small" id="prev" ${st.step === 0 ? 'disabled' : ''}>${PA.L("← 上一题", "← Previous")}</button>
@@ -201,7 +201,7 @@
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
       const q = qById(visible(st)[st.step]);
       const k = 'abcd'.indexOf(e.key.toLowerCase());
-      if (k >= 0 && k < q.options.length) pick(q.options[k][1]);
+      if (k >= 0 && k < shown.length) pick(shown[k][1]);
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === 'ArrowRight') next();
     }
@@ -386,6 +386,8 @@
     },
     // 档案码里只存各维两题之和（15 个 2–6 的数字）和是否触发饮酒；类型由它们重新算出并核对
     pack: (r) => [r.type, r.raw.join(''), r.drunk ? 1 : 0, r.date],
+    dims: (r) => r.raw.map((x) => (x - 4) / 2), // 高维档案用：各轴 -1..1，0 为中档
+    axes: () => DIMS.map((d) => ({ name: d.name, pos: PA.L('高', 'High'), neg: PA.L('低', 'Low') })),
     unpack(a) {
       if (!Array.isArray(a) || !TYPES[a[0]] || !/^[2-6]{15}$/.test(a[1])) return null;
       const raw = a[1].split('').map(Number), drunk = a[2] === 1;

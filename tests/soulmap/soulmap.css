@@ -408,3 +408,6 @@ html[data-lang="en"] .sm-fr a { grid-template-columns: minmax(0, 1fr) minmax(0, 
   .sm-lede { font-size: 16px; margin-bottom: 20px; }
 }
 @media (min-width: 601px) { .sm-intro-hero { min-height: min(430px, 116vw); } .sm-astro.hero { width: min(440px, 112vw); } }
+
+/* 某轴正好打平时的说明，跨满整行 */
+.sm-int > .sm-tie { grid-column: 1 / -1; margin: 6px 0 2px; font-size: 12px; line-height: 1.6; }

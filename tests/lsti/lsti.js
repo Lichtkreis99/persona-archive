@@ -211,12 +211,13 @@
     let st = ctx.kv.get(PROGRESS_KEY);
     if (!st || !Array.isArray(st.answers)) st = { step: 0, answers: [], act: -1 };
     if (st.step >= Q.length) st.step = Q.length - 1;
-    let typer = null, advTimer = null, stageShown = 0, overlay = null;
+    let typer = null, advTimer = null, stageShown = 0, overlay = null, shown = [0, 1, 2, 3]; // shown：当前题按显示顺序排列的原始下标
     const persist = () => ctx.kv.set(PROGRESS_KEY, st);
 
     function draw() {
       clearInterval(typer); clearTimeout(advTimer);
       const i = st.step, q = Q[i], sel = st.answers[i];
+      const ord = ctx.optOrder(st, i, q.options.length, 'shuffle'); shown = ord;
       const actStart = Object.keys(D.acts).map(Number).filter((k) => k <= i).pop();
       const act = D.acts[actStart];
       const seen = sel != null; // 回到答过的题：场景直接全部显示
@@ -234,7 +235,7 @@
           </div>
           </div>
           <div class="ls-ask" id="ask" ${seen ? '' : 'hidden'}>${ctx.L("[ 你的第一反应是 ]", "[ Your first instinct ]")}</div>
-          <div data-answers class="ls-opts ${seen ? 'show' : 'wait'}" id="opts">${q.options.map((o, k) => `<button class="ls-opt${sel === k ? ' sel' : ''}" data-k="${k}" style="--i:${k}"><span class="k">${KEYS[k]}</span><span><span class="act">${ctx.L("【", "[")}${esc(o[0])}${ctx.L("】", "]")}</span><span class="th">${esc(o[1])}</span></span></button>`).join('')}</div>
+          <div data-answers class="ls-opts ${seen ? 'show' : 'wait'}" id="opts">${ord.map((k, pos) => { const o = q.options[k]; return `<button class="ls-opt${sel === k ? ' sel' : ''}" data-k="${k}" style="--i:${pos}"><span class="k">${KEYS[pos]}</span><span><span class="act">${ctx.L("【", "[")}${esc(o[0])}${ctx.L("】", "]")}</span><span class="th">${esc(o[1])}</span></span></button>`; }).join('')}</div>
           <div class="ls-qnav">
             <button class="btn ghost small" id="prev" ${i === 0 ? 'disabled' : ''}>${ctx.L("← 重拟上一幕", "← Revisit Scene")}</button>
             <span class="hint">${ctx.L("空格推进剧情 · A–D 作答 · ← 返回", "Space: advance · A–D: answer · ←: back")}</span>
@@ -318,7 +319,7 @@
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
       if (overlay && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); overlay._close(); return; }
       const k = 'abcd'.indexOf(e.key.toLowerCase());
-      if (k >= 0) pick(k);
+      if (k >= 0 && k < shown.length) pick(shown[k]);
       else if (e.key === ' ') { e.preventDefault(); advance(); }
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === 'ArrowRight') next();
@@ -546,6 +547,8 @@
       return intro(view, ctx);
     },
     pack: (r) => [r.id, [r.p.t, r.p.c, r.p.b, r.p.p], r.date],
+    dims: (r) => [r.p.t, r.p.c, r.p.b, r.p.p].map((x) => x / 100), // 高维档案用：各轴 -1..1
+    axes: () => DIMS.map((d) => ({ name: d.name, pos: d.pos, neg: d.neg })), // 56 个角色不与顶点一一对应，故没有 corner
     unpack(a) {
       if (!Array.isArray(a) || !C[a[0]] || !Array.isArray(a[1]) || a[1].length !== 4) return null;
       const n = (x) => Math.max(-100, Math.min(100, Math.round(Number(x) || 0)));

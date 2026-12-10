@@ -40,6 +40,18 @@
     return function () { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
   }
 
+  /* 选项显示顺序：返回按显示顺序排列的原始下标，答案始终按原始下标存，计分与旧结果不受影响。
+     每份答卷一个随机种子（存在进度 st.seed 里），回退、刷新续答时顺序不变；重新开始就换一套。
+     mode 'shuffle' 完全打乱；'flip' 只随机正序或倒序（用于由轻到重分级的选项）。 */
+  function optOrder(st, qi, n, mode) {
+    const idx = Array.from({ length: n }, (_, i) => i);
+    if (!st.seed) st.seed = rid();
+    const r = seeded(st.seed + ':' + qi);
+    if (mode === 'flip') return r() < 0.5 ? idx : idx.reverse();
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return idx;
+  }
+
   /* ---------- 存储 ---------- */
   // private：只留在本机的各册数据（例如 CPTI 的「偷偷测」），不进档案码，只随备份走
   function blank() { return { me: { id: rid(), name: '', created: today(), results: {} }, friends: [], private: {} }; }
@@ -234,6 +246,11 @@
   }
 
   /* ---------- 页面：我的档案 ---------- */
+  function keyMeta() {
+    const k = kv.get(KEY_SAVED), n = volumes.filter((v) => db.me.results[v.id]).length;
+    if (!k) return n ? L(' · 档案图：还没存过', ' · Archive key: never saved') : '';
+    return L(` · 档案图：${k.date}（${k.n} 枚）`, ` · Archive key: ${k.date} (${k.n})`) + (k.n < n ? L('，有新印章，建议重新保存', ' — new stamps since, save again') : '');
+  }
   function pageMe(view) {
     setBar('me', L("MY FILE · 我的档案", "MY FILE"));
     const n = volumes.filter((v) => db.me.results[v.id]).length;
@@ -274,23 +291,26 @@
           </div>
           <div class="idcard-foot">
             <span class="eyebrow">${L("把邀请链接发给朋友，对方测完即可对照", "Send friends an invite link — once they take the test, you can compare.")}</span>
-            <button class="btn small" id="share-btn">${L("分享我的档案", "Share My File")}</button>
+            <span class="btn-row"><a class="btn small ghost" href="#/hyper">${L("高维档案", "Hyperdimensional File")}</a><button class="btn small" id="share-btn">${L("分享我的档案", "Share My File")}</button></span>
           </div>
         </div>
         <div class="section-h"><h3>${L("备份与恢复", "Backup & Restore")}</h3><span class="eyebrow">Backup</span></div>
         <div class="backup">
           <p>${L("档案只存在这台设备的浏览器里，清理浏览器数据就会丢失。导出的备份文件包含你的全部结果和收录的朋友档案，换设备或换浏览器时导入即可。", "Your archive is stored only in this browser on this device. Clearing browser data will erase it. A backup includes all your results and saved friend files. Import it to move to another device or browser.")}</p>
           <div class="btn-row">
-            <button class="btn small" id="bk-export">${L("导出备份文件", "Export Backup")}</button>
+            <button class="btn small" id="bk-key">${L("保存档案图", "Save Archive Key")}</button>
+            <button class="btn small ghost" id="bk-export">${L("导出备份文件", "Export Backup")}</button>
             <button class="btn small ghost" id="bk-import">${L("从备份恢复…", "Restore Backup…")}</button>
           </div>
-          <p class="backup-meta mono">${L('最近备份：', 'Last backup: ')}${esc(kv.get('pa.lastBackup') || L("从未", "Never"))}</p>
+          <p class="backup-meta mono">${L('最近备份：', 'Last backup: ')}${esc(kv.get('pa.lastBackup') || L("从未", "Never"))}${keyMeta()}</p>
+          <p class="backup-tip">${L("档案图存的是你自己的全部印章，扫码即可恢复；备份文件还包含朋友档案。iPhone 可以在 Safari 里点「分享 → 添加到主屏幕」：从主屏幕打开不受 Safari 自动清理的影响，但数据和 Safari 分开，第一次打开时用「从备份恢复」粘贴档案图里的恢复链接即可。", "The archive key holds all your own stamps and restores them with a scan; a backup file also includes friends. On iPhone, tap Share → Add to Home Screen in Safari. The Home Screen version isn’t affected by Safari’s automatic clean-up, but its data is separate: the first time, paste the key’s restore link into Restore Backup.")}</p>
         </div>
       </section>`;
     kv.set('pa.seenStamps', stamped);
     if (all) kv.set('pa.sealSeen', 1);
     $('#me-name').addEventListener('change', (e) => { db.me.name = e.target.value.trim().slice(0, 24); save(); toast(L("已保存", "Saved")); });
     $('#share-btn').addEventListener('click', openShare);
+    $('#bk-key').addEventListener('click', openArchiveKey);
     $('#bk-export').addEventListener('click', exportBackup);
     $('#bk-import').addEventListener('click', openRestore);
   }
@@ -386,6 +406,14 @@
       const check = (text) => {
         parsed = null;
         try {
+          if (/PA1\./.test(text) && !/^\s*\{/.test(text)) {
+            // 档案图里的恢复链接 / 档案码：只有自己的结果，没有朋友
+            const f = parseCode(text);
+            parsed = { data: { me: { id: f.id, name: f.name === '无名氏' ? '' : f.name, created: today(), results: f.results }, friends: [], private: {} }, exported: '' };
+            info.textContent = L(`识别成功：档案图恢复链接 · ${displayName(f.name)} · ${Object.keys(f.results).length} 枚印章（不含朋友）`, `Found an archive key link: ${displayName(f.name)} · Stamps: ${Object.keys(f.results).length} (no friends)`);
+            $('#rs-merge', m).disabled = $('#rs-replace', m).disabled = false;
+            return;
+          }
           parsed = parseBackup(text);
           const n = Object.keys(parsed.data.me.results).length;
           info.textContent = L(`识别成功：${displayName(parsed.data.me.name)} · ${n} 枚印章 · ${parsed.data.friends.length} 位朋友 · 导出于 ${parsed.exported || L("未知", "Unknown")}`, `Backup found: ${displayName(parsed.data.me.name)} · Stamps: ${n} · Friends: ${parsed.data.friends.length} · Exported: ${parsed.exported || L("未知", "Unknown")}`);
@@ -712,6 +740,332 @@
     });
   }
 
+  /* ---------- 档案图：曼陀罗外圈 + 中间的恢复二维码 ----------
+     二维码里是 #restore= 链接，带着自己的全部结果（不含朋友）。任何手机相机或微信扫一下，
+     就能在新设备、新浏览器上收回印章。外圈纹样只做装饰：每做完一册多一层花瓣，花瓣数按册固定，
+     长短、宽窄、长短交替与错位由这一册的答卷数据决定，颜色用该册主色——每个人的图都不一样。 */
+  const KEY_SAVED = 'pa.keySaved'; // { n: 生成时的印章数, date }
+  const restoreLink = () => (siteURL() ? siteURL() + '#restore=' + makeCode() : null);
+  const PETALS = { ppti: 8, lsti: 12, soulmap: 16, aiti: 24, phitype: 32, cpti: 10, sbti: 20 }; // 都是偶数，整圈对称
+  function qrFor(text) {
+    // 优先 M 级纠错（照片、屏幕反光时更稳）；太密时退到 L 级
+    let q;
+    for (const ec of ['M', 'L']) { q = qrcode(0, ec); q.addData(text); q.make(); if (q.getModuleCount() <= 89) break; }
+    return q;
+  }
+  async function archiveKeyImage(link) {
+    await (document.fonts && document.fonts.ready);
+    const W = SW, H = SH, cx = W / 2, cy = 608, R0 = 392, R1 = 530;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const P = (r, t) => [cx + r * Math.cos(t), cy + r * Math.sin(t)];
+    const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+    c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+    // 结构：同心圆与放射细线
+    c.strokeStyle = RULE; c.lineWidth = 1.5;
+    for (const r of [R0 - 2, R0 + 46, R1 + 10]) { c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke(); }
+    c.lineWidth = 1;
+    for (let k = 0; k < 72; k++) { const t = k / 72 * Math.PI * 2; c.beginPath(); c.moveTo(...P(R0 + 46, t)); c.lineTo(...P(R1 + 10, t)); c.stroke(); }
+    // 每册一层莲瓣：起点各错开一点；花瓣数按册固定，长短、胖瘦、长短交替、错位由答卷决定；没做的册只留一圈虚线
+    const layers = volumes.filter((v) => v.ready).map((v, li) => {
+      const rec = db.me.results[v.id];
+      const rnd = seeded(v.id + JSON.stringify(rec ? v.pack(rec) : ''));
+      return { v, rec, li, n: PETALS[v.id] || 12, len: 0.45 + rnd() * 0.55, wid: 0.32 + rnd() * 0.5, alt: rnd() < 0.5 ? 1 : 0.68, off: li % 2 ? 0.5 : 0, fill: rnd() < 0.6 }; // 相邻两层错开半格
+    });
+    const base = (x) => R0 + 4 + x.li * 7;
+    layers.filter((x) => !x.rec).forEach((x) => {
+      c.setLineDash([2, 8]); c.strokeStyle = alpha(x.v.color, 0.4); c.lineWidth = 1.6;
+      c.beginPath(); c.arc(cx, cy, base(x) + 36, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+    });
+    layers.filter((x) => x.rec).sort((a, b) => b.len * (R1 - base(b)) - a.len * (R1 - base(a))).forEach((x) => {
+      const step = Math.PI * 2 / x.n, half = Math.min(step / 2 * x.wid, 0.2), r0 = base(x);
+      for (let j = 0; j < x.n; j++) {
+        const a = (j + x.off) * step - Math.PI / 2;
+        const r1 = r0 + (R1 - r0) * x.len * (j % 2 ? x.alt : 1);
+        // 莲瓣：底部收窄，中段最宽，顶端尖
+        c.beginPath(); c.moveTo(...P(r0, a));
+        c.bezierCurveTo(...P(r0 + (r1 - r0) * 0.25, a - half * 1.1), ...P(r0 + (r1 - r0) * 0.7, a - half * 0.9), ...P(r1, a));
+        c.bezierCurveTo(...P(r0 + (r1 - r0) * 0.7, a + half * 0.9), ...P(r0 + (r1 - r0) * 0.25, a + half * 1.1), ...P(r0, a));
+        c.closePath();
+        c.fillStyle = alpha(x.v.color, x.fill ? 0.2 : 0.07); c.fill();
+        c.strokeStyle = 'rgba(28,27,25,.5)'; c.lineWidth = 1.2; c.stroke(); // 线条统一用墨色，册的颜色只在填色与瓣尖
+        // 瓣心一道细线，瓣尖一粒点
+        c.lineWidth = 0.7; c.beginPath(); c.moveTo(...P(r0 + 6, a)); c.lineTo(...P(r0 + (r1 - r0) * 0.72, a)); c.stroke();
+        c.fillStyle = x.v.color; c.beginPath(); c.arc(...P(r1 + 7, a), 2.6, 0, Math.PI * 2); c.fill();
+      }
+    });
+    // 中心：浅色圆盘 + 环形小字 + 二维码
+    c.fillStyle = '#FBFAF6'; c.beginPath(); c.arc(cx, cy, R0 - 3, 0, Math.PI * 2); c.fill();
+    c.fillStyle = MUTE; c.font = `500 17px ${F_MONO}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const ring = `PERSONA ARCHIVE · ${L('人格档案馆', 'ARCHIVE KEY')} · PA-${db.me.id} · `;
+    const rr = R0 - 24, circ = 2 * Math.PI * rr, ws = [...ring].map((ch) => c.measureText(ch).width);
+    const one = ws.reduce((x, y) => x + y, 0), k = Math.max(1, Math.floor(circ / (one + ws.length * 2)));
+    const gap = (circ - one * k) / (ws.length * k); // 整段重复 k 次，余下的距离平均分到字间
+    let used = 0;
+    for (let rep = 0; rep < k; rep++) [...ring].forEach((ch, i) => {
+      const t = -Math.PI / 2 + (used + ws[i] / 2) / rr;
+      c.save(); c.translate(...P(rr, t)); c.rotate(t + Math.PI / 2); c.fillText(ch, 0, 0); c.restore();
+      used += ws[i] + gap;
+    });
+    const q = qrFor(link), n = q.getModuleCount(), side = 468, cell = side / n, qx = cx - side / 2, qy = cy - side / 2;
+    c.fillStyle = INK;
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(Math.floor(qx + k * cell), Math.floor(qy + r * cell), Math.ceil(cell), Math.ceil(cell));
+    // 顶部与底部文字
+    c.textBaseline = 'alphabetic'; c.fillStyle = MUTE; c.font = `500 20px ${F_MONO}`;
+    spaced(c, L('PERSONA ARCHIVE · 档案图', 'PERSONA ARCHIVE · ARCHIVE KEY'), cx, 52, 4, 'center');
+    const done = volumes.filter((v) => db.me.results[v.id]);
+    const name = db.me.name || L('无名氏', 'Anonymous');
+    c.fillStyle = INK; c.textAlign = 'center';
+    fitFont(c, L(`${name}的档案`, `${name}’s Archive`), W - 160, 56, F_SERIF, '600'); c.fillText(L(`${name}的档案`, `${name}’s Archive`), cx, 1232);
+    c.fillStyle = MUTE; c.font = `400 23px ${F_SANS}`;
+    const list = done.map((v) => `${v.title} ${v.stamp(db.me.results[v.id]).name}`).join(' · ');
+    wrapText(c, list, W - 180, 2).forEach((ln, i) => c.fillText(ln, cx, 1280 + i * 34));
+    c.fillStyle = INK; c.font = `400 25px ${F_SANS}`;
+    fitFont(c, L(`用手机相机或微信扫中间的码，就能在任何设备上收回这 ${done.length} 枚印章`, `Scan the code with a phone camera to restore these ${done.length} stamps on any device`), W - 140, 25, F_SANS);
+    c.fillText(L(`用手机相机或微信扫中间的码，就能在任何设备上收回这 ${done.length} 枚印章`, `Scan the code with a phone camera to restore these ${done.length} stamps on any device`), cx, 1370);
+    c.fillStyle = MUTE; c.font = `500 19px ${F_MONO}`;
+    c.fillText(L(`不含朋友列表 · 生成于 ${today()}`, `Friends not included · Made ${today()}`), cx, 1408);
+    return cv;
+  }
+  function openArchiveKey() {
+    const done = volumes.filter((v) => db.me.results[v.id]);
+    if (!done.length) { toast(L("还没有任何印章，先做一册测试吧", "No stamps yet. Take a test first.")); return; }
+    const link = restoreLink();
+    if (!link || typeof qrcode !== 'function') { toast(L("本地文件没有网址，生成不了可扫码的档案图；请用备份文件", "This local copy has no web address, so it can’t make a scannable key. Use a backup file instead.")); return; }
+    modal(`
+      <div class="eyebrow">${L("Archive Key · 档案图", "Archive Key")}</div>
+      <h4>${L("把这张图存进相册", "Save this image to your photos")}</h4>
+      <div class="sh-img"><span class="sh-load mono">${L("生成中…", "Generating…")}</span></div>
+      <p class="sh-hint">${L(`档案只存在这个浏览器里。换手机、换浏览器，或档案被浏览器清理后，用相机或微信扫中间的码，就能找回这 ${done.length} 枚印章。朋友列表不在图里，需要的话再导出一份备份文件。`, `Your archive lives only in this browser. If you switch phones or browsers, or the browser clears its data, scan the code in the middle with your camera to get these ${done.length} stamps back. Friends aren’t included; export a backup file if you need them too.`)}${isWeChat ? L("长按图片，选「保存图片」。", " Press and hold the image to save it.") : ''}</p>
+      <div class="btn-row">
+        ${isWeChat ? '' : `<button class="btn small" id="ak-save">${L("保存图片", "Save Image")}</button>`}
+        <button class="btn small ghost" id="ak-native" hidden>${L("分享到…", "Share…")}</button>
+        <button class="btn small ghost" data-close>${L("关闭", "Close")}</button>
+      </div>
+      <details class="sh-more"><summary>${L("恢复链接（备用）", "Restore link (backup)")}</summary><p class="sh-hint">${L("扫不了码时，在新设备上打开这个链接也能恢复；从主屏幕打开的网站，可以把它粘贴到「我的档案 → 从备份恢复」。", "If scanning doesn’t work, open this link on the new device. For the Home Screen version, paste it into My File → Restore Backup.")}</p>
+        <textarea class="field" readonly id="ak-link">${esc(link)}</textarea>
+        <div class="btn-row" style="margin-top:10px"><button class="btn small ghost" id="ak-copy">${L("复制链接", "Copy Link")}</button></div></details>
+    `, async (m) => {
+      m.querySelector('.card').classList.add('sh-card');
+      $('#ak-copy', m).addEventListener('click', () => copy($('#ak-link', m).value));
+      const cv = await archiveKeyImage(link);
+      const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+      const url = URL.createObjectURL(blob);
+      const fname = `${L('人格档案图', 'Persona-Archive-Key')}-${(db.me.name || L('无名氏', 'Anonymous')).replace(/[\\/:*?"<>|]/g, '')}-${today()}.png`;
+      if (!m.isConnected) { URL.revokeObjectURL(url); return; }
+      $('.sh-img', m).innerHTML = `<img src="${url}" alt="${L("档案图", "Archive key")}">`;
+      kv.set(KEY_SAVED, { n: done.length, date: today() });
+      const save = $('#ak-save', m), nat = $('#ak-native', m);
+      if (save) save.addEventListener('click', () => {
+        const a = document.createElement('a'); a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        toast(L("图片已开始下载；如果没有反应，可以长按或右键图片另存", "Your image is downloading. If nothing happens, press and hold or right-click the image to save it."));
+      });
+      const file = new File([blob], fname, { type: 'image/png' });
+      try { nat.hidden = !(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { nat.hidden = true; }
+      nat.addEventListener('click', async () => { try { await navigator.share({ files: [file], title: L("人格档案馆", "Persona Archive") }); } catch (e) { /* 用户取消 */ } });
+      const mo = new MutationObserver(() => { if (!m.isConnected) { URL.revokeObjectURL(url); mo.disconnect(); } });
+      mo.observe(document.body, { childList: true });
+    });
+  }
+  // 扫档案图打开的 #restore= 链接：把图里的结果收回本机档案
+  function restoreSelf(code) {
+    const f = parseCode(code);
+    const n = Object.keys(f.results).length;
+    if (!n) throw new Error(L("这张档案图里没有可恢复的结果", "This archive key has no results to restore."));
+    const mine = Object.keys(db.me.results).length;
+    if (mine && f.id !== db.me.id && !confirm(L(`这台设备上已经有一份档案（${mine} 枚印章）。把档案图里的 ${n} 枚印章合并进来吗？同一册保留日期较新的那份。`, `This device already has an archive with ${mine} stamps. Merge the ${n} stamps from this key into it? For each volume, the newer result is kept.`))) return null;
+    mergeBackup({ me: { id: f.id, name: f.name === '无名氏' ? '' : f.name, created: today(), results: f.results }, friends: [], private: {} });
+    return n;
+  }
+  // 做完第一册后提醒一次：存档案图
+  function keyNudge() {
+    if (!kv.get('pa.keyNudge') || $('#key-nudge')) return;
+    kv.del('pa.keyNudge');
+    const el = document.createElement('div');
+    el.id = 'key-nudge'; el.className = 'key-nudge card';
+    el.innerHTML = `<p>${L("档案只存在这个浏览器里，清理数据或换设备就没了。存一张档案图到相册，以后扫码就能找回。", "Your archive lives only in this browser and disappears if data is cleared or you switch devices. Save an archive key image to your photos and scan it later to get everything back.")}</p>
+      <div class="btn-row"><button class="btn small" id="kn-go">${L("保存档案图", "Save Archive Key")}</button><button class="btn small ghost" id="kn-no">${L("以后再说", "Later")}</button></div>`;
+    document.body.appendChild(el);
+    $('#kn-go', el).addEventListener('click', () => { el.remove(); openArchiveKey(); });
+    $('#kn-no', el).addEventListener('click', () => el.remove());
+  }
+
+  /* ---------- 页面：高维档案 ----------
+     七册结果放进同一个高维形体（见 hyper.js）。底部七个小窗是同一形体只看某一册的子空间，点一个就把它请到台前，
+     旁边列出各轴分数和「这个顶点是哪一型」。鼠标靠近，形体会凑过来看你；拖动可转到任何一面；
+     按住不放坍缩成曼陀罗，松手恢复。#/hyper/demo 用示例分数。 */
+  // 暗底专用的一组颜色：各册封面主色有三个红、两个蓝，叠在一起分不清
+  const HY_COLOR = { ppti: '#f0603f', lsti: '#ece6d8', soulmap: '#3fd0c4', aiti: '#6d8dff', phitype: '#f4b63f', cpti: '#e87fd0', sbti: '#9bd94a' };
+  function hyperItems(results, demo) {
+    const r = seeded('hyper-demo');
+    return volumes.filter((v) => v.ready && v.dims).map((v) => {
+      const rec = results[v.id], axes = v.axes();
+      let dims = null, name = '';
+      if (demo) dims = axes.map(() => { const x = r() * 2 - 1; return Math.round(Math.sign(x) * Math.pow(Math.abs(x), 0.7) * 100) / 100; });
+      else try { if (rec) { dims = v.dims(rec); name = v.stamp(rec).name; } } catch (e) { dims = null; }
+      if (demo) {
+        if (axes.length > 5) dims = dims.map((x) => (Math.abs(x) < 0.4 ? 0 : x));
+        const top = axes.map((a, i) => ({ a, i })).sort((p, q) => Math.abs(dims[q.i]) - Math.abs(dims[p.i])).slice(0, 2);
+        name = v.corner ? v.corner(dims).name : axes.length > 5 ? L("示例结果", "Sample result") : top.map(({ a, i }) => (dims[i] >= 0 ? a.pos : a.neg)).join('·');
+      }
+      return { id: v.id, title: v.title, color: HY_COLOR[v.id] || v.color, k: axes.length, axes, dims, stamp: name, corner: v.corner };
+    });
+  }
+  function pageHyper(view, demo) {
+    setBar('me', L("HYPER FILE · 高维档案", "HYPERDIMENSIONAL FILE"));
+    document.body.dataset.tone = 'dark';
+    const items = hyperItems(db.me.results, demo), H = Hyper.build(items);
+    const total = items.reduce((s, x) => s + x.k, 0), got = items.filter((x) => x.dims).length;
+    const still = fxLevel() === 'none', touch = matchMedia('(pointer: coarse)').matches;
+    const kn = (k) => (k > 5 ? L(`${k} 维正轴体`, `${k}-orthoplex`) : L(`${k} 维立方体`, `${k}-cube`));
+    const who = db.me.name || L('无名氏', 'Anonymous');
+    view.innerHTML = `
+      <section class="hyper">
+        <canvas class="hy-cv" tabindex="0" role="img" aria-label="${L("高维档案：靠近会转向你，拖动旋转，按住坍缩成曼陀罗。键盘：方向键旋转，按住空格坍缩", "Hyperdimensional file: it turns toward you, drag to rotate, hold to collapse into a mandala. Keyboard: arrows rotate, hold Space to collapse")}"></canvas>
+        <div class="hy-cap"><span class="mono">PERSONA ARCHIVE · ${total}D → 3D → 2D</span><b>${esc(demo ? L("高维档案 · 示例", "Hyperdimensional File · Sample") : L(`${who}的高维档案`, `${who}’s Hyperdimensional File`))}</b><span class="mono hy-state"></span></div>
+        <div class="hy-strip">${items.map((x, i) => `<button type="button" data-b="${i}" style="--c:${x.color}" aria-pressed="false"><span>${esc(x.title)}</span></button>`).join('')}</div>
+        <aside class="hy-panel" hidden></aside>
+        ${got ? '' : `<p class="hy-empty">${L("还没有任何结果，现在看到的是七个虚影。做完一册，它就有了形状。", "No results yet — these are seven ghosts. Finish a volume and it takes shape.")} <a href="#/hyper/demo">${L("先看示例 →", "See a sample →")}</a></p>`}
+      </section>
+      <section class="wrap hy-legend">
+        <h3>${L("怎么读", "How to read it")}</h3>
+        <dl>
+          <div><dt>${L("顶点", "Corners")}</dt><dd>${L("四条轴、每条两端，正好 16 个顶点，也就是 16 种类型。亮着的那个是你的类型。", "Four axes with two ends each make exactly 16 corners: the 16 types. The lit corner is yours.")}</dd></div>
+          <div><dt>${L("棱", "Edges")}</dt><dd>${L("沿一条棱走到邻居，就是只改变一条轴。某条轴上你越鲜明，这个方向的棱越长。", "Moving along an edge changes a single axis. The stronger you lean on an axis, the longer its edges.")}</dd></div>
+          <div><dt>${L("白点", "White dot")}</dt><dd>${L("你的实际分数。越靠近亮顶点越典型，越靠近中心越摇摆。", "Your actual scores. Nearer the lit corner means more typical; nearer the centre, more undecided.")}</dd></div>
+          <div><dt>${L("白线", "White line")}</dt><dd>${L("把七册里属于你的顶点连起来，每个人的折线都不一样。", "It links your corners across all seven volumes. Everyone’s path is different.")}</dd></div>
+        </dl>
+        <p>${L(`LSTI 有 56 个角色，CPTI 看五维组合，它们的顶点只表示倾向，不对应单一类型。SBTI 有十五条轴，每条轴高、低两端各一个顶点，你偏向哪端，哪端就亮。七个体住在互相垂直的子空间里，合起来是同一个 ${total} 维的形体；按住不放时，每个体压到对称平面上，叠成曼陀罗，外圈每条刻度是一条轴，越长越鲜明。`, `LSTI has 56 characters and CPTI reads a mix of five traits, so their corners show leanings rather than single types. SBTI has fifteen axes, each with a high and a low corner; the end you lean toward lights up. The seven solids sit in mutually perpendicular subspaces and form one ${total}-dimensional shape. Hold to press each solid onto a symmetric plane and stack them into a mandala; each tick on the rim is an axis, longer when you lean harder.`)}</p>
+        <div class="btn-row">${demo ? `<a class="btn small" href="#/hyper">${L("看我自己的", "See Mine")}</a>` : `<button class="btn small" id="hy-key">${L("保存档案图", "Save Archive Key")}</button><a class="btn small ghost" href="#/hyper/demo">${L("看示例", "See a Sample")}</a>`}</div>
+      </section>`;
+    const cv = $('.hy-cv', view), c = cv.getContext('2d'), stateEl = $('.hy-state', view), panel = $('.hy-panel', view), strip = [...view.querySelectorAll('.hy-strip button')];
+    const key = $('#hy-key', view); if (key) key.addEventListener('click', openArchiveKey);
+    const mono = cssFont('--mono', 'monospace'), sans = F_SANS;
+    let W = 0, Hh = 0, raf = 0, cells = [], col = 0, target = 0, pin = -1, hover = -1, auto = 0, autoAt = 0;
+    const ptr = { x: 0, y: 0, in: false }, gaze = { x: 0, y: 0, vx: 0, vy: 0, att: 0 }, spinV = { x: 0, y: 0 };
+    let press = null;
+    const stars = Array.from({ length: 160 }, (_, i) => { const r = seeded('star' + i); return { x: r(), y: r(), z: r(), tw: r() * 6.28 }; });
+    function size() {
+      const dpr = Math.min(2, devicePixelRatio || 1), rc = cv.getBoundingClientRect();
+      W = rc.width; Hh = rc.height; cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cells = strip.map((b) => { const r = b.getBoundingClientRect(); return { x: r.left - rc.left + r.width / 2, y: r.top - rc.top + r.height / 2 - 9, r: Math.min(r.width / 2, r.height / 2 - 9) * 0.5 }; });
+    }
+    size();
+    const ro = new ResizeObserver(size); ro.observe(cv);
+
+    /* 把一册请到台前：右侧列出它的结果、最近的邻居与各轴分数 */
+    function setPin(i) {
+      pin = pin === i ? -1 : i; strip.forEach((b, j) => b.setAttribute('aria-pressed', j === pin));
+      panel.hidden = pin < 0; view.querySelector('.hyper').classList.toggle('pinned', pin >= 0); size();
+      if (pin < 0) return;
+      const x = items[pin], B = H.bodies[pin];
+      let note = '';
+      if (x.dims && x.corner) {
+        const w = x.dims.reduce((m, v, d) => (Math.abs(v) < Math.abs(x.dims[m]) ? d : m), 0), me = x.corner(B.sg), nb = x.corner(B.sg.map((s, d) => (d === w ? -s : s)));
+        note = L(`16 个顶点是 16 种类型，亮着的是「${me.name}」。你在「${x.axes[w].name}」上最摇摆，沿这条棱走一步就是「${nb.name}」。`, `The 16 corners are the 16 types; the lit one is “${me.name}”. You’re least decided on ${x.axes[w].name}: one step along that edge is “${nb.name}”.`);
+      } else if (x.dims && x.k > 5) {
+        const hi = x.dims.filter((v) => v > 0).length, lo = x.dims.filter((v) => v < 0).length;
+        note = L(`十五条轴、三十个顶点：你点亮了 ${hi} 个「高」、${lo} 个「低」，另有 ${x.k - hi - lo} 条在中间，两端都不亮。`, `Fifteen axes, thirty corners: you lit ${hi} high and ${lo} low. ${x.k - hi - lo} sit in the middle, so neither end lights.`);
+      } else if (x.dims) note = L(`${1 << x.k} 个顶点是 ${1 << x.k} 种倾向组合，亮着的是「${x.axes.map((a, d) => (x.dims[d] >= 0 ? a.pos : a.neg)).join(' · ')}」。`, `The ${1 << x.k} corners are ${1 << x.k} combinations of leanings; yours is ${x.axes.map((a, d) => (x.dims[d] >= 0 ? a.pos : a.neg)).join(' · ')}.`);
+      panel.style.setProperty('--c', x.color); panel.classList.toggle('many', x.k > 5);
+      panel.innerHTML = `<button type="button" class="hy-x" aria-label="${L("收起", "Close")}">×</button>
+        <span class="mono">${esc(x.title)} · ${kn(x.k)}</span><h4>${x.dims ? esc(x.stamp) : L("还没测", "Not taken yet")}</h4>
+        ${x.dims ? `<p>${esc(note)}</p><ul>${x.axes.map((a, d) => { const v = x.dims[d]; return `<li><b>${esc(a.name)}</b><span class="n${v < 0 ? ' on' : ''}">${esc(a.neg)}</span><i><u style="left:${Math.min(50, 50 + v * 50)}%;width:${Math.abs(v) * 50}%"></u><s style="left:${50 + v * 50}%"></s></i><span class="p${v > 0 || (v === 0 && x.k <= 5) ? ' on' : ''}">${esc(a.pos)}</span></li>`; }).join('')}</ul>${demo ? '' : `<a class="hy-go" href="#/v/${x.id}/result">${L("看完整结果 →", "Full result →")}</a>`}`
+          : `<p>${L("做完这一册，虚影就会变成实体，属于你的顶点会亮起来。", "Finish this volume and the ghost turns solid, with your corner lit.")}</p><a class="hy-go" href="#/v/${x.id}">${L("去测 →", "Take it →")}</a>`}`;
+      $('.hy-x', panel).addEventListener('click', () => setPin(pin));
+    }
+    strip.forEach((b, i) => {
+      b.addEventListener('click', () => setPin(i));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = i; });
+      b.addEventListener('pointerleave', () => { hover = -1; });
+    });
+
+    /* 指针：靠近＝注视；移动＝旋转；按住不动＝坍缩，松手恢复 */
+    const at = (e) => { const r = cv.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; };
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.button) return; at(e); cv.setPointerCapture(e.pointerId); spinV.x = spinV.y = 0;
+      press = { x: e.clientX, y: e.clientY, mode: '', timer: setTimeout(() => { if (press && !press.mode) { press.mode = 'hold'; target = 1; } }, 260) };
+    });
+    cv.addEventListener('pointermove', (e) => {
+      at(e); ptr.in = e.pointerType === 'mouse';
+      if (!press || press.mode === 'hold') return;
+      const dx = e.clientX - press.x, dy = e.clientY - press.y;
+      if (!press.mode) { if (Math.hypot(dx, dy) < 6) return; press.mode = 'drag'; clearTimeout(press.timer); cv.classList.add('drag'); }
+      press.x = e.clientX; press.y = e.clientY;
+      if (e.shiftKey) { H.a += dx * 0.008; H.b += dy * 0.008; return; }
+      spinV.x = -dx * 0.007; spinV.y = dy * 0.007; H.yaw += spinV.x; H.pitch += spinV.y; H.a += dx * 0.002; press.at = performance.now();
+    });
+    const release = () => { if (!press) return; clearTimeout(press.timer); if (press.mode === 'drag' && performance.now() - press.at > 60) spinV.x = spinV.y = 0; press = null; target = 0; cv.classList.remove('drag'); };
+    cv.addEventListener('pointerup', release); cv.addEventListener('pointercancel', release); cv.addEventListener('lostpointercapture', release);
+    cv.addEventListener('pointerleave', () => { ptr.in = false; });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    cv.addEventListener('keydown', (e) => {
+      const m = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
+      if (m) { H.yaw += m[0]; H.pitch += m[1]; e.preventDefault(); } else if (e.key === ' ') { target = 1; e.preventDefault(); } else if (e.key === 'Escape' && pin >= 0) setPin(pin);
+    });
+    cv.addEventListener('keyup', (e) => { if (e.key === ' ') target = 0; });
+    cv.addEventListener('blur', () => { if (!press) target = 0; });
+
+    const taken = items.map((x, i) => (x.dims ? i : -1)).filter((i) => i >= 0);
+    let last = performance.now();
+    function label(text, sub, p, B, a, main) {
+      const right = p[0] < W * 0.5 + 40, x = p[0] + (right ? 12 : -12); c.textAlign = right ? 'left' : 'right'; c.textBaseline = 'middle';
+      c.font = main ? `600 15px ${sans}` : `12px ${sans}`; c.lineWidth = 4; c.strokeStyle = `rgba(7,8,12,${0.8 * a})`; c.lineJoin = 'round';
+      c.strokeText(text, x, p[1]); c.fillStyle = main ? `rgba(255,252,244,${a})` : `rgba(${B.rgb.map((v) => Math.round(v + (255 - v) * 0.5))},${a})`; c.fillText(text, x, p[1]);
+      if (sub) { c.font = `11px ${mono}`; c.strokeText(sub, x, p[1] + 16); c.fillStyle = `rgba(${B.rgb.map((v) => Math.round(v + (255 - v) * 0.35))},${a})`; c.fillText(sub, x, p[1] + 16); }
+    }
+    function frame(now) {
+      const dt = Math.min(3, ((now || last) - last) / 16.7) || 1; last = now || last; H.t += dt;
+      col += (target - col) * (1 - Math.pow(target ? 0.93 : 0.91, dt)); if (Math.abs(target - col) < 0.0015 || still) col = target;
+      const e = col * col * (3 - 2 * col), narrow = W < 760, side = pin >= 0 && !narrow ? 340 : 0;
+      const stripH = narrow ? 96 : 128, cx = (W - side) / 2, cy = (Hh - stripH) * (narrow ? 0.54 : 0.52), R = Math.min((W - side) * 0.36, (Hh - stripH) * 0.36);
+      const fx = cx, fy = lerp2(cy, Hh * 0.5, 1), fR = Math.min((W - side) / (narrow ? 2.95 : 3.3), Hh / 3);
+      // 注视：离得越近越专注，自转放慢，朝指针偏转并微微凑过去（弹簧跟随）
+      const dx = (ptr.x - cx) / R, dy = (ptr.y - cy) / R, d = Math.hypot(dx, dy) || 1, near = ptr.in && !still && !press && d < 2.2 ? Math.min(1, (2.2 - d) / 0.7) : 0;
+      gaze.att += (near - gaze.att) * 0.06 * dt;
+      const gx = near ? dx / Math.max(1, d / 1.1) : 0, gy = near ? dy / Math.max(1, d / 1.1) : 0;
+      gaze.vx = (gaze.vx + (gx * near - gaze.x) * 0.028 * dt) * Math.pow(0.84, dt); gaze.vy = (gaze.vy + (gy * near - gaze.y) * 0.028 * dt) * Math.pow(0.84, dt);
+      gaze.x += gaze.vx * dt; gaze.y += gaze.vy * dt; H.gy = -gaze.x * 0.75; H.gp = gaze.y * 0.6;
+      const ox = cx + gaze.x * R * 0.09, oy = cy + gaze.y * R * 0.09;
+      if (!still) { const v = (1 - 0.8 * gaze.att) * (1 - e) * (press ? 0.15 : 1) * dt; H.a += 0.0046 * v; H.b += 0.0029 * v; H.yaw += 0.0016 * v; }
+      if (!press) { H.yaw += spinV.x * dt; H.pitch += spinV.y * dt; spinV.x *= Math.pow(0.95, dt); spinV.y *= Math.pow(0.95, dt); }
+      // 主角：选中的 > 悬停的 > 自动轮换（每 5 秒一册）
+      if (taken.length && H.t - autoAt > 300) { autoAt = H.t; auto = (auto + 1) % taken.length; }
+      const lead = pin >= 0 ? pin : hover >= 0 ? hover : taken.length ? taken[auto] : -1;
+      H.bodies.forEach((B, i) => { const k = still ? 1 : 1 - Math.pow(0.92, dt); B.on += ((i === lead ? 1 : 0) - B.on) * k; B.pin += ((i === pin ? 1 : 0) - B.pin) * k; });
+      const anyPin = Math.max(...H.bodies.map((B) => B.pin));
+
+      c.fillStyle = '#07080c'; c.fillRect(0, 0, W, Hh);
+      const halo = c.createRadialGradient(ox, oy, 0, ox, oy, R * 2); halo.addColorStop(0, 'rgba(58,62,92,.34)'); halo.addColorStop(1, 'rgba(7,8,12,0)'); c.fillStyle = halo; c.fillRect(0, 0, W, Hh);
+      for (const s of stars) { c.fillStyle = `rgba(220,225,240,${(0.2 + 0.18 * Math.sin(H.t * 0.02 + s.tw)) * s.z})`; c.fillRect(s.x * W, s.y * Hh, 1, 1); }
+      const P = H.bodies.map((B) => Hyper.place(H, B, ox, oy, R * lerp2(0.3 + 0.7 * B.layer / (H.n - 1), 1, B.pin), { e, flatSize: fR, fx, fy }));
+      const dim = (B) => lerp2(1, 0.22, Math.max(0, anyPin - B.pin) * (1 - e));
+      H.bodies.forEach((B, i) => { if (i !== lead) Hyper.body(c, B, P[i], { e, on: B.on * (1 - e * 0.75), alpha: dim(B), small: false }); });
+      if (lead >= 0) Hyper.body(c, H.bodies[lead], P[lead], { e, on: H.bodies[lead].on * (1 - e * 0.75), small: false });
+      Hyper.thread(c, P.map((p) => p.mark), lerp2(0.3 * (1 - anyPin * 0.85), 0.55, e), 1);
+      Hyper.ring(c, H, fx, fy, fR, (e - 0.55) / 0.45, { font: `${narrow ? 10 : 12}px ${mono}` });
+      // 台前这一册的文字：亮顶点写类型名；选中时把只差一条轴的邻居也标出来
+      if (lead >= 0 && e < 0.4 && items[lead].dims && P[lead].mark) {
+        const B = H.bodies[lead], x = items[lead], a = B.on * (1 - e / 0.4);
+        if (x.corner && B.pin > 0.3) for (let q = 0; q < B.k; q++) label(x.corner(B.sg.map((s, j) => (j === q ? -s : s))).name, '', P[lead].pts[B.lit[0] ^ (1 << q)], B, a * B.pin * 0.85);
+        if (B.cube) label(x.stamp, pin >= 0 ? '' : x.title, P[lead].mark, B, a, true);
+        else B.lit.slice().sort((m, n) => B.L[n >> 1] - B.L[m >> 1]).slice(0, B.pin > 0.3 ? 5 : 1).forEach((j) => { // 正轴体的顶点各是一条轴的一端，最鲜明的几个写上轴名
+          const ax = x.axes[j >> 1]; label(`${ax.name} · ${j % 2 ? ax.neg : ax.pos}`, '', P[lead].pts[j], B, a);
+        });
+      }
+      // 底部小窗：同一形体，只看一册的子空间
+      if (e < 0.98) H.bodies.forEach((B, i) => { const q = cells[i]; if (q) Hyper.body(c, B, Hyper.place(H, B, q.x, q.y, q.r), { small: true, alpha: (1 - e) * (i === lead ? 1 : 0.6), lw: 0.9 }); });
+      view.querySelector('.hy-strip').style.opacity = 1 - e;
+      const tip = e > 0.9 ? L("已坍缩 · 松手展开", "Collapsed · release to unfold") : target ? L("正在坍缩…", "Collapsing…") : touch ? L("横向拖动旋转 · 按住坍缩 · 点下方看一册", "Drag sideways to rotate · Hold to collapse · Tap a volume below") : L("靠近它 · 拖动旋转 · 按住坍缩 · 点下方看一册", "Come closer · Drag to rotate · Hold to collapse · Pick a volume below");
+      if (stateEl.textContent !== tip) stateEl.textContent = tip;
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    view._cleanup = () => { cancelAnimationFrame(raf); ro.disconnect(); if (press) clearTimeout(press.timer); };
+  }
+  const lerp2 = (a, b, t) => a + (b - a) * t;
+
   /* ---------- 页面：朋友 ---------- */
   function pageFriends(view, prefill) {
     setBar('friends', L("FRIENDS · 朋友档案", "FRIENDS"));
@@ -857,6 +1211,12 @@
       }
       return render();
     }
+    if (h.startsWith('#restore=')) {
+      const code = h.slice(9);
+      history.replaceState(null, '', location.pathname + location.search + '#/me');
+      try { const n = restoreSelf(code); if (n) toast(L(`已从档案图恢复 ${n} 枚印章`, `Restored ${n} stamps from your archive key`)); } catch (e) { toast(e.message); }
+      return render();
+    }
     if (h.startsWith('#import=')) {
       const code = h.slice(8);
       history.replaceState(null, '', location.pathname + location.search + '#/friends');
@@ -869,6 +1229,7 @@
       if (parts[0] === 'friend' && parts[1]) return pageFriend(view, parts[1]);
       if (parts[0] === 'invite' && parts[1]) return pageInvite(view, parts[1], parts[2]);
       if (parts[0] === 'about') return pageAbout(view);
+      if (parts[0] === 'hyper') return pageHyper(view, parts[1] === 'demo');
       if (parts[0] === 'v' && vol(parts[1]) && vol(parts[1]).ready) {
         const v = vol(parts[1]);
         document.body.dataset.vol = v.id;
@@ -878,6 +1239,7 @@
       return pageShelf(view);
     });
     inviteBar(parts);
+    if (parts[0] === 'v' && parts[2] === 'result' && !parts[3]) setTimeout(() => { if (location.hash === h) keyNudge(); }, 2600);
   }
   function finish(fn) {
     const view = $('#view');
@@ -914,14 +1276,20 @@
     get fx() { return fxLevel(); },
     reveal,
     get db() { return db; },
-    save, kv, esc, seeded, today, toast, copy, modal, openShare, stampHTML,
+    save, kv, esc, seeded, optOrder, today, toast, copy, modal, openShare, stampHTML,
     lang: LANG, L, data,
     // 离线单文件版会把图片内嵌进 window.PA_ASSETS；托管版直接用相对路径
     asset(p) { return (window.PA_ASSETS && window.PA_ASSETS[p]) || p; },
     setTone(t) { if (t) document.body.dataset.tone = t; else delete document.body.dataset.tone; },
     onLeave(fn) { $('#view')._cleanup = fn; },
     friend(id) { return db.friends.find((x) => x.id === id); },
-    saveResult(volId, rec) { db.me.results[volId] = rec; save(); },
+    saveResult(volId, rec) {
+      const first = !Object.keys(db.me.results).length;
+      db.me.results[volId] = rec; save();
+      if (first && !kv.get(KEY_SAVED)) kv.set('pa.keyNudge', 1);
+      // 请浏览器把本站数据标为「持久」，减少被自动清理的可能（不支持或被拒绝时静默）
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* 忽略 */ }
+    },
     // 答题时点选后原地标记选中，不重建整页，好让按下的反馈立刻出现；随后各册 300ms 换题。
     // 120ms 时选中态与各册的点选动效还没看清就翻走了，300ms 正好放完一次确认。
     ADVANCE_MS: 300,

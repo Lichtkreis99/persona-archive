@@ -44,11 +44,22 @@
       });
       const common = { traits, schools: schools.join(PA.L('、', ', ')), thinkers: thinkers.join(PA.L('、', ', ')), advice };
       if (clear === 3) {
-        const baseCode = codes.join(''), base = D.types[baseCode], ni = neutralIdx[0];
-        type = Object.assign({ base: baseCode }, common, {
-          name: PA.L(`${base.name}（${DIMS[ni].name}中立）`, `${base.name} (Neutral on ${DIMS[ni].name})`),
-          desc: PA.L(`${base.desc} 在${DIMS[ni].name}维度上，你的倾向不明显——${DIMS[ni].neutral}`, `${base.desc} You have no clear leaning on ${DIMS[ni].name}: ${DIMS[ni].neutral}`),
-          color: base.color
+        // 一条轴落在中立区：不替用户选边，呈现为相邻两型之间；分数不为 0 时注明略偏哪边
+        const ni = neutralIdx[0], s = scores[ni];
+        const pair = ['pos', 'neg'].map((side) => codes.map((c, i) => (i === ni ? DIMS[i][side].code : c)).join(''));
+        const [A, B] = pair.map((c) => D.types[c]);
+        const leanSide = s > 0 ? 'pos' : s < 0 ? 'neg' : null;
+        const leanType = leanSide === 'pos' ? A : leanSide === 'neg' ? B : null;
+        const scoreTxt = `${s > 0 ? '+' : ''}${s}`;
+        const leanTxt = leanType
+          ? PA.L(`分数 ${scoreTxt}，只略偏「${DIMS[ni][leanSide].label}」一点，还在中立区内`, `your score is ${scoreTxt}, only a slight lean toward ${DIMS[ni][leanSide].label}, still inside the neutral zone`)
+          : PA.L('分数正好是 0', 'your score is exactly 0');
+        type = Object.assign({ base: null, pair, lean: leanSide ? (leanSide === 'pos' ? 0 : 1) : null }, common, {
+          name: PA.L(`${A.name}与${B.name}之间`, `Between ${A.name} and ${B.name}`),
+          desc: PA.L(
+            `在${DIMS[ni].name}这条轴上，你没有明显倾向（${leanTxt}），所以落在「${A.name}」（${pair[0]}）与「${B.name}」（${pair[1]}）两型之间。${DIMS[ni].neutral}「${A.name}」：${A.desc}「${B.name}」：${B.desc}`,
+            `On the ${DIMS[ni].name} axis you have no clear leaning (${leanTxt}), so you sit between ${A.name} (${pair[0]}) and ${B.name} (${pair[1]}). ${DIMS[ni].neutral} ${A.name}: ${A.desc} ${B.name}: ${B.desc}`),
+          color: `linear-gradient(90deg, ${A.color} 0%, ${B.color} 100%)`
         });
       } else {
         // 原版：codes 字符哈希挑一组渐变色
@@ -140,7 +151,7 @@
   }
   function atlasGrid(ev, ctx, mine = false) {
     const { esc } = ctx;
-    return `<div class="ph-atlas">${Object.keys(D.types).map((c) => `<button data-type="${esc(c)}" class="${c === ev.codes.join('') ? (ev.clear === 4 ? 'cur' : 'near') : ''}"><i class="ph-strip" style="background:${D.types[c].color}"></i>${art(c, 'ph-atlas-art')}<b class="mono">${esc(c)}</b><span>${esc(D.types[c].name)}</span>${mine && c === ev.codes.join('') ? `<small class="ph-atlas-you">${ctx.L('你', 'You')}</small>` : ''}</button>`).join('')}</div>`;
+    return `<div class="ph-atlas">${Object.keys(D.types).map((c) => `<button data-type="${esc(c)}" class="${c === ev.codes.join('') && ev.clear === 4 ? 'cur' : ((ev.type && ev.type.pair) || []).includes(c) ? 'near' : ''}"><i class="ph-strip" style="background:${D.types[c].color}"></i>${art(c, 'ph-atlas-art')}<b class="mono">${esc(c)}</b><span>${esc(D.types[c].name)}</span>${mine && c === ev.codes.join('') ? `<small class="ph-atlas-you">${ctx.L('你', 'You')}</small>` : ''}</button>`).join('')}</div>`;
   }
 
   function bindAtlas(view, ctx) {
@@ -344,11 +355,11 @@
           <div class="ph-filed" aria-hidden="true"><b>${ctx.L("已归档", "FILED")}</b><span class="mono">FILED · ${esc(rec.date)}</span></div>
           <i class="ph-strip" style="background:${t.color}"></i>
           <div class="ph-card-h mono"><span>${ctx.L("PHITYPE · 索引卡", "PHITYPE · INDEX CARD")}</span><span>${esc(owner.name || ctx.L("无名", "Unnamed"))} · ${esc(rec.date)}</span></div>
-          <div class="ph-id${ev.clear === 4 ? ' has-art' : ''}"><div>
+          <div class="ph-id${ev.clear === 4 ? ' has-art' : ev.type.pair ? ' has-art twin' : ''}"><div>
           ${codeHTML(ev, esc)}
           <h1 class="ph-name">${esc(t.name)}</h1>
           <p class="ph-combo">${labelsOf(ev).map(esc).join(' · ')}</p>
-          </div>${ev.clear === 4 ? art(ev.codes.join(''), 'ph-card-art') : ''}</div>
+          </div>${ev.clear === 4 ? art(ev.codes.join(''), 'ph-card-art') : ev.type.pair ? `<div class="ph-twin">${ev.type.pair.map((c, k) => `<figure class="${ev.type.lean === k ? 'lean' : ''}">${art(c, 'ph-card-art')}<figcaption class="mono">${esc(c)}</figcaption></figure>`).join('')}</div>` : ''}</div>
           <div class="ph-rails-wrap">${rails([ev], esc)}</div>
           <p class="ph-note">${ctx.L(`分数范围 ±100；正值靠左（${DIMS.map((d) => d.pos.label).join(' / ')}），负值靠右；落在灰带（±${T}）记为中立 N。`, `Scores range from −100 to +100. Positive scores lean left (${DIMS.map((d) => d.pos.label).join(' / ')}); negative scores lean right. Scores in the gray band (±${T}) are neutral, marked N.`)}</p>
         </article>
@@ -370,11 +381,11 @@
 
         ${ev.neutralIdx.length ? `<section class="ph-sec" data-rv><h3 class="ph-h"><span class="mono">N</span>${ev.clear ? ctx.L("倾向性说明", "About Your Leanings") : ctx.L("全维度中立", "Neutral on All Four Axes")}</h3>
           <ul class="ph-list">${ev.neutralIdx.map((i) => `<li><b>${esc(DIMS[i].name)}</b>${ctx.L('：', ': ')}${esc(DIMS[i].neutral)}</li>`).join('')}</ul>
-          ${ev.clear ? `<p class="ph-note">${ev.clear === 3 ? ctx.L(`中立维度按分数正负暂归 ${esc(ev.codes.join(''))}，沿用该型的名称与描述。`, `The sign of your neutral score provisionally places you in ${esc(ev.codes.join(''))}, whose name and description are used here.`) : ctx.L("清晰的维度不足三个，类型由各维度的文案拼接而成（原版做法）。", "With fewer than three clear leanings, your type combines the descriptions of the individual axes, following the original method.")}</p>` : ''}</section>` : ''}
+          ${ev.clear ? `<p class="ph-note">${ev.clear === 3 ? ctx.L(`中立的那条轴不替你选边：结果同时给出相邻的 ${esc(ev.type.pair.join(' 与 '))} 两型，核心特征、流派与思想家只取三条清晰的轴。`, `The neutral axis is not forced to one side: both neighbouring types, ${esc(ev.type.pair.join(' and '))}, are shown, and traits, schools and thinkers come from your three clear axes.`) : ctx.L("清晰的维度不足三个，类型由各维度的文案拼接而成（原版做法）。", "With fewer than three clear leanings, your type combines the descriptions of the individual axes, following the original method.")}</p>` : ''}</section>` : ''}
 
         <section class="ph-sec" data-rv><h3 class="ph-h"><span class="mono">§</span>${ctx.L("十六种四维清晰类型", "16 Types with Four Clear Leanings")}</h3>
           ${atlasGrid(ev, ctx)}
-          <p class="ph-note">${ctx.L(`另有一种全维度中立的「${esc(D.neutralType.name)}」（NNNN）。`, `There is also a type that is neutral on every axis: ${esc(D.neutralType.name)} (NNNN). `)}${ev.clear < 4 && ev.clear >= 3 ? ctx.L("虚线框是你的中立维度暂归的类型。", "The dashed outline marks the provisional type assigned using the sign of your neutral score.") : ''}</p></section>
+          <p class="ph-note">${ctx.L(`另有一种全维度中立的「${esc(D.neutralType.name)}」（NNNN）。`, `There is also a type that is neutral on every axis: ${esc(D.neutralType.name)} (NNNN). `)}${ev.clear < 4 && ev.clear >= 3 ? ctx.L("两个虚线框是你所在的两型。", "The two dashed outlines mark the types you sit between.") : ''}</p></section>
 
         ${others.length ? `<section class="ph-sec" data-rv><h3 class="ph-h"><span class="mono">§</span>${ctx.L("档案里的其他坐标", "Other Coordinates in Your Archive")}</h3><div class="ph-fr">${others.map((o) => {
           const e2 = evalRec(o.rec), same = ev.cl.filter((c, i) => c === e2.cl[i]).length;
@@ -397,10 +408,11 @@
   window.PHITYPE_EVAL = evaluate; // 供核对脚本使用
 
   /* ---------- 注册 ---------- */
-  // 中文印章最多六字；英文保留完整单词，去掉中立轴后缀，由本册 CSS 调整字号。
+  // 中文印章最多六字；英文保留完整单词，由本册 CSS 调整字号；一轴中立时印「两型之间」。
   const stampName = (ev) => {
-    if (PA.lang === 'en') return ev.type.name.replace(/ \(Neutral on .*\)$/, '');
-    const s = ev.type.name.replace(/（.*）$/, '');
+    if (ev.type.pair) return PA.L('两型之间', 'Between Two Types');
+    if (PA.lang === 'en') return ev.type.name;
+    const s = ev.type.name;
     return [...s].length > 6 ? [...s].slice(0, 6).join('') : s;
   };
   PA.register({
@@ -418,6 +430,9 @@
     },
     // 档案码：显示代号、32 位答卷（按原题号）、日期；代号由答卷重算并核对
     pack: (r) => [r.code, r.ans, r.date],
+    dims: (r) => evalRec(r).scores.map((x) => x / 100), // 高维档案用：各轴 -1..1
+    axes: () => DIMS.map((d) => ({ name: d.name, pos: d.pos.label, neg: d.neg.label })),
+    corner: (sg) => { const code = sg.map((s, i) => signCode(s, i)).join(''); return { code, name: D.types[code].name }; },
     unpack(a) {
       if (!Array.isArray(a) || typeof a[1] !== 'string' || !new RegExp(`^[1-5]{${N}}$`).test(a[1])) return null;
       const rec = { code: a[0], ans: a[1], date: /^\d{4}-\d{2}-\d{2}$/.test(a[2]) ? a[2] : '' };

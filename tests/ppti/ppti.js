@@ -177,7 +177,7 @@
     if (!st || !Array.isArray(st.answers)) st = { mode: 'single', step: 0, answers: [] };
     const multi = st.mode === 'multi';
     const keys = ['A', 'B', 'C', 'D'];
-    let timer, dir = 1;
+    let timer, dir = 1, shown = [0, 1, 2, 3]; // shown：当前题按显示顺序排列的原始下标
     // 电脑端：鼠标是一圈显微镜视野，视野外压暗（纯装饰，不拦截点击）
     let lens = null;
     const onMove = (e) => { lens.style.setProperty('--mx', e.clientX + 'px'); lens.style.setProperty('--my', e.clientY + 'px'); lens.classList.add('on'); };
@@ -194,6 +194,7 @@
     function draw() {
       const oldMon = view.querySelector('.pp-mon');
       const i = st.step, q = Q[i], sel = st.answers[i] || [];
+      const ord = ctx.optOrder(st, i, q.options.length, 'flip'); shown = ord;
       view.innerHTML = `
         <section class="pp pp-quiz"><div class="wrap">
           <div class="pp-qhead">
@@ -206,7 +207,7 @@
           <div class="pp-lbl"><span>SLIDE ${String(i + 1).padStart(2, '0')}</span><span>×${[40, 100, 400][i % 3]} · H&amp;E</span><span class="pt">${ctx.esc(ctx.db.me.name || PA.L("无名氏", "Anonymous"))}</span></div>
           <div class="pp-glass">
           <p class="pp-q">${ctx.esc(q.text)}</p>
-          <div class="pp-opts" data-answers data-noring>${q.options.map((o, k) => `<button class="pp-opt${sel.includes(k) ? ' sel' : ''}" data-k="${k}"><span class="k">${multi ? '<span class="box"></span>' : ''}<span class="kl">${keys[k]}${PEN}</span></span><span class="tx">${ctx.esc(o[0])}</span><span class="pos mono" aria-hidden="true">${PA.L("已标注", "MARKED")}</span></button>`).join('')}</div>
+          <div class="pp-opts" data-answers data-noring>${ord.map((k, pos) => { const o = q.options[k]; return `<button class="pp-opt${sel.includes(k) ? ' sel' : ''}" data-k="${k}"><span class="k">${multi ? '<span class="box"></span>' : ''}<span class="kl">${keys[pos]}${PEN}</span></span><span class="tx">${ctx.esc(o[0])}</span><span class="pos mono" aria-hidden="true">${PA.L("已标注", "MARKED")}</span></button>`; }).join('')}</div>
           </div>
           </div>
           <div class="pp-qnav">
@@ -258,7 +259,7 @@
     function onKey(e) {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
       const k = 'abcd'.indexOf(e.key.toLowerCase());
-      if (k >= 0 && k < Q[st.step].options.length) pick(k);
+      if (k >= 0 && k < shown.length) pick(shown[k]);
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === 'ArrowRight' || (e.key === 'Enter' && multi)) next();
     }
@@ -288,12 +289,12 @@
       const pa = (1 - ra) * 100; // 左端是 a 极（E/S/T/J）
       const fillL = Math.min(pa, 50), fillW = Math.abs(pa - 50);
       const dotB = b ? `<span class="dot b" style="left:${(1 - ratio(b, ax)) * 100}%"></span>` : '';
-      const winA = ra >= 0.5;
+      const tie = !b && ra === 0.5, winA = ra >= 0.5 && !tie; // 打平时两边都不高亮，计分仍按原站规则归左极
       return `<div class="pp-axis">
         <span class="p${winA ? ' win' : ''}"><b>${ax.a}</b>${ax.la}</span>
         <span class="pp-track">${b ? '' : `<span class="fill" style="left:${fillL}%;width:${fillW}%"></span>`}<span class="dot" style="left:${pa}%"></span>${dotB}</span>
-        <span class="p rt${winA ? '' : ' win'}"><b>${ax.b}</b>${ax.lb}</span>
-        <span class="pp-axis-cap">${ax.name}${b ? '' : ` · ${Math.round(ra * 100)} : ${Math.round((1 - ra) * 100)}`}</span>
+        <span class="p rt${winA || tie ? '' : ' win'}"><b>${ax.b}</b>${ax.lb}</span>
+        <span class="pp-axis-cap">${ax.name}${b ? '' : ` · ${Math.round(ra * 100)} : ${Math.round((1 - ra) * 100)}`}${tie ? PA.L(` · 势均力敌，按原站规则记为 ${ax.a}`, ` · Evenly split; scored as ${ax.a} by the original rule`) : ''}</span>
       </div>`;
     }).join('')}</div>`;
   }
@@ -439,6 +440,10 @@
       return intro(view, ctx);
     },
     pack: (r) => [r.type, ORDER.map((k) => r.scores[k] || 0), r.mode === 'multi' ? 1 : 0, r.date],
+    // 高维档案用：dims 各轴 -1..1；axes 为各轴两端（pos 对应正分，0 分算 pos）；corner 给出某个顶点（各轴正负）是哪一型
+    dims: (r) => AXES.map((ax) => ratio(r.scores, ax) * 2 - 1),
+    axes: () => AXES.map((ax) => ({ name: ax.name, pos: ax.la, neg: ax.lb })),
+    corner: (sg) => { const code = AXES.map((ax, i) => (sg[i] >= 0 ? ax.a : ax.b)).join(''); return { code, name: P[code] ? P[code].name : code }; },
     unpack(a) {
       if (!Array.isArray(a) || !P[a[0]] || !Array.isArray(a[1]) || a[1].length !== 8) return null;
       const scores = {}; ORDER.forEach((k, i) => { scores[k] = Math.max(0, Math.min(200, Number(a[1][i]) || 0)); });

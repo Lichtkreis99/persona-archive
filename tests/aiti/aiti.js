@@ -51,12 +51,13 @@
     const pct = (x) => x.primaryPercent; // 条从左（主极）往右（次极）
     const mk = (x, cls) => `<i class="ai-mark ${cls}" style="left:${100 - pct(x)}%"></i>`;
     const n = (v) => `<span class="ai-n" data-n="${v}">${v}</span>`;
+    const tie = !b && a.score === 0; // 打平时两边都不高亮，代号仍按原站规则取主极
     return `<div class="ai-bar" style="--dc:${d.color}">
-      <div class="ai-bar-h"><span class="${!b && a.pole === 'primary' ? 'on' : ''}"><b class="mono">${d.code.primary}</b> ${d.labels.primary} ${b ? '' : n(a.primaryPercent) + '%'}</span>
+      <div class="ai-bar-h"><span class="${!b && !tie && a.pole === 'primary' ? 'on' : ''}"><b class="mono">${d.code.primary}</b> ${d.labels.primary} ${b ? '' : n(a.primaryPercent) + '%'}</span>
         <span class="ai-bar-n">${d.name}</span>
         <span class="${!b && a.pole === 'secondary' ? 'on' : ''}">${b ? '' : n(a.secondaryPercent) + '% '}${d.labels.secondary} <b class="mono">${d.code.secondary}</b></span></div>
       <div class="ai-track">${b ? '' : `<i class="ai-fill ${a.pole === 'primary' ? 'p' : 's'}" style="${a.pole === 'primary' ? `right:50%;width:${a.primaryPercent - 50}%` : `left:50%;width:${a.secondaryPercent - 50}%`}"></i>`}<i class="ai-mid"></i>${mk(a, 'a')}${b ? mk(b, 'b') : ''}</div>
-      ${names ? '' : `<p class="ai-bar-d">${a.pole === 'primary' ? d.poles.primary : d.poles.secondary}</p>`}
+      ${names ? '' : `<p class="ai-bar-d">${tie ? PA.L(`两边势均力敌，按原站规则记为「${d.labels.primary}」（${d.code.primary}）。`, `Evenly split; scored as ${d.labels.primary} (${d.code.primary}) by the original rule. `) : ''}${a.pole === 'primary' ? d.poles.primary : d.poles.secondary}</p>`}
     </div>`;
   }
 
@@ -412,6 +413,10 @@
     },
     // 档案码：类型代号、20 位答卷、选填答案、日期；类型由答卷重算并核对
     pack: (r) => [r.code, r.ans, r.open || '', r.date],
+    // 高维档案用：各轴 -1..1，正分为 primary（原站 0 分也记 primary）
+    dims: (r) => evalRec(r).axes.map((a) => -a.score / 100),
+    axes: () => DIMS.map((d) => ({ name: d.name, pos: d.labels.primary, neg: d.labels.secondary })),
+    corner: (sg) => { const code = DIMS.map((d, i) => d.code[sg[i] >= 0 ? 'primary' : 'secondary']).join(''); return { code, name: TYPES[code].name }; },
     unpack(a) {
       if (!Array.isArray(a) || !TYPES[a[0]] || typeof a[1] !== 'string' || !new RegExp(`^[0-6]{${N}}$`).test(a[1])) return null;
       const rec = { code: a[0], ans: a[1], open: typeof a[2] === 'string' ? [...a[2]].slice(0, 40).join('') : '', date: /^\d{4}-\d{2}-\d{2}$/.test(a[3]) ? a[3] : '' };

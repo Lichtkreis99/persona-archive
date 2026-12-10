@@ -283,7 +283,7 @@
     const st = ctx.kv.get(PROGRESS_KEY);
     if (!st || !Array.isArray(st.answers) || st.answers.length !== N) { location.hash = '#/v/soulmap'; return; }
     const { esc } = ctx;
-    let timer;
+    let timer, shown = []; // shown：单选题按显示顺序排列的原始下标
     const persist = () => ctx.kv.set(PROGRESS_KEY, st);
 
     function draw() {
@@ -294,7 +294,7 @@
         ? `<div class="sm-scale" data-answers data-noring${sel != null ? ` style="--a:${ARC.ang(sel)}deg"` : ''}>${ARC.svg}
             ${[1, 2, 3, 4, 5, 6, 7].map((v) => { const [x, y] = ARC.at(v); return `<button class="sm-dot d${Math.abs(v - 4)}${sel === v ? ' sel' : ''}" data-v="${v}" style="left:${x}%;top:${y}%" aria-label="${v}${ctx.L('：', ': ')}${v < 4 ? esc(q.labels[0]) : v > 4 ? esc(q.labels[1]) : PA.L("居中", "Neutral")}"><i></i><span class="mono">${v}</span></button>`; }).join('')}
             <div class="sm-scale-l"><span>${esc(q.labels[0])}</span><span>${esc(q.labels[1])}</span></div></div>`
-        : `<div class="sm-opts" data-answers data-noring>${q.choices.map((c, k) => `<button class="sm-opt${sel === k ? ' sel' : ''}" data-v="${k}"><span class="mono">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][k]}</span><span>${esc(c)}</span><i class="tw" aria-hidden="true"></i></button>`).join('')}</div>`;
+        : `<div class="sm-opts" data-answers data-noring>${(shown = ctx.optOrder(st, st.step, q.choices.length, 'flip')).map((k, pos) => { const c = q.choices[k]; return `<button class="sm-opt${sel === k ? ' sel' : ''}" data-v="${k}"><span class="mono">${['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'][pos]}</span><span>${esc(c)}</span><i class="tw" aria-hidden="true"></i></button>`; }).join('')}</div>`;
       view.innerHTML = `
         <section class="sm sm-quiz"><div class="wrap">
           <div class="sm-qhead"><span class="mono">${String(st.step + 1).padStart(2, '0')} / ${N}</span><span class="sm-dim">${esc(dim.id)} · ${esc(dim.name)}</span></div>
@@ -376,7 +376,7 @@
       if (st.interlude != null) { if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); leaveInterlude(); } return; }
       const q = Q[st.step];
       if (q.type === 'scale' && /^[1-7]$/.test(e.key)) pick(+e.key);
-      else if (q.type === 'choice' && 'abcd'.indexOf(e.key.toLowerCase()) >= 0 && e.key.length === 1) pick('abcd'.indexOf(e.key.toLowerCase()));
+      else if (q.type === 'choice' && 'abcd'.indexOf(e.key.toLowerCase()) >= 0 && e.key.length === 1) { const k = 'abcd'.indexOf(e.key.toLowerCase()); if (k < shown.length) pick(shown[k]); }
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === 'ArrowRight') next();
     }
@@ -449,6 +449,7 @@
           <p class="sm-note sm-chart-hint">${PA.L("点亮星图上的星，看这一轴的解读。", "Select a star to explore that axis.")}</p>
           <div class="sm-chartwrap"><div class="sm-tilt">${chart([ev.scores], { anim: true })}<div class="sm-tip" hidden></div></div>
             <div class="sm-int">${AXES.map((ax) => `<div data-ax="${ax}"><b class="mono">${ax}</b><span>${esc(AXIS_INFO[ax].name)}</span><em>${esc(ev.intensities[ax])}</em><span class="mono">${sign(ev.scores[ax])}</span></div>`).join('')}
+${AXES.filter((ax) => ev.scores[ax] === 0).map((ax) => `<p class="sm-note sm-tie">${PA.L(`${ax} ${esc(AXIS_INFO[ax].name)}：得分正好是 0，两边势均力敌，按原站规则记为 ${ax}+。`, `${ax} ${esc(AXIS_INFO[ax].name)}: your score is exactly 0, evenly split; scored as ${ax}+ by the original rule.`)}</p>`).join('')}
               <div class="i"><b class="mono">I</b><span>${PA.L("整合度", "Integration")}</span><em>${ev.iScore}</em><span class="mono sm-mute">${PA.L("犹豫 ", "Hesitations: ")}${ev.hesCount}</span></div></div>
           </div>
         </section>
@@ -548,6 +549,9 @@
     },
     // 档案码存原始答卷（36 位数字）和犹豫标记（36 位 0/1 压成 36 进制）；代号由答卷重新算出并核对
     pack: (r) => [r.code, r.ans, parseInt(r.hes, 2).toString(36), r.date],
+    dims: (r) => { const s = evalRec(r).scores; return AXES.map((ax) => s[ax] / 100); }, // 高维档案用：各轴 -1..1
+    axes: () => AXES.map((ax) => ({ name: AXIS_INFO[ax].name, pos: AXIS_INFO[ax].pos, neg: AXIS_INFO[ax].neg })),
+    corner: (sg) => { const code = AXES.map((ax, i) => ax + (sg[i] >= 0 ? '+' : '-')).join(''); return { code, name: arch(code).poeticName }; },
     unpack(a) {
       if (!Array.isArray(a) || typeof a[1] !== 'string' || a[1].length !== N || typeof a[2] !== 'string' || !/^[0-9a-z]{1,8}$/.test(a[2])) return null;
       const answers = a[1].split('').map(Number);

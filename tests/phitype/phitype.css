@@ -315,3 +315,18 @@ html[data-lang="en"] .stamp.small[title^="PhiType ·"] .s-name { font-size: 8px;
   html[data-lang="en"] .ph-cmp-t { font-size: 11px; }
   html[data-lang="en"] .ph-fr a { flex-wrap: wrap; }
 }
+
+/* 一轴中立：两型插画并排，略偏的一侧不透明度更高 */
+.ph-id.twin { grid-template-columns: 1fr 260px; }
+.ph-twin { display: flex; gap: 8px; margin-top: 46px; }
+.ph-twin figure { margin: 0; text-align: center; opacity: .62; }
+.ph-twin figure.lean { opacity: 1; }
+.ph-twin .ph-card-art { width: 126px; height: 126px; margin-top: 0; }
+.ph-twin figcaption { font-size: 11px; letter-spacing: .12em; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .ph-id.twin { grid-template-columns: minmax(0, 1fr); }
+  .ph-twin { margin-top: 4px; justify-content: center; }
+  .ph-twin .ph-card-art { width: 104px; height: 104px; }
+}
+html[data-lang="en"] .ph-id.twin { grid-template-columns: minmax(0, 1fr); }
+html[data-lang="en"] .ph-twin { justify-content: center; margin-top: 0; }

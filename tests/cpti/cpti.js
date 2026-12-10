@@ -546,6 +546,8 @@
       return intro(view, ctx);
     },
     pack: (r) => [K.map((k) => r.s[k]), r.g || '', r.date],
+    dims: (r) => K.map((k) => (r.s[k] - 50) / 50), // 高维档案用：各轴 -1..1
+    axes: () => K.map((k) => ({ name: DIM[k], pos: TRAIT[k][1], neg: TRAIT[k][0] })),
     unpack(a) {
       if (!Array.isArray(a) || !Array.isArray(a[0]) || a[0].length !== 5) return null;
       const s = {};
