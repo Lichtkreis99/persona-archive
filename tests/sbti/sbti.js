@@ -388,6 +388,8 @@
     pack: (r) => [r.type, r.raw.join(''), r.drunk ? 1 : 0, r.date],
     dims: (r) => r.raw.map((x) => (x - 4) / 2), // 高维档案用：各轴 -1..1，0 为中档
     axes: () => DIMS.map((d) => ({ name: d.name, pos: PA.L('高', 'High'), neg: PA.L('低', 'Low') })),
+    cells: () => Object.values(TYPES).map((t) => t.cn), // 式盘用：27 型
+    cellFit: (d) => TYPES[evaluate(d.map((x) => 4 + Math.round(x * 2)), false).type].cn,
     unpack(a) {
       if (!Array.isArray(a) || !TYPES[a[0]] || !/^[2-6]{15}$/.test(a[1])) return null;
       const raw = a[1].split('').map(Number), drunk = a[2] === 1;

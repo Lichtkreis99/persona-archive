@@ -105,21 +105,15 @@
 
   /* 画风：被刮擦过的古天文图版。墨底做旧；线一律骨白与古金，颜色只给台前那一册；不发光，用线的粗细、疏密分远近。 */
 
-  /* 一颗行星：半球明暗，外加一圈极细的斜环 */
-  function planet(c, B, x, y, r, a, halo) {
-    const g = c.createRadialGradient(x - r * 0.45, y - r * 0.5, r * 0.1, x, y, r * 1.05), lt = mix(B.rgb, [255, 246, 226], 0.45), dk = mix(B.rgb, [14, 12, 10], 0.72);
-    g.addColorStop(0, ink(lt, a)); g.addColorStop(0.45, col(B, a)); g.addColorStop(1, ink(dk, a));
-    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
-    if (halo > 0.02) {
-      c.strokeStyle = ink(GOLD, 0.9 * a * halo); c.lineWidth = Math.max(0.6, r * 0.09);
-      for (const [k, n] of [[2.1, 0.34], [2.45, 0.4]]) { c.beginPath(); c.ellipse(x, y, r * k, r * k * n, -0.5, Math.PI * 0.93, Math.PI * 2.07 + Math.PI); c.stroke(); c.lineWidth *= 0.5; }
-      c.save(); c.beginPath(); c.ellipse(x, y, r * 1.02, r * 1.02, 0, 0, 7); c.clip(); c.beginPath(); c.rect(x - r * 3, y - r * 3, r * 6, r * 2.9); c.clip(); c.fillStyle = g; c.fill(); c.restore(); // 环的后半圈藏到球后
-    }
+  /* 属于你的顶点：和别的顶点同样是小圆，只是填实、上色，外面多一圈细线 */
+  function dot(c, B, x, y, r, a, halo) {
+    c.fillStyle = col(B, a); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    if (halo > 0.02) { c.strokeStyle = col(B, 0.9 * a * halo); c.lineWidth = Math.max(0.8, r * 0.22); c.beginPath(); c.arc(x, y, r * 2, 0, 7); c.stroke(); }
   }
 
   /* 画一个体。on：台前程度 0..1；e：坍缩进度；small：小窗 */
   function body(c, B, P, o) {
-    const e = o.e || 0, a = o.alpha == null ? 1 : o.alpha, on = Math.max(o.on || 0, 0), lw = o.lw || 1, small = !!o.small, { pts } = P;
+    const e = o.e || 0, a = o.alpha == null ? 1 : o.alpha, on = Math.max(o.on || 0, 0), lw = o.lw || 1, small = !!o.small, rest = o.rest || 0, { pts } = P; // rest：此刻没有主角的程度，大家一样亮
     const seg = (p, q) => { c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); };
     c.lineCap = 'round';
     if (B.ghost) {
@@ -161,7 +155,7 @@
           }
         });
       }
-      const tone = mix(mix(BONE, B.rgb, 0.18 + 0.1 * e), mix(GOLD, BONE, 0.45), on * (1 - e)), base = small ? 0.62 : lerp(lerp(0.2, 0.72, e), 0.95, on);
+      const tone = mix(mix(BONE, B.rgb, 0.18 + 0.1 * e + 0.3 * rest * (1 - e)), mix(GOLD, BONE, 0.45), on * (1 - e)), base = small ? 0.62 : lerp(lerp(lerp(0.2, 0.5, rest), 0.72, e), 0.95, on);
       for (const [i, j] of B.E) {
         const dep = (pts[i][2] + pts[j][2]) / 2, mine = B.litSet.has(i) || B.litSet.has(j); // 从「你」伸出的几条棱：改变一条轴就到达的邻居
         c.strokeStyle = ink(tone, Math.min(1, base * Math.pow(dep, 1.6) * a * (mine ? 1.3 : 1)));
@@ -170,15 +164,14 @@
       if (!small && on > 0.05) pts.forEach((p, i) => { if (B.litSet.has(i)) return; c.fillStyle = '#12110f'; c.strokeStyle = ink(GOLD, on * a * (1 - e) * Math.min(1, p[2])); c.lineWidth = 0.9 * lw; c.beginPath(); c.arc(p[0], p[1], 2.5 * p[2] * lw, 0, 7); c.globalAlpha = on * (1 - e); c.fill(); c.globalAlpha = 1; c.stroke(); });
     } else {
       // 正轴体：你点亮的顶点两两相连，是属于你的那个「面」；其余的棱只在坍缩时当底纹
-      const back = small ? 0.05 : lerp(0.02, 0.11, Math.max(e, on * 0.3)), mine = small ? 0.22 : lerp(lerp(0.08, 0.26, e), 0.4, on);
+      const back = small ? 0.05 : lerp(0.02, 0.11, Math.max(e, on * 0.3)), mine = small ? 0.22 : lerp(lerp(lerp(0.08, 0.2, rest), 0.26, e), 0.4, on);
       for (const [i, j] of B.E) {
         const m = B.litSet.has(i) && B.litSet.has(j), dep = (pts[i][2] + pts[j][2]) / 2, al = (m ? mine : back) * a * Math.min(1.1, dep * dep);
         if (al < 0.006) continue; seg(pts[i], pts[j]); c.strokeStyle = m ? ink(mix(BONE, B.rgb, small ? 0.3 : 0.35 + 0.6 * Math.max(on, e)), al) : ink(BONE, al); c.lineWidth = (m ? 0.75 : 0.5) * lw; c.stroke();
       }
-      if (!small) for (const j of B.lit) planet(c, B, pts[j][0], pts[j][1], lerp(1.8, 3.4, Math.max(on, e * 0.5)) * lw * Math.min(1.2, pts[j][2]), lerp(0.75, 1, on) * a, 0);
+      if (!small) for (const j of B.lit) dot(c, B, pts[j][0], pts[j][1], lerp(1.5, 2.6, Math.max(on, e * 0.5)) * lw * Math.min(1.2, pts[j][2]), lerp(0.75, 1, on) * a, 0);
     }
-    // 属于你的顶点：一颗行星
-    if (P.mark && (B.cube || !small)) planet(c, B, P.mark[0], P.mark[1], (small ? 2.6 : lerp(lerp(3.6, 5, e), B.cube ? 8.5 : 5.5, on)) * lw, a, small ? 0 : on * (1 - e) * (B.cube ? 1 : 0));
+    if (P.mark && (B.cube || !small)) dot(c, B, P.mark[0], P.mark[1], (small ? 2.2 : lerp(lerp(2.8, 3.6, e), B.cube ? 4.4 : 3.6, on)) * lw, a, small ? 0 : on * (1 - e) * (B.cube ? 1 : 0));
     // 体内白点：你的实际分数；细线连到所属顶点
     if (B.cube && P.you && on > 0.3 && !small && e < 0.5) {
       const k = (on - 0.3) / 0.7 * (1 - e * 2) * a, p = P.you;
@@ -194,7 +187,7 @@
     c.beginPath(); m.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke();
   }
 
-  function marks(c, H, P, a, lw) { H.bodies.forEach((B, i) => { if (P[i].mark) planet(c, B, P[i].mark[0], P[i].mark[1], 5 * (lw || 1), a, 0); }); }
+  function marks(c, H, P, a, lw) { H.bodies.forEach((B, i) => { if (P[i].mark) dot(c, B, P[i].mark[0], P[i].mark[1], 3.6 * (lw || 1), a, 1); }); }
 
   /* 沿圆弧排字；下半圈翻过来，保证不倒着读 */
   function arcText(c, text, cx, cy, r, mid, gap) {
@@ -226,6 +219,11 @@
       t0 += da;
     });
   }
+  /* 式盘外的一圈度数刻度 */
+  function bezel(c, cx, cy, Q, v) {
+    for (const [r, al, w] of [[1, 0.9, 1], [0.988, 0.5, 0.6]]) { c.strokeStyle = ink(GOLD, al * v); c.lineWidth = w; c.beginPath(); c.arc(cx, cy, Q * r, 0, 7); c.stroke(); }
+    for (let k = 0; k < 360; k += 3) { const t = k * Math.PI / 180, r = k % 15 ? 0.972 : 0.958; c.strokeStyle = ink(BONE, (k % 15 ? 0.3 : 0.65) * v); c.lineWidth = 0.7; c.beginPath(); c.moveTo(cx + Q * 0.988 * Math.cos(t), cy + Q * 0.988 * Math.sin(t)); c.lineTo(cx + Q * r * Math.cos(t), cy + Q * r * Math.sin(t)); c.stroke(); }
+  }
   function mandala(c, H, cx, cy, size, o) {
     o = o || {}; const S = size / RING, P = H.bodies.map((B) => place(H, B, cx, cy, S, { e: 1 }));
     ring(c, H, cx, cy, size, 1, o);
@@ -254,5 +252,5 @@
     return cv;
   }
 
-  window.Hyper = { build, place, body, thread, marks, ring, mandala, ground, BONE, GOLD, RING };
+  window.Hyper = { build, place, body, thread, marks, ring, bezel, mandala, ground, BONE, GOLD, RING };
 })();

@@ -549,6 +549,9 @@
     pack: (r) => [r.id, [r.p.t, r.p.c, r.p.b, r.p.p], r.date],
     dims: (r) => [r.p.t, r.p.c, r.p.b, r.p.p].map((x) => x / 100), // 高维档案用：各轴 -1..1
     axes: () => DIMS.map((d) => ({ name: d.name, pos: d.pos, neg: d.neg })), // 56 个角色不与顶点一一对应，故没有 corner
+    // 式盘用：十六原型按格雷码绕圈，后接八位隐藏角色；cellFit 给示例档案按倾向找原型
+    cells: () => [...Wheel.gray(4).map((g) => displayId(ARCH[g.map((x) => (x > 0 ? '+' : '-')).join('')])), ...Object.values(C).slice(48).map((x) => displayId(x.archetype))],
+    cellFit: (d) => displayId(ARCH[d.map((x) => (x >= 0 ? '+' : '-')).join('')]),
     unpack(a) {
       if (!Array.isArray(a) || !C[a[0]] || !Array.isArray(a[1]) || a[1].length !== 4) return null;
       const n = (x) => Math.max(-100, Math.min(100, Math.round(Number(x) || 0)));
