@@ -549,6 +549,7 @@
     dims: (r) => K.map((k) => (r.s[k] - 50) / 50), // 高维档案用：各轴 -1..1
     axes: () => K.map((k) => ({ name: DIM[k], pos: TRAIT[k][1], neg: TRAIT[k][0] })),
     // 式盘用：最突出的两维，10 种搭配 × 各两端 = 40 格
+    codes: () => K.flatMap((a, i) => K.slice(i + 1).flatMap((b) => [[0, 0], [0, 1], [1, 1], [1, 0]].map(([x, y]) => a + (x ? '+' : '−') + b + (y ? '+' : '−')))),
     cells: () => K.flatMap((a, i) => K.slice(i + 1).flatMap((b) => [[0, 0], [0, 1], [1, 1], [1, 0]].map(([x, y]) => [TRAIT[a][x], TRAIT[b][y]].join(PA.L('', ' · '))))),
     cellAt: (d) => { // 名称按突出程度排先后，格子按维度排，所以用两维的编号找格
       const [a, b] = top2(Object.fromEntries(K.map((k, i) => [k, 50 + d[i] * 50]))).map((t) => t.i).sort((x, y) => x - y);

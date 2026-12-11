@@ -4,7 +4,7 @@
    SBTI 的十五轴是十五维正轴体：每条轴两端各一个顶点（高 / 低），你偏向哪端，哪端亮；中档的轴两端都不亮。
    每条轴方向上的棱长 = 你在这条轴上有多鲜明（不分正负）。
    七个体用同一套高维旋转，越靠外越滞后一点，所以层层相随而不打架；沿第四维透视到三维，再透视到屏幕。
-   压平：每个体换成对称的正交投影（Petrie 投影，第 d 条轴映到角度 πd/k），归一化成同心层，再沿每条轴开出花瓣，叠成曼陀罗。
+   压平：每个体换成对称的正交投影（Petrie 投影，第 d 条轴映到角度 πd/k），归一化成同心层，再画成曼陀罗。
    平面态与旋转无关，只由分数决定。
    items：[{ id, title, color, k, dims: [-1..1, …] 或 null（没测，画成虚影） }]，按书架顺序。 */
 (function () {
@@ -144,6 +144,8 @@
         c.strokeStyle = ink(tone, Math.min(1, base * Math.pow(dep, 1.6) * a * (mine ? 1.3 : 1)));
         c.lineWidth = (small ? 0.75 : lerp(0.6, 0.55 + 0.95 * dep, on)) * (mine && !small ? 1.25 : 1) * lw; seg(pts[i], pts[j]); c.stroke();
       }
+      // 你在这一册里的几条轴：从你的顶点伸出去的棱，由设色渐隐到邻居，底下垫一层柔光
+      if (!small && P.mark) { const v = a * (1 - e) * lerp(0.35, 1, Math.max(rest, on)), hue = mix(B.rgb, [255, 246, 226], 0.18); for (let d = 0; d < B.k; d++) { const q = pts[B.lit[0] ^ (1 << d)], m = P.mark; for (const [al, w0] of [[0.13, 6], [0.95, 1.7]]) { const g = c.createLinearGradient(m[0], m[1], q[0], q[1]); g.addColorStop(0, ink(hue, al * v)); g.addColorStop(1, ink(hue, al * v * 0.18)); c.strokeStyle = g; c.lineWidth = w0 * lw; seg(m, q); c.stroke(); } } }
       if (!small && on > 0.05) pts.forEach((p, i) => { if (B.litSet.has(i)) return; c.fillStyle = '#12110f'; c.strokeStyle = ink(GOLD, on * a * (1 - e) * Math.min(1, p[2])); c.lineWidth = 0.9 * lw; c.beginPath(); c.arc(p[0], p[1], 2.5 * p[2] * lw, 0, 7); c.globalAlpha = on * (1 - e); c.fill(); c.globalAlpha = 1; c.stroke(); });
     } else {
       // 正轴体：你点亮的顶点两两相连，是属于你的那个「面」；其余的棱只在坍缩时当底纹
@@ -154,7 +156,11 @@
       }
       if (!small) for (const j of B.lit) dot(c, B, pts[j][0], pts[j][1], lerp(1.5, 2.6, Math.max(on, e * 0.5)) * lw * Math.min(1.2, pts[j][2]), lerp(0.75, 1, on) * a, 0);
     }
-    if (P.mark && (B.cube || !small)) dot(c, B, P.mark[0], P.mark[1], (small ? 2.2 : lerp(lerp(2.8, 3.6, e), B.cube ? 4.4 : 3.6, on)) * lw, a, small ? 0 : on * (1 - e) * (B.cube ? 1 : 0));
+    if (P.mark && !small && o.t != null && e < 0.6) { // 呼吸的光圈：告诉人这一点可以碰
+      const v = a * (1 - e / 0.6) * (o.hush == null ? 1 : o.hush), [x, y] = P.mark, r = 16 * lw, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col(B, 0.55 * v)); g.addColorStop(1, col(B, 0)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      const u = (o.t / 190 + B.i / 7) % 1; c.strokeStyle = col(B, 0.8 * v * (1 - u) * Math.min(1, u * 6)); c.lineWidth = 1.1 * lw; c.beginPath(); c.arc(x, y, lerp(5, 19, u) * lw, 0, 7); c.stroke();
+    }
+    if (P.mark && (B.cube || !small)) dot(c, B, P.mark[0], P.mark[1], (small ? 2.2 : lerp(3.8, B.cube ? 4.8 : 4, on)) * lw, a, small ? 0 : on * (1 - e) * (B.cube ? 1 : 0));
     // 体内白点：你的实际分数；细线连到所属顶点
     if (B.cube && P.you && on > 0.3 && !small && e < 0.5) {
       const k = (on - 0.3) / 0.7 * (1 - e * 2) * a, p = P.you;
@@ -163,11 +169,12 @@
     }
   }
 
-  /* 把各册属于你的顶点按书架顺序连成一条金线 */
-  function thread(c, marks, a, lw) {
-    const m = marks.filter(Boolean); if (m.length < 2 || a <= 0.01) return;
-    c.strokeStyle = ink(GOLD, a); c.lineWidth = lw || 1; c.lineJoin = 'round';
-    c.beginPath(); m.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke();
+  /* 把各册属于你的顶点按书架顺序连成一条金线：底下一层柔光，上面一点光沿线走，走的顺序就是书架顺序 */
+  function thread(c, marks, a, lw, t) {
+    const m = marks.filter(Boolean); if (m.length < 2 || a <= 0.01) return; lw = lw || 1; c.lineJoin = 'round';
+    for (const [al, w] of [[0.1, 7], [0.2, 3], [0.95, 1.15]]) { c.strokeStyle = ink(GOLD, al * a); c.lineWidth = w * lw; c.beginPath(); m.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); }
+    if (t == null) return; const L = m.slice(1).map((p, i) => Math.hypot(p[0] - m[i][0], p[1] - m[i][1])), tot = L.reduce((x, y) => x + y, 0), at = (u) => { let s = u * tot, i = 0; while (i < L.length - 1 && s > L[i]) s -= L[i++]; const k = L[i] ? Math.min(1, s / L[i]) : 0; return [lerp(m[i][0], m[i + 1][0], k), lerp(m[i][1], m[i + 1][1], k)]; }, head = (t / 520) % 1.15;
+    for (let i = 0; i < 26; i++) { const u = head - i * 0.005; if (u < 0 || u > 1) continue; const p = at(u); c.fillStyle = `rgba(255,240,208,${a * 0.9 * (1 - i / 26) ** 2})`; c.beginPath(); c.arc(p[0], p[1], lerp(2.3, 0.6, i / 26) * lw, 0, 7); c.fill(); }
   }
 
   /* 沿圆弧排字；下半圈翻过来，保证不倒着读 */
@@ -205,7 +212,7 @@
     for (const [r, al, w] of [[1, 0.9, 1], [0.988, 0.5, 0.6]]) { c.strokeStyle = ink(GOLD, al * v); c.lineWidth = w; c.beginPath(); c.arc(cx, cy, Q * r, 0, 7); c.stroke(); }
     for (let k = 0; k < 360; k += 3) { const t = k * Math.PI / 180, r = k % 15 ? 0.972 : 0.958; c.strokeStyle = ink(BONE, (k % 15 ? 0.3 : 0.65) * v); c.lineWidth = 0.7; c.beginPath(); c.moveTo(cx + Q * 0.988 * Math.cos(t), cy + Q * 0.988 * Math.sin(t)); c.lineTo(cx + Q * r * Math.cos(t), cy + Q * r * Math.sin(t)); c.stroke(); }
   }
-  /* ---------- 曼陀罗：七层叠晕花瓣 ----------
+  /* ---------- 曼陀罗之一「莲瓣」：七层叠晕花瓣，其余几种画法见 mandala.js ----------
      一册一层，轴越多越靠外。每条轴两瓣，分居圆心两侧：你偏向的那一瓣设色、伸长，另一瓣留墨；分数越鲜明，瓣越长。
      叠晕是彩画里由浅到深一圈圈退晕的画法。每层画成一张贴图，之后只需旋转、错动、明暗。 */
   const INK = [18, 17, 15], rgb = (c) => `rgb(${c.map(Math.round).join(',')})`;
@@ -237,27 +244,6 @@
     const m = Math.max(16, Math.round(r0 * 2 * Math.PI / (9 * u) / n) * n); c.fillStyle = ink(BONE, G ? 0.25 : 0.75); for (let j = 0; j < m; j++) { const t = j * Math.PI * 2 / m; c.beginPath(); c.arc(r0 * 0.965 * Math.cos(t), r0 * 0.965 * Math.sin(t), 1.5 * u, 0, 7); c.fill(); }
     return (B.fl = { key, cv, half });
   }
-  /* o：open 花开的进度 0..1；lead 指着哪一层；shift 随指针错动，里层走得多，像叠起来的剪纸 */
-  function bloom(c, H, cx, cy, S, o) {
-    const open = o.open == null ? 1 : o.open, [gx, gy] = o.shift || [0, 0]; if (open <= 0.01) return;
-    H.bodies.slice().sort((x, y) => y.flat - x.flat).forEach((B) => {
-      const f = flower(H, B, S, o.dpr || 1), p = smooth(open * 1.6 - 0.6 * B.flat / (H.n - 1)); if (p <= 0.005) return;
-      const z = 1 - B.flat / (H.n - 1), s = lerp(0.72, 1, p), dim = o.dim ? o.dim(B) : 1, mute = 1 - dim;
-      c.save(); c.globalAlpha = p; c.translate(cx + gx * z * S * 0.05, cy + gy * z * S * 0.05); c.rotate((B.tw || 0) + (1 - p) * (B.flat % 2 ? -0.5 : 0.5)); c.scale(s, s); c.drawImage(f.cv, -f.half, -f.half, f.half * 2, f.half * 2);
-      if (mute > 0.01) { c.globalAlpha = p * mute; c.fillStyle = rgb(INK); c.beginPath(); c.arc(0, 0, S * shell(B.flat, H.n), 0, 7); c.fill(); }
-      c.restore();
-    });
-    // 花心：七颗莲子，一册一颗，没测的空着
-    const r = S * shell(0, H.n) * 0.3, p = smooth(open * 2 - 0.4), x = cx + gx * S * 0.05, y = cy + gy * S * 0.05; c.globalAlpha = p; c.lineWidth = Math.max(0.7, S / 420);
-    H.bodies.forEach((B, i) => { const t = -Math.PI / 2 + i * Math.PI * 2 / H.n; c.beginPath(); c.arc(x + r * 0.58 * Math.cos(t), y + r * 0.58 * Math.sin(t), r * 0.15, 0, 7); if (B.ghost) { c.strokeStyle = ink(BONE, 0.5); c.stroke(); } else { c.fillStyle = col(B, 1); c.fill(); } });
-    c.fillStyle = ink(GOLD, 1); c.beginPath(); c.arc(x, y, r * 0.17, 0, 7); c.fill(); c.globalAlpha = 1;
-  }
-  /* 离圆心 r 处是哪一层（r 以曼陀罗半径为 1） */
-  const layerAt = (H, r) => { if (r < shell(0, H.n) * 0.3 || r > 1.02) return -1; const B = H.bodies.slice().sort((a, b) => a.flat - b.flat).find((b) => r <= shell(b.flat, H.n) * 0.97 || b.flat === H.n - 1); return B ? B.i : -1; };
-  function mandala(c, H, cx, cy, size, o) {
-    o = o || {}; ring(c, H, cx, cy, size, 1, o); bloom(c, H, cx, cy, size / RING, { open: 1 });
-  }
-
   /* ---------- 墨底：做旧的颗粒、刮痕与金粉，生成一次当贴图用 ---------- */
   function ground(w, h, seed, dust) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'), R = rng(seed || 'ground');
@@ -279,5 +265,5 @@
     return cv;
   }
 
-  window.Hyper = { build, place, body, bloom, layerAt, thread, ring, bezel, mandala, ground, BONE, GOLD, RING };
+  window.Hyper = { build, place, body, thread, ring, bezel, ground, shell, petrie, rotv, flower, petalPath, ink, mix, BONE, GOLD, RING };
 })();

@@ -551,6 +551,7 @@ ${AXES.filter((ax) => ev.scores[ax] === 0).map((ax) => `<p class="sm-note sm-tie
     pack: (r) => [r.code, r.ans, parseInt(r.hes, 2).toString(36), r.date],
     dims: (r) => { const s = evalRec(r).scores; return AXES.map((ax) => s[ax] / 100); }, // 高维档案用：各轴 -1..1
     axes: () => AXES.map((ax) => ({ name: AXIS_INFO[ax].name, pos: AXIS_INFO[ax].pos, neg: AXIS_INFO[ax].neg })),
+    codes: () => Wheel.gray(4).map((g) => arch(AXES.slice(0, 4).map((ax, i) => ax + (g[i] >= 0 ? '+' : '-')).join('')).displayCode),
     corner: (sg) => { const code = AXES.map((ax, i) => ax + (sg[i] >= 0 ? '+' : '-')).join(''); return { code, name: arch(code).poeticName }; },
     unpack(a) {
       if (!Array.isArray(a) || typeof a[1] !== 'string' || a[1].length !== N || typeof a[2] !== 'string' || !/^[0-9a-z]{1,8}$/.test(a[2])) return null;

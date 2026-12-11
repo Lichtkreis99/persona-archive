@@ -301,6 +301,7 @@
           <div class="btn-row">
             <button class="btn small" id="bk-key">${L("保存档案图", "Save Archive Key")}</button>
             <button class="btn small ghost" id="bk-export">${L("导出备份文件", "Export Backup")}</button>
+            <button class="btn small ghost" id="bk-photo">${L("从相册的档案图恢复", "Restore From Picture")}</button><input type="file" accept="image/*" id="bk-pic" hidden>
             <button class="btn small ghost" id="bk-import">${L("从备份恢复…", "Restore Backup…")}</button>
           </div>
           <p class="backup-meta mono">${L('最近备份：', 'Last backup: ')}${esc(kv.get('pa.lastBackup') || L("从未", "Never"))}${keyMeta()}</p>
@@ -314,6 +315,14 @@
     $('#bk-key').addEventListener('click', openArchiveKey);
     $('#bk-export').addEventListener('click', exportBackup);
     $('#bk-import').addEventListener('click', openRestore);
+    // 选一张存过的档案图（或朋友发来的分享图），读出里面的二维码，走和扫码一样的入口；图只在本机识别，不上传
+    $('#bk-photo').addEventListener('click', () => $('#bk-pic').click());
+    $('#bk-pic').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast(L("正在识别图里的二维码…", "Reading the QR code…"));
+      let s = null; try { s = await QRRead.fromFile(f); } catch (err) { /* 不是能打开的图片 */ }
+      const m = s && s.match(/#(?:restore|import|invite)=.+$/);
+      if (m) location.hash = m[0]; else toast(s ? L("这个二维码里没有档案", "This QR code doesn’t contain an archive.") : L("没认出二维码，请选存下来的原图", "No QR code found. Choose the original saved picture."));
+    });
   }
 
   /* ---------- 备份：导出 / 恢复 ---------- */
@@ -757,7 +766,7 @@
     const W = 1080, Hh = 1700, cx = W / 2, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
     const c = cv.getContext('2d'), bone = '#d8ceb8', gold = '#cea868', dim = '#9a917e', items = hyperItems(db.me.results);
     c.drawImage(Hyper.ground(W, Hh, 'key' + db.me.id, 700), 0, 0);
-    Hyper.mandala(c, Hyper.build(items), cx, 560, 452, { lw: 1.7, font: `400 25px ${F_SERIF}`, gap: 26, track: 4 });
+    Mandala.full(c, Hyper.build(items), cx, 560, 452, { form: plateForm(), lw: 1.7, font: `400 25px ${F_SERIF}`, gap: 26, track: 4 });
     // 下半：左边题名与七册结果，右下角二维码
     const done = items.filter((x) => x.dims), name = db.me.name || L('无名氏', 'Anonymous'), q = qrFor(link), n = q.getModuleCount(), cell = Math.max(3, Math.floor(430 / (n + 8))), X = 88, qs = cell * (n + 8), qx = W - X - qs, qy = Hh - 96 - qs, lw = qx - X - 48;
     c.textBaseline = 'alphabetic'; c.textAlign = 'left'; c.fillStyle = '#fffaee';
@@ -849,6 +858,14 @@
   const HY_PIGMENT = { ppti: ['#d94f33', L("朱砂", "Cinnabar")], lsti: ['#e2d8c4', L("蛤粉", "Shell White")], soulmap: ['#42a796', L("石绿", "Malachite")], aiti: ['#4a86cf', L("石青", "Azurite")], phitype: ['#e39a34', L("雄黄", "Realgar")], cpti: ['#b36aa6', L("紫矿", "Lac Purple")], sbti: ['#93b04a', L("草绿", "Sap Green")] };
   const HY_NUM = L("一二三四五六七", "1234567");
   const HY_INK = '#12110f';
+  // 曼陀罗的几种画法（见 mandala.js），选过的记在本机，档案图也用这一种
+  const FORMS = { petal: [L("莲瓣", "Petals"), L("一册一层花瓣，每条轴两瓣，你偏向的那瓣着色，越鲜明越长。", "Each volume is a layer of petals, two per axis. The one you lean toward is coloured, and longer when you lean harder.")],
+    palace: [L("坛城", "Palace"), L("五重方城，四条轴是四座门；外面是莲瓣墙和火焰墙。", "Five nested palaces whose four gates are the four axes, ringed by lotus and flame.")],
+    shadow: [L("投影", "Shadow"), L("高维体沿对称轴投下的影子，一条线也没有增减。", "The true shadow each solid casts along its axis of symmetry.")],
+    string: [L("弦振", "Strings"), L("一册是一根闭合的弦，一条轴是一个泛音，分数是振幅。", "Each volume is a closed string, each axis an overtone, each score its amplitude.")],
+    seed: [L("种子", "Seeds"), L("向日葵的排法：每粒转 137.5°，螺线自己长出来。", "Sunflower packing: every seed turns 137.5° and the spirals grow on their own.")],
+    sand: [L("沙", "Sand"), L("立着是星云，压平时沙粒落到驻波不动的地方。", "Standing, it is a nebula. Flattened, the grains settle where the standing wave is still.")] };
+  const PLATE_KEY = 'pa.plate', plateForm = () => { let f = ''; try { f = localStorage.getItem(PLATE_KEY); } catch (e) { /* 存不了就用默认 */ } return FORMS[f] ? f : 'petal'; };
   function hyperItems(results, demo) {
     const r = seeded('hyper-demo');
     return volumes.filter((v) => v.ready && v.dims).map((v) => {
@@ -860,7 +877,7 @@
         if (axes.length > 5) dims = dims.map((x) => (Math.abs(x) < 0.4 ? 0 : x));
         name = v.corner ? v.corner(dims).name : v.cellFit(dims);
       }
-      return { id: v.id, title: v.title, color: (HY_PIGMENT[v.id] || [v.color])[0], pigment: (HY_PIGMENT[v.id] || [])[1] || '', k: axes.length, axes, dims, stamp: name, corner: v.corner, cells: v.cells, cellAt: v.cellAt };
+      return { id: v.id, title: v.title, color: (HY_PIGMENT[v.id] || [v.color])[0], pigment: (HY_PIGMENT[v.id] || [])[1] || '', k: axes.length, axes, dims, stamp: name, corner: v.corner, codes: v.codes, cells: v.cells, cellAt: v.cellAt };
     });
   }
   // 式盘的一圈：这一册的全部结果，加上你在哪一格
@@ -872,7 +889,8 @@
       if (at < 0 && x.cellAt) { at = x.cellAt(x.dims); cells[at] = x.stamp; }
       if (at < 0 && x.corner) at = cells.indexOf(x.corner(x.dims.map((d) => (d >= 0 ? 1 : -1))).name); // 「两型之间」落在略偏的那一型
     }
-    return { id: x.id, title: x.title, color: x.color, cells, at, signs: x.cells ? null : Wheel.gray(x.k) };
+    const codes = x.codes ? x.codes() : x.corner ? Wheel.gray(x.k).map((g) => x.corner(g).code) : null; // 没有代号的册（LSTI）照写名称
+    return { id: x.id, title: x.title, color: x.color, cells, codes, at, signs: x.cells ? null : Wheel.gray(x.k) };
   }
   /* mode：'hyper' 高维体；'wheel' 式盘。两种摆法共用同一份数据、同一套手势和侧栏，只有画法不同 */
   function pageHyper(view, demo, mode) {
@@ -888,8 +906,9 @@
       <section class="hyper">
         <canvas class="hy-cv" tabindex="0" role="img" aria-label="${wheel ? L("式盘：拖动旋转，点空处定盘或散开，点一格细看。键盘：方向键旋转，空格切换，Esc 返回", "Wheel: drag to rotate, click empty space to align or scatter, click a cell for detail. Keyboard: arrows rotate, Space switches, Esc goes back") : L("高维档案：靠近会转向你，拖动旋转，点一下在立体与曼陀罗之间切换。键盘：方向键旋转，空格切换", "Hyperdimensional file: it turns toward you, drag to rotate, click to switch between solid and mandala. Keyboard: arrows rotate, Space switches")}"></canvas>
         <div class="hy-hit"></div>
-        <div class="hy-cap"><h2>${esc(wheel ? (demo ? L("式盘 · 示例", "Wheel File, a sample") : L(`${who}的式盘`, `${who}’s Wheel File`)) : demo ? L("高维档案 · 示例", "Hyperdimensional File, a sample") : L(`${who}的高维档案`, `${who}’s Hyperdimensional File`))}</h2><div class="hy-row"><nav class="hy-tabs" aria-label="${L("换一种看法", "Switch view")}"><a href="#/hyper${demo ? '/demo' : ''}"${wheel ? '' : ' aria-current="page"'}>${L("高维体", "Hypersolid")}</a><a href="#/wheel${demo ? '/demo' : ''}"${wheel ? ' aria-current="page"' : ''}>${L("式盘", "Wheel")}</a></nav><div class="hy-seg" role="group" aria-label="${L("立体或平面", "Solid or flat")}"><button type="button" data-flat="0" aria-pressed="true">${wheel ? L("散开", "Scattered") : L("立体", "Solid")}</button><button type="button" data-flat="1" aria-pressed="false">${wheel ? L("定盘", "Aligned") : L("曼陀罗", "Mandala")}</button></div></div><p class="hy-state"></p></div>
+        <div class="hy-cap"><h2>${esc(wheel ? (demo ? L("式盘 · 示例", "Wheel File, a sample") : L(`${who}的式盘`, `${who}’s Wheel File`)) : demo ? L("高维档案 · 示例", "Hyperdimensional File, a sample") : L(`${who}的高维档案`, `${who}’s Hyperdimensional File`))}</h2><div class="hy-row"><nav class="hy-tabs" aria-label="${L("换一种看法", "Switch view")}"><a href="#/hyper${demo ? '/demo' : ''}"${wheel ? '' : ' aria-current="page"'}>${L("高维体", "Hypersolid")}</a><a href="#/wheel${demo ? '/demo' : ''}"${wheel ? ' aria-current="page"' : ''}>${L("式盘", "Wheel")}</a></nav><div class="hy-seg" role="group" aria-label="${L("立体或平面", "Solid or flat")}"><button type="button" data-flat="0" aria-pressed="true">${wheel ? L("散开", "Scattered") : L("立体", "Solid")}</button><button type="button" data-flat="1" aria-pressed="false">${wheel ? L("定盘", "Aligned") : L("曼陀罗", "Mandala")}</button></div></div><p class="hy-state"></p>${wheel ? `<button type="button" class="hy-names"></button>` : ''}</div>
         <div class="hy-strip">${items.map((x, i) => `<button type="button" data-b="${i}" style="--c:${x.color}" aria-pressed="false"><span>${esc(x.title)}</span></button>`).join('')}</div>
+        ${wheel ? '' : `<div class="hy-forms" role="group" aria-label="${L("曼陀罗的画法", "Mandala style")}">${Mandala.forms.map((f) => `<button type="button" data-form="${f}" aria-pressed="${f === plateForm()}"><canvas width="88" height="88" aria-hidden="true"></canvas><span>${FORMS[f][0]}</span></button>`).join('')}</div>`}
         <aside class="hy-panel" hidden></aside>
         ${got ? '' : `<p class="hy-empty">${wheel ? L("还没有任何结果，七圈盘上都没有落印。做完一册，就盖一枚。", "No results yet, so none of the seven rings is stamped. Finish a volume to stamp one.") : L("还没有任何结果，现在看到的是七个虚影。做完一册，它就有了形状。", "No results yet — these are seven ghosts. Finish a volume and it takes shape.")} <a href="#/${wheel ? 'wheel' : 'hyper'}/demo">${L("先看示例 →", "See a sample →")}</a></p>`}
       </section>
@@ -897,16 +916,16 @@
         <h3>${L("怎么读", "How to read it")}</h3>
         ${wheel ? `<dl>
           <div><dt>${L("圈", "Rings")}</dt><dd>${L("一圈是一册，圈上排着这一册的全部结果。格数越多越靠外。", "Each ring is one volume and carries every result that volume can give. Rings with more cells sit further out.")}</dd></div>
-          <div><dt>${L("印", "Stamps")}</dt><dd>${L("上了色的那一格是你的结果。七枚印用金线按书架顺序连起来。", "The coloured cell is your result. A gold line links your stamps in shelf order.")}</dd></div>
+          <div><dt>${L("你", "You")}</dt><dd>${L("发光的那一格是你的结果。七格用金线按书架顺序连起来。", "The glowing cell is your result. A gold line links all seven in shelf order.")}</dd></div>
           <div><dt>${L("邻格", "Neighbours")}</dt><dd>${L("四轴的册，相邻两格只差一条轴。往旁边走一格，就是只改一处会变成的类型。字下四道短线是四条轴，整条为正，断开为负。", "On four-axis volumes, neighbouring cells differ by a single axis: one step sideways is who you’d be if one thing changed. The four strokes under a name are its axes: solid for the positive end, broken for the negative.")}</dd></div>
-          <div><dt>${L("定盘", "Aligning")}</dt><dd>${L("点一下空处，七圈由内向外逐一放平、转正，七个结果排成一张签。这时拨动任一圈，签上会换成转到的那一格，松手弹回。", "Click empty space and the rings level out from the centre until your seven results line up on one slip. Turn any ring and the slip shows the cell you land on; let go and it springs back.")}</dd></div>
+          <div><dt>${L("定盘", "Aligning")}</dt><dd>${L("点一下空处，七圈由内向外逐一放平、转正，七个结果落进一道金色的窥衡，也就是浑天仪上用来对准的尺。拨动任一圈，尺下会换成转到的那一格，松手弹回。", "Click empty space and the rings level out from the centre until your seven results line up under one gold rule, the sighting bar of an armillary sphere. Turn any ring and the rule shows the cell you land on; let go and it springs back.")}</dd></div>
         </dl>
         <p>${L(`七圈共 ${S.rings.reduce((n, x) => n + x.n, 0)} 格，是七册所有可能的结果。每一圈都能独立转动，所以全部盘面合起来是一个七维的环面，你的档案是上面的一个点。LSTI 前十六格是常规原型，后八格是隐藏角色；CPTI 取最突出的两维，共四十种搭配；SBTI 按原站顺序排。`, `The seven rings hold ${S.rings.reduce((n, x) => n + x.n, 0)} cells: every result the seven volumes can give. Each ring turns on its own, so all possible positions together form a seven-dimensional torus, and your file is one point on it. On LSTI, sixteen regular archetypes are followed by eight hidden ones; CPTI pairs your two strongest traits, forty combinations in all; SBTI keeps its original order.`)}</p>` : `<dl>
           <div><dt>${L("顶点", "Corners")}</dt><dd>${L("四条轴、每条两端，正好 16 个顶点，也就是 16 种类型。填实的那个是你的类型。", "Four axes with two ends each make exactly 16 corners: the 16 types. The filled one is yours.")}</dd></div>
           <div><dt>${L("棱", "Edges")}</dt><dd>${L("沿一条棱走到邻居，就是只改变一条轴。某条轴上你越鲜明，这个方向的棱越长。", "Moving along an edge changes a single axis. The stronger you lean on an axis, the longer its edges.")}</dd></div>
           <div><dt>${L("白点", "White dot")}</dt><dd>${L("你的实际分数。越靠近你的顶点越典型，越靠近中心越摇摆。", "Your actual scores. Nearer your corner means more typical; nearer the centre, more undecided.")}</dd></div>
-          <div><dt>${L("曼陀罗", "Mandala")}</dt><dd>${L("点一下把立体压平。一册一层花瓣，每条轴两瓣，你偏向的那瓣着色，越鲜明越长。", "Click to flatten the solid. Each volume is one layer, each axis two petals; the one you lean toward is coloured, and longer when you lean harder.")}</dd></div>
-          <div><dt>${L("金线", "Gold line")}</dt><dd>${L("把七册里属于你的顶点连起来，每个人的折线都不一样。", "It links your corners across all seven volumes. Everyone’s path is different.")}</dd></div>
+          <div><dt>${L("曼陀罗", "Mandala")}</dt><dd>${L("点空处把立体压平。七册各占一层，都绕着同一个中心旋转对称。底部可以换六种画法，分数不变，只是看法不同。", "Click empty space to flatten the solid. Each volume takes one layer around a shared centre. Six styles sit at the bottom: same scores, different ways of seeing.")}</dd></div>
+          <div><dt>${L("金线", "Gold line")}</dt><dd>${L("把七册里属于你的顶点连起来，每个人的折线都不一样。点其中一个顶点，就单独看那一册。", "It links your corners across all seven volumes. Everyone’s path is different. Click a corner to look at that volume alone.")}</dd></div>
         </dl>
         <p>${L(`LSTI 有 56 个角色，CPTI 看五维组合，它们的顶点只表示倾向，不对应单一类型。SBTI 有十五条轴，每条轴高、低两端各一个顶点，你偏向哪端，哪端就亮。七个体住在互相垂直的子空间里，合起来是同一个 ${total} 维的形体；压平时，每个体投影到对称平面上，叠成曼陀罗；外圈每条刻度是一条轴，越长越鲜明。`, `LSTI has 56 characters and CPTI reads a mix of five traits, so their corners show leanings rather than single types. SBTI has fifteen axes, each with a high and a low corner; the end you lean toward lights up. The seven solids sit in mutually perpendicular subspaces and form one ${total}-dimensional shape. Flattened, each solid projects onto a symmetric plane and the seven stack into a mandala; each tick on the rim is an axis, longer when you lean harder.`)}</p>`}
         <div class="btn-row">${demo ? `<a class="btn small" href="#/${wheel ? 'wheel' : 'hyper'}">${L("看我自己的", "See Mine")}</a>` : `<button class="btn small" id="hy-key">${L("保存档案图", "Save Archive Key")}</button><a class="btn small ghost" href="#/${wheel ? 'wheel' : 'hyper'}/demo">${L("看示例", "See a Sample")}</a>`}</div>
@@ -917,6 +936,10 @@
     let W = 0, Hh = 0, raf = 0, cells = [], col = 0, flat = 0, peek = false, pin = -1, hover = -1; // flat：点一下切换的立体（0）或平面（1）；peek：按住时临时看另一面
     const segs = [...view.querySelectorAll('.hy-seg button')], setFlat = (v) => { flat = v; box.classList.toggle('flat', !!v); segs.forEach((b) => b.setAttribute('aria-pressed', +b.dataset.flat === v)); };
     segs.forEach((b) => b.addEventListener('click', () => setFlat(+b.dataset.flat)));
+    // 曼陀罗的画法：底部六个缩样，换的时候旧的淡出、新的从中心展开
+    let form = plateForm(), was = '', turn = 1, names = false; const forms = [...view.querySelectorAll('.hy-forms button')], formsEl = $('.hy-forms', view);
+    forms.forEach((b) => { const k = $('canvas', b).getContext('2d'); Mandala.bloom(k, H, 44, 44, 38, { form: b.dataset.form, lw: 1 }); b.addEventListener('click', () => { if (b.dataset.form === form) return; was = form; form = b.dataset.form; turn = 0; try { localStorage.setItem(PLATE_KEY, form); } catch (e) { /* 只是记不住 */ } forms.forEach((x) => x.setAttribute('aria-pressed', x === b)); }); });
+    const nameBtn = $('.hy-names', view), nameText = () => { nameBtn.textContent = names ? L("圈上写全名，改成代号", "Rings show names. Use codes") : L("圈上写代号，改成全名", "Rings show codes. Use names"); }; if (nameBtn) { nameText(); nameBtn.addEventListener('click', () => { names = !names; nameText(); }); }
     const layer = document.createElement('canvas'), tmp = [document.createElement('canvas'), document.createElement('canvas')]; let focusTo = 0;
     const ptr = { x: 0, y: 0, in: false }, gaze = { x: 0, y: 0, vx: 0, vy: 0, att: 0 }, spinV = { x: 0, y: 0 };
     let press = null;
@@ -968,7 +991,7 @@
 
     /* 手势只有一条规则，两种摆法、两种形态都一样：
        滑过＝看（注视、显出名字），拖动＝转（立体转整体；平面拨动指下那一圈，松手弹回），
-       点一下＝立体与平面互换（式盘上点到字则把那一圈请到眼前），按住＝临时看另一面，松手回来 */
+       点空处＝立体与平面互换，点到一个结果（式盘的字、高维体的亮点）＝请到眼前细看，按住＝临时看另一面，松手回来 */
     const at = (e) => { const r = cv.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; };
     const slop = (e) => (e.pointerType === 'mouse' ? 6 : 10);
     const angle = () => Math.atan2(ptr.y - geo.cy, ptr.x - geo.cx);
@@ -976,7 +999,7 @@
       const r = Math.hypot(ptr.x - geo.cx, ptr.y - geo.cy) / geo.Q;
       if (wheel && pin >= 0 && col < 0.5) return { spin: true };
       if (col < 0.9) return null;
-      if (!wheel) { const i = Hyper.layerAt(H, r * Hyper.RING); return i < 0 ? null : { ring: i, o: H.bodies[i], a: angle() }; }
+      if (!wheel) { const k = Hyper.RING / geo.Q, i = Mandala.layerAt(H, form, (ptr.x - geo.cx) * k, (ptr.y - geo.cy) * k); return i < 0 ? null : { ring: i, o: H.bodies[i], a: angle() }; }
       let best = null, m = 0.09; for (const x of S.rings) { const d = Math.abs(x.r * 0.95 * 0.95 - r); if (d < m) { m = d; best = x; } } return best && { ring: best.i, o: best, a: angle() };
     }
     hit.addEventListener('pointerdown', (e) => {
@@ -998,11 +1021,16 @@
     });
     let cellHits = [], cellHover = null, spotHover = null, lastP = null; // 指针下的那一格（式盘）或那一个顶点（高维体）
     const cellUnder = (rad) => { let best = null, m = rad; for (const q of cellHits) { if (pin >= 0 && col < 0.5 && q[2] !== pin) continue; const d = Math.hypot(q[0] - ptr.x, q[1] - ptr.y) - q[4] * 4; if (d < m) { m = d; best = { ring: q[2], cell: q[3], x: q[0], y: q[1] }; } } return best; };
+    const markUnder = (rad) => { let best = -1, m = rad; (lastP || []).forEach((p, i) => { if (!p.mark) return; const q = Math.hypot(p.mark[0] - ptr.x, p.mark[1] - ptr.y); if (q < m) { m = q; best = i; } }); return best; };
     function tap() {
       if (wheel && col < 0.5) {
         const q = cellUnder(touch ? 26 : 20);
         if (q) { if (q.ring !== pin) setPin(q.ring); focusTo = q.cell; return; }
         if (pin >= 0) { setPin(pin); return; } // 聚焦时点空处先退回全盘
+      }
+      if (!wheel && col < 0.5) { // 高维体：点亮着的顶点看这一册的特写，再点空处退回
+        const q = markUnder(touch ? 30 : 24); if (q >= 0 && q !== pin) { setPin(q); return; }
+        if (pin >= 0) { setPin(pin); return; }
       }
       setFlat(1 - flat);
     }
@@ -1018,7 +1046,7 @@
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (pin >= 0) setPin(pin); else setFlat(0); } });
     cv.addEventListener('keydown', (e) => {
       const m = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
-      if (m && wheel && pin >= 0 && m[0]) { focusTo += m[0] > 0 ? -1 : 1; e.preventDefault(); } else if (m) { H.yaw += m[0]; H.pitch += m[1]; e.preventDefault(); } else if (e.key === ' ' || e.key === 'Enter') { if (wheel && pin >= 0) setPin(pin); if (!e.repeat) setFlat(1 - flat); e.preventDefault(); }
+      if (m && wheel && pin >= 0 && m[0]) { focusTo += m[0] > 0 ? -1 : 1; e.preventDefault(); } else if (m) { H.yaw += m[0]; H.pitch += m[1]; e.preventDefault(); } else if (e.key === ' ' || e.key === 'Enter') { if (pin >= 0) setPin(pin); if (!e.repeat) setFlat(1 - flat); e.preventDefault(); }
     });
 
     let last = performance.now();
@@ -1050,7 +1078,7 @@
       cellHover = wheel && ptr.in && !press && e < 0.5 ? cellUnder(20) : null;
       let under = -1; // 高维体：平面态看指下是哪一层；立体态看靠近哪个亮顶点，抓住后要走开一段才放手，免得来回跳
       const pr = Math.hypot(ptr.x - cx, ptr.y - cy) / Q;
-      if (ptr.in && !press && e > 0.8) { if (wheel) { let m = 0.07; for (const r of S.rings) { const q = Math.abs(r.r * 0.9 - pr); if (q < m) { m = q; under = r.i; } } } else under = Hyper.layerAt(H, pr * Hyper.RING); }
+      if (ptr.in && !press && e > 0.8) { if (wheel) { let m = 0.07; for (const r of S.rings) { const q = Math.abs(r.r * 0.9 - pr); if (q < m) { m = q; under = r.i; } } } else under = Mandala.layerAt(H, form, (ptr.x - cx) / flatR, (ptr.y - cy) / flatR); }
       else if (!wheel && ptr.in && !press && pin < 0 && e < 0.2 && lastP) {
         if (spotHover && Math.hypot(ptr.x - spotHover.x, ptr.y - spotHover.y) > 30) spotHover = null;
         if (!spotHover) { let m = 20; lastP.forEach((p, i) => { if (!p.mark) return; const q = Math.hypot(p.mark[0] - ptr.x, p.mark[1] - ptr.y); if (q < m) { m = q; spotHover = { i, x: ptr.x, y: ptr.y }; } }); }
@@ -1065,17 +1093,17 @@
       c.fillStyle = HY_INK; c.fillRect(0, 0, W, Hh); c.drawImage(gr, (W - gs) / 2 - px, (Hh - gs) / 2 - py, gs, gs);
       const fade = c.createLinearGradient(0, Hh - 90, 0, Hh); fade.addColorStop(0, 'rgba(18,17,15,0)'); fade.addColorStop(1, HY_INK); c.fillStyle = fade; c.fillRect(0, Hh - 90, W, 90);
       if (wheel) {
-        H.pitch = Math.max(-0.6, Math.min(0.16, H.pitch));
+        H.pitch = Math.max(-0.75, Math.min(0.75, H.pitch));
         S.rings.forEach((r, i) => { r.on = H.bodies[i].on; r.pin = H.bodies[i].pin; });
         if (pin >= 0 && !press) { const n = S.rings[pin].n, d = focusTo - S.focus; S.focus += (d - Math.round(d / n) * n) * (still ? 1 : 1 - Math.pow(0.88, dt)); }
         Wheel.step(S, dt, { v: still ? 0 : (1 - e) * (1 - 0.75 * gaze.att) * (press ? 0.15 : 1), grab: press && press.grab });
         Hyper.bezel(c, cx, cy, Q, lerp2(0.22, 1, e) * (1 - 0.6 * anyPin));
         const lc = layer.getContext('2d'); lc.clearRect(0, 0, W, Hh);
-        cellHits = Wheel.draw(lc, S, H, { cx: lerp2(ox, cx, e), cy: lerp2(oy, cy, e), R: Q, e, dpr: cv.width / W, hover: cellHover, zoom: W < 760 ? 1.85 : 1.3 });
+        cellHits = Wheel.draw(lc, S, H, { cx: lerp2(ox, cx, e), cy: lerp2(oy, cy, e), R: Q, e, dpr: cv.width / W, hover: cellHover, names, zoom: W < 760 ? 1.85 : 1.3 });
         // 聚焦时，这一册的高维体悬在圈心
         H.bodies.forEach((B) => { if (B.pin > 0.02) Hyper.body(lc, B, Hyper.place(H, B, ox, oy - Q * 0.27, Q * 0.29), { on: 0.8 * B.pin, alpha: B.pin * (1 - e), lw: 0.9 }); });
         c.drawImage(layer, 0, 0, W, Hh); Wheel.bloom(c, layer, tmp, W, Hh, lerp2(0.5, 0.28, e));
-        Wheel.slip(c, S, { cx, cy, R: Q, e });
+        Wheel.rule(c, S, { cx, cy, R: Q, e });
         if (e > 0.8 && under >= 0 && !press) { boxes = []; label(S.rings[under].title, [ptr.x, ptr.y - 4], 1, true, 16); }
         if (cellHover && cellHover.ring !== pin) { boxes = []; const r = S.rings[cellHover.ring]; label(`${r.title}${L('：', ': ')}${r.cells[cellHover.cell]}`, [cellHover.x, cellHover.y - 34], 1, true, 8); }
         if (e > 0.6) {
@@ -1084,13 +1112,19 @@
         }
       } else {
       Hyper.ring(c, H, cx, cy, Q, e, { font: `400 ${W < 760 ? 12 : 15}px ${serif}`, gap: W < 760 ? 11 : 15, track: 2 });
-      const P = H.bodies.map((B) => Hyper.place(H, B, ox, oy, R * lerp2(0.3 + 0.7 * B.layer / (H.n - 1), 1, Math.max(B.pin, B.on * 0.62)), { e, flatSize: flatR, fx: cx, fy: cy })); lastP = P;
-      const lw = Math.max(0.72, Math.min(1, Q / 250)), dim = (B) => lerp2(1, 0.3, Math.max(0, anyPin - B.pin) * (1 - e)), on = (B) => B.on * (1 - e);
-      const open = Math.max(0, Math.min(1, (e - 0.45) / 0.55)), anyOn = 1 - rest;
-      order.forEach((i) => { if (i !== lead || e > 0.25) Hyper.body(c, H.bodies[i], P[i], { e, lw, rest, on: on(H.bodies[i]), alpha: dim(H.bodies[i]) }); }); // 坍缩时从外层画到内层
-      Hyper.thread(c, P.map((p) => p.mark), 0.5 * (1 - anyPin) * Math.max(0, 1 - e * 1.8), 1);
-      if (lead >= 0 && e <= 0.25) Hyper.body(c, H.bodies[lead], P[lead], { e, lw, on: on(H.bodies[lead]) });
-      Hyper.bloom(c, H, cx, cy, flatR, { open, dpr: cv.width / W, shift: [gaze.x, gaze.y], dim: (B) => 1 - 0.62 * Math.max(0, anyOn - B.on) });
+      const radOf = (B) => R * lerp2(0.3 + 0.7 * B.layer / (H.n - 1), 1, Math.max(B.pin, B.on * 0.62));
+      const P = H.bodies.map((B) => Hyper.place(H, B, ox, oy, radOf(B), { e, flatSize: flatR, fx: cx, fy: cy })); lastP = P;
+      const lw = Math.max(0.72, Math.min(1, Q / 250)), dim = (B) => lerp2(1, 0.22, Math.max(0, anyPin - B.pin) * (1 - e)), on = (B) => B.on * (1 - e);
+      const open = Math.max(0, Math.min(1, (e - 0.45) / 0.55)), anyOn = 1 - rest, sandy = form === 'sand' ? turn : was === 'sand' ? 1 - turn : 0, T = still ? null : H.t;
+      turn = still ? 1 : Math.min(1, turn + dt / 42);
+      order.forEach((i) => { if (i !== lead || e > 0.25) Hyper.body(c, H.bodies[i], P[i], { e, lw, rest, t: T, hush: 1 - anyPin, on: on(H.bodies[i]), alpha: dim(H.bodies[i]) * (1 - 0.6 * sandy * rest) }); }); // 坍缩时从外层画到内层
+      if (lead >= 0 && e <= 0.25) Hyper.body(c, H.bodies[lead], P[lead], { e, lw, t: T, hush: 1 - anyPin, on: on(H.bodies[lead]) });
+      const plate = { dpr: cv.width / W, shift: [gaze.x, gaze.y], t: T, e, ox, oy, size: radOf, lw, dim: (B) => 1 - 0.62 * Math.max(0, anyOn - B.on) };
+      if (turn < 1 && was) Mandala.bloom(c, H, cx, cy, flatR, { ...plate, form: was, open, alpha: 1 - turn });
+      Mandala.bloom(c, H, cx, cy, flatR, { ...plate, form, open: open * turn, alpha: form === 'sand' ? turn : 1 });
+      Hyper.thread(c, P.map((p) => p.mark), lerp2(0.9, 0.45, anyOn) * (1 - anyPin) * Math.max(0, 1 - e * 1.8), lw, T);
+      // 没有主角时，每个亮点旁写册名，提醒它可以点；换边时先淡出再淡入，不跳
+      { boxes = P.map((p) => (p.mark ? [p.mark[0] - 7, p.mark[1] - 7, 14, 14] : [0, 0, 0, 0])); const sz = W < 760 ? 12 : 13; H.bodies.forEach((B, i) => { const m = P[i].mark; if (!m) return; c.font = `400 ${sz}px ${serif}`; const w = c.measureText(items[i].title).width, side = m[0] >= geo.cx ? 1 : -1; if (!B.side || B.lb < 0.03) B.side = side; const q = [B.side > 0 ? m[0] + 13 : m[0] - 13 - w, m[1] - sz * 0.7, w, sz * 1.4], hit = B.side !== side || boxes.some((t) => q[0] < t[0] + t[2] && q[0] + q[2] > t[0] && q[1] < t[1] + t[3] && q[1] + q[3] > t[1]); B.lb = (B.lb || 0) + ((hit ? 0 : 1) - (B.lb || 0)) * (1 - Math.pow(0.9, dt)); if (!hit) boxes.push(q); const al = B.lb * rest * Math.max(0, 1 - e * 3) * 0.85; if (al < 0.02) return; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = `rgba(18,17,15,${0.8 * al})`; c.strokeText(items[i].title, q[0], m[1]); c.fillStyle = `rgba(${Hyper.BONE},${al})`; c.fillText(items[i].title, q[0], m[1]); }); }
       if (e > 0.8 && lead >= 0 && ptr.in && under === lead) { boxes = []; label(`${items[lead].title}${L('：', ': ')}${items[lead].dims ? items[lead].stamp : L('还没测', 'Not taken yet')}`, [ptr.x, ptr.y - 4], 1, true, 18); }
       // 台前这一册的文字：属于你的顶点写类型名；选中时把只差一条轴的邻居也标出来
       if (lead >= 0 && e < 0.4 && items[lead].dims && P[lead].mark) {
@@ -1104,13 +1138,15 @@
       }
       }
       // 底部小窗：同一形体，只看一册的子空间
-      if (e < 0.98) H.bodies.forEach((B, i) => { const q = cells[i]; if (q && wheel) Wheel.icon(c, S.rings[i], q.x, q.y, q.r * 1.15, (1 - e) * (i === lead ? 1 : 0.7)); else if (q) Hyper.body(c, B, Hyper.place(H, B, q.x, q.y, q.r), { small: true, alpha: (1 - e) * (i === lead ? 1 : 0.7) }); });
-      stripEl.style.opacity = 1 - e;
+      if (e < 0.5) H.bodies.forEach((B, i) => { const q = cells[i]; if (q && wheel) Wheel.icon(c, S.rings[i], q.x, q.y, q.r * 1.15, (1 - smooth01(e * 2)) * (i === lead ? 1 : 0.7)); else if (q) Hyper.body(c, B, Hyper.place(H, B, q.x, q.y, q.r), { small: true, alpha: (1 - smooth01(e * 2)) * (i === lead ? 1 : 0.7) }); });
+      stripEl.style.opacity = 1 - smooth01(e * 2); stripEl.style.visibility = e > 0.5 ? 'hidden' : ''; if (formsEl) { formsEl.style.opacity = smooth01(e * 2 - 1); formsEl.style.visibility = e > 0.5 ? 'visible' : 'hidden'; }
+      hit.style.cursor = !press && ((wheel && cellHover) || (!wheel && e < 0.5 && ptr.in && markUnder(24) >= 0)) ? 'pointer' : '';
       const go = touch ? L("点一下", "Tap") : L("点一下", "Click"), tip = wheel
         ? (pin >= 0 && e < 0.5 ? L("左右拖动转圈，点空处退回全盘", "Drag sideways to turn the ring. Tap empty space to go back.")
           : e > 0.5 ? L(`拨动任一圈看看别的可能，松手弹回。${go}散开`, `Turn any ring to try another result; it springs back. ${go} to scatter.`)
           : L(`拖动旋转，点一格细看，点空处定盘`, `Drag to rotate. ${go} a cell for detail, or empty space to align.`))
-        : e > 0.5 ? L(`拨动任一层花瓣，松手弹回。${go}立起来`, `Turn any layer of petals; it springs back. ${go} to raise it.`) : L(`拖动旋转。${go}压成曼陀罗，按住则松手复原`, `Drag to rotate. ${go} to flatten into a mandala, or hold to peek.`);
+        : e > 0.5 ? `${FORMS[form][1]}${L(`拨动任一层，松手弹回。`, ` Turn any layer; it springs back.`)}`
+          : pin >= 0 ? L("拖动换角度，点空处退回全貌", "Drag to change the angle. Tap empty space to go back.") : L(`拖动旋转。${go}亮着的点，看那一册；${go}空处，压成曼陀罗`, `Drag to rotate. ${go} a glowing dot to see that volume, or empty space to flatten into a mandala.`);
       if (stateEl.textContent !== tip) stateEl.textContent = tip;
       raf = requestAnimationFrame(frame);
     }
@@ -1118,7 +1154,7 @@
     raf = requestAnimationFrame(frame);
     view._cleanup = () => { cancelAnimationFrame(raf); ro.disconnect(); if (press) clearTimeout(press.timer); };
   }
-  const lerp2 = (a, b, t) => a + (b - a) * t;
+  const lerp2 = (a, b, t) => a + (b - a) * t, smooth01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
   /* ---------- 页面：朋友 ---------- */
   function pageFriends(view, prefill) {
