@@ -365,6 +365,11 @@ html[data-fx="none"] .pa-gohint { transition: none; }
 /* 语言切换：和导航同排，略弱一档，用等宽字与导航区分 */
 .nav a.lang-sw { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; letter-spacing: .06em; color: var(--mute, #777); border-left: 1px solid var(--rule, #ddd); border-radius: 0; margin-left: 2px; }
 .nav a.lang-sw:hover { color: var(--ink); }
+.day-sw { display: inline-grid; place-items: center; width: 36px; height: 40px; padding: 0; background: none; border: 0; color: var(--mute, #777); cursor: pointer; }
+.day-sw:hover { color: var(--ink); }
+.day-sw svg { transition: transform .35s; }
+html[data-theme="dark"] .day-sw svg { transform: rotate(180deg); }
+body[data-tone="dark"] .day-sw, body[data-vol] .day-sw { display: none; } /* 这些页面的明暗由内容决定，切了也看不出变化 */
 
 /* 英文模式：拉丁字母先走西文字体（宋体、苹方里的英文字形偏窄、偏怪），中文字符仍落到原字体 */
 html[data-lang="en"] {
@@ -492,10 +497,6 @@ html[data-theme="dark"] body:not([data-vol]) {
 .hy-cap h2 { margin: 0 0 10px; font: 400 30px/1.3 var(--serif); letter-spacing: .04em; color: #fffaee; text-wrap: balance; }
 .hy-cap p { margin: 0; font: 400 14px/1.75 var(--serif); color: #a39a88; text-wrap: balance; }
 .hyper.pinned .hy-cap p { display: none; }
-.hy-tabs { display: flex; gap: 18px; margin: 0 0 12px; pointer-events: auto; }
-.hy-tabs a { font: 400 15px/1.4 var(--serif); color: #a39a88; text-decoration: none; padding: 6px 0 5px; border-bottom: 1px solid transparent; }
-.hy-tabs a:hover { color: #ece3d0; }
-.hy-tabs a[aria-current] { color: #fffaee; border-bottom-color: #cea868; }
 .hy-seg { display: inline-flex; margin: 0 0 12px; border: 1px solid #4d4538; pointer-events: auto; }
 .hy-seg button { min-height: 36px; padding: 0 14px; background: none; border: 0; color: #a39a88; font: 400 14px/1 var(--serif); cursor: pointer; }
 .hy-seg button:hover { color: #fffaee; }
@@ -506,14 +507,6 @@ html[data-theme="dark"] body:not([data-vol]) {
 .hy-strip button span { padding-bottom: 4px; border-bottom: 2px solid transparent; white-space: nowrap; }
 .hy-strip button[aria-pressed="true"] span { border-bottom-color: var(--c); }
 .hyper.pinned .hy-strip { width: min(820px, calc(100% - 340px)); margin: 0 auto 0 max(0px, calc((100% - 340px - 820px) / 2)); }
-.hy-names { margin: 10px 0 0; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid #4d4538; color: #a39a88; font: 400 13px/1.4 var(--serif); cursor: pointer; pointer-events: auto; }
-.hy-names:hover { color: #fffaee; border-bottom-color: #cea868; }
-.hy-forms { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0 auto; width: min(600px, 100%); display: grid; grid-template-columns: repeat(6, 1fr); visibility: hidden; opacity: 0; }
-.hy-forms button { padding: 6px 0; background: none; border: 0; color: #d8ceb8; cursor: pointer; display: grid; justify-items: center; gap: 7px; font: 400 14px/1.2 var(--serif); opacity: .6; transition: opacity .2s; }
-.hy-forms canvas { width: 58px; height: 58px; }
-.hy-forms span { padding-bottom: 4px; border-bottom: 2px solid transparent; }
-.hy-forms button:hover, .hy-forms button[aria-pressed="true"] { opacity: 1; }
-.hy-forms button[aria-pressed="true"] span { border-bottom-color: #cea868; }
 .hy-panel { position: absolute; right: 24px; top: 24px; bottom: 24px; width: 300px; overflow: auto; padding: 4px 0 0; color: #ECE7DC; }
 .hy-panel[hidden] { display: none; }
 .hy-no { font: 400 14px/1.4 var(--serif); color: #a39a88; }
@@ -549,19 +542,15 @@ html[data-theme="dark"] body:not([data-vol]) {
 .hy-legend p { color: var(--mute); max-width: 68ch; font-size: 14px; line-height: 1.9; }
 @media (max-width: 759px) {
   .hyper { --h: max(520px, min(calc(100svh - 64px), calc(100vw + 250px))); height: auto; overflow: visible; }
-  .hyper.pinned { --h: max(420px, 56svh); } /* 选中一册时画布让出下半屏，结果说明直接露出来 */
+  .hyper.pinned { --h: max(440px, 60svh); } /* 选中一册时画布让出下半屏，结果说明直接露出来 */
   .hy-cv { height: var(--h); }
   .hy-strip { top: calc(var(--h) - 96px); bottom: auto; }
   .hy-strip button { height: 88px; font-size: 11px; }
-  .hy-forms { top: calc(var(--h) - 92px); bottom: auto; }
-  .hy-forms button { font-size: 12px; gap: 4px; }
-  .hy-forms canvas { width: 46px; height: 46px; }
-  .hy-names { margin-top: 4px; min-height: 36px; }
   .hy-cap { left: 20px; right: 20px; top: 18px; max-width: none; }
   .hy-cap h2 { font-size: 25px; margin-bottom: 4px; }
   .hy-cap p { font-size: 13px; }
   .hy-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .hy-row .hy-tabs, .hy-row .hy-seg { margin: 0; }
+  .hy-row .hy-seg { margin: 0; }
   .hy-seg button { min-height: 44px; }
   .hyper.pinned .hy-strip { width: 100%; margin: 0; }
   .hy-panel { position: relative; inset: auto; width: auto; padding: 20px; }
