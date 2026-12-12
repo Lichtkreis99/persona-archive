@@ -29,14 +29,12 @@
   const frame = () => `<svg class="hw-frame hw-engraving" viewBox="0 0 600 800" preserveAspectRatio="none" aria-hidden="true"><use href="#hw-frame"/></svg>`;
   // 帽尖折返，眉眼与开口都由布褶构成；帽檐下缘与补丁用密排线压暗。
   // 分院帽：生成的铜版线刻图，存为透明墨层，用作遮罩，以便随浅色/深色主题取墨色。
-  // CSS 变量里的相对地址会按样式表位置解析，这里先换成绝对地址。
-  const absUrl = path => { const u = PA.ctx.asset(path); try { return new URL(u, document.baseURI).href; } catch { return u; } };
-  const hatUrl = () => absUrl('assets/img/hogwarts/hat.webp');
   // 选项线刻小插图：只给选项是具体事物的 16 道题配图（第 13、19 题是排序与行为，不配）。
   const ART = new Set([0, 1, 2, 7, 8, 9, 10, 11, 15, 16, 17, 22, 24, 25, 26, 27]);
-  const artSrc = (qi, i) => absUrl(`assets/img/hogwarts/opt/q${String(qi + 1).padStart(2, '0')}-${qi === 24 ? String(i).padStart(2, '0') : i}.webp`);
+  // 用普通 <img>：遮罩图按 CORS 方式取，和预取的普通请求不共用缓存，翻页时会先空白。
+  const artSrc = (qi, i) => PA.ctx.asset(`assets/img/hogwarts/opt/q${String(qi + 1).padStart(2, '0')}-${qi === 24 ? String(i).padStart(2, '0') : i}.webp`);
   const shortText = t => /[\u4e00-\u9fff]/.test(t) ? t.length <= 12 : t.length <= 26;
-  const hat = () => `<i class="hw-hat" role="presentation" style="--hat:url('${esc(hatUrl())}')"></i>`;
+  const hat = () => `<img class="hw-hat" src="${esc(PA.ctx.asset('assets/img/hogwarts/hat.webp'))}" alt="" decoding="async" draggable="false">`;
   const candle = (lit = false, skipped = false) => `<svg class="hw-candle-art hw-engraving" viewBox="0 0 24 90" aria-hidden="true"><use href="#hw-wax"/>${lit ? '<use href="#hw-flame"/>' : ''}${skipped ? '<path d="M3 65L21 49"/>' : ''}</svg>`;
   const flag = () => `<svg class="hw-flag-art hw-engraving" viewBox="0 0 200 420" preserveAspectRatio="none" aria-hidden="true">
     <path fill="var(--paper)" d="M15 16Q96 20 185 16L181 406L100 365L19 406Z"/>
@@ -166,6 +164,8 @@
   function intro(view, ctx) {
     const st = ctx.kv.get(KEY), rec = ctx.db.me.results.hogwarts;
     view.innerHTML = shell(`<div class="hw-frontispiece">${frame()}<header class="hw-sky hw-entry"><p class="eyebrow">${PA.L('第 IX 册 · 人格档案馆', 'VOLUME IX · PERSONALITY ARCHIVE')}</p><div class="hw-bookplate">${hat()}${H.map((h, i) => `<a class="hw-corner corner-${i}" href="#/v/hogwarts/atlas" aria-label="${esc(name(i))}">${crest(i)}</a>`).join('')}</div>${flourish()}<h1>${PA.L('霍格沃茨分院仪式', 'The Hogwarts Sorting Ceremony')}</h1><p class="hw-subtitle">${PA.L('分院之书 · 在四种品格之间，读见自己', 'THE BOOK OF SORTING · READ YOURSELF IN FOUR HOUSES')}</p></header><div class="hw-register"><h2>${PA.L('请坐，分院帽在等你。', 'Take a seat. The Sorting Hat awaits.')}</h2><p class="hw-dropcap">${PA.L('循着自己的直觉作答，看看四个学院的特质如何在你身上相遇。共 28 题，可以跳过，至少完成 20 题后戴上分院帽；结果仅供参考。', 'Follow your instincts through 28 questions. You may skip questions; answer at least 20 to be sorted. Results are for reference.')}</p>${ctx.db.me.name ? '' : `<label class="hw-name"><span>${PA.L('入学者签名（写进档案卡）', 'Student signature (for your file card)')}</span><input id="sname" maxlength="24" autocomplete="given-name" placeholder="${PA.L('请在此签名', 'Sign here')}"></label>`}<button class="btn hw-start" id="hw-start">${PA.L('开始分院', 'Begin sorting')}</button><div class="hw-resume">${validProgress(st) ? `<a id="hw-resume" href="#/v/hogwarts/quiz">${PA.L('继续上次进度', 'Resume')}</a>` : ''}${rec ? `<a href="#/v/hogwarts/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div><a class="hw-explore" href="#/v/hogwarts/atlas">${PA.L('先逛逛四学院 →', 'Explore the four houses first →')}</a></div></div>${source()}`);
+    // 扉页先把第一题的插图取回来，开始作答时不留空白。
+    if (typeof Image === 'function') Q[0].o.forEach((_, k) => { new Image().src = artSrc(0, k); });
     const takeName = () => { const n = view.querySelector('#sname'); if (n && n.value.trim()) { ctx.db.me.name = n.value.trim().slice(0, 24); ctx.save(); } };
     view.querySelector('#hw-start').addEventListener('click', () => {
       takeName(); ctx.kv.set(KEY, newProgress(String(ctx.db.me.id) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2)));
@@ -215,7 +215,7 @@
       } else {
         const q = Q[st.step], selected = st.answers[st.step], art = ART.has(st.step);
         const layout = art ? (q.o.every(o => shortText(PA.L(o.t, o.t))) ? ` has-art cards${q.o.length === 2 ? ' two' : ''}` : ' has-art rows') : '';
-        const option = (o, i) => `<button class="hw-option ${selected === i ? 'sel' : ''}" data-answer="${i}" aria-pressed="${selected === i}"><svg class="hw-pointer hw-engraving" viewBox="0 0 40 24" aria-hidden="true"><use href="#hw-hand"/></svg><span class="mono">${roman(i + 1).toLowerCase()}</span>${art ? `<i class="hw-art" aria-hidden="true"><i style="--art:url('${esc(artSrc(st.step, i))}')"></i></i>` : ''}<span>${esc(PA.L(o.t, o.t))}</span><svg class="hw-ink" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4Q98 1 152 4T298 3M5 7Q158 4 293 6"/></svg></button>`;
+        const option = (o, i) => `<button class="hw-option ${selected === i ? 'sel' : ''}" data-answer="${i}" aria-pressed="${selected === i}"><svg class="hw-pointer hw-engraving" viewBox="0 0 40 24" aria-hidden="true"><use href="#hw-hand"/></svg><span class="mono">${roman(i + 1).toLowerCase()}</span>${art ? `<i class="hw-art" aria-hidden="true"><img src="${esc(artSrc(st.step, i))}" alt="" decoding="async" draggable="false"></i>` : ''}<span>${esc(PA.L(o.t, o.t))}</span><svg class="hw-ink" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 4Q98 1 152 4T298 3M5 7Q158 4 293 6"/></svg></button>`;
         const options = q.o.length === 15 ? [PA.L('猫', 'Cats'), PA.L('猫头鹰', 'Owls'), PA.L('蟾蜍', 'Toads')].map((group, g) => `<fieldset class="hw-pets"><legend>${group} <small>${PA.L('本站分组', 'Archive grouping')}</small></legend><div class="hw-options pet-grid${layout}">${q.o.slice(g * 5, g * 5 + 5).map((o, j) => option(o, g * 5 + j)).join('')}</div></fieldset>`).join('') : `<div class="hw-options${layout}">${q.o.map(option).join('')}</div>`;
         view.innerHTML = shell(`<div id="hw-ceiling">${candles(st)}</div><div class="hw-paper hw-question-scroll"><div class="hw-hat-seat">${hat()}</div><p class="eyebrow">${PA.L(`问 ${roman(st.step + 1)}`, `QUESTION ${roman(st.step + 1)}`)}</p><h1 class="hw-question" tabindex="-1">${esc(PA.L(q.q, q.q))}</h1>${options}<p class="hw-keyhint">${PA.L('数字键选择 · ← → 翻页' + (q.o.length === 15 ? ' · 0 选 10，Shift + 1–5 选 11–15' : ''), 'Number keys to choose · ← → to turn' + (q.o.length === 15 ? ' · 0 for 10, Shift + 1–5 for 11–15' : ''))}</p><div class="hw-nav"><button class="btn ghost small" id="hw-prev" ${st.step === 0 ? 'disabled' : ''}>${PA.L('上一题', 'Previous')}</button><button class="btn ghost small" id="hw-skip">${PA.L('跳过此题', 'Skip question')}</button><button class="btn small" id="hw-next" ${selected === null ? 'disabled' : ''}>${PA.L('下一题', 'Next')}</button><a href="#/v/hogwarts">${PA.L('暂存离开', 'Save & leave')}</a></div></div>`);
         // 预取下一题的插图，翻页时不留空白。

@@ -4,7 +4,7 @@ body[data-vol="hogwarts"] {
   --ink: #1c1916; --ink-2: #494237; --mute: #6c6253;
   --rule: #a79b85; --rule-2: #d7ccb7; --vol: #1c1916; --metal: #a9864a;
   --wash-opacity: .22; --wash-blend: multiply; --house-label: var(--house, var(--ink));
-  --art-ink: var(--ink); --art-plate: transparent; --art-pad: 0px;
+  --art-plate: transparent; --art-pad: 0px;
   background: var(--paper); color: var(--ink); color-scheme: light;
 }
 html[data-theme="dark"] body[data-vol="hogwarts"] {
@@ -12,7 +12,7 @@ html[data-theme="dark"] body[data-vol="hogwarts"] {
   --ink: #e4d8bf; --ink-2: #c9bda4; --mute: #b0a38b;
   --rule: #766b57; --rule-2: #393329; --vol: #e4d8bf;
   --wash-opacity: .15; --wash-blend: multiply; --house-label: var(--ink-2); color-scheme: dark;
-    --art-ink: #1c1916; --art-plate: #d9cfb9; --art-pad: 7px;
+    --art-plate: #d9cfb9; --art-pad: 7px; --hat-filter: invert(1) sepia(.35) brightness(.92);
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) body[data-vol="hogwarts"] {
@@ -20,7 +20,7 @@ html[data-theme="dark"] body[data-vol="hogwarts"] {
     --ink: #e4d8bf; --ink-2: #c9bda4; --mute: #b0a38b;
     --rule: #766b57; --rule-2: #393329; --vol: #e4d8bf;
     --wash-opacity: .15; --wash-blend: multiply; --house-label: var(--ink-2); color-scheme: dark;
-    --art-ink: #1c1916; --art-plate: #d9cfb9; --art-pad: 7px;
+    --art-plate: #d9cfb9; --art-pad: 7px; --hat-filter: invert(1) sepia(.35) brightness(.92);
   }
 }
 body[data-vol="hogwarts"] .bar { background: var(--paper); border-color: var(--rule); backdrop-filter: none; }
@@ -56,7 +56,7 @@ body[data-vol="hogwarts"] .bar { background: var(--paper); border-color: var(--r
 .hw-frontispiece { position: relative; max-width: 720px; margin: 0 auto; padding: 36px clamp(24px,6vw,65px) 42px; }
 .hw-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hw-bookplate { position: relative; max-width: 460px; margin: 30px auto 8px; padding: 0 55px; }
-.hw-hat { display: block; width: 200px; height: 200px; background: var(--ink); -webkit-mask: var(--hat) center / contain no-repeat; mask: var(--hat) center / contain no-repeat; }
+.hw-hat { display: block; width: 200px; height: 200px; object-fit: contain; filter: var(--hat-filter, none); user-select: none; }
 .hw-bookplate > .hw-hat { width: 100%; height: auto; aspect-ratio: 520 / 498; transform-origin: 50% 80%; }
 .hw-corner { position: absolute; padding: 6px; }
 .hw-corner .hw-crest { width: 34px; height: 42px; }
@@ -108,20 +108,20 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
 .pet-grid .hw-ink { left: 30px; width: calc(100% - 35px); }
 /* 选项线刻插图：透明墨层作遮罩，随主题取墨色。 */
 .hw-art { position: relative; display: block; flex: none; background: var(--art-plate); border-radius: 2px; box-shadow: 0 0 0 1px var(--art-plate); transition: transform .2s ease; }
-.hw-art > i { position: absolute; inset: var(--art-pad); background: var(--art-ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+.hw-art > img { position: absolute; inset: var(--art-pad); width: calc(100% - 2 * var(--art-pad)); height: calc(100% - 2 * var(--art-pad)); object-fit: contain; user-select: none; }
 .hw-options.cards { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 18px; margin-top: 8px; }
 .hw-options.cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; }
 .cards .hw-option { grid-template-columns: 1fr; justify-items: center; align-content: start; text-align: center; gap: 2px; padding: 14px 4px 18px; line-height: 1.5; }
-.cards .hw-art { order: -1; width: 104px; height: 104px; margin-bottom: 8px; }
-.cards.two .hw-art { width: 168px; height: 168px; }
+.cards .hw-art { order: -1; width: 128px; height: 128px; margin-bottom: 8px; }
+.cards.two .hw-art { width: 196px; height: 196px; }
 .cards .hw-pointer { display: none; }
 .cards .hw-ink { left: 18%; width: 64%; }
 .cards .hw-option:hover .hw-art, .cards .hw-option:focus-visible .hw-art { transform: translateY(-3px); }
 .pet-grid.cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 10px; }
-.pet-grid.cards .hw-art { width: 84px; height: 84px; }
-.rows .hw-option { grid-template-columns: 25px 64px minmax(0,1fr); align-items: center; }
-.rows .hw-art { width: 64px; height: 64px; }
-.rows .hw-ink { left: 118px; width: calc(100% - 124px); }
+.pet-grid.cards .hw-art { width: 100px; height: 100px; }
+.rows .hw-option { grid-template-columns: 25px 84px minmax(0,1fr); align-items: center; }
+.rows .hw-art { width: 84px; height: 84px; }
+.rows .hw-ink { left: 138px; width: calc(100% - 144px); }
 .hw-keyhint { font: 10px/1.8 var(--mono); color: var(--mute); margin: 22px 0 0; }
 .hw-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 22px; }
 .hw-nav > a { font-size: 12px; margin-left: auto; }
@@ -193,9 +193,9 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
   .hw-hat-seat { position: relative; top: auto; right: auto; width: 120px; margin: 0 auto 12px; }
   .hw-hat-seat .hw-hat { width: 120px; height: 120px; }.hw-question-scroll > .eyebrow { text-align: center; }
   .hw-option { font-size: 16px; }.hw-pointer { width: 20px; left: -22px; }.pet-grid { grid-template-columns: 1fr; }
-  .hw-options.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }.cards.two .hw-art { width: 128px; height: 128px; }
-  .pet-grid.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }.pet-grid.cards .hw-art { width: 72px; height: 72px; }
-  .rows .hw-option { grid-template-columns: 20px 52px minmax(0,1fr); gap: 10px; }.rows .hw-art { width: 52px; height: 52px; }.rows .hw-ink { left: 92px; width: calc(100% - 96px); }
+  .hw-options.cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }.cards .hw-art { width: 120px; height: 120px; }.cards.two .hw-art { width: 140px; height: 140px; }
+  .pet-grid.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }.pet-grid.cards .hw-art { width: 88px; height: 88px; }
+  .rows .hw-option { grid-template-columns: 20px 64px minmax(0,1fr); gap: 10px; }.rows .hw-art { width: 64px; height: 64px; }.rows .hw-ink { left: 104px; width: calc(100% - 108px); }
   .hw-nav .btn { flex: 1; padding-inline: 6px; letter-spacing: 0; }.hw-nav > a { width: 100%; text-align: center; margin-top: 8px; }
   .hw-atlas { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 8px; }.hw-house { min-height: 410px; padding: 35px 22px 75px; }
   .hw-house p { font-size: 12px; }.hw-house h2 { font-size: 19px; }
