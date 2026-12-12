@@ -41,18 +41,90 @@
   }
   const encode = st => st.answers.map(a => a === null ? '-' : String(a)).join('');
   function record(st, date) { return unpack([1, encode(st), date]); }
-  // 图形由内联矢量绘制；渐变编号按笔序隔离，不依赖外部图片。
-  function mark(k, i) {
-    const c = M[k].color, id = 'is-gradient-' + i;
+  // 每个流派四种母题；笔序种子控制细节，重复出现时轮换母题。
+  function mark(k, i, prefix, variant) {
+    const rnd = PA.ctx.seeded('isme:mark:' + k + ':' + i), v = variant;
+    const id = prefix + '-q' + i, n = i + Math.floor(rnd() * 3) / 4, ink = '#242b2a';
+    const path = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+    const line = (d, color = ink, width = 1) => path(d, 'none', `stroke="${color}" stroke-width="${width}"`);
+    const circle = (x, y, r, fill, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+    const gradient = (a, b, radial = false) => `<defs><${radial ? 'radialGradient' : 'linearGradient'} id="${id}" ${radial ? 'cx="32%" cy="24%"' : 'x1="0" y1="0" x2="0.25" y2="1"'}><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></${radial ? 'radialGradient' : 'linearGradient'}></defs>`;
     switch (k) {
-      case 'constructivism': return `<path fill="${c}" d="M-48 -24 L49 0 L-48 24Z"/><path stroke="#292925" stroke-width="6" d="M-24 30L26-30"/>`;
-      case 'surrealism': return `<defs><radialGradient id="${id}" cx="30%" cy="25%"><stop stop-color="#f5eddc"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><path fill="#4c514d" opacity=".25" d="M-7 12L65 32L18 29Z"/><circle r="24" fill="url(#${id})"/>`;
-      case 'expressionism': return `<path d="M-45 19L-29-24L-10 14L6-29L23 22L42-14" fill="none" stroke="${c}" stroke-width="13"/><path d="M-42 28L35-25" stroke="#d7a232" stroke-width="4"/>`;
-      case 'romanticism': return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="#dce4e1" stop-opacity=".25"/></linearGradient></defs><path fill="url(#${id})" d="M-55 27L-30-10L-12 2L8-32L30 1L53 27Z"/>`;
-      case 'bauhaus': return '<circle cx="-24" cy="-7" r="20" fill="#d5ad36"/><path fill="#b43f35" d="M5-26L36 24H-17Z"/><path fill="#356288" d="M19-8H45V20H19Z"/>';
-      case 'dada': return `<path fill="#d7c9b0" d="M-40-26L-21-22L-8-28L10-21L38-25L32-8L40 9L32 27L10 22L-7 29L-22 23L-41 27L-35 6Z"/><text x="-18" y="17" fill="${c}" font-family="serif" font-size="52" transform="rotate(-17)">7</text>`;
-      case 'symbolism': return `<path fill="${c}" d="M15-28A30 30 0 1 0 15 28A26 26 0 0 1 15-28Z"/><circle cx="28" cy="-16" r="5" fill="${c}"/><circle r="37" fill="none" stroke="${c}" stroke-width="1"/>`;
-      default: return `<path fill="${c}" d="M-36-14H36V14H-36Z"/><path stroke="#363834" d="M-48 25H48"/>`;
+      case 'constructivism': {
+        // 利西茨基的斜向力场、楔形与印刷字块。
+        const forms = [
+          circle(12, 0, 37, '#ece7d9') + path('M-65-36L49 7L-46 28Z', '#b63e2f') + line('M-56 39L52-37', ink, 10),
+          path('M-60-30H46V30H-60Z', '#ded8c7') + line('M-43 34L22-34M-13 34L52-34', ink, 12) + path('M-52-30H-16V-8H-52Z', '#b63e2f'),
+          circle(-12, 0, 34, ink) + path('M-58 28L57-28L40 31Z', '#b63e2f') + line('M-65-35H52', ink, 2),
+          path('M-58-32H12V31H-58Z', ink) + path('M-32-37L62 21L-9 10Z', '#b63e2f') + line('M18 30L58-33', '#b63e2f', 5)
+        ];
+        return forms[v] + line(`M-68 ${43 + n}L64 ${-39 + n}`, ink, .7) + `<text x="${28 + n}" y="-17" fill="${ink}" font-family="sans-serif" font-size="17" font-weight="700">${v % 2 ? 'Я' : '→'}</text>`;
+      }
+      case 'bauhaus': {
+        // 原色与几何形在共同基线上相接，黑色分隔线保持网格秩序。
+        const forms = [
+          circle(-28, 0, 30, '#c7a132') + path('M2-30H57V30H2Z', '#315c85') + path('M2-30L57 30H2Z', '#b74332'),
+          path('M-58 30L-25-30L8 30Z', '#c7a132') + circle(28, 0, 29, '#b74332') + path('M-58-30H-37V30H-58Z', '#315c85'),
+          path('M-58-30H2V30H-58Z', '#b74332') + circle(2, 0, 30, '#c7a132') + path('M2-30A30 30 0 0 1 2 30Z', '#315c85'),
+          path('M-58-30H0V30H-58Z', '#315c85') + path('M4 30L31-30L58 30Z', '#b74332') + circle(-29, 0, 18, '#c7a132')
+        ];
+        return forms[v] + line('M-65 33H65M-62-36V36', ink, 3) + line(`M${64 + n}-30V30M-58-36H58`, ink, .7);
+      }
+      case 'surrealism': {
+        // 低地平线和长投影连接悬浮物、软钟与眼睛。
+        const forms = [
+          path('M-8 17L66 34L26 35Z', '#494c50') + circle(-8, -9, 25, `url(#${id})`) + line('M-8 19V26', '#74654e', .7),
+          path('M-33 10L63 35H13Z', '#494c50') + path('M-35-29C-5-40 31-23 23-5S34 29 15 34S4 4-13 8S-46-10-35-29Z', `url(#${id})`) + line('M-23-15L7-12L0 2M-26-22L-29-17M12-20L15-16', '#67553f', 2),
+          path('M-52 2Q0-45 52 2Q0 37-52 2Z', '#eee2c9') + circle(0, 0, 19, `url(#${id})`) + circle(0, 0, 8, ink) + circle(-5, -6, 3, '#fff3d4') + line('M-52 2Q0-45 52 2', ink, 2),
+          path('M-24-32H15V19H-24Z', '#a88e6a') + path('M-18-25H9V19H-18Z', ink) + path('M-24 19H15L65 36H12Z', '#494c50') + circle(35, -20, 13, `url(#${id})`)
+        ];
+        return gradient('#f5e6bf', '#547779', true) + line(`M-72 ${28 + n}H72`, '#a28f71', .8) + forms[v];
+      }
+      case 'expressionism': {
+        // 表现主义：几道粗重的弧形笔触互相压盖（基希纳、马尔克式的互补色冲突），
+        // 用虚线描边模拟干刷露底，末端圆头像蘸满颜料的刷尖。
+        const pal = [['#a83f35', '#2f6f6b', '#e0b04a'], ['#2f4a86', '#d0873a', '#8e2f4f'], ['#7d3360', '#8fa548', '#e2c15a'], ['#2e6159', '#c9573a', '#33406f']][v];
+        // 平头实色笔触、以直扫为主；每笔内部叠几道纸色细线当作刷毛露底，而不是虚线。
+        const brush = (d, c, w, op) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="butt" opacity="${op}"/>`;
+        const bristle = (d, w) => [-.3, .05, .32].map(o => `<path d="${d}" fill="none" stroke="#efe4cc" stroke-width="${(w * .07).toFixed(1)}" opacity=".45" transform="translate(0 ${(o * w).toFixed(1)})"/>`).join('');
+        const lift = (rnd() - .5) * 12;
+        const a = `M-60 ${22 + lift}Q-10 ${-6 + lift} 58 -26`, b = `M-52 -24Q0 -4 54 ${20 - lift}`;
+        return brush(a, pal[0], 26, .92) + bristle(a, 26)
+          + brush(b, pal[1], 14, .9) + bristle(b, 14)
+          + brush('M-40 30L36 12', pal[2], 7, .95)
+          + brush('M-26 28L-12 2M-2 30L10 6', ink, 2.6, .75);
+      }
+      case 'romanticism': {
+        // 弗里德里希式远山与透纳式大气色域，不使用硬边图标。
+        const palettes = [['#7c9199', '#e9c6a0'], ['#b68877', '#e8d7b4'], ['#687d8c', '#d2d3bb'], ['#939e9b', '#ead8b9']][v];
+        const mountains = ['M-75 21L-47-4L-23 10L6-18L42 15L75 5V43H-75Z', 'M-75 14Q-39-13-7 12T75 8V43H-75Z', 'M-75 22L-30 3L-9-19L22 15L49-4L75 20V43H-75Z', 'M-75 21Q-13 35 17 10T75 19V43H-75Z'];
+        return gradient(...palettes) + path('M-75-43H75V43H-75Z', `url(#${id})`) + circle(28 - n * 4, -19, 10 + v, '#f4e3bc', 'opacity=".65"') + path(mountains[v], '#596d73', 'opacity=".63"') + path('M-75 30Q-20 18 17 29T75 26V43H-75Z', '#3e5960', 'opacity=".55"') + line('M-68 33H-19M8 36H55M-29 39H16', '#e8d9b8', .6);
+      }
+      case 'dada': {
+        // 撕边纸、铅字栏与套印不准的圆章。
+        const paper = ['#d4c7a9', '#e8deca', '#c4bca7', '#dfcfad'][v];
+        return path(`M-61-32L-39-36L-23-32L2-37L23-33L58-35L55-12L61 4L55 18L58 34L32 31L9 37L-14 32L-41 36L-59 30L-55 8Z`, paper) + line('M-49-24H-3M-49-19H-7M-49-14H-3M9 15H46M9 20H49M9 25H40M-47 27H-9', '#746e60', 1.4) + `<text x="-38" y="22" transform="rotate(${v * 8 - 13})" fill="${ink}" font-family="serif" font-weight="900" font-size="43">${['A?', 'R7', 'NO', 'Da'][v]}</text>` + circle(32, -12, 19, 'none', 'stroke="#a24f3b" stroke-width="2" opacity=".8"') + `<text x="18" y="-8" fill="#a24f3b" font-family="monospace" font-size="11">${1916 + i}</text>`;
+      }
+      case 'symbolism': {
+        // 金箔渐变、藤蔓和羽眼形成象征主义的装饰性平面。
+        const forms = [
+          path('M0 33C-63 2-23-47 0-33C23-47 63 2 0 33Z', '#526b61') + path('M0 22C-32-1-21-26 0-22C21-26 32-1 0 22Z', `url(#${id})`) + circle(0, -4, 10, '#334c61') + circle(0, -4, 4, ink),
+          path('M0 27C-43 20-40-10-13-9C-42-41-5-42 0-17C8-43 41-36 15-8C45-12 42 21 0 27Z', `url(#${id})`) + circle(0, 1, 9, '#79514c'),
+          circle(0, -4, 29, 'none', `stroke="url(#${id})" stroke-width="7"`) + path('M0-32Q-30-4 0 24Q30-4 0-32Z', '#57685b') + circle(0, -4, 10, `url(#${id})`),
+          path('M-27 28Q-54-13-24-33Q3-8-27 28M25 28Q-3-8 25-33Q55-13 25 28', '#546b65') + path('M-27 16Q-43-11-24-22Q-9-3-27 16M25 16Q9-3 25-22Q43-11 25 16', `url(#${id})`)
+        ];
+        return gradient('#e8d59b', '#9c763b') + line(`M-66 32C-60-36-23-24 0 36C26-23 60-36 66 32M-56 32Q0 ${50 + n} 56 32`, `url(#${id})`, 1.6) + forms[v];
+      }
+      default: {
+        // 马丁的细线与贾德的重复色面，留白由纸本而非透明孔洞构成。
+        const forms = [
+          path('M-65-35H65V35H-65Z', '#d8d1bd') + line('M-51-21H51M-51-7H51M-51 7H51M-51 21H51', '#9a9687', .5),
+          path('M-65-35H65V35H-65Z', '#e7e1d2') + path('M-44-22H-25V22H-44ZM-9-22H10V22H-9ZM26-22H45V22H26Z', '#8e9990'),
+          path('M-65-35H65V35H-65Z', '#b2b7aa') + path('M-65 8H65V35H-65Z', '#d9d3c3') + line('M-52-23V24M-39-23V24M-26-23V24', '#e8e1d1', .6),
+          path('M-65-35H65V35H-65Z', '#e2dac7') + path('M-19-24H19V24H-19Z', '#838c88') + line('M-52 29H52', '#7c8279', .6)
+        ];
+        return forms[v] + line(`M-57 ${-29 + n / 4}H57`, '#777e74', .4);
+      }
     }
   }
   function collage(answers, active = -1) {
@@ -60,11 +132,24 @@
     return canvas(strokes, active);
   }
   function canvas(strokes, active = -1) {
-    return `<svg class="is-canvas" viewBox="0 0 800 240" role="img" aria-label="${esc(L('由选择组成的拼贴画', 'A collage of choices'))}" xmlns="http://www.w3.org/2000/svg">${strokes.map((k, i) => {
+    // 内容命名空间隔离同页不同答卷；同内容的重复画幅引用完全相同的定义。
+    const prefix = 'is-' + strokes.map(k => k ? keys.indexOf(k) : 'x').join('');
+    // 横向不对称构图：三块底层、五处交叠、四笔收束，预留纸边与右侧呼吸空间。
+    const layout = [[232, 114, 1.75, -5], [468, 122, 1.6, 3], [360, 124, 1.55, -12],
+      [568, 111, 1.12, 5], [157, 145, .94, -9], [326, 90, 1.1, 8], [465, 153, .95, -6], [633, 139, .83, -8],
+      [245, 163, .65, 12], [407, 69, .66, -4], [548, 174, .57, 7], [122, 84, .5, -12]];
+    const counts = {}, offsets = {};
+    const marks = strokes.map((k, i) => {
       if (!k) return '';
-      const rnd = PA.ctx.seeded('isme:' + i), x = 95 + i % 4 * 203 + (rnd() - .5) * 80, y = 54 + Math.floor(i / 4) * 68 + (rnd() - .5) * 22, r = (rnd() - .5) * 30, s = .82 + rnd() * .3;
-      return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${s.toFixed(3)})"><g${active === i ? ' class="is-new-stroke"' : ''}>${mark(k, i)}</g></g>`;
-    }).join('')}</svg>`;
+      const rnd = PA.ctx.seeded('isme:layout:' + i + ':' + k), [x, y, s, r] = layout[i];
+      if (offsets[k] === undefined) offsets[k] = Math.floor(PA.ctx.seeded('isme:variant:' + k)() * 4);
+      const variant = ((counts[k] || 0) + offsets[k]) % 4; counts[k] = (counts[k] || 0) + 1;
+      // 几何流派保持轴向关系；其余只作微小倾斜，不再随机散放。
+      const angle = k === 'bauhaus' || k === 'minimalism' ? 0 : r + (rnd() - .5) * 3;
+      return `<g transform="translate(${x} ${y}) rotate(${angle.toFixed(2)}) scale(${s})"><g${active === i ? ' class="is-new-stroke"' : ''}>${mark(k, i, prefix, variant)}</g></g>`;
+    }).join('');
+    // 细密纸纤维在所有色层上轻压一次；无需滤镜，独立导出也保留材料感。
+    return `<svg class="is-canvas" viewBox="0 0 800 240" role="img" aria-label="${esc(L('由选择组成的拼贴画', 'A collage of choices'))}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${prefix}-paper" x2="1" y2="1"><stop stop-color="#f1e9d8"/><stop offset=".55" stop-color="#e9dfca"/><stop offset="1" stop-color="#f3ecdc"/></linearGradient><pattern id="${prefix}-fiber" width="37" height="29" patternUnits="userSpaceOnUse"><path d="M2 5l7-1m12 13 9 1M9 25l4-2" stroke="#685940" stroke-width=".45" opacity=".16"/><path d="M4 12l13 1m11-9 5 1" stroke="#fff8e6" stroke-width=".7" opacity=".45"/></pattern></defs><path fill="url(#${prefix}-paper)" d="M0 0H800V240H0Z"/><path d="M19 18H781V222H19Z" fill="none" stroke="#a99b7f" stroke-width=".5" opacity=".3"/>${marks}<path fill="url(#${prefix}-fiber)" d="M0 0H800V240H0Z" pointer-events="none"/></svg>`;
   }
   D.engine = { evaluate, validAnswers, newProgress, validProgress, record, collage };
   // 分享图引文：从开头按句取，凑到 50 字左右为止（至少一句）
