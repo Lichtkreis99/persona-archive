@@ -168,7 +168,7 @@ html:not([data-fx="rich"]) .book.last-solo .fc-art { width: 40%; height: 140px; 
   .book .fc-desc { display: block; }
 }
 
-/* 电脑端：书立排在书架上（一层最多九本，多了分层），鼠标所在的那本抽起并翻开封面 */
+/* 电脑端：书立排在书架上（一层最多十本，多了分层），鼠标所在的那本抽起并翻开封面 */
 html[data-fx="rich"] .shelves { display: block; }
 html[data-fx="rich"] .board + .books { margin-top: 56px; }
 html[data-fx="rich"] .books { display: flex; align-items: flex-end; gap: 6px; height: 380px; padding: 0 6px; }

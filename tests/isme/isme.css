@@ -1,0 +1,84 @@
+/* 第十册 · 展厅：白墙、细框和展签；夜间改用深灰墙面。 */
+body[data-vol="isme"] {
+  --paper:#f8f8f5; --paper-2:#ecece7; --card:#ffffff;
+  --ink:#2e2c29; --ink-2:#53514d; --mute:#75726b;
+  --rule:#cfcec6; --rule-2:#eae9e3; --vol:#2e2c29;
+  background:var(--paper); color:var(--ink); color-scheme:light;
+}
+html[data-theme="dark"] body[data-vol="isme"] {
+  --paper:#222321; --paper-2:#30312e; --card:#292a27;
+  --ink:#eeeee7; --ink-2:#d1d1c8; --mute:#b1b1a6;
+  --rule:#595b53; --rule-2:#3b3d37; --vol:#deded3;
+  color-scheme:dark;
+}
+body[data-vol="isme"] .isme { padding:36px 0 72px; }
+body[data-vol="isme"] .isme .wrap { max-width:900px; }
+body[data-vol="isme"] .isme p { line-height:1.9; }
+body[data-vol="isme"] .isme h1, body[data-vol="isme"] .isme h2 { font-family:var(--serif); }
+body[data-vol="isme"] .isme h1 { font-size:clamp(25px,4vw,40px); line-height:1.5; }
+body[data-vol="isme"] .isme h1:focus { outline:none; }
+body[data-vol="isme"] .is-intro { max-width:760px; margin:auto; padding:24px 0; }
+body[data-vol="isme"] .is-intro h1 { font-size:clamp(62px,13vw,110px); font-weight:400; letter-spacing:.08em; margin:0; }
+body[data-vol="isme"] .is-label { background:var(--card); padding:clamp(20px,4vw,36px); border:1px solid var(--rule); margin:24px 0; }
+body[data-vol="isme"] .is-note, body[data-vol="isme"] .is-index, body[data-vol="isme"] .is-english { font-size:12px; color:var(--mute); letter-spacing:.04em; }
+body[data-vol="isme"] .is-index { font-variant-numeric:tabular-nums; letter-spacing:.15em; }
+body[data-vol="isme"] .is-canvas { display:block; width:100%; height:auto; aspect-ratio:10 / 3; /* 与 SVG 的 800×240 同比例，图形才铺满整块画布 */ background:var(--card); border:1px solid var(--rule); box-shadow:0 6px 18px #00000008; }
+body[data-vol="isme"] .is-options { display:grid; gap:12px; margin:26px 0; }
+body[data-vol="isme"] .is-option { display:flex; gap:18px; align-items:baseline; text-align:left; padding:18px; background:var(--card); color:var(--ink); border:1px solid var(--rule); font:inherit; line-height:1.7; cursor:pointer; }
+body[data-vol="isme"] .is-option > span:first-child { color:var(--mute); font-size:12px; }
+body[data-vol="isme"] .is-option:hover, body[data-vol="isme"] .is-option.sel { border-color:var(--ink); background:var(--paper-2); }
+body[data-vol="isme"] .is-option.sel { box-shadow:inset 4px 0 var(--ink); }
+body[data-vol="isme"] .is-option:focus-visible, body[data-vol="isme"] .is-card:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+body[data-vol="isme"] .is-portrait { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); align-items:center; gap:30px; }
+body[data-vol="isme"] .is-frame { margin:0; min-width:0; }
+body[data-vol="isme"] .is-frame img { padding:10px; border:1px solid var(--rule); background:var(--paper); box-sizing:border-box; box-shadow:0 8px 20px #0000000c; }
+body[data-vol="isme"] .is-frame figcaption { margin-top:12px; padding-left:12px; border-left:2px solid var(--movement); font-size:12px; line-height:1.7; color:var(--ink-2); }
+body[data-vol="isme"] .is-body { font-family:var(--serif); font-size:clamp(19px,2.5vw,24px); white-space:pre-line; }
+body[data-vol="isme"] .is-traits { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0; }
+body[data-vol="isme"] .is-traits span { border:1px solid var(--rule); padding:5px 10px; font-size:12px; }
+body[data-vol="isme"] .is-atlas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+body[data-vol="isme"] .is-card { text-align:left; font:inherit; background:var(--card); border:1px solid var(--rule); padding:12px; color:var(--ink); cursor:pointer; }
+body[data-vol="isme"] .is-card .is-portrait { display:block; }
+body[data-vol="isme"] .is-card h2 { margin:6px 0 2px; font-size:20px; }
+body[data-vol="isme"] .is-card figcaption { font-size:11px; line-height:1.5; }
+body[data-vol="isme"] .is-card .is-traits { margin-top:8px; }
+body[data-vol="isme"] .btn-row > a:not(.btn) { align-self:center; padding:8px 2px; }
+/* 揭晓时局部熄灯，拼贴始终留在墙上；离页移除节点即可停止所有样式动画。 */
+body[data-vol="isme"] .is-ceremony { padding:24px; text-align:center; color:#f0eee3; background:#161815; animation:is-lights-out .6s both; }
+body[data-vol="isme"] .is-ceremony .is-canvas { background:#e9e9df; max-width:560px; margin:0 auto; opacity:.65; }
+body[data-vol="isme"] .is-small-labels { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:22px 0; }
+body[data-vol="isme"] .is-small-label { border:1px solid #6c7064; padding:10px 6px; animation:is-label-light .4s var(--delay) both; }
+body[data-vol="isme"] .is-small-label small { font-size:11px; }
+body[data-vol="isme"] .is-small-label > div { height:4px; background:#45483f; margin-top:10px; }
+body[data-vol="isme"] .is-small-label i { display:block; height:100%; width:var(--score); background:var(--movement); transform-origin:left; animation:is-bar .5s var(--delay) both; }
+body[data-vol="isme"] .is-spot { padding:12px; background:radial-gradient(ellipse at 50% 0,#e7e2c500,transparent 70%); transition:background .5s; }
+body[data-vol="isme"] .is-spot.lit { background:radial-gradient(ellipse at 50% 0,#e7e2c533,transparent 70%); }
+body[data-vol="isme"] .is-reveal-frame { width:180px; margin:0 auto; padding:8px; border:1px solid #a1a48f; box-shadow:0 12px 30px #0006; }
+body[data-vol="isme"] .is-reveal-frame img { opacity:0; transition:opacity .7s; }
+body[data-vol="isme"] .is-reveal-frame.hung img { opacity:1; }
+body[data-vol="isme"] .is-art { min-height:46px; font-size:12px; margin:12px 0; }
+body[data-vol="isme"] .is-reveal-name { opacity:0; transition:opacity .45s; color:inherit; margin:8px 0; }
+body[data-vol="isme"] .is-reveal-name.shown { opacity:1; }
+body[data-vol="isme"] .is-ceremony .btn { color:#f0eee3; border-color:#a1a48f; }
+html[data-fx="rich"] body[data-vol="isme"] .is-new-stroke { animation:is-stroke .3s ease-out both; }
+html[data-fx="lite"] body[data-vol="isme"] .is-new-stroke { animation:is-fade .2s both; }
+body[data-vol="isme"] .is-ceremony.lite { animation:none; }
+body[data-vol="isme"] .is-ceremony.lite .is-small-label { animation-duration:.15s; }
+@keyframes is-stroke { from { opacity:0; transform:translateY(-20px) scale(1.15); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes is-fade { from { opacity:0; } to { opacity:1; } }
+@keyframes is-bar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes is-label-light { from { opacity:.15; } to { opacity:1; } }
+@keyframes is-lights-out { from { background:#74766c; } to { background:#161815; } }
+html[data-fx="none"] body[data-vol="isme"] .isme * { animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion:reduce) { body[data-vol="isme"] .isme * { animation:none !important; transition:none !important; } }
+@media (max-width:600px) {
+  body[data-vol="isme"] .isme { padding-top:20px; }
+  body[data-vol="isme"] .is-portrait { grid-template-columns:1fr; gap:20px; }
+  body[data-vol="isme"] .is-atlas { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  body[data-vol="isme"] .is-option { padding:14px 12px; gap:12px; }
+  body[data-vol="isme"] .is-ceremony { padding:16px 10px; }
+  body[data-vol="isme"] .is-small-labels { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  body[data-vol="isme"] .is-small-label { padding:6px; }
+}
+/* 按钮行里的文字链接：竖直居中，窄屏换行时与按钮拉开距离 */
+body[data-vol="isme"] .btn-row > a:not(.btn) { align-self: center; padding: 8px 2px; }
