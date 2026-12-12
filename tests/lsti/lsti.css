@@ -368,3 +368,6 @@ html[data-lang="en"] .ls-analyze .term { min-width: 0; padding: 20px; overflow-w
 .ls-cta:not(.minor):active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .ls-cta:not(.minor)::before { animation: none; } }
 .ls-stats-after { margin-top: 56px; opacity: .85; }
+
+/* 时间码每秒更新十来次：隔离布局，免得牵动整页重排 */
+.ls-hud #clock { display: inline-block; contain: layout paint; font-variant-numeric: tabular-nums; min-width: 11ch; }

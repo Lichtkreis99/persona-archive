@@ -1,0 +1,142 @@
+/* 第十一册 · 太虚幻境册页。只沿用外壳三种字体；所有动效均有限时结束。 */
+body[data-vol="rbti"] {
+  --paper:#f3ecdf; --paper-2:#e9dfcd; --card:#f3ecdf; --ink:#2b2420; --ink-2:#51463d; --mute:#736456;
+  --rule:#b6a48a; --rule-2:#ded1bb; --vol:#b0362a; --rb-blue:#3d5a6c; --rb-gold:#a8874a;
+  background-color:var(--paper); color:var(--ink); color-scheme:light;
+}
+html[data-theme="dark"] body[data-vol="rbti"] {
+  --paper:#1b1715; --paper-2:#29221d; --card:#1b1715; --ink:#e8dcc8; --ink-2:#d1c1a8; --mute:#b8a78d;
+  --rule:#79664c; --rule-2:#403329; --vol:#c8503e; --rb-blue:#90aebb; color-scheme:dark;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="rbti"] {
+    --paper:#1b1715; --paper-2:#29221d; --card:#1b1715; --ink:#e8dcc8; --ink-2:#d1c1a8; --mute:#b8a78d;
+    --rule:#79664c; --rule-2:#403329; --vol:#c8503e; --rb-blue:#90aebb; color-scheme:dark;
+  }
+}
+body[data-vol="rbti"] .bar { background:var(--paper); backdrop-filter:none; -webkit-backdrop-filter:none; }
+.rb { padding:32px 0 70px; }
+.rb .wrap { max-width:980px; }
+.rb :is(h1,h2,h3), .rb-modal :is(h2,h3) { font-family:var(--serif); font-weight:500; }
+.rb h1 { font-size:clamp(25px,4vw,36px); line-height:1.6; }
+.rb :is(h1,h2,h3,p,strong) { overflow-wrap:anywhere; }
+.rb h1:focus { outline:none; }
+.rb :is(a,button,input,summary):focus-visible { outline:2px solid var(--rb-blue); outline-offset:5px; }
+.rb .btn { border-radius:0; background:var(--vol); border:1px solid var(--vol); color:var(--paper); min-height:44px; }
+.rb .btn.ghost { background:transparent; color:var(--ink); border-color:var(--rule); }
+.rb .btn:disabled { opacity:.4; cursor:default; }
+.rb .btn-row { align-items:center; gap:18px; margin:28px 0 12px; }
+/* 嵌入的静态点状纸纹是图像，不使用滤镜或独立运动层。 */
+.rb-paper { position:relative; margin:0 0 26px; padding:clamp(24px,5vw,52px); border:1px solid var(--rb-gold); outline:1px solid var(--rule-2); outline-offset:-9px; background-color:var(--paper); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='97' height='83'%3E%3Cg stroke='%23816a49' opacity='.07' stroke-width='.7'%3E%3Cpath d='M3 9l2 1m11 24 3-1m27-17 1 3m31 7 3-2M9 65l3-1m25-15 2 1m23 24 3-2m24-22 2 2M29 4l1 2m25 32 2-1M4 40l2 1m40 34 1 2m32-68 2 1'/%3E%3C/g%3E%3C/svg%3E"); }
+.rb-paper::after { content:''; position:absolute; left:15px; top:20px; bottom:20px; border-left:1px solid var(--rule-2); pointer-events:none; }
+.rb-cover { display:grid; grid-template-columns:1fr 1.15fr; min-height:620px; padding:0; }
+.rb-title { display:flex; flex-direction:row-reverse; justify-content:center; align-items:center; gap:25px; padding:55px 30px; border-right:1px solid var(--rb-gold); }
+.rb-title h1 { writing-mode:vertical-rl; font-size:clamp(52px,7vw,80px); letter-spacing:.2em; line-height:1.4; margin:0; }
+.rb-title small { writing-mode:vertical-rl; letter-spacing:.22em; color:var(--rb-blue); }
+.rb-title .rb-seal { align-self:flex-end; font-size:14px; max-width:3em; }
+.rb-entry { padding:65px 36px 45px; align-self:center; }
+.rb-entry h2 { font-size:20px; margin:0 0 30px; }
+.rb-entry p { margin:12px 0; }
+.rb-entry label { display:block; font-size:13px; margin-top:28px; }
+.rb-entry input { display:block; margin-top:8px; border:0; border-bottom:1px solid var(--rule); border-radius:0; background:transparent; width:100%; }
+.rb-meta { font-size:12px; letter-spacing:.13em; color:var(--rb-blue); }
+.rb-note, .rb-paper small { color:var(--mute); font-size:12px; line-height:1.9; }
+.rb footer { margin-top:30px; padding-top:18px; border-top:1px solid var(--rule); }
+.rb details summary { cursor:pointer; font-family:var(--serif); font-size:20px; }
+.rb details p { line-height:2; }
+.rb-progress { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:15px; margin:15px 0 32px; text-align:center; }
+.rb-progress > div > div { display:flex; gap:8px; justify-content:center; padding:6px 0 12px; }
+.rb-progress i { width:7px; height:7px; border:1px solid var(--rule); border-radius:50%; }
+.rb-progress i.done { background:var(--vol); border-color:var(--vol); }
+.rb-progress i.current { outline:1px solid var(--vol); outline-offset:3px; }
+.rb-progress small { font-size:11px; color:var(--mute); }
+.rb-question { min-height:550px; }
+.rb-question h1 { margin:22px 0 32px; font-size:clamp(24px,3.8vw,32px); }
+.rb-options { display:grid; gap:13px; }
+.rb-option { display:grid; grid-template-columns:2em 1fr 30px; align-items:center; gap:14px; width:100%; text-align:left; padding:17px 18px; border:0; border-left:2px solid var(--rule); background:var(--paper-2); min-height:65px; }
+.rb-option:hover, .rb-option.sel { border-left-color:var(--vol); }
+.rb-number { font-family:var(--serif); color:var(--mute); }
+.rb-pick { font-family:var(--serif); font-style:normal; color:var(--vol); border:2px solid currentColor; text-align:center; line-height:24px; width:28px; height:28px; visibility:hidden; }
+.rb-option.sel .rb-pick { visibility:visible; }
+[data-fx="rich"] .rb-option.sel .rb-pick { animation:rb-stamp 230ms ease-out both; }
+[data-fx="lite"] .rb-option.sel .rb-pick { animation:rb-fade 140ms ease-out both; }
+.rb-chapter { display:grid; place-content:center; text-align:center; min-height:550px; }
+.rb-chapter h1 { color:var(--rb-blue); }
+.rb-portrait { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:35px; align-items:center; }
+.rb-inscription { display:flex; flex-direction:row-reverse; justify-content:center; gap:25px; min-height:330px; padding:20px 0; }
+.rb-inscription h1 { writing-mode:vertical-rl; font-size:clamp(38px,6vw,64px); letter-spacing:.15em; margin:0; }
+.rb-inscription p { writing-mode:vertical-rl; font-family:var(--serif); font-size:20px; letter-spacing:.12em; max-height:330px; margin:0; }
+.rb-inscription .rb-seal { align-self:flex-end; font-size:12px; }
+.rb-prose { white-space:pre-wrap; font-family:var(--serif); font-size:17px; line-height:2.1; }
+.rb-atlas-heading { text-align:center; margin:10px 0 45px; }
+.rb-atlas-heading p { color:var(--rb-blue); letter-spacing:.25em; font-size:12px; }
+.rb-atlas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:24px 18px; }
+.rb-card { display:flex; flex-direction:column; gap:8px; padding:10px 10px 18px; border:1px solid var(--rule); color:var(--ink); background:var(--paper); text-align:center; text-decoration:none; min-width:0; }
+.rb-card strong { font-family:var(--serif); font-size:22px; font-weight:500; }
+.rb-card small { font-size:10px; }
+.rb-card > span:not(.rb-image) { font-family:var(--serif); font-size:13px; }
+.rb-card em { color:var(--vol); font-size:10px; font-style:normal; border-top:1px solid var(--rule); padding-top:6px; }
+.rb-card:hover { border-color:var(--vol); }
+.rb-near { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.rb-modal { max-width:720px; }
+.rb-modal h2 { font-size:34px; }
+/* 五秒揭晓：抽签、启柜、洇像、题名。没有循环、持续帧或滤镜。 */
+.rb-ceremony { text-align:center; padding:10px 0 35px; }
+.rb-lots { position:relative; display:flex; justify-content:center; gap:12px; height:115px; padding-top:10px; overflow:hidden; }
+.rb-holder { position:absolute; bottom:0; left:calc(50% - 35px); width:70px; height:65px; border:1px solid var(--rb-gold); border-radius:0 0 12px 12px; background:var(--paper-2); font:25px var(--serif); padding-top:12px; }
+.rb-lot { z-index:1; height:38px; width:100px; border:1px solid var(--rb-gold); background:var(--paper-2); font-family:var(--serif); padding:4px; animation:rb-draw 600ms ease-out both; animation-delay:calc(var(--i) * 230ms); }
+.rb-cabinet { position:relative; width:min(520px,100%); height:380px; margin:20px auto 28px; border:6px double var(--rb-gold); overflow:hidden; background:var(--paper-2); }
+.rb-door { position:absolute; top:0; bottom:0; width:50%; background:var(--paper-2); border:1px solid var(--rb-gold); transition:transform 700ms ease; }
+.rb-door::after { content:''; position:absolute; inset:18px; border:1px solid var(--rb-gold); }
+.rb-door.left { left:0; }
+.rb-door.right { right:0; }
+.open .rb-door.left { transform:translateX(-101%); }
+.open .rb-door.right { transform:translateX(101%); }
+.rb-reveal-page { position:relative; display:grid; grid-template-columns:1fr 1fr 1fr; height:100%; padding:28px 20px; background:var(--paper); transform:translateY(25px); transition:transform 650ms 350ms ease; }
+.open .rb-reveal-page { transform:translateY(0); }
+.rb-reveal-page .rb-image { grid-column:1/3; grid-row:1; clip-path:circle(0% at 45% 45%); }
+.open .rb-reveal-page .rb-image { animation:rb-ink 1100ms 550ms ease-out both; }
+.rb-verse { grid-column:3; grid-row:1; writing-mode:vertical-rl; font:18px var(--serif); line-height:1.6; margin:0 10px; letter-spacing:.14em; }
+.rb-reveal-page h2 { position:absolute; left:20px; top:25px; writing-mode:vertical-rl; font-size:32px; opacity:0; padding:8px; background:var(--paper); margin:0; }
+.named .rb-reveal-page h2 { animation:rb-fade 350ms both; }
+.rb-final-seal { position:absolute; left:22px; bottom:22px; opacity:0; font-size:12px; }
+.named .rb-final-seal { animation:rb-stamp 230ms 250ms both; }
+.rb-ceremony.lite .rb-lot { animation-name:rb-fade; }
+.rb-ceremony.lite .rb-door { transition-duration:250ms; }
+.rb-ceremony.lite .rb-reveal-page { transform:none; transition:none; }
+.rb-ceremony.lite.open .rb-image { animation-duration:400ms; }
+@keyframes rb-draw { from { opacity:0; transform:translateY(95px) rotate(90deg); } to { opacity:1; transform:none; } }
+@keyframes rb-ink { from { clip-path:circle(0% at 45% 45%); } to { clip-path:circle(90% at 45% 45%); } }
+@keyframes rb-stamp { from { opacity:0; transform:scale(1.35) rotate(-8deg); } to { opacity:1; transform:scale(1) rotate(-3deg); } }
+@keyframes rb-fade { from { opacity:0; } to { opacity:1; } }
+@media (max-width:640px) {
+  .rb { padding-top:18px; }
+  .rb-cover { grid-template-columns:1fr; }
+  .rb-title { border-right:0; border-bottom:1px solid var(--rb-gold); padding:35px 20px; min-height:360px; }
+  .rb-entry { padding:30px 26px; }
+  .rb-progress { gap:8px; }
+  .rb-progress > div > div { gap:6px; }
+  .rb-progress i { width:5px; height:5px; }
+  .rb-progress small { font-size:10px; }
+  .rb-option { padding:14px 10px; gap:8px; grid-template-columns:1.5em 1fr 28px; }
+  .rb-portrait { gap:15px; grid-template-columns:1.1fr 1fr; }
+  .rb-inscription { min-height:260px; gap:12px; }
+  .rb-inscription h1 { font-size:36px; }
+  .rb-inscription p { font-size:15px; max-height:250px; }
+  .rb-inscription .rb-seal { display:none !important; }
+  .rb-atlas { grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+  .rb-near { gap:8px; }
+  .rb-near .rb-card { padding:5px; }
+  .rb-near strong { font-size:17px; }
+  .rb-near .rb-seal { font-size:11px; }
+  .rb-lots { gap:7px; }
+  .rb-lot { width:70px; }
+  .rb-cabinet { height:330px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body[data-vol="rbti"] *, body[data-vol="rbti"] *::before, body[data-vol="rbti"] *::after { animation:none !important; transition:none !important; }
+}
+
+/* 人物像是透明墨线：夜间（含朋友对照页）反相成浅色线 */
+html[data-theme="dark"] .rb-image img { filter:invert(1) sepia(.3) brightness(.92); }
+@media (prefers-color-scheme:dark) { html:not([data-theme="light"]) .rb-image img { filter:invert(1) sepia(.3) brightness(.92); } }

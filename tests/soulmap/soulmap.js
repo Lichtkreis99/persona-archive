@@ -158,7 +158,7 @@
     cv.className = 'sm-sky'; cv.setAttribute('aria-hidden', 'true');
     document.body.prepend(cv);
     const g = cv.getContext('2d'), rnd = PA.ctx.seeded('soulmap-sky');
-    let W = 0, H = 0, mx = 0, my = 0, tx = 0, ty = 0, raf = 0, meteor = null, nextMeteor = performance.now() + 4000;
+    let W = 0, H = 0, mx = 0, my = 0, tx = 0, ty = 0, raf = 0, last = 0, meteor = null, nextMeteor = performance.now() + 4000;
     const stars = Array.from({ length: 230 }, () => ({ x: rnd(), y: rnd(), z: 0.2 + rnd() * 0.8, r: rnd() < 0.07 ? 1.5 : 0.5 + rnd() * 0.7, ph: rnd() * 6.28, gold: rnd() < 0.12 }));
     const size = () => {
       const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -171,15 +171,21 @@
     function frame(t) {
       if (document.body.dataset.vol !== 'soulmap' || PA.ctx.fx !== 'rich') return destroy();
       if (document.hidden) { raf = requestAnimationFrame(frame); return; }
-      tx += (mx - tx) * 0.04; ty += (my - ty) * 0.04;
+      // 星光闪烁周期以秒计，30 帧足够；隔帧跳过，主线程占用减半
+      if (t - last < 30) { raf = requestAnimationFrame(frame); return; }
+      last = t;
+      tx += (mx - tx) * 0.08; ty += (my - ty) * 0.08;
       g.clearRect(0, 0, W, H);
       const sy = scrollY * 0.05;
       for (const s of stars) {
         const x = ((s.x * W - tx * 46 * s.z) % W + W) % W, y = ((s.y * H - ty * 30 * s.z - sy * s.z) % H + H) % H;
         const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t / 1100 * (0.6 + s.z) + s.ph));
-        g.fillStyle = s.gold ? `rgba(207,224,245,${a})` : `rgba(238,240,234,${a * 0.85})`;
-        g.beginPath(); g.arc(x, y, s.r, 0, 6.283); g.fill();
+        // 固定两种颜色、用 globalAlpha 调明暗，免得每颗星每帧拼一个颜色字符串；小星画成方点
+        g.globalAlpha = s.gold ? a : a * 0.85; g.fillStyle = s.gold ? '#cfe0f5' : '#eef0ea';
+        if (s.r < 1.2) g.fillRect(x - s.r, y - s.r, s.r * 2, s.r * 2);
+        else { g.beginPath(); g.arc(x, y, s.r, 0, 6.283); g.fill(); }
       }
+      g.globalAlpha = 1;
       if (!meteor && t > nextMeteor) meteor = { x: W * (0.2 + rnd() * 0.7), y: H * rnd() * 0.4, t0: t };
       if (meteor) {
         const k = (t - meteor.t0) / 900;

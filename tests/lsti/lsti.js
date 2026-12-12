@@ -192,7 +192,7 @@
       const ms = Date.now() - t0, s = Math.floor(ms / 1000);
       const p2 = (n) => String(n).padStart(2, '0');
       clock.textContent = `${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}:${p2(Math.floor(ms / 1000 * 24) % 24)}`;
-    }, 42);
+    }, 84); // 隔一帧更新一次时间码：仍在跳帧，重排减半
     ctx.onLeave(() => clearInterval(tick));
 
     const takeName = () => { const n = view.querySelector('#aname'); if (n && n.value.trim()) { me.name = n.value.trim().slice(0, 24); ctx.save(); } };
