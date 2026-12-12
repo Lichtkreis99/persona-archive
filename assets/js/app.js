@@ -162,7 +162,7 @@
     if (!rec) return `<div class="stamp empty${size}"><span class="s-vol">No.${v.no}</span><span class="s-name">${esc(v.title)}</span><span class="s-code">${v.ready ? L("未测", "Not taken") : L("筹备中", "Coming soon")}</span></div>`;
     const s = v.stamp(rec);
     const r = (seeded(v.id + s.name)() * 14 - 9).toFixed(1);
-    return `<${tag} class="stamp${size}"${href} style="--c:${v.color};--r:${r}deg" title="${esc(v.title)} · ${esc(s.name)}"><span class="s-vol"><span class="s-no">No.${v.no} </span>${esc(v.title)}</span><span class="s-name${[...s.name].length >= 6 ? ' long xl' : [...s.name].length >= 5 ? ' long' : ''}">${esc(s.name)}</span><span class="s-code">${esc(s.code)}</span></${tag}>`;
+    return `<${tag} class="stamp${size}"${href} style="--c:${v.color};--r:${r}deg" title="${esc(v.title)} · ${esc(s.name)}"><span class="s-vol${v.title.length >= 8 ? ' long' : ''}"><span class="s-no">No.${v.no} </span>${esc(v.title)}</span><span class="s-name${[...s.name].length >= 6 ? ' long xl' : [...s.name].length >= 5 ? ' long' : ''}">${esc(s.name)}</span><span class="s-code">${esc(s.code)}</span></${tag}>`;
   }
 
   /* ---------- 顶栏 ---------- */
@@ -180,14 +180,18 @@
     aiti: '<circle cx="60" cy="80" r="16"/><circle cx="60" cy="80" r="32"/><circle cx="60" cy="80" r="48"/><path d="M60 26v108M6 80h108" class="t"/><path d="M60 80L60 32A48 48 0 0 1 101 56Z" class="f w"/><circle cx="84" cy="62" r="3.5" class="f"/><circle cx="40" cy="98" r="2.5" class="f"/>',
     phitype: '<path d="M10 80h100"/>' + Array.from({ length: 21 }, (_, i) => `<path d="M${10 + i * 5} 80v${i % 5 ? -5 : -11}"/>`).join('') + '<path d="M60 22v116" class="t"/><circle cx="78" cy="58" r="10"/><path d="M78 42v32M62 58h32" class="t"/><circle cx="78" cy="58" r="2.6" class="f"/>',
     cpti: '<path d="M8 40C40 40 30 120 60 120S82 40 112 40" class="t"/>' + [[16, 40, 1], [30, 46, 0], [40, 66, 2], [46, 90, 1], [54, 112, 0], [66, 116, 1], [74, 98, 2], [80, 74, 0], [88, 52, 1], [102, 41, 0]].map(([x, y, k]) => `<circle cx="${x}" cy="${y}" r="5.5" class="${k === 0 ? 'f' : k === 1 ? 'h' : ''}"/>`).join(''),
-    sbti: '<path d="M44 18h32M48 18v100a12 12 0 0 0 24 0V18"/><path d="M48 76h24v42a12 12 0 0 1-24 0Z" class="f w"/><path d="M76 40h8M76 56h5M76 72h8M76 88h5M76 104h8"/><circle cx="56" cy="64" r="2.4"/><circle cx="63" cy="52" r="1.8"/><circle cx="58" cy="40" r="1.4"/>'
+    sbti: '<path d="M44 18h32M48 18v100a12 12 0 0 0 24 0V18"/><path d="M48 76h24v42a12 12 0 0 1-24 0Z" class="f w"/><path d="M76 40h8M76 56h5M76 72h8M76 88h5M76 104h8"/><circle cx="56" cy="64" r="2.4"/><circle cx="63" cy="52" r="1.8"/><circle cx="58" cy="40" r="1.4"/>',
+    // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
+    dichos: '<path d="M20 20h68l12 12v108H20Z"/><path d="M26 40h68" class="t"/>' + [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 0, 2, 4, 6, 1].map((r, i) => `<rect x="${26.4 + i * 4.5}" y="${48 + r * 13}" width="2.6" height="7" rx="0.6" class="f"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${27.7 + i * 4.5} 136v-4" class="t"/>`).join('')
   };
   const coverSVG = (id, cls = '') => `<svg class="cv ${cls}" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${COVER[id] || ''}</svg>`;
-  const BOOK_H = [338, 320, 350, 328, 344, 324, 334];
+  const BOOK_H = [338, 320, 350, 328, 344, 324, 334, 342];
 
   /* ---------- 页面：书架 ----------
-     电脑端（rich）：七本书立排在一条书架上，鼠标移到哪本，哪本抽出并翻开封面；
+     电脑端（rich）：书立排在书架上，一层最多八本，多了就分几层；鼠标移到哪本，哪本抽出并翻开封面（每层各翻开一本）；
      其他档位：两列封面卡。 */
+  // 分层：一层最多八本，各层本数尽量平均（十五本分成 8 + 7）
+  function shelves(list) { const n = Math.ceil(list.length / 8), per = Math.ceil(list.length / n), out = []; for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per)); return out; }
   function pageShelf(view) {
     setBar('shelf');
     const done = volumes.filter((v) => db.me.results[v.id]).length;
@@ -206,7 +210,7 @@
       <section class="wrap">
         <div class="shelf">
           <div class="shelf-head"><span class="eyebrow">${L("目录 · Contents", "Contents")}</span><span class="eyebrow">${ready} / ${volumes.length} ${L("可读", "available")}</span></div>
-          <div class="books">${volumes.map((v, i) => {
+          <div class="shelves">${shelves(volumes).map((row) => `<div class="books">${row.map((v) => { const i = volumes.indexOf(v);
             const rec = db.me.results[v.id];
             const el = v.ready ? 'a' : 'div';
             const status = !v.ready ? L("筹备中", "Coming soon") : rec ? L(`已盖章 · ${esc(v.stamp(rec).name)}`, `Stamped · ${esc(v.stamp(rec).name)}`) : L("未测", "Not taken");
@@ -231,19 +235,25 @@
               </span>
             </${el}>`;
           }).join('')}</div>
-          <div class="board" aria-hidden="true"></div>
+          <div class="board" aria-hidden="true"></div>`).join('')}</div>
         </div>
       </section>
       <footer class="wrap site-foot"><a href="#/about">${L('关于与致谢', 'About & Credits')}</a><button type="button" class="theme-sw">${themeLabel()}</button><span>${L('非商业 · 仅供朋友间娱乐', 'Non-commercial · Just for fun among friends')}</span></footer>`;
     $('.theme-sw', view).addEventListener('click', (e) => { nextTheme(); e.target.textContent = themeLabel(); });
-    // 电脑端书架：同一时刻翻开一本；默认翻开第一本还没盖章的
-    const books = [...view.querySelectorAll('.book')];
-    // 卡片布局（两列 / 三列）里最后一本落单时横跨整行；两种列数都按 7 本算
+    // 电脑端书架：每层同一时刻翻开一本；默认翻开这一层第一本还没盖章的
+    const all = [...view.querySelectorAll('.book')];
+    // 卡片布局（两列 / 三列）里最后一本落单时横跨整行
     const cols = matchMedia('(min-width: 700px)').matches ? 3 : 2;
-    if (books.length % cols === 1) books[books.length - 1].classList.add('last-solo');
-    const open = (b) => books.forEach((x) => x.classList.toggle('open', x === b));
-    open(books.find((b) => !b.classList.contains('done') && !b.classList.contains('soon')) || books[0]);
-    books.forEach((b) => { b.addEventListener('pointerenter', () => open(b)); b.addEventListener('focus', () => open(b)); });
+    if (all.length % cols === 1) all[all.length - 1].classList.add('last-solo');
+    view.querySelectorAll('.books').forEach((row) => {
+      const books = [...row.querySelectorAll('.book')];
+      // 书脊宽度按这一层的实际宽度算：原设计 70px 刚好排下 7 本（翻开的一本 372px），本数多了就收窄书脊
+      const fitSpine = () => { const n = books.length, w = row.clientWidth - 12 - 372 - (n - 1) * 6; row.style.setProperty('--spine', `${Math.max(40, Math.min(70, Math.floor(w / Math.max(1, n - 1))))}px`); };
+      if (document.documentElement.dataset.fx === 'rich') fitSpine();
+      const open = (b) => books.forEach((x) => x.classList.toggle('open', x === b));
+      open(books.find((b) => !b.classList.contains('done') && !b.classList.contains('soon')) || books[0]);
+      books.forEach((b) => { b.addEventListener('pointerenter', () => open(b)); b.addEventListener('focus', () => open(b)); });
+    });
   }
 
   /* ---------- 页面：我的档案 ---------- */
@@ -276,11 +286,11 @@
             <div><span class="eyebrow">${L("建档 / Since", "Since")}</span><div class="v mono" style="font-size:16px">${esc(db.me.created)}</div></div>
             <div><span class="eyebrow">${L("印章 / Stamps", "Stamps")}</span><div class="v">${n} <span style="color:var(--mute);font-size:14px">/ ${volumes.length}</span></div></div>
           </div>
-          <div class="passport">
-            ${all ? `<div class="seal${sealFresh ? ' slam' : ''}" style="--d:${fresh.length * step + 300}ms" aria-label="${L("七册集齐", "All seven volumes complete")}">
+          <div class="passport" style="--cols:${volumes.length <= 8 ? volumes.length : Math.ceil(volumes.length / Math.ceil(volumes.length / 8))}">
+            ${all ? `<div class="seal${sealFresh ? ' slam' : ''}" style="--d:${fresh.length * step + 300}ms" aria-label="${L("全册集齐", "All volumes complete")}">
               <svg viewBox="-80 -80 160 160" aria-hidden="true"><defs><path id="seal-arc" d="M-58 0a58 58 0 1 1 116 0a58 58 0 1 1 -116 0"/></defs>
                 <circle r="74" class="o"/><circle r="66" class="i"/><circle r="40" class="i"/>
-                <text><textPath href="#seal-arc" startOffset="0" textLength="358" lengthAdjust="spacing">${L("人格档案馆 · 七册集齐 · ARCHIVE COMPLETE ·", "PERSONA ARCHIVE · ALL SEVEN · ARCHIVE COMPLETE ·")}</textPath></text>
+                <text><textPath href="#seal-arc" startOffset="0" textLength="358" lengthAdjust="spacing">${L("人格档案馆 · 全册集齐 · ARCHIVE COMPLETE ·", "PERSONA ARCHIVE · ALL VOLUMES · ARCHIVE COMPLETE ·")}</textPath></text>
                 <text class="c" y="9"${LANG === 'en' ? ' style="font-size:21px"' : ''}>${L("集齐", "FILED")}</text></svg></div>` : ''}
             ${volumes.map((v) => {
               const rec = db.me.results[v.id];
@@ -455,7 +465,7 @@
   }
 
   /* ---------- 分享图：canvas 画 1080×1440 竖图 ----------
-     两种：某一册的结果图（主题色色带 + 插画或纹样 + 结果 + 一句话），以及七格档案卡图。
+     两种：某一册的结果图（主题色色带 + 插画或纹样 + 结果 + 一句话），以及档案卡图（每册一格）。
      底部带指向网站首页的二维码（本地文件打开时没有网址，就不画）。 */
   // 分享图与页面用同一套字体栈（取 base.css 的变量，英文模式下自动换成西文优先的那套）
   const cssFont = (name, fb) => (getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb);
@@ -608,7 +618,7 @@
       c.fillStyle = v.color; c.fillRect(72, y + 6, 6, ls.length * lineH - 6); // 竖条高度跟实际行数走
     }
     const st = v.stamp(rec);
-    drawFooter(c, { stamp: { color: v.color, top: `No.${v.no} ${v.title}`, name: st.name, code: st.code, rot: -8 }, url: owner === db.me ? inviteLink(v.id) : null, note: L(`测于 ${rec.date || today()} · 七册人格测试之一`, `Taken ${rec.date || today()} · One of seven tests`) });
+    drawFooter(c, { stamp: { color: v.color, top: `No.${v.no} ${v.title}`, name: st.name, code: st.code, rot: -8 }, url: owner === db.me ? inviteLink(v.id) : null, note: L(`测于 ${rec.date || today()} · 第 ${Number(v.no)} 册，共 ${volumes.length} 册`, `Taken ${rec.date || today()} · Volume ${Number(v.no)} of ${volumes.length}`) });
     return cv;
   }
   async function shareCardImage(o = {}) { // o.key：恢复图，下面换成大号恢复二维码，色带换成金褐色以便和分享图分开
@@ -628,28 +638,28 @@
     spaced(c, `PA-${db.me.id}`, SW - 72, 100, 3, 'right');
     c.fillStyle = '#fff'; fitFont(c, db.me.name || L('无名氏', 'Anonymous'), all ? SW - 390 : SW - 144, 96, F_SERIF, '600'); c.fillText(db.me.name || L('无名氏', 'Anonymous'), 68, 236);
     c.fillStyle = 'rgba(255,255,255,.86)'; c.font = `400 ${LANG === 'en' && all ? 23 : 30}px ${F_SANS}`; c.fillText(L(`建档 ${db.me.created} · 印章 ${n} / ${volumes.length}`, `Since ${db.me.created} · Stamps ${n} / ${volumes.length}`), 72, 300);
-    // 七格：上排 4、下排 3
+    // 每册一格：七册以内照旧排成上 4 下 3；更多时每行 5 或 6 格，印章跟着缩小，最后一行居中
     const motifs = await Promise.all(volumes.map((v) => (db.me.results[v.id] ? null : coverImg(v.id, v.color))));
-    const R = 104;
+    const N = volumes.length, per = N <= 8 ? 4 : N <= 15 ? 5 : 6, rows = Math.ceil(N / per), gx = N <= 8 ? 252 : (SW - 120) / per, gy = Math.min(276, 660 / rows), R = Math.min(104, gx * 0.4, gy * 0.33), k = R / 104;
     volumes.forEach((v, i) => {
-      const row = i < 4 ? 0 : 1, col = row ? i - 4 : i;
-      const x = row ? 288 + col * 252 : 162 + col * 252, y = row ? 836 : 560;
+      const row = Math.floor(i / per), col = i % per, inRow = Math.min(per, N - row * per);
+      const x = SW / 2 + (col - (inRow - 1) / 2) * gx, y = 560 * (rows > 2 ? 0.88 : 1) + row * gy;
       const rec = db.me.results[v.id];
       if (rec) {
         const st = v.stamp(rec);
         drawStamp(c, x, y, R, v.color, PAPER, `No.${v.no} ${v.title}`, st.name, st.code, seeded(v.id + st.name)() * 14 - 9);
-        c.fillStyle = MUTE; c.font = `500 22px ${F_MONO}`; c.textAlign = 'center'; c.fillText(rec.date || '', x, y + R + 44);
+        c.fillStyle = MUTE; c.font = `500 ${Math.round(22 * Math.max(k, 0.8))}px ${F_MONO}`; c.textAlign = 'center'; c.fillText(rec.date || '', x, y + R + 44 * k);
       } else {
         c.save(); c.setLineDash([8, 8]); c.strokeStyle = v.color; c.globalAlpha = .5; c.lineWidth = 2.5;
         c.beginPath(); c.arc(x, y, R - 4, 0, Math.PI * 2); c.stroke(); c.restore();
-        if (motifs[i]) { c.save(); c.globalAlpha = .18; c.drawImage(motifs[i], x - 60, y - 80, 120, 160); c.restore(); }
-        c.fillStyle = '#47433C'; c.textAlign = 'center'; c.font = `500 18px ${F_MONO}`; c.fillText(`No.${v.no}`, x, y - 14);
-        fitFont(c, v.title, R * 1.5, 30, F_SERIF, '600'); c.fillText(v.title, x, y + 26);
-        c.fillStyle = MUTE; c.font = `400 22px ${F_SANS}`; c.fillText(L("未测", "Not taken"), x, y + R + 44);
+        if (motifs[i]) { c.save(); c.globalAlpha = .18; c.drawImage(motifs[i], x - 60 * k, y - 80 * k, 120 * k, 160 * k); c.restore(); }
+        c.fillStyle = '#47433C'; c.textAlign = 'center'; c.font = `500 ${Math.round(18 * Math.max(k, 0.8))}px ${F_MONO}`; c.fillText(`No.${v.no}`, x, y - 14 * k);
+        fitFont(c, v.title, R * 1.5, 30 * k, F_SERIF, '600'); c.fillText(v.title, x, y + 26 * k);
+        c.fillStyle = MUTE; c.font = `400 ${Math.round(22 * Math.max(k, 0.8))}px ${F_SANS}`; c.fillText(L("未测", "Not taken"), x, y + R + 44 * k);
       }
     });
     c.textAlign = 'center'; c.fillStyle = '#47433C'; c.font = `400 32px ${F_SERIF}`;
-    if (!o.key) c.fillText(all ? L("七册集齐。一张完整的档案卡。", "Seven volumes. One complete file card.") : L("几册不同脾气的测试，归进同一张档案卡。", "Different tests. One file card."), SW / 2, 1122);
+    if (!o.key) c.fillText(all ? L("全册集齐。一张完整的档案卡。", "Every volume. One complete file card.") : L("几册不同脾气的测试，归进同一张档案卡。", "Different tests. One file card."), SW / 2, 1122);
     // 集齐：金边 + 骑缝章跨在色带下沿
     if (all) {
       c.strokeStyle = '#C9A75E'; c.lineWidth = 6; c.strokeRect(22, 22, SW - 44, SH - 44);
@@ -660,7 +670,7 @@
       c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 94, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(0, 0, 58, 0, Math.PI * 2); c.stroke();
       c.textAlign = 'center'; c.textBaseline = 'middle';
       fitFont(c, L("集齐", "FILED"), 100, 40, F_SERIF, "700"); c.fillText(L("集齐", "FILED"), 0, 0);
-      c.font = `600 ${LANG === 'en' ? 13 : 17}px ${F_SERIF}`; const ring = L('人格档案馆 · 七册集齐 · ARCHIVE COMPLETE · ', 'PERSONA ARCHIVE · ALL SEVEN · COMPLETE · ');
+      c.font = `600 ${LANG === 'en' ? 13 : 17}px ${F_SERIF}`; const ring = L('人格档案馆 · 全册集齐 · ARCHIVE COMPLETE · ', 'PERSONA ARCHIVE · ALL VOLUMES · COMPLETE · ');
       const chars = [...ring], step = Math.PI * 2 / chars.length;
       chars.forEach((ch, k) => { c.save(); c.rotate(k * step); c.translate(0, -76); c.fillText(ch, 0, 0); c.restore(); });
       c.restore();
@@ -674,7 +684,7 @@
       c.fillStyle = '#ffffff'; c.fillRect(qx, qy, qs, qs); c.fillStyle = '#171410';
       for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) c.fillRect(qx + (k + 4) * cell, qy + (r + 4) * cell, cell, cell);
       return cv; }
-    drawFooter(c, { url: inviteLink(), note: L("七册人格测试 · 做完一册，盖一枚印章", "Seven volumes. A stamp for every test.") });
+    drawFooter(c, { url: inviteLink(), note: L("人格测试合集 · 做完一册，盖一枚印章", "A shelf of personality tests. A stamp for every one.") });
     return cv;
   }
   const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
@@ -913,7 +923,8 @@
     ['aiti', L('林亦LYi', 'Lin Yi (LYi)'), 'https://aiti.lyihub.com', L('题库、计分与类型文案、插画', 'Questions, scoring, type write-ups and illustrations')],
     ['phitype', 'XyZ', 'https://neuroxyz.cn/tests/phitype.html', L('题库、计分与类型文案；插画为本站新绘', 'Questions, scoring and type write-ups; illustrations drawn for this site')],
     ['cpti', L('微信小程序「CPTI测试」', 'The “CPTI Test” WeChat mini program'), '', L('题库与关系文案、插画；两人关系的判定规则为本站自拟', 'Questions, relationship write-ups and illustrations; the pairing rules are this site’s own')],
-    ['sbti', L('Q肉儿串', 'Q Rou’er Chuan'), 'https://cssbti.cn', L('题库、计分与人格文案；插画据原版高清重绘', 'Questions, scoring and type write-ups; illustrations redrawn in high resolution from the originals')]
+    ['sbti', L('Q肉儿串', 'Q Rou’er Chuan'), 'https://cssbti.cn', L('题库、计分与人格文案；插画据原版高清重绘', 'Questions, scoring and type write-ups; illustrations redrawn in high resolution from the originals')],
+    ['dichos', '15dichos', 'https://15dichos.github.io', L('题库、计分、类型标准分与二分法说明、图标（MIT 协议）；类型中文名、介绍与关系表为本站补写', 'Questions, scoring, type reference scores, dichotomy notes and icons (MIT); type names, write-ups and the relation table are this site’s own')]
   ];
   function pageAbout(view) {
     setBar('', L('ABOUT · 关于与致谢', 'ABOUT'));

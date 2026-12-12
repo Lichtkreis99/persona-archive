@@ -1,0 +1,158 @@
+/* 第八册 · 穿孔卡片：牛皮纸、墨绿印字、十五列孔槽。所有规则限定本册。 */
+body[data-vol="dichos"] {
+  --paper: #eee7d7;
+  --paper-2: #e2d6bd;
+  --card: #f7f1e4;
+  --ink: #223b33;
+  --ink-2: #3e5146;
+  --mute: #667064;
+  --rule: #b8b79e;
+  --rule-2: #d7d0bc;
+  --vol: #2F6457;
+  --dc-kraft: #dfc99e;
+  --dc-machine: #263f36;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+}
+html[data-theme="dark"] body[data-vol="dichos"] {
+  --paper: #14221e;
+  --paper-2: #24352b;
+  --card: #1d3028;
+  --ink: #e6e5d3;
+  --ink-2: #c3ccbc;
+  --mute: #a7b49f;
+  --rule: #536453;
+  --rule-2: #354a3c;
+  --vol: #90bda3;
+  --dc-kraft: #4a4935;
+  --dc-machine: #101b17;
+  color-scheme: dark;
+}
+body[data-vol="dichos"] .dc { padding: 38px 0 72px; }
+body[data-vol="dichos"] .dc .wrap { max-width: 860px; }
+body[data-vol="dichos"] .dc h1 { font-size: clamp(32px, 6vw, 58px); line-height: 1.15; margin: 12px 0 20px; }
+body[data-vol="dichos"] .dc h2 { font-size: 26px; margin: 24px 0 14px; }
+body[data-vol="dichos"] .dc h3 { margin: 22px 0 12px; }
+body[data-vol="dichos"] .dc p { line-height: 1.9; }
+body[data-vol="dichos"] .dc-sheet { padding: clamp(18px, 4vw, 34px); border: 1px solid var(--rule); background: var(--card); box-shadow: 5px 5px 0 var(--paper-2); margin-bottom: 32px; }
+body[data-vol="dichos"] .dc-sub { font-family: var(--serif); color: var(--ink-2); font-size: 21px; }
+body[data-vol="dichos"] .dc-lead { font-family: var(--serif); font-size: 21px; }
+body[data-vol="dichos"] .dc-note { display: block; color: var(--mute); font-size: 12px; line-height: 1.8; }
+body[data-vol="dichos"] .dc-source { font-size: 12px; color: var(--mute); text-align: center; margin-top: 32px; }
+body[data-vol="dichos"] .dc-link { border: 0; background: none; color: var(--vol); cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 4px; padding: 0; }
+body[data-vol="dichos"] .dc .btn-row { margin: 24px 0; }
+body[data-vol="dichos"] .dc label { display: block; margin-top: 24px; margin-bottom: 8px; }
+body[data-vol="dichos"] .dc select { width: 100%; background: var(--paper); color: var(--ink); }
+body[data-vol="dichos"] .dc button:focus-visible,
+body[data-vol="dichos"] .dc a:focus-visible,
+body[data-vol="dichos"] .dc summary:focus-visible { outline: 3px solid var(--vol); outline-offset: 4px; }
+
+/* 每列的孔槽数随版本变化；空白行保持对齐，让题量分配可见。 */
+body[data-vol="dichos"] .dc-card { position: relative; background: var(--dc-kraft); color: var(--ink); border: 1px solid var(--rule); border-radius: 2px 20px 2px 2px; padding: 16px 14px 12px; margin: 24px 0; box-shadow: 0 3px 0 var(--rule-2); }
+body[data-vol="dichos"] .dc-card-head { display: flex; justify-content: space-between; gap: 12px; font-size: 10px; letter-spacing: .08em; border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 10px; }
+body[data-vol="dichos"] .dc-columns { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; }
+body[data-vol="dichos"] .dc-column { border-right: 1px dashed var(--rule); padding-right: 3px; }
+body[data-vol="dichos"] .dc-column:last-child { border: 0; }
+body[data-vol="dichos"] .dc-column b { display: block; text-align: center; font-weight: 400; font-size: 10px; padding-bottom: 7px; }
+body[data-vol="dichos"] .dc-slot { display: block; position: relative; height: 9px; margin: 3px 0; background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: 1px; }
+body[data-vol="dichos"] .dc-slot.void { background: transparent; }
+/* 孔：横向位置表示答案（左是右否），深浅表示强度，空心为中立 */
+body[data-vol="dichos"] .dc-slot i { position: absolute; top: -1px; left: var(--hole-x); height: 11px; width: 26%; min-width: 5px; background: var(--ink); opacity: var(--hole-alpha); transform: translateX(-50%); border: 1.5px solid var(--ink); border-radius: 2px; }
+body[data-vol="dichos"] .dc-slot i.neutral { background: transparent; opacity: .75; }
+/* 当前题所在的列：像打孔机的托架停在这一列 */
+body[data-vol="dichos"] .dc-column { transition: background-color .25s; }
+body[data-vol="dichos"] .dc-column.cur { background: color-mix(in srgb, var(--vol) 16%, transparent); }
+body[data-vol="dichos"] .dc-column.cur b { background: var(--ink); color: var(--dc-kraft); border-radius: 2px; }
+body[data-vol="dichos"] .dc-slot i.new { animation: dc-punch .38s cubic-bezier(.2, .9, .3, 1.3) both; }
+@keyframes dc-punch { 0% { transform: translateX(-50%) scale(2.4); opacity: 0; } 55% { opacity: 1; } 100% { transform: translateX(-50%) scale(1); opacity: var(--hole-alpha); } }
+body[data-vol="dichos"] .dc-card > small { display: block; font-size: 10px; margin-top: 12px; opacity: .8; }
+
+/* 答题区固定五档方向；原地落孔后再翻页。 */
+body[data-vol="dichos"] .dc-qhead { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; }
+body[data-vol="dichos"] .dc-progress { width: 100%; height: 4px; border: 0; accent-color: var(--vol); display: block; margin: 14px 0 32px; }
+body[data-vol="dichos"] .dc-progress::-webkit-progress-bar { background: var(--rule-2); }
+body[data-vol="dichos"] .dc-progress::-webkit-progress-value { background: var(--vol); }
+body[data-vol="dichos"] .dc h1.dc-question { font-size: clamp(23px, 4vw, 32px); line-height: 1.65; min-height: 110px; outline: 0; }
+body[data-vol="dichos"] .dc-answers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+body[data-vol="dichos"] .dc-answers button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; padding: 14px 8px; min-height: 112px; color: var(--ink); background: var(--card); border: 1px solid var(--rule); font: inherit; font-size: 14px; cursor: pointer; }
+body[data-vol="dichos"] .dc-answers button > span { border: 1px solid var(--rule); border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; }
+body[data-vol="dichos"] .dc-answers button:hover { border-color: var(--vol); }
+body[data-vol="dichos"] .dc-answers button.sel { background: var(--vol); border-color: var(--vol); color: var(--paper); }
+body[data-vol="dichos"] .dc-qnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0; font-size: 13px; }
+body[data-vol="dichos"] .dc-qnav a { color: var(--mute); }
+
+/* 结果与图鉴。两人对照的核心布局也有行内样式，可在外壳朋友页呈现。 */
+body[data-vol="dichos"] .dc-rails { margin: 24px 0 38px; }
+body[data-vol="dichos"] .dc-rail { border-bottom: 1px solid var(--rule-2); padding: 12px 0 16px; }
+body[data-vol="dichos"] .dc-poles { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+body[data-vol="dichos"] .dc-poles > span { display: flex; align-items: center; gap: 8px; }
+body[data-vol="dichos"] .dc-poles img { width: 38px; height: 38px; object-fit: contain; }
+body[data-vol="dichos"] .dc-meter-row { display: grid; grid-template-columns: minmax(50px, 100px) minmax(50px, 1fr) 118px; gap: 10px; align-items: center; margin-top: 7px; font-size: 11px; }
+body[data-vol="dichos"] .dc-meter-row > span { overflow-wrap: anywhere; }
+body[data-vol="dichos"] .dc-rails.single .dc-meter-row { grid-template-columns: minmax(50px, 1fr) 118px; }
+body[data-vol="dichos"] .dc-track { position: relative; height: 10px; background: var(--rule-2); }
+body[data-vol="dichos"] .dc-track i { display: block; height: 100%; background: var(--vol); }
+body[data-vol="dichos"] .dc-track.second i { background: var(--ink-2); }
+body[data-vol="dichos"] .dc-track b { position: absolute; height: 16px; width: 1px; top: -3px; left: 50%; background: var(--mute); }
+body[data-vol="dichos"] .dc-ranking { font-size: 16px; line-height: 2.2; overflow-wrap: anywhere; }
+body[data-vol="dichos"] .dc-distances { padding-left: 28px; }
+body[data-vol="dichos"] .dc-distances li { padding: 7px; border-bottom: 1px solid var(--rule-2); }
+body[data-vol="dichos"] .dc-distances li span { display: inline-block; margin-right: 16px; }
+body[data-vol="dichos"] .dc-distances li span:last-child { float: right; }
+body[data-vol="dichos"] .dc-profile { line-height: 1.9; }
+body[data-vol="dichos"] .dc-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+body[data-vol="dichos"] .dc-tags span { border: 1px solid var(--rule); background: var(--paper); padding: 4px 8px; font-size: 12px; }
+body[data-vol="dichos"] .dc-atlas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 24px 0 48px; }
+body[data-vol="dichos"] .dc-type { text-align: left; padding: 20px 16px; border: 1px solid var(--rule); border-top: 6px solid var(--vol); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--paper-2); }
+body[data-vol="dichos"] .dc-type b { display: block; font-size: 27px; letter-spacing: .06em; margin-bottom: 16px; }
+body[data-vol="dichos"] .dc-type span { display: block; font: 19px var(--serif); margin-bottom: 6px; }
+body[data-vol="dichos"] .dc-type small { color: var(--mute); font-size: 11px; }
+body[data-vol="dichos"] .dc summary { padding: 16px 0; cursor: pointer; }
+body[data-vol="dichos"] .dc-meanings details { border-bottom: 1px solid var(--rule); }
+body[data-vol="dichos"] .dc-meaning-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 18px 0; }
+body[data-vol="dichos"] .dc-meaning-pair img { width: 64px; height: 64px; }
+body[data-vol="dichos"] .dc-meaning-pair p { white-space: pre-line; font-size: 14px; }
+body[data-vol="dichos"] .dc-license { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; max-height: 55vh; overflow-y: auto; }
+html[data-theme="dark"] body[data-vol="dichos"] .dc-poles img,
+html[data-theme="dark"] body[data-vol="dichos"] .dc-meaning-pair img { background: #e9e3ce; border-radius: 4px; padding: 3px; }
+
+/* 读卡机位移由脚本按动效等级控制，避免全局关键帧污染其他册。 */
+body[data-vol="dichos"] .dc-reader { max-width: 620px; margin: 0 auto; padding: 8px 0 40px; }
+/* 进卡口：卡片缩小放在机口上方，往下移就被机口吞没 */
+body[data-vol="dichos"] .dc-intake { position: relative; height: 210px; overflow: hidden; margin: 0 6%; }
+body[data-vol="dichos"] .dc-feed { position: absolute; left: 0; right: 0; bottom: 0; }
+body[data-vol="dichos"] .dc-feed .dc-card { margin: 0; padding: 10px 10px 8px; border-bottom: 0; border-radius: 2px 14px 0 0; box-shadow: none; }
+body[data-vol="dichos"] .dc-feed .dc-card > small { display: none; }
+body[data-vol="dichos"] .dc-feed .dc-card-head { margin-bottom: 6px; padding-bottom: 6px; }
+body[data-vol="dichos"] .dc-feed .dc-column b { padding-bottom: 3px; }
+body[data-vol="dichos"] .dc-feed .dc-slot { height: 3px; margin: 1px 0; }
+body[data-vol="dichos"] .dc-feed .dc-slot i { height: 5px; top: -1px; border-width: 1px; }
+body[data-vol="dichos"] .dc-machine { position: relative; z-index: 1; background: var(--dc-machine); color: #e6e8d8; border: 2px solid #4d5f52; padding: 0 22px 22px; box-shadow: 0 10px 0 var(--paper-2); border-radius: 4px 4px 10px 10px; }
+body[data-vol="dichos"] .dc-slot-mouth { height: 12px; margin: 0 4% 16px; background: #050d09; border-radius: 0 0 6px 6px; box-shadow: inset 0 3px 4px #000, 0 1px 0 #6f8172; }
+body[data-vol="dichos"] .dc-status { font-size: 12px; letter-spacing: .15em; min-height: 1.6em; margin: 0; }
+body[data-vol="dichos"] .dc-bins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 16px 0 20px; }
+body[data-vol="dichos"] .dc-bins span { padding: 10px 4px; text-align: center; border: 1px solid #4f6455; color: #8fa08c; background: #13241c; font-size: 15px; letter-spacing: .08em; transition: background-color .3s, color .3s, box-shadow .3s; }
+body[data-vol="dichos"] .dc-bins span.scan { background: #2c4a37; color: #e6e8d8; border-color: #8fb48f; transition: none; }
+body[data-vol="dichos"] .dc-bins span.hit { background: #c4df91; color: #13241c; border-color: #c4df91; box-shadow: 0 0 22px #9dc47b; font-weight: 600; }
+body[data-vol="dichos"] .dc-machine .btn { border-color: #8fa08c; color: #e6e8d8; }
+html[data-fx="none"] body[data-vol="dichos"] .dc *,
+html[data-fx="none"] body[data-vol="dichos"] .dc *::before,
+html[data-fx="none"] body[data-vol="dichos"] .dc *::after { animation: none !important; transition: none !important; }
+@media (max-width: 560px) {
+  body[data-vol="dichos"] .dc { padding-top: 24px; }
+  body[data-vol="dichos"] .dc-atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body[data-vol="dichos"] .dc-answers { grid-template-columns: 1fr; gap: 7px; }
+  body[data-vol="dichos"] .dc-answers button { flex-direction: row; justify-content: flex-start; min-height: 48px; padding: 10px 16px; }
+  body[data-vol="dichos"] .dc h1.dc-question { min-height: 0; }
+  body[data-vol="dichos"] .dc-card { padding: 12px 8px; }
+  body[data-vol="dichos"] .dc-column { padding-right: 1px; }
+  body[data-vol="dichos"] .dc-columns { gap: 1px; }
+  body[data-vol="dichos"] .dc-column b { font-size: 8px; }
+  body[data-vol="dichos"] .dc-slot i { width: 34%; }
+  body[data-vol="dichos"] .dc-meaning-pair { gap: 16px; }
+  body[data-vol="dichos"] .dc-poles { font-size: 13px; }
+  body[data-vol="dichos"] .dc-poles img { width: 28px; height: 28px; }
+  body[data-vol="dichos"] .dc-meter-row { grid-template-columns: 48px minmax(24px, 1fr) 110px; gap: 6px; }
+  body[data-vol="dichos"] .dc-rails.single .dc-meter-row { grid-template-columns: minmax(24px, 1fr) 104px; }
+}
