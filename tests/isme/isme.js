@@ -11,7 +11,7 @@
   const path = k => 'assets/img/isme/' + k + '.webp';
   const image = k => `<img src="${esc(PA.ctx.asset(path(k)))}" alt="${text(M[k].art)}" width="640" height="640" style="display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain">`;
   const shell = html => `<section class="isme"><div class="wrap">${html}</div></section>`;
-  const atlasLink = () => `<a href="#/v/isme/atlas">${L('逛逛八个流派', 'Explore eight movements')}</a>`;
+  const atlasLink = () => `<a href="#/v/isme/atlas">${L('先逛逛八个流派 →', 'Explore the eight movements →')}</a>`;
   const source = () => `<p class="is-note">${L('题目、结果文案与配图来自 ISME（', 'Questions, results and artwork from ISME (')}<a href="https://isme-art-personality.netlify.app" target="_blank" rel="noopener noreferrer">isme-art-personality.netlify.app</a>${L('，小红书@戏姬しきコ）。', ', Xiaohongshu @戏姬しきコ).')}</p>`;
   const labels = () => [[L('秩序', 'Order'), L('直觉', 'Intuition')], [L('克制', 'Restraint'), L('强烈', 'Intensity')], [L('现实', 'Reality'), L('梦境', 'Dream')]];
   const pairs = Q.map(q => q.answers.map(a => a[1].map(k => keys.indexOf(k))));
@@ -83,28 +83,54 @@
     }
     return keys.map((k, i) => `<div style="padding:12px 0;border-bottom:1px solid var(--rule)"><b>${title(k)}</b><div style="display:grid;grid-template-columns:repeat(${events.length},minmax(0,1fr));gap:16px">${events.map((ev, j) => `<div style="min-width:0;${ev.id === i ? 'font-weight:700;' : ''}"><p style="margin:6px 0;overflow-wrap:anywhere">${names ? esc(names[j]) + ' · ' : ''}${ev.scores[i]}${ev.id === i ? ' · ' + L('命中流派', 'Your movement') : ''}</p><div style="height:10px;background:var(--rule-2)"><i style="display:block;height:100%;width:${ev.scores[i] / 20 * 100}%;background:${M[k].color};opacity:${ev.id === i ? 1 : .55}"></i></div></div>`).join('')}</div></div>`).join('');
   }
+  // 所有作品共用画框生成器，框型只由流派决定。
+  function frame(k, caption = true) {
+    return `<figure class="is-frame is-frame-${k}"><div class="is-mat">${image(k)}</div>${caption ? `<figcaption>${text(M[k].art)}</figcaption>` : ''}</figure>`;
+  }
   function portrait(k, heading = 'h2') {
-    return `<div class="is-portrait" style="--movement:${M[k].color}"><figure class="is-frame">${image(k)}<figcaption>${text(M[k].art)}</figcaption></figure><div><p class="is-index">${String(keys.indexOf(k) + 1).padStart(2, '0')} / 08</p><${heading} tabindex="-1">${title(k)}</${heading}><p class="is-english">${text(M[k].en)}</p></div></div>`;
+    return `<div class="is-portrait" style="--movement:${M[k].color}">${frame(k)}<div><p class="is-index">${L('图版', 'PLATE')} ${String(keys.indexOf(k) + 1).padStart(2, '0')} / 08</p><${heading} tabindex="-1">${title(k)}</${heading}><p class="is-english">${text(M[k].en)}</p></div></div>`;
+  }
+  function salon(interactive = false) {
+    return `<div class="is-salon ${interactive ? 'is-atlas' : ''}">${keys.map((k, i) => `<${interactive ? 'button' : 'a'} class="is-hanging" ${interactive ? `data-movement="${k}"` : 'href="#/v/isme/atlas"'} aria-label="${title(k)} · ${text(M[k].art)}">${frame(k, false)}<span class="is-wall-label"><span class="is-index">${String(i + 1).padStart(2, '0')}</span><strong>${title(k)}</strong><span>${text(M[k].art)}</span></span></${interactive ? 'button' : 'a'}>`).join('')}</div>`;
   }
   function intro(view, ctx) {
-    const st = ctx.kv.get(KEY);
-    view.innerHTML = shell(`<header class="is-intro"><p class="eyebrow">${L('第十册 · 展厅', 'VOLUME 10 · GALLERY')}</p><h1>${L('ISME', 'ISME')}</h1><h2>${L('艺术主义人格', 'Art Movement Personality')}</h2>${canvas(keys)}<p>${L('这不是一场艺术史考试。凭直觉完成 12 个选择，看看你处理生活、关系与创造的方式，与哪一种艺术倾向相遇。', 'No art history knowledge needed. Make 12 intuitive choices to discover your art movement.')}</p><div class="btn-row"><button class="btn" id="is-start">${L('开始', 'Start')}</button>${validProgress(st) ? `<a class="btn ghost" href="#/v/isme/quiz">${L('继续上次进度', 'Resume')}</a>` : ''}${atlasLink()}</div>${source()}</header>`);
+    const st = ctx.kv.get(KEY), me = ctx.db.me;
+    // 首屏是一张字体海报加入场登记台；沙龙挂墙与参展名单在下方，向下滚动即「走进展厅」。
+    view.innerHTML = shell(`<header class="is-intro"><p class="eyebrow">${L('人格档案馆 / 第十号特展', 'PERSONALITY ARCHIVE / EXHIBITION NO. 10')}</p><h1>${L('ISME', 'ISME')}</h1><h2>${L('你的艺术主义人格 · 一场关于你的特展', 'Your art movement personality · An exhibition of you')}</h2><p class="is-intro-meta">${L('十二个展厅 / 八种流派 / 一件属于你的作品', 'TWELVE ROOMS / EIGHT MOVEMENTS / ONE WORK OF YOUR OWN')}</p><div class="is-desk">${me.name ? '' : `<label class="is-registration" for="sname"><span>${L('参观者登记', 'VISITOR REGISTRATION')}</span><input class="field" id="sname" maxlength="24" autocomplete="given-name" placeholder="${L('参观者登记（写进档案卡）', 'Your name (for your file card)')}"></label>`}<div class="btn-row"><button class="btn" id="is-start">${L('入场', 'Enter exhibition')} <span aria-hidden="true">↗</span></button>${validProgress(st) ? `<a class="btn ghost" id="is-resume" href="#/v/isme/quiz">${L('继续上次进度', 'Resume your visit')}</a>` : ''}</div><p class="is-atlas-link">${atlasLink()}</p></div></header>${salon()}<section class="is-admission"><p class="eyebrow">${L('参展流派', 'FEATURING')}</p><p class="is-roster">${keys.map(title).join(' · ')}</p><p class="is-note">${L('这不是一场艺术史考试。凭直觉走过十二个展厅，让每次选择在画布上留下一笔。', 'No art history knowledge needed. Walk through twelve rooms; let each choice leave a mark.')}</p>${source()}</section>`);
+    const takeName = () => { const n = view.querySelector('#sname'); if (n && n.value.trim()) { me.name = n.value.trim().slice(0, 24); ctx.save(); } };
     view.querySelector('#is-start').addEventListener('click', () => {
-      ctx.kv.set(KEY, newProgress(String(ctx.db.me.id) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2)));
+      takeName(); ctx.kv.set(KEY, newProgress(String(me.id) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2)));
       fresh = false; location.hash = '#/v/isme/quiz';
     });
+    const resume = view.querySelector('#is-resume'); if (resume) resume.addEventListener('click', takeName);
   }
   function quiz(view, ctx) {
     const st = ctx.kv.get(KEY);
     if (!validProgress(st)) { location.hash = '#/v/isme'; return; }
-    let timer = null, stopped = false;
+    let timer = null, wallTimer = null, stopped = false, moving = false, direction = 1;
     const cancel = () => { clearTimeout(timer); timer = null; };
     const persist = () => ctx.kv.set(KEY, st);
-    ctx.onLeave(() => { stopped = true; cancel(); });
-    function move(step) { cancel(); if (stopped) return; st.step = step; persist(); draw(); }
+    const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const onKey = e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || moving || stopped) return;
+      if (/^[1-4]$/.test(e.key) && st.step < 12) { e.preventDefault(); view.querySelectorAll('[data-answer]')[Number(e.key) - 1].click(); }
+      if (e.key === 'ArrowLeft' && st.step > 0) { e.preventDefault(); move(st.step - 1); }
+      if (e.key === 'ArrowRight' && st.step < 12 && st.answers[st.step] !== null) { e.preventDefault(); move(st.step + 1); }
+    };
+    document.addEventListener('keydown', onKey);
+    ctx.onLeave(() => { stopped = true; cancel(); clearTimeout(wallTimer); document.removeEventListener('keydown', onKey); view.innerHTML = ''; });
+    function move(step) {
+      cancel(); if (stopped || moving) return;
+      direction = step < st.step ? -1 : 1;
+      const arrive = () => { st.step = step; persist(); draw(); };
+      if (ctx.fx === 'none' || reduced()) { arrive(); return; }
+      moving = true;
+      const wall = view.querySelector('.is-room'); wall.style.setProperty('--direction', direction); wall.classList.add('is-departing');
+      wallTimer = setTimeout(() => { if (stopped) return; arrive(); view.querySelector('.is-room').classList.add('is-arriving'); wallTimer = setTimeout(() => { view.querySelector('.is-room').classList.remove('is-arriving'); moving = false; }, 300); }, 300);
+    }
     function draw() {
       const done = st.step === 12, q = Q[st.step];
-      view.innerHTML = shell(`<div id="is-canvas-host">${collage(encode(st))}</div><p class="is-note" role="status">${L(`已落笔 ${st.answers.filter(a => a !== null).length} / 12`, `${st.answers.filter(a => a !== null).length} / 12 strokes`)}</p><div class="is-label">${done ? `<h1 tabindex="-1">${L('十二笔已落定', 'Twelve strokes complete')}</h1><p>${L('让这幅画走进你的展厅。', 'Bring your collage into the gallery.')}</p>` : `<p class="is-index">${String(st.step + 1).padStart(2, '0')} / 12</p><p class="is-note">${text(q.code)} · ${text(q.chapter)}</p><h1 tabindex="-1">${text(q.text)}</h1><div class="is-options">${q.answers.map((a, i) => `<button class="is-option ${st.answers[st.step] === i ? 'sel' : ''}" data-answer="${i}" aria-pressed="${st.answers[st.step] === i}"><span>${L('ABCD'[i], 'ABCD'[i])}</span><span>${text(a[0])}</span></button>`).join('')}</div>`}<div class="btn-row">${done ? `<button class="btn" id="is-submit">${L('布展', 'Open exhibition')}</button>` : ''}<button class="btn ghost" id="is-prev" ${st.step === 0 ? 'disabled' : ''}>${L('上一题', 'Previous')}</button>${!done ? `<button class="btn ghost" id="is-next" ${st.answers[st.step] === null ? 'disabled' : ''}>${L('下一题', 'Next')}</button>` : ''}<a href="#/v/isme">${L('暂存离开', 'Save & leave')}</a></div></div>`);
+      view.innerHTML = shell(`<div class="is-room" style="--direction:${direction}"><aside class="is-work"><div class="is-work-frame" id="is-canvas-host">${collage(encode(st))}</div><p class="is-note" id="is-stroke-count" role="status">${L(`进行中的作品 · 已落笔 ${st.answers.filter(a => a !== null).length} / 12`, `Work in progress · ${st.answers.filter(a => a !== null).length} / 12 strokes`)}</p></aside><div class="is-label is-question">${done ? `<h1 tabindex="-1">${L('十二笔已落定', 'Twelve strokes complete')}</h1><p>${L('让这幅画走进你的展厅。', 'Bring your collage into the gallery.')}</p>` : `<p class="is-room-number">${L('展厅', 'ROOM')} ${String(st.step + 1).padStart(2, '0')} / 12 <span>· ${text(q.code)} · ${text(q.chapter)}</span></p><h1 tabindex="-1">${text(q.text)}</h1><div class="is-options">${q.answers.map((a, i) => `<button class="is-option ${st.answers[st.step] === i ? 'sel' : ''}" data-answer="${i}" aria-pressed="${st.answers[st.step] === i}"><span>${L('ABCD'[i], 'ABCD'[i])}</span><span>${text(a[0])}</span></button>`).join('')}</div>`}<div class="btn-row">${done ? `<button class="btn" id="is-submit">${L('布展', 'Open exhibition')}</button>` : ''}<button class="btn ghost" id="is-prev" ${st.step === 0 ? 'disabled' : ''}>${L('← 上一展厅', '← Previous room')}</button>${!done ? `<button class="btn ghost" id="is-next" ${st.answers[st.step] === null ? 'disabled' : ''}>${L('下一展厅 →', 'Next room →')}</button>` : ''}<a href="#/v/isme">${L('暂存离开', 'Save & leave')}</a></div></div><div class="is-guide" aria-label="${L('十二展厅导览图', 'Guide to twelve rooms')}">${Q.map((_, i) => `<span class="${st.answers[i] !== null ? 'done' : ''} ${st.step === i ? 'current' : ''}" ${st.step === i ? 'aria-current="step"' : ''} title="${L('展厅', 'Room')} ${i + 1}"><i></i><small>${String(i + 1).padStart(2, '0')}</small></span>`).join('')}</div><p class="is-key-hint">${L('按 1–4 选择展签 · ← → 沿墙参观', 'Press 1–4 to select · ← → to move between rooms')}</p></div>`);
       view.querySelector('#is-prev').addEventListener('click', () => { if (st.step > 0) move(st.step - 1); });
       if (done) view.querySelector('#is-submit').addEventListener('click', () => {
         cancel(); const rec = record(st, ctx.today()); if (stopped || !rec) return;
@@ -112,12 +138,13 @@
       });
       else {
         view.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => {
-          if (stopped) return;
+          if (stopped || moving) return;
           cancel(); st.answers[st.step] = Number(b.dataset.answer); persist();
           ctx.markPick(view, 'answer', v => Number(v) === st.answers[st.step]);
           view.querySelectorAll('[data-answer]').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.answer) === st.answers[st.step])));
           view.querySelector('#is-next').disabled = false;
           view.querySelector('#is-canvas-host').innerHTML = collage(encode(st), st.step);
+          view.querySelector('#is-stroke-count').textContent = L(`进行中的作品 · 已落笔 ${st.answers.filter(a => a !== null).length} / 12`, `Work in progress · ${st.answers.filter(a => a !== null).length} / 12 strokes`);
           timer = setTimeout(() => move(st.step + 1), ctx.ADVANCE_MS);
         }));
         view.querySelector('#is-next').addEventListener('click', () => { if (st.answers[st.step] !== null) move(st.step + 1); });
@@ -127,18 +154,18 @@
     draw();
   }
   function atlas(view, ctx) {
-    view.innerHTML = shell(`<h1>${L('逛逛八个流派', 'Eight art movements')}</h1><p>${L('轻触作品卡，读一读展签。', 'Open an artwork to read its label.')}</p><div class="is-atlas">${keys.map(k => `<button class="is-card" data-movement="${k}">${portrait(k)}${traits(k)}</button>`).join('')}</div><div class="btn-row"><a class="btn" href="#/v/isme">${L('回到入口', 'Back to entrance')}</a></div>${source()}`);
+    view.innerHTML = shell(`<header class="is-atlas-head"><p class="eyebrow">${L('永久馆藏 / 八种看世界的方式', 'THE COLLECTION / EIGHT WAYS OF SEEING')}</p><h1>${L('流派陈列室', 'The movement gallery')}</h1><p class="is-note">${L('走近一幅作品，展开它的完整词条。', 'Approach a work to open its complete catalogue entry.')}</p></header>${salon(true)}<div class="btn-row"><a class="btn" href="#/v/isme">${L('回到入口', 'Back to entrance')}</a></div>${source()}`);
     let close = null;
     view.querySelectorAll('[data-movement]').forEach(b => b.addEventListener('click', () => {
       if (close) close(); const k = b.dataset.movement;
-      close = ctx.modal(`<div class="isme">${portrait(k)}<p class="is-body">${text(M[k].body)}</p>${traits(k)}${spectra([{ key: k }])}<button class="btn" data-close>${L('合上展签', 'Close')}</button></div>`);
+      close = ctx.modal(`<div class="isme is-modal-entry">${portrait(k)}<p class="is-body">${text(M[k].body)}</p>${traits(k)}${spectra([{ key: k }])}<button class="btn" data-close>${L('合上展签', 'Close')}</button></div>`);
     }));
     ctx.onLeave(() => { if (close) close(); }); ctx.reveal(view);
   }
   function reveal(view, ctx, rec, ev) {
     const host = view.querySelector('#is-reveal'), report = view.querySelector('#is-report');
     const ranked = keys.map((k, i) => ({ k, i })).sort((a, b) => ev.scores[a.i] - ev.scores[b.i]);
-    host.innerHTML = `<div class="is-ceremony ${ctx.fx}">${collage(rec.answers)}<div class="is-small-labels">${ranked.map(({ k, i }, n) => `<div class="is-small-label" style="--delay:${200 + n * 180}ms;--movement:${M[k].color};--score:${ev.scores[i] / 20 * 100}%"><small>${title(k)} · ${ev.scores[i]}</small><div><i></i></div></div>`).join('')}</div><div class="is-spot"><figure class="is-reveal-frame">${image(ev.key)}</figure><p class="is-art" aria-live="off"></p><h2 class="is-reveal-name">${title(ev.key)}</h2></div><button class="btn ghost" id="is-skip-fx">${L('跳过动效，查看结果', 'Skip to result')}</button></div>`;
+    host.innerHTML = `<div class="is-ceremony ${ctx.fx}">${collage(rec.answers)}<div class="is-small-labels">${ranked.map(({ k, i }, n) => `<div class="is-small-label" style="--delay:${200 + n * 180}ms;--movement:${M[k].color};--score:${ev.scores[i] / 20 * 100}%"><small>${title(k)} · ${ev.scores[i]}</small><div><i></i></div></div>`).join('')}</div><div class="is-spot"><div class="is-reveal-frame">${frame(ev.key, false)}</div><p class="is-art" aria-live="off"></p><h2 class="is-reveal-name">${title(ev.key)}</h2></div><button class="btn ghost" id="is-skip-fx">${L('跳过动效，查看结果', 'Skip to result')}</button></div>`;
     report.hidden = true; window.scrollTo(0, 0);
     const timers = [], later = (ms, fn) => timers.push(setTimeout(fn, ms));
     let done = false;
@@ -150,15 +177,18 @@
       ctx.reveal(report); report.querySelector('h1').focus({ preventScroll: true });
     }
     later(1850, () => host.querySelector('.is-spot').classList.add('lit'));
-    later(2150, () => host.querySelector('.is-reveal-frame').classList.add('hung'));
+    later(2050, () => host.querySelector('.is-reveal-frame').classList.add('hung'));
     const art = [...L(M[ev.key].art, M[ev.key].art)];
-    art.forEach((_, i) => later(2300 + i * 1050 / art.length, () => { host.querySelector('.is-art').textContent = art.slice(0, i + 1).join(''); }));
-    later(3450, () => host.querySelector('.is-reveal-name').classList.add('shown'));
-    later(4200, open);
+    art.forEach((_, i) => later(2900 + i * 1050 / art.length, () => { host.querySelector('.is-art').textContent = art.slice(0, i + 1).join(''); }));
+    later(4100, () => host.querySelector('.is-reveal-name').classList.add('shown'));
+    later(5400, open);
     view.querySelector('#is-skip-fx').addEventListener('click', open);
     if (reduce && reduce.addEventListener) reduce.addEventListener('change', changed);
     ctx.onLeave(() => { done = true; clean(); host.innerHTML = ''; });
     if (reduce && reduce.matches) open();
+  }
+  function catalogueIndex(ev) {
+    return `<div class="is-catalogue-index">${keys.map((k, i) => `<div class="${ev.id === i ? 'is-hit' : ''}"><span class="is-index">${String(i + 1).padStart(2, '0')}</span><span>${title(k)}</span><i></i><b>${ev.scores[i]}</b><span class="is-index-bar" style="--score:${ev.scores[i] / 20 * 100}%;--movement:${M[k].color}"></span></div>`).join('')}</div>`;
   }
   function result(view, ctx, fid) {
     const friend = fid ? ctx.friend(fid) : null;
@@ -167,7 +197,7 @@
     if (!rec) { location.hash = '#/v/isme'; return; }
     const ev = evaluate(rec.answers), m = M[ev.key], animate = fresh && !friend; fresh = false;
     const tied = keys.filter((k, i) => i !== ev.id && ev.scores[i] === ev.scores[ev.id]);
-    view.innerHTML = shell(`<div id="is-reveal"></div><div id="is-report"><header class="is-label">${portrait(ev.key, 'h1')}<p>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date)}</p></header><section class="is-label"><p class="is-body">${text(m.body)}</p>${traits(ev.key)}${spectra([ev])}</section><section class="is-label"><h2>${L('八种倾向的得分', 'Scores of eight movements')}</h2><p class="is-note">${L('原站不显示，按原站计分算出', 'Not shown on the original site; calculated with its scoring rules')}</p>${bars([ev])}${tied.length ? `<p>${esc(L(`与 ${tied.map(k => M[k].name).join('、')} 同分，按原站规则取 ${m.name}`, `Tied with ${tied.map(k => M[k].en).join(', ')}; original rules select ${m.en}`))}</p>` : ''}</section><section class="is-label"><h2>${L('你的十二笔', 'Your twelve strokes')}</h2>${collage(rec.answers)}<p class="is-note">${L('由你的 12 个选择拼成，每一笔对应你所选答案的第一个流派。', 'Made from your 12 choices. Each stroke represents the first movement of your selected answer.')}</p></section><p>${L('这是一份偏好型趣味测试，不代表专业心理评估。结果更像一面镜子，而不是一只标签盒。', 'This preference quiz is for fun, not a professional psychological assessment. A mirror, not a box of labels.')}</p><div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(friend.id)}">${L('与我对照', 'Compare with me')}</a>` : `<button class="btn" id="is-share">${L('分享结果图', 'Share image')}</button><a class="btn ghost" href="#/me">${L('我的档案', 'My archive')}</a><a class="btn ghost" href="#/v/isme">${L('重新布展', 'Start again')}</a>`}${atlasLink()}</div>${source()}</div>`);
+    view.innerHTML = shell(`<div id="is-reveal"></div><div id="is-report"><header class="is-catalogue-head"><p class="eyebrow">${L('特展图录 / 私人藏本', 'EXHIBITION CATALOGUE / PERSONAL EDITION')}</p><p>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date)}</p></header><div class="is-spread"><section class="is-page is-plate"><p class="is-index">${L('图版', 'Pl.')} ${String(ev.id + 1).padStart(2, '0')}</p>${frame(ev.key)}<p class="is-note">${L('一件作品，一种看世界的方式。', 'One work. One way of seeing.')}</p></section><section class="is-page is-entry"><p class="eyebrow">${L('你的艺术主义人格', 'YOUR ART MOVEMENT')}</p><h1 tabindex="-1">${title(ev.key)}</h1><p class="is-english">${text(m.en)}</p><p class="is-body">${text(m.body)}</p><p class="is-index">${L('关键词', 'KEYWORDS')}</p>${traits(ev.key)}<div class="is-spectra">${spectra([ev])}</div></section></div><div class="is-spread"><section class="is-page"><p class="is-index">${L('索引 / 01—08', 'INDEX / 01—08')}</p><h2>${L('八种倾向', 'Eight inclinations')}</h2><p class="is-note">${L('原站不显示，按原站计分算出', 'Not shown on the original site; calculated with its scoring rules')}</p>${catalogueIndex(ev)}${tied.length ? `<p class="is-note">${esc(L(`与 ${tied.map(k => M[k].name).join('、')} 同分，按原站规则取 ${m.name}`, `Tied with ${tied.map(k => M[k].en).join(', ')}; original rules select ${m.en}`))}</p>` : ''}</section><section class="is-page is-personal"><p class="is-index">${L('特别收录 / 你的作品', 'SPECIAL PLATE / YOUR WORK')}</p><h2>${L('你的十二笔', 'Your twelve strokes')}</h2><div class="is-work-frame">${collage(rec.answers)}</div><p class="is-art-label">${L('《十二笔》', 'Twelve strokes')}<br>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date.slice(0, 4))} · ${L('综合材料 · 由 12 次选择构成', 'Mixed media · Composed of 12 choices')}</p><p class="is-note">${L('每一笔对应你所选答案的第一个流派。', 'Each stroke represents the first movement of your selected answer.')}</p></section></div><footer class="is-colophon"><p>${L('这是一份偏好型趣味测试，不代表专业心理评估。结果更像一面镜子，而不是一只标签盒。', 'This preference quiz is for fun, not a professional psychological assessment. A mirror, not a box of labels.')}</p><div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(friend.id)}">${L('与我对照', 'Compare with me')}</a>` : `<button class="btn" id="is-share">${L('分享结果图', 'Share image')}</button><a class="btn ghost" href="#/me">${L('我的档案', 'My archive')}</a><a class="btn ghost" href="#/v/isme">${L('重新布展', 'Start again')}</a>`}${atlasLink()}</div>${source()}</footer></div>`);
     const share = view.querySelector('#is-share'); if (share) share.addEventListener('click', ctx.openShare);
     if (animate && ctx.fx !== 'none') reveal(view, ctx, rec, ev); else ctx.reveal(view);
   }

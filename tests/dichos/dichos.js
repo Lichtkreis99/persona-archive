@@ -106,17 +106,50 @@
   // 供无浏览器的核对脚本直接调用同一套生产函数。
   D.engine = { select, calcScore, scoresOf, evaluate, newProgress, validProgress };
 
-  /* 卡片每列是一维，每个槽位对应一道抽中的题。位置表示答案，透明度表示强度。 */
-  // live：答题中，高亮当前题所在的列，刚打下的孔带落孔动效
-  function punchCard(st, live) {
-    const cur = live && st ? Q[st.order[st.step]].dim : null;
-    const cols = KEYS.map(key => st ? st.order.map((id, i) => ({ q: Q[id], a: st.answers[i], i })).filter(x => x.q.dim === key) : Array.from({ length: 8 }, () => ({ a: null })));
-    const rows = Math.max(...cols.map(c => c.length));
-    return `<div class="dc-card" aria-label="${esc(PA.L('十五列穿孔卡片', 'Fifteen-column punch card'))}"><div class="dc-card-head mono"><span>${PA.L('档案卡 08 / 十五二分法', 'CARD 08 / 15 DICHOTOMIES')}</span><span>${st ? st.answers.filter(a => a !== null).length + ' / ' + st.order.length : '15 × 16'}</span></div><div class="dc-columns" aria-hidden="true">${cols.map((col, i) => `<div class="dc-column${KEYS[i] === cur ? ' cur' : ''}"><b class="mono">${String(i + 1).padStart(2, '0')}</b>${Array.from({ length: rows }, (_, r) => {
-      const a = col[r] ? col[r].a : null;
-      return `<span class="dc-slot${r >= col.length ? ' void' : ''}">${a !== null ? `<i style="--hole-x:${14 + (1 - a) * 36}%;--hole-alpha:${0.4 + Math.abs(a) * 0.6}" class="${a === 0 ? 'neutral' : ''}${live && col[r].i === st.step ? ' new' : ''}"></i>` : ''}</span>`;
-    }).join('')}</div>`).join('')}</div><small>${PA.L('左孔为是 · 右孔为否 · 空心孔为中立', 'Left: yes · Right: no · Hollow: neutral')}</small></div>`;
+  // 标准 Hollerith 字母数字码：区域孔 12、11、0 与数字孔组合。
+  const HOLLERITH = {
+    '0':[0], '1':[1], '2':[2], '3':[3], '4':[4], '5':[5], '6':[6], '7':[7], '8':[8], '9':[9],
+    A:[12,1], B:[12,2], C:[12,3], D:[12,4], E:[12,5], F:[12,6], G:[12,7], H:[12,8], I:[12,9],
+    J:[11,1], K:[11,2], L:[11,3], M:[11,4], N:[11,5], O:[11,6], P:[11,7], Q:[11,8], R:[11,9],
+    S:[0,2], T:[0,3], U:[0,4], V:[0,5], W:[0,6], X:[0,7], Y:[0,8], Z:[0,9]
+  };
+  const motion = ctx => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : ctx.fx;
+  let cardSerial = 0;
+  // 非拉丁字符由字符码派生确定孔型，仅作装饰，不声称是 Hollerith 编码。
+  function encoded(char) {
+    if (!char || char === ' ') return [];
+    return HOLLERITH[char.toUpperCase()] || [12, char.codePointAt(0) % 10, (char.codePointAt(0) >>> 4) % 10];
   }
+  function punchCard(st, live, lettering = '15DICHOS', punched = false) {
+    const cur = live && st ? Q[st.order[st.step]].dim : null;
+    const cols = KEYS.map(key => st ? st.order.map((id, i) => ({ q: Q[id], a: st.answers[i], i })).filter(x => x.q.dim === key) : []);
+    const rows = st ? Math.max(...cols.map(c => c.length)) : 12;
+    const height = 94 + rows * 10, id = 'dc-mask-' + (++cardSerial);
+    const letters = Array.from(lettering).slice(0, 15), rowCodes = [12,11,0,1,2,3,4,5,6,7,8,9];
+    let holes = '', lines = st ? '' : rowCodes.map((code, r) => `<text x="10" y="${71 + r * 10}">${code}</text>`).join(''), chips = '';
+    cols.forEach((col, c) => {
+      const x = 28 + c * 40;
+      lines += `<text x="${x + 17}" y="54" text-anchor="middle">${String(c + 1).padStart(2, '0')}</text>`;
+      if (KEYS[c] === cur) lines += `<rect class="dc-current" x="${x}" y="60" width="35" height="${rows * 10 + 3}"/>`;
+      for (let r = 0; r < rows; r++) {
+        const y = 65 + r * 10, answer = col[r];
+        lines += `<path d="M${x} ${y + 3}h34" class="dc-gridline"/>`;
+        if (st ? answer && answer.a !== null : encoded(letters[c]).includes(rowCodes[r])) {
+          const hx = st ? x + 2 + (1 - answer.a) * 11 : x + 11;
+          holes += `<rect x="${hx}" y="${y}" width="10" height="6" fill="black"/>`;
+          if (live && punched && answer.i === st.step) chips += `<rect class="dc-chip" x="${hx}" y="${y}" width="10" height="6"/>`;
+        }
+      }
+    });
+    return `<div class="dc-card${live ? (punched ? ' dc-live-card dc-punched' : ' dc-live-card') : ''}" role="img" aria-label="${esc(st ? PA.L('十五列答卷穿孔卡，已答 ', 'Fifteen-column answer card, completed ') + st.answers.filter(a => a !== null).length + '/' + st.order.length : PA.L('Hollerith 穿孔卡：', 'Hollerith card: ') + lettering)}"><svg viewBox="0 0 650 ${height}" aria-hidden="true"><defs><mask id="${id}"><path d="M24 0H650V${height}H0V24Z" fill="white"/>${holes}</mask></defs><path class="dc-stock" d="M24 0H650V${height}H0V24Z" mask="url(#${id})"/><g class="dc-print" mask="url(#${id})"><text class="dc-decoded" x="28" y="31">${esc(st ? PA.L('15DICHOS / 答卷', '15DICHOS / ANSWERS') : letters.join(''))}</text>${lines}<text x="28" y="${height - 10}">${PA.L('08 · 十五列 / 左是 · 右否 · 中孔中立', '08 · FIFTEEN COLUMNS / YES ← NEUTRAL → NO')}</text></g>${chips}</svg></div>`;
+  }
+  // 每个数字独立滚动；未变化的百位与十位保持静止，避免整串读数跳动。
+  function counter(current, total, previous) {
+    const digits = String(current).padStart(3, '0');
+    const before = String(previous || current).padStart(3, '0');
+    return `<span class="dc-counter" aria-label="${esc(PA.L(`卡片 ${current} / ${total}`, `Card ${current} / ${total}`))}"><span aria-hidden="true">${PA.L('CARD', 'CARD')} <b class="dc-digits">${Array.from(digits, (digit, i) => `<span class="dc-digit"><span class="dc-drum${digit !== before[i] ? ' turning' : ''}"><i>${before[i]}</i><i>${digit}</i></span></span>`).join('')}</b> / ${String(total).padStart(3, '0')}</span></span>`;
+  }
+  const machineLabel = (n, zh, en) => `<div class="dc-machine-label"><span>${PA.L('机房 08', 'ROOM 08')} / ${n}</span><b><i class="dc-lamp"></i>${PA.L(zh, en)}</b></div>`;
   function rails(records, names) {
     // 对照嵌入外壳朋友页时没有本册主题，只补齐必要的条形布局。
     const shared = records.length > 1;
@@ -142,23 +175,39 @@
   const shell = html => `<section class="dc"><div class="wrap">${html}</div></section>`;
   function intro(view, ctx) {
     const st = ctx.kv.get(PROGRESS_KEY), valid = validProgress(st), rec = ctx.db.me.results.dichos;
-    view.innerHTML = shell(`<div class="dc-sheet"><p class="eyebrow">${PA.L('第八册 · 穿孔卡片', 'VOLUME 08 · PUNCH CARD')}</p><h1>${PA.L('15dichos', '15dichos')}</h1><p class="dc-sub">${PA.L('Socionics 十五二分法', 'Socionics · Fifteen Dichotomies')}</p>${punchCard(null)}<p class="dc-lead">${PA.L('把日常的选择打进十五列卡片，看看它会落入哪一个分拣格。', 'Punch your choices into fifteen columns and find your type.')}</p><p>${PA.L('Socionics 是承接荣格理论的人格学体系，与 MBTI 有相近的起点。这份测试使用四个荣格二分法和由其组合而来的十一个二分法，描绘十五维倾向，再与十六型的标准分比较。二分法语义主要来自 Talanov 的问卷聚类结果。', 'A Jungian system with fifteen dichotomies and sixteen reference types.')}</p><label for="dc-version">${PA.L('选择卡片容量', 'Choose a version')}</label><select class="field" id="dc-version">${VERSIONS.map(v => `<option value="${v}" ${v === 'standard' ? 'selected' : ''}>${versionName(v)}</option>`).join('')}</select><div class="btn-row"><button class="btn" id="dc-start">${PA.L('领取新卡片', 'Start a new card')}</button>${valid ? `<a class="btn ghost" href="#/v/dichos/quiz">${PA.L(`继续上次 · 已答 ${st.answers.filter(a => a !== null).length} 题`, 'Resume saved card')}</a>` : ''}${rec ? `<a class="btn ghost" href="#/v/dichos/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div><a class="dc-link" href="#/v/dichos/atlas">${PA.L('先逛逛图鉴 →', 'Browse the atlas →')}</a><p class="dc-note">${PA.L('五档作答 · 自动保存在本机 · 可以返回上一题', 'Five choices · Saved locally · Go back anytime')}</p></div>${source()}`);
+    const me = ctx.db.me;
+    view.innerHTML = shell(`<header class="dc-intro-head"><p class="eyebrow">${PA.L('人格档案馆 / 第八册 / 数据处理室', 'PERSONALITY ARCHIVE / VOLUME 08 / DATA PROCESSING')}</p><h1>${PA.L('性格，逐孔录入。', 'Character, punched in.')}</h1><p>${PA.L('十五种倾向。一张卡。十六个去处。', 'Fifteen tendencies. One card. Sixteen destinations.')}</p></header><div class="dc-console dc-entry">${machineLabel('01', '打孔机 · 等待操作员', 'KEYPUNCH · AWAITING OPERATOR')}<div class="dc-card-bed"><div class="dc-identity-title mono">${PA.L('解读行 / 15DICHOS', 'INTERPRETATION / 15DICHOS')}</div><div id="dc-identity">${punchCard(null, false, '15DICHOS')}</div><div class="dc-bed-rule"></div></div><div class="dc-entry-controls"><div><p class="dc-sub">${PA.L('Socionics 十五二分法', 'Socionics · Fifteen Dichotomies')}</p><p>${PA.L('把日常的选择打进十五列卡片，经过读取与分拣，印出属于你的性格作业单。', 'Punch everyday choices into fifteen columns. Read, sort, and print your personality report.')}</p>${me.name ? `<p class="mono">${PA.L('操作员', 'OPERATOR')} / ${esc(me.name)}</p>` : `<label for="sname">${PA.L('操作员姓名（写进档案卡）', 'Operator name (for your file card)')}</label><input class="field" id="sname" maxlength="24" autocomplete="name" placeholder="${PA.L('操作员姓名（写进档案卡）', 'Operator name (for your file card)')}">`}<p class="dc-note">${PA.L('字母与数字使用 Hollerith 编码；其他字符使用装饰孔型。姓名仅展示前十五个字符的孔位。', 'Letters and digits use Hollerith codes; other characters use decorative patterns. The card shows the first fifteen characters.')}</p></div><div><fieldset class="dc-decks"><legend>${PA.L('选择作业卡组', 'SELECT CARD DECK')}</legend>${VERSIONS.map((v, i) => `<label class="dc-deck" style="--depth:${3 + i * 4}px"><input type="radio" name="dc-version" value="${v}" ${v === 'standard' ? 'checked' : ''}><span><i class="dc-lamp"></i><b>${LENGTHS[i]}</b><small>${versionName(v)}</small></span></label>`).join('')}</fieldset><div class="btn-row"><button class="btn" id="dc-start">${PA.L('送入读卡机', 'Feed the reader')} →</button>${valid ? `<a class="btn ghost" id="dc-resume" href="#/v/dichos/quiz">${PA.L(`继续上次 · 已答 ${st.answers.filter(a => a !== null).length} 题`, 'Resume saved card')}</a>` : ''}${rec ? `<a class="btn ghost" href="#/v/dichos/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div><a class="dc-link dc-browse" href="#/v/dichos/atlas">${PA.L('先逛逛图鉴 →', 'Browse the atlas →')}</a></div></div></div><div class="dc-process mono">${PA.L('01 打孔 → 02 读取 → 03 分拣 → 04 打印', '01 PUNCH → 02 READ → 03 SORT → 04 PRINT')}</div><p class="dc-context">${PA.L('Socionics 是承接荣格理论的人格学体系，与 MBTI 有相近的起点。这份测试使用四个荣格二分法和由其组合而来的十一个二分法，描绘十五维倾向，再与十六型的标准分比较。二分法语义主要来自 Talanov 的问卷聚类结果。', 'A Jungian system with fifteen dichotomies and sixteen reference types. Meanings are mainly based on Talanov’s questionnaire clusters.')}</p>${source()}`);
+    const input = view.querySelector('#sname');
+    const takeName = () => { const n = view.querySelector('#sname'); if (n && n.value.trim()) { me.name = n.value.trim().slice(0, 24); ctx.save(); } };
+    if (input) input.addEventListener('input', () => { view.querySelector('#dc-identity').innerHTML = punchCard(null, false, input.value.trim() || '15DICHOS'); });
     view.querySelector('#dc-start').addEventListener('click', () => {
-      const version = view.querySelector('#dc-version').value;
+      takeName();
+      const version = view.querySelector('[name="dc-version"]:checked').value;
       const seed = String(ctx.db.me.id) + ':' + Date.now() + ':' + Math.random().toString(36).slice(2);
       ctx.kv.set(PROGRESS_KEY, newProgress(version, seed));
       freshCard = null;
       location.hash = '#/v/dichos/quiz';
     });
+    const resume = view.querySelector('#dc-resume');
+    if (resume) resume.addEventListener('click', takeName);
     bindCommon(view, ctx);
   }
   function quiz(view, ctx) {
     const st = ctx.kv.get(PROGRESS_KEY);
     if (!validProgress(st)) { location.hash = '#/v/dichos'; return; }
-    let timer = null, stopped = false;
+    let timer = null, stopped = false, previousCard = null;
+    const fx = motion(ctx);
     const persist = () => ctx.kv.set(PROGRESS_KEY, st);
     const cancel = () => { clearTimeout(timer); timer = null; };
-    ctx.onLeave(() => { stopped = true; cancel(); });
+    const onKey = e => {
+      if (stopped || e.repeat || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || document.querySelector('.modal')) return;
+      const i = Number(e.key) - 1;
+      if (/^[1-5]$/.test(e.key)) { e.preventDefault(); view.querySelectorAll('[data-answer]')[i].click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); view.querySelector('#dc-prev').click(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); view.querySelector('#dc-next').click(); }
+    };
+    document.addEventListener('keydown', onKey);
+    ctx.onLeave(() => { stopped = true; cancel(); document.removeEventListener('keydown', onKey); if (view.getAnimations) view.getAnimations({ subtree: true }).forEach(a => a.cancel()); });
     function next() {
       cancel();
       if (stopped || st.answers[st.step] === null) return;
@@ -175,8 +224,9 @@
     }
     function draw() {
       const q = Q[st.order[st.step]], selected = st.answers[st.step];
-      const labels = [PA.L('是', 'Yes'), PA.L('倾向于是', 'Mostly yes'), PA.L('中立／不确定／混合／看不懂', 'Neutral / unsure'), PA.L('倾向于否', 'Mostly no'), PA.L('否', 'No')];
-      view.innerHTML = shell(`<div class="dc-qhead mono"><span>${versionName(st.version)}</span><span>${st.step + 1} / ${st.order.length}</span></div><progress class="dc-progress" aria-label="${esc(PA.L('答题进度', 'Progress'))}" value="${st.answers.filter(a => a !== null).length}" max="${st.order.length}"></progress><h1 class="dc-question" tabindex="-1">${esc(PA.L(q.question, 'Statement in Chinese: ' + q.question))}</h1><div class="dc-answers" data-answers>${VALUES.map((v, i) => `<button data-answer="${v}" aria-pressed="${selected === v}" class="${selected === v ? 'sel' : ''}"><span class="mono">${i + 1}</span>${labels[i]}</button>`).join('')}</div><div class="dc-qnav"><button class="btn ghost small" id="dc-prev" ${st.step === 0 ? 'disabled' : ''}>${PA.L('← 上一题', '← Previous')}</button><a href="#/v/dichos">${PA.L('暂存离开', 'Save & leave')}</a><button class="btn small" id="dc-next" ${selected === null ? 'disabled' : ''}>${st.step === st.order.length - 1 ? PA.L('送入读卡机', 'Read card') : PA.L('下一题 →', 'Next →')}</button></div><div id="dc-live">${punchCard(st, true)}</div><p class="dc-note">${PA.L('沿用原站规则：返回重答会再次累计该维度的计分分母，结果可能更趋中立。', 'Original rule: resubmission increases the denominator and may move scores toward neutral.')}</p>`);
+      const labels = [PA.L('是', 'Yes'), PA.L('倾向于是', 'Mostly yes'), PA.L('中立…', 'Neutral…'), PA.L('倾向于否', 'Mostly no'), PA.L('否', 'No')];
+      view.innerHTML = shell(`<div class="dc-console dc-quiz" data-motion="${fx}">${machineLabel('01', '打孔机 · 录入中', 'KEYPUNCH · RECORDING')}<div class="dc-qhead mono"><span>${versionName(st.version)}</span>${counter(st.step + 1, st.order.length, previousCard)}</div><progress class="dc-progress" aria-label="${esc(PA.L('答题进度', 'Progress'))}" value="${st.answers.filter(a => a !== null).length}" max="${st.order.length}"></progress><div id="dc-live" class="dc-card-bed">${punchCard(st, true)}</div><div class="dc-instruction"><p class="mono">${PA.L('操作指令单 / 判断以下陈述', 'INSTRUCTION / EVALUATE THIS STATEMENT')}</p><h1 class="dc-question" tabindex="-1">${esc(PA.L(q.question, 'Statement in Chinese: ' + q.question))}</h1></div><div class="dc-answers" data-answers>${VALUES.map((v, i) => `<button title="${esc(i === 2 ? PA.L('中立／不确定／混合／看不懂', 'Neutral / unsure / mixed / unclear') : labels[i])}" data-answer="${v}" aria-pressed="${selected === v}" class="${selected === v ? 'sel' : ''}"><span class="mono">${i + 1}</span>${labels[i]}</button>`).join('')}</div><div class="dc-qnav"><button class="btn ghost small" id="dc-prev" ${st.step === 0 ? 'disabled' : ''}>${PA.L('← 上一题', '← Previous')}</button><a href="#/v/dichos">${PA.L('暂存离开', 'Save & leave')}</a><button class="btn small" id="dc-next" ${selected === null ? 'disabled' : ''}>${st.step === st.order.length - 1 ? PA.L('送入读卡机', 'Read card') : PA.L('下一题 →', 'Next →')}</button></div><p class="dc-keyhint mono">${PA.L('1–5 打孔 · ← → 走卡 · 自动暂存', '1–5 PUNCH · ← → FEED · AUTOSAVED')}</p></div><p class="dc-note">${PA.L('沿用原站规则：返回重答会再次累计该维度的计分分母，结果可能更趋中立。', 'Original rule: resubmission increases the denominator and may move scores toward neutral.')}</p>`);
+      previousCard = st.step + 1;
       view.querySelectorAll('[data-answer]').forEach(b => b.addEventListener('click', () => {
         cancel();
         st.answers[st.step] = Number(b.dataset.answer);
@@ -184,7 +234,7 @@
         ctx.markPick(view, 'answer', v => Number(v) === st.answers[st.step]);
         view.querySelectorAll('[data-answer]').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.answer) === st.answers[st.step])));
         view.querySelector('#dc-next').disabled = false;
-        view.querySelector('#dc-live').innerHTML = punchCard(st, true);
+        view.querySelector('#dc-live').innerHTML = punchCard(st, true, '15DICHOS', true);
         view.querySelector('progress').value = st.answers.filter(a => a !== null).length;
         timer = setTimeout(next, ctx.ADVANCE_MS);
       }));
@@ -195,55 +245,80 @@
     draw();
   }
   function atlas(view, ctx) {
-    view.innerHTML = shell(`<header><p class="eyebrow">${PA.L('第八册 · 图鉴', 'VOLUME 08 · ATLAS')}</p><h1>${PA.L('十六个分拣格', 'Sixteen types')}</h1><p>${PA.L('点开卡片阅读类型介绍。', 'Select a type to read its portrait.')}</p>${note()}</header><div class="dc-atlas">${D.types.map(t => `<button class="dc-type" data-type="${t.name}"><b class="mono">${t.name}</b><span>${esc(typeName(t.name))}</span><small>${esc(PA.L(D.profiles[t.name].alias, t.name))}</small></button>`).join('')}</div><h2>${PA.L('十五个二分法', 'Fifteen dichotomies')}</h2><p class="dc-note">${esc(PA.L(D.meaningSource, 'Original meanings: mainly Talanov, with Gulenko and Romanov.'))}</p><div class="dc-meanings">${D.dims.map((d, i) => `<details><summary>${i + 1} · ${esc(poleName(d.pos))} / ${esc(poleName(d.neg))}</summary><div class="dc-meaning-pair">${[d.pos, d.neg].map(p => `<article><img src="${esc(ctx.asset('assets/img/dichos/' + p.icon))}" alt=""><h3>${esc(poleName(p))}</h3><p>${esc(PA.L(p.desc, 'Original Chinese meaning: ' + p.desc))}</p></article>`).join('')}</div></details>`).join('')}</div><div class="btn-row"><a class="btn" href="#/v/dichos">${PA.L('领取卡片', 'Start')}</a>${ctx.db.me.results.dichos ? `<a class="btn ghost" href="#/v/dichos/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div>${source()}`);
+    view.innerHTML = shell(`<header><p class="eyebrow">${PA.L('第八册 · 图鉴', 'VOLUME 08 · ATLAS')}</p><h1>${PA.L('十六个分拣格', 'Sixteen types')}</h1><p>${PA.L('点开卡片阅读类型介绍。', 'Select a type to read its portrait.')}</p>${note()}</header><div class="dc-atlas">${D.types.map(t => `<button class="dc-type" data-type="${t.name}"><b class="mono">${t.name}</b><span>${esc(typeName(t.name))}</span><small>${esc(PA.L(D.profiles[t.name].alias, t.name))}</small></button>`).join('')}</div><h2>${PA.L('操作手册 / 十五个二分法', 'OPERATOR MANUAL / Fifteen dichotomies')}</h2><p class="dc-note">${esc(PA.L(D.meaningSource, 'Original meanings: mainly Talanov, with Gulenko and Romanov.'))}</p><div class="dc-meanings">${D.dims.map((d, i) => `<details><summary>${i + 1} · ${esc(poleName(d.pos))} / ${esc(poleName(d.neg))}</summary><div class="dc-meaning-pair">${[d.pos, d.neg].map(p => `<article><img src="${esc(ctx.asset('assets/img/dichos/' + p.icon))}" alt=""><h3>${esc(poleName(p))}</h3><p>${esc(PA.L(p.desc, 'Original Chinese meaning: ' + p.desc))}</p></article>`).join('')}</div></details>`).join('')}</div><div class="btn-row"><a class="btn" href="#/v/dichos">${PA.L('领取卡片', 'Start')}</a>${ctx.db.me.results.dichos ? `<a class="btn ghost" href="#/v/dichos/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div>${source()}`);
     bindCommon(view, ctx);
     ctx.reveal(view);
   }
-  /* 读卡揭晓：卡片从机口被吞进去 → 十六格按距离从远到近逐格扫过 → 停在命中格。可跳过；动效分级 none 不放。 */
+  /* 开机、读卡、分拣、打印共用一条时间线；退出或跳过时统一销毁。 */
   function reveal(view, ctx, st, ev) {
-    if (ctx.fx === 'none') return;
+    if (motion(ctx) === 'none') return;
     const host = view.querySelector('#dc-reader-host'), report = view.querySelector('#dc-report');
-    const rich = ctx.fx === 'rich';
-    host.innerHTML = `<div class="dc-reader"><div class="dc-intake" aria-hidden="true"><div class="dc-feed">${punchCard(st)}</div></div><div class="dc-machine"><div class="dc-slot-mouth"></div><p class="mono dc-status" role="status">${PA.L('读卡中', 'Reading card')}</p><div class="dc-bins" aria-hidden="true">${D.types.map(t => `<span class="mono" data-bin="${t.name}">${t.name}</span>`).join('')}</div><button class="btn ghost small" id="dc-skip">${PA.L('跳过动效，查看结果', 'Skip to result')}</button></div></div>`;
+    const rich = motion(ctx) === 'rich';
+    host.innerHTML = `<div class="dc-reader dc-console">${machineLabel('02—04', '数据处理单元', 'DATA PROCESSING UNIT')}<div class="dc-boot"><div class="dc-lamps" aria-hidden="true">${Array.from({ length: 4 }, (_, i) => `<i class="dc-lamp" data-lamp="${i}"></i>`).join('')}</div><pre class="dc-console-log" aria-hidden="true"></pre></div><div class="dc-intake" aria-hidden="true"><div class="dc-feed">${punchCard(st)}</div><i class="dc-scanner"></i></div><div class="dc-slot-mouth"></div><p class="mono dc-status" role="status">${PA.L('开机自检 · 正在装入作业', 'SELF TEST · LOADING JOB')}</p><div class="dc-sorter" aria-hidden="true"><div class="dc-travel-card" hidden></div><div class="dc-bins">${D.types.map(t => `<span class="mono" data-bin="${t.name}"><i></i><b>${t.name}</b></span>`).join('')}</div></div><div class="dc-printer" hidden><div class="dc-slot-mouth"></div><div class="dc-print-preview">${[PA.L('SOCIONICS / 作业完成', 'SOCIONICS / JOB COMPLETE'), ev.type, typeName(ev.type), PA.L('十五维读数已打印', 'FIFTEEN SCORES PRINTED')].map(line => `<p>${esc(line)}</p>`).join('')}</div></div><button class="btn ghost small" id="dc-skip">${PA.L('跳过动效，查看结果', 'Skip to result')}</button></div>`;
     report.hidden = true;
     window.scrollTo(0, 0);
     const feed = host.querySelector('.dc-feed'), status = host.querySelector('.dc-status');
-    const bin = name => host.querySelector(`[data-bin="${name}"]`);
     const timers = [], animations = [];
     const later = (ms, f) => timers.push(setTimeout(f, ms));
+    const animate = (el, frames, options) => { if (el.animate) animations.push(el.animate(frames, options)); };
+    const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     let done = false;
+    const cleanup = () => {
+      timers.forEach(clearTimeout); animations.forEach(a => a.cancel());
+      if (view.getAnimations) view.getAnimations({ subtree: true }).forEach(a => a.cancel());
+      if (reduce && reduce.removeEventListener) reduce.removeEventListener('change', changed);
+    };
     const open = () => {
       if (done) return;
-      done = true; timers.forEach(clearTimeout); animations.forEach(a => a.cancel());
-      host.innerHTML = ''; report.hidden = false;
-      ctx.reveal(report);
+      done = true; cleanup(); host.innerHTML = ''; report.hidden = false;
       report.querySelector('h1').focus({ preventScroll: true });
     };
-    const FEED = rich ? 1100 : 800;
-    if (feed.animate) animations.push(feed.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(104%)' }], { duration: FEED, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
-    else feed.style.transform = 'translateY(104%)';
-    let t = FEED + 120;
-    {
-      // 从最远的一型扫到最近的一型，越接近越慢（只切样式类，轻量档也放）
-      later(t, () => { status.textContent = PA.L('分拣中 · 比对十六型', 'Sorting · comparing 16 types'); });
-      const order = ev.ranking.slice().reverse();
-      order.forEach((r, k) => {
-        later(t, () => { host.querySelectorAll('.dc-bins .scan').forEach(x => x.classList.remove('scan')); if (k < order.length - 1) bin(r.name).classList.add('scan'); });
-        t += 45 + k * k * 1.1;
-      });
-    }
-    later(t, () => {
-      host.querySelectorAll('.dc-bins .scan').forEach(x => x.classList.remove('scan'));
-      bin(ev.type).classList.add('hit');
-      status.textContent = PA.L(`落入分拣格 · ${ev.type} ${D.profiles[ev.type].name}`, `Sorted · ${ev.type}`);
-    });
-    later(t + 1100, open);
-    view.querySelector('#dc-skip').addEventListener('click', open);
-    // 用户在读卡过程中打开系统减少动态效果时，立即呈现结果。
-    const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     const changed = e => { if (e.matches) open(); };
     if (reduce && reduce.addEventListener) reduce.addEventListener('change', changed);
-    ctx.onLeave(() => { timers.forEach(clearTimeout); animations.forEach(a => a.cancel()); if (reduce && reduce.removeEventListener) reduce.removeEventListener('change', changed); });
+    const operator = ctx.db.me.name || PA.L('无名氏', 'ANONYMOUS');
+    const commands = [PA.L(`//DICHOS JOB 0812,'${operator}'`, `//DICHOS JOB 0812,'${operator}'`), PA.L('// EXEC PGM=SORT16', '// EXEC PGM=SORT16'), PA.L('READER 01 READY', 'READER 01 READY'), PA.L('SYSTEM READY / 开始读卡', 'SYSTEM READY / READING')];
+    // 节奏：开机指令逐行可读，分拣在接近命中时明显放慢，打印留足时间，全程约 6.7 秒（可跳过）。
+    commands.forEach((line, i) => later(120 + i * 300, () => {
+      host.querySelector(`[data-lamp="${i}"]`).classList.add('on');
+      host.querySelector('.dc-console-log').textContent += line + '\n';
+    }));
+    later(1350, () => {
+      status.textContent = PA.L('读卡机 01 · 读取十五列', 'READER 01 · READING FIFTEEN COLUMNS');
+      animate(feed, [{ transform: 'translateY(0)' }, { transform: 'translateY(110%)' }], { duration: 650, easing: 'steps(12)', fill: 'forwards' });
+      animate(host.querySelector('.dc-scanner'), [{ left: '0%', opacity: 1 }, { left: '100%', opacity: 1 }], { duration: 550, easing: 'linear' });
+    });
+    let t = 2150;
+    // 保留从最远到最近的反序扫描；靠近命中格时，机械节奏逐步放慢。
+    const order = ev.ranking.slice().reverse();
+    order.forEach((r, k) => {
+      later(t, () => {
+        status.textContent = PA.L('分拣机 · 比对 ', 'SORTER · COMPARING ') + r.name;
+        host.querySelectorAll('.dc-bins .scan').forEach(x => x.classList.remove('scan'));
+        const pocket = host.querySelector(`[data-bin="${r.name}"]`);
+        pocket.classList.add('scan');
+        const traveler = host.querySelector('.dc-travel-card');
+        traveler.hidden = false;
+        traveler.style.left = (pocket.offsetLeft + pocket.offsetWidth / 2) + 'px';
+        traveler.style.top = (pocket.offsetTop - 16) + 'px';
+        if (k === order.length - 1) {
+          pocket.classList.add('hit');
+          animate(traveler, [{ transform: 'translate(-50%,0)', opacity: 1 }, { transform: 'translate(-50%,48px)', opacity: 0 }], { duration: 400, easing: 'steps(6)', fill: 'forwards' });
+          status.textContent = PA.L('命中口袋 · ', 'MATCHED POCKET · ') + ev.type;
+        }
+      });
+      t += 55 + k * k * (rich ? 1.2 : .7);
+    });
+    later(t + 300, () => {
+      host.querySelector('.dc-printer').hidden = false;
+      animate(host.querySelector('.dc-print-preview'), [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 760, easing: 'steps(4)', fill: 'both' });
+      status.textContent = PA.L('行式打印机 · 正在输出作业单', 'LINE PRINTER · PRINTING REPORT');
+      host.querySelectorAll('.dc-print-preview p').forEach((line, i) => {
+        animate(line, [{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 140, delay: i * 190, easing: 'steps(2)', fill: 'both' });
+      });
+    });
+    later(t + 2200, open);
+    view.querySelector('#dc-skip').addEventListener('click', open);
+    ctx.onLeave(() => { done = true; cleanup(); });
   }
   function result(view, ctx, fid) {
     const friend = fid ? ctx.friend(fid) : null;
@@ -252,11 +327,11 @@
     if (!rec) { location.hash = '#/v/dichos'; return; }
     const ev = evaluate(rec.scores), name = owner.name || PA.L('无名氏', 'Anonymous');
     const st = !friend ? freshCard : null; freshCard = null;
-    view.innerHTML = shell(`<div id="dc-reader-host"></div><div id="dc-report"><header class="dc-sheet"><p class="eyebrow">${PA.L('读卡完成 · 第八册', 'CARD READ · VOLUME 08')}</p><p>${esc(name)} · ${esc(rec.date)} · ${versionName(rec.version)}</p><h1 tabindex="-1"><span class="mono">${ev.type}</span> ${esc(typeName(ev.type))}</h1><p>${esc(PA.L(D.profiles[ev.type].intro, 'Your closest reference type.'))}</p>${note()}</header><section data-rv><h2>${PA.L('十五维读数', 'Fifteen scores')}</h2><p class="dc-note">${PA.L('每行依次显示左极与右极占比，50.0% 为中立。', 'Each row shows left / right percentages. 50.0% is neutral.')}</p>${rails([rec], [name])}</section><section class="dc-sheet" data-rv><h2>${PA.L('分拣顺序', 'Type ranking')}</h2><p class="dc-ranking mono">${esc(ev.text)}</p><details><summary>${PA.L('查看各型加权距离', 'Weighted distances')}</summary><ol class="dc-distances">${ev.ranking.map(t => `<li><span class="mono">${t.name}</span><span>${esc(typeName(t.name))}</span><span class="mono">${t.dist.toFixed(2)}</span></li>`).join('')}</ol></details><p class="dc-note">${PA.L('距离越小越靠前；排序使用未四舍五入的距离，此处显示两位小数。', 'Lower distances rank first; displayed values are rounded only for reading.')}</p></section><section class="dc-sheet" data-rv>${profile(ev.type)}</section><div class="btn-row"><a class="btn" href="#/v/dichos/atlas">${PA.L('打开图鉴', 'Atlas')}</a>${friend ? `<a class="btn ghost" href="#/friend/${encodeURIComponent(friend.id)}">${PA.L('与我对照', 'Compare with me')}</a>` : `<button class="btn ghost" id="dc-share">${PA.L('分享结果图', 'Share image')}</button><a class="btn ghost" href="#/me">${PA.L('我的档案', 'My archive')}</a><a class="dc-link" href="#/v/dichos">${PA.L('重新测试', 'Retake')}</a>`}</div>${source()}</div>`);
+    view.innerHTML = shell(`<div id="dc-reader-host"></div><div id="dc-report"><article class="dc-paper"><div class="dc-job mono">${PA.L('SOCIONICS 15-DICHOTOMY RUN · JOB 0812', 'SOCIONICS 15-DICHOTOMY RUN · JOB 0812')}<br>${esc(rec.date)} · ${PA.L('OPERATOR', 'OPERATOR')} ${esc(name)}</div><header class="dc-sheet"><p class="eyebrow">${PA.L('读卡完成 · 第八册', 'CARD READ · VOLUME 08')}</p><p>${esc(name)} · ${esc(rec.date)} · ${versionName(rec.version)}</p><h1 tabindex="-1"><span class="mono">${ev.type}</span> ${esc(typeName(ev.type))}</h1><p>${esc(PA.L(D.profiles[ev.type].intro, 'Your closest reference type.'))}</p>${note()}</header><section><h2>${PA.L('十五维读数', 'Fifteen scores')}</h2><p class="dc-note">${PA.L('每行依次显示左极与右极占比，50.0% 为中立。', 'Each row shows left / right percentages. 50.0% is neutral.')}</p>${rails([rec], [name])}</section><section class="dc-sheet"><h2>${PA.L('分拣顺序', 'Type ranking')}</h2><p class="dc-ranking mono">${esc(ev.text)}</p><details><summary>${PA.L('查看各型加权距离', 'Weighted distances')}</summary><ol class="dc-distances">${ev.ranking.map(t => `<li><span class="mono">${t.name}</span><span>${esc(typeName(t.name))}</span><span class="mono">${t.dist.toFixed(2)}</span></li>`).join('')}</ol></details><p class="dc-note">${PA.L('距离越小越靠前；排序使用未四舍五入的距离，此处显示两位小数。', 'Lower distances rank first; displayed values are rounded only for reading.')}</p></section><section class="dc-sheet">${profile(ev.type)}</section><section class="dc-relations"><h2>${PA.L('关系索引', 'Intertype index')}</h2><p class="dc-note">${PA.L('非原站内容 · 标准互动关系，仅供对照。', 'Additional content · Standard intertype relations for reference.')}</p><div class="dc-relation-grid">${D.relations.order.map((code, i) => `<div><b>${code}</b><span>${esc(PA.L(...D.relations.labels[D.relations.table[D.relations.order.indexOf(ev.type)][i]]))}</span></div>`).join('')}</div></section><footer class="dc-output-deck"><p class="mono">${st ? PA.L('本次作业 / 已打孔卡组', 'THIS RUN / PUNCHED DECK') : PA.L('档案副本 / 类型索引卡', 'ARCHIVE COPY / TYPE INDEX CARD')}</p>${punchCard(st, false, ev.type)}<small>${st ? versionName(rec.version) : PA.L('档案只保存十五维读数，不保存逐题孔位。', 'Archived records store fifteen scores, not individual answer punches.')}</small></footer></article><div class="dc-output-controls"><div class="btn-row"><a class="btn" href="#/v/dichos/atlas">${PA.L('打开图鉴', 'Atlas')}</a>${friend ? `<a class="btn ghost" href="#/friend/${encodeURIComponent(friend.id)}">${PA.L('与我对照', 'Compare with me')}</a>` : `<button class="btn ghost" id="dc-share">${PA.L('分享结果图', 'Share image')}</button><a class="btn ghost" href="#/me">${PA.L('我的档案', 'My archive')}</a><a class="btn ghost" href="#/v/dichos">${PA.L('重新测试', 'Retake')}</a>`}</div>${source()}</div></div>`);
     bindCommon(view, ctx);
     const share = view.querySelector('#dc-share'); if (share) share.addEventListener('click', ctx.openShare);
-    if (st && ctx.fx !== 'none') reveal(view, ctx, st, ev);
-    else ctx.reveal(view);
+    if (st && motion(ctx) !== 'none') reveal(view, ctx, st, ev);
+    else view.querySelector('#dc-report').querySelector('h1').focus({ preventScroll: true });
   }
   PA.register({
     id: 'dichos', no: '08', title: '15dichos', sub: PA.L('Socionics 十五二分法', 'Socionics · Fifteen Dichotomies'),

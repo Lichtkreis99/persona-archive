@@ -1,104 +1,209 @@
-/* 第九册 · 礼堂：羊皮纸、夜空、漂浮蜡烛与学院宝石。 */
+/* 第九册 · 大礼堂。天幕属于整页，纸张只承载文字，金属与烛光引导视线。 */
 body[data-vol="hogwarts"] {
-  --paper: #eee5cf; --paper-2: #e0d2b5; --card: #faf2df;
-  --ink: #322b3c; --ink-2: #53465e; --mute: #746755;
-  --rule: #c8b997; --rule-2: #e4d9c1; --vol: #4A3B6B;
-  background: var(--paper); color: var(--ink); color-scheme: light;
+  --paper: #282337; --paper-2: #393047; --card: #302939;
+  --ink: #f7ecd5; --ink-2: #dfd1bb; --mute: #bfb197;
+  --rule: #756246; --rule-2: #4b4050; --vol: #e2c182;
+  --hall: #282337; --horizon: #79513e; --gold: #e4c483;
+  --parchment: #edddba; --parchment-edge: #c9ab78; --paper-ink: #37291d;
+  background: var(--hall); color: var(--ink); color-scheme: dark;
 }
 html[data-theme="dark"] body[data-vol="hogwarts"] {
-  --paper: #1b1821; --paper-2: #302939; --card: #27222d;
-  --ink: #eee5d2; --ink-2: #d3c7b9; --mute: #b5a68e;
-  --rule: #5e5263; --rule-2: #3d3346; --vol: #b8a0db;
-  color-scheme: dark;
+  --paper: #0e1122; --paper-2: #1b2034; --card: #171b2c;
+  --hall: #0e1122; --horizon: #302942; --parchment: #c9b58e; --parchment-edge: #a38a61; --paper-ink: #241d17;
 }
-body[data-vol="hogwarts"] .hw { padding: 36px 0 70px; }
-body[data-vol="hogwarts"] .hw .wrap { max-width: 900px; }
-body[data-vol="hogwarts"] .hw p { line-height: 1.85; }
-body[data-vol="hogwarts"] .hw-sky,
-body[data-vol="hogwarts"] .hw-ceremony {
-  color: #f5ead5; background-color: #171526;
-  /* 星空：几层大小互质的星点叠在一起，看不出网格 */
-  background-image: radial-gradient(circle at 18% 22%, #d7be84 0 1px, transparent 1.6px), radial-gradient(circle at 72% 45%, #e8dfc7 0 1px, transparent 1.8px), radial-gradient(circle at 40% 80%, #f3ead2cc 0 .7px, transparent 1.3px), radial-gradient(circle at 85% 12%, #cbb7e6aa 0 .8px, transparent 1.4px), radial-gradient(circle at 8% 66%, #fff6dd 0 1.3px, transparent 2.2px), radial-gradient(ellipse at 50% 0, #403253, transparent 75%);
-  background-size: 143px 107px, 211px 139px, 97px 83px, 173px 229px, 307px 191px, 100% 100%;
-  text-align: center; padding: 30px 24px; border: 1px solid #6f5c80; border-radius: 12px 12px 2px 2px;
-  box-shadow: inset 0 -12px 40px #09091566;
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body[data-vol="hogwarts"] {
+    --paper: #0e1122; --paper-2: #1b2034; --card: #171b2c;
+    --hall: #0e1122; --horizon: #302942; --parchment: #c9b58e; --parchment-edge: #a38a61; --paper-ink: #241d17;
+  }
 }
-body[data-vol="hogwarts"] .hw-sky h1 { font-size: clamp(30px, 6vw, 52px); margin: 12px 0; color: inherit; }
-body[data-vol="hogwarts"] .hw-sky h2 { color: inherit; font-size: 22px; }
-body[data-vol="hogwarts"] .hw-sky .eyebrow { color: #d6bd8c; }
-body[data-vol="hogwarts"] .hw-crest { width: 140px; height: 150px; object-fit: contain; display: block; margin: 0 auto 12px; filter: drop-shadow(0 6px 6px #0003); }
-body[data-vol="hogwarts"] .hw-paper { background: var(--card); padding: clamp(20px, 4vw, 36px); border: 1px solid var(--rule); border-radius: 3px; margin: 20px 0; box-shadow: 0 5px 0 var(--paper-2); }
-body[data-vol="hogwarts"] .hw-note { font-size: 13px; color: var(--mute); }
-body[data-vol="hogwarts"] .hw-candles { display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 6px; padding: 20px 0 10px; }
-body[data-vol="hogwarts"] .hw-candle { position: relative; display: grid; justify-items: center; align-content: end; height: 78px; padding-top: 26px; }
-body[data-vol="hogwarts"] .hw-candle i { display: block; position: relative; width: 8px; height: 29px; background: linear-gradient(90deg, #ab977c, #e8d9b8, #ad997c); border-radius: 2px; }
-/* 漂浮：每支蜡烛高度错落（--y 由脚本按序号算），缓慢上下浮动；未点亮的偏暗，点亮后带暖色光晕 */
-body[data-vol="hogwarts"] .hw-candle { transform: translateY(var(--y, 0)); }
-body[data-vol="hogwarts"] .hw-candle i { opacity: .5; transition: opacity .4s, box-shadow .4s; }
-body[data-vol="hogwarts"] .hw-candle.lit i { opacity: 1; background: linear-gradient(90deg, #c7b08c, #fff1cf, #c9b28e); box-shadow: 0 -14px 22px #ffc95740, 0 -4px 10px #ffd98a33; }
-html[data-fx="rich"] body[data-vol="hogwarts"] .hw-candle { animation: hw-float 5.5s ease-in-out var(--delay, 0s) infinite; }
-@keyframes hw-float { 0%, 100% { transform: translateY(var(--y, 0)); } 50% { transform: translateY(calc(var(--y, 0px) - 4px)); } }
-body[data-vol="hogwarts"] .hw-candle small { font-size: 9px; color: #c0b5ce; margin-top: 5px; }
-body[data-vol="hogwarts"] .hw-candle.lit i::before { content: ''; position: absolute; width: 8px; height: 14px; top: -17px; background: #ffe4a0; border-radius: 80% 30% 60% 40%; box-shadow: 0 0 8px #ffc957, 0 0 22px #f4a73999; transform-origin: bottom; animation: hw-flame 1.4s ease-in-out infinite alternate; animation-delay: var(--delay); }
-body[data-vol="hogwarts"] .hw-candle.skipped small::after { content: '·'; color: #e9c780; position: absolute; bottom: -7px; left: 50%; }
-body[data-vol="hogwarts"] .hw-candle.current small { color: #ffe8ac; text-decoration: underline; text-underline-offset: 3px; }
-body[data-vol="hogwarts"] .hw-question { font-size: clamp(21px, 3vw, 29px); line-height: 1.7; margin: 12px 0 26px; }
-body[data-vol="hogwarts"] .hw-options { display: grid; gap: 10px; }
-body[data-vol="hogwarts"] .hw-option { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; text-align: left; line-height: 1.7; background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: 2px 12px 12px 2px; color: var(--ink); cursor: pointer; transition: background .2s, transform .2s; font: inherit; }
-body[data-vol="hogwarts"] .hw-option .mono { opacity: .6; font-size: 12px; }
-body[data-vol="hogwarts"] .hw-option:hover,
-body[data-vol="hogwarts"] .hw-option.sel { background: var(--paper-2); border-color: var(--vol); transform: translateX(3px); }
-body[data-vol="hogwarts"] .hw button:focus-visible,
-body[data-vol="hogwarts"] .hw a:focus-visible { outline: 3px solid var(--vol); outline-offset: 4px; }
-body[data-vol="hogwarts"] .hw-pets { border: 0; padding: 0; margin: 18px 0; min-width: 0; }
-body[data-vol="hogwarts"] .hw-pets legend { font-weight: 600; margin-bottom: 10px; }
-body[data-vol="hogwarts"] .hw-pets small { font-size: 10px; color: var(--mute); font-weight: 400; }
-body[data-vol="hogwarts"] .pet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-body[data-vol="hogwarts"] .hw-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
-body[data-vol="hogwarts"] .hw-atlas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-body[data-vol="hogwarts"] .hw-house { border-top: 5px solid var(--house); text-align: left; cursor: pointer; color: var(--ink); font: inherit; margin-bottom: 0; }
-body[data-vol="hogwarts"] .hw-portrait small { color: var(--mute); }
-body[data-vol="hogwarts"] .hw-portrait h2 { text-align: center; }
-/* 揭晓动画仅存活于揭晓节点；离页或跳过会移除节点并清空脚本定时器。 */
-body[data-vol="hogwarts"] .hw-ceremony { min-height: 580px; overflow: hidden; position: relative; }
-body[data-vol="hogwarts"] .hw-glasses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 570px; margin: 0 auto; }
-body[data-vol="hogwarts"] .hw-glass { height: 180px; width: 78%; max-width: 90px; margin: 8px auto 16px; border-top: 6px solid #b6a384; border-bottom: 6px solid #b6a384; position: relative; overflow: hidden; background: #ffffff10; clip-path: polygon(0 0,100% 0,90% 30%,58% 50%,90% 70%,100% 100%,0 100%,10% 70%,42% 50%,10% 30%); }
-body[data-vol="hogwarts"] .hw-glass::after { content: ''; position: absolute; inset: 0; border-left: 2px solid #ebdbb488; border-right: 2px solid #ebdbb488; pointer-events: none; }
-body[data-vol="hogwarts"] .hw-sand { position: absolute; bottom: 0; width: 100%; height: var(--fill); background-color: var(--house); background-image: repeating-conic-gradient(#ffffff44 0% 25%, transparent 0% 50%); background-size: 8px 8px; transform-origin: bottom; animation: hw-fill 1.2s ease-out both; }
-body[data-vol="hogwarts"] .hw-gems i { position: absolute; top: -10px; left: var(--x); width: 7px; height: 9px; background: var(--house); box-shadow: inset 2px 2px 1px #fff7; animation: hw-fall .6s linear 2 both; animation-delay: var(--wait); }
-body[data-vol="hogwarts"] .hw-glasses small { font-size: 12px; }
-body[data-vol="hogwarts"] .hw-glasses p { margin: 2px 0; font-size: 13px; }
-body[data-vol="hogwarts"] .hw-hat { width: 85px; height: 70px; margin: 16px auto 0; padding-top: 35px; background: #80674d; color: #251a17; clip-path: polygon(15% 86%,32% 75%,40% 24%,78% 0,65% 30%,70% 73%,100% 94%,70% 100%,0 97%); }
-body[data-vol="hogwarts"] .hw-speech { min-height: 65px; font-family: var(--serif); font-size: 20px; max-width: 570px; margin: 12px auto; }
-body[data-vol="hogwarts"] .hw-banner { background: var(--house); color: #fff7dc; max-width: 170px; height: 180px; margin: 0 auto 20px; padding: 10px 12px 30px; clip-path: polygon(0 0,100% 0,100% 100%,50% 90%,0 100%); transform: scaleY(0); transform-origin: top; opacity: 0; }
-body[data-vol="hogwarts"] .hw-banner .hw-crest { width: 95px; height: 110px; }
-body[data-vol="hogwarts"] .hw-banner.unfurled { animation: hw-banner .65s ease-out both; }
-body[data-vol="hogwarts"] .hw-banner.unfurled img { animation: hw-drop .65s ease-out both; }
-body[data-vol="hogwarts"] .hw-ceremony .btn { color: #f5ead5; border-color: #b7a688; }
-body[data-vol="hogwarts"] .hw-ceremony.lite .hw-gems i { animation-iteration-count: 1; }
-@keyframes hw-flame { from { transform: rotate(-7deg) scale(.9); } to { transform: rotate(9deg) scale(1.05); } }
+/* 主题色留在本册的 DOM 内，用关系选择器染透天幕与顶栏，离页自动复原。 */
+body[data-vol="hogwarts"]:has([data-house-theme="0"]) { --horizon: #740001; --gold: #D3A625; --vol: #e7c86d; }
+body[data-vol="hogwarts"]:has([data-house-theme="1"]) { --horizon: #776021; --gold: #ECB939; --vol: #ECB939; }
+body[data-vol="hogwarts"]:has([data-house-theme="2"]) { --horizon: #0E1A40; --gold: #c49a61; --vol: #d3ae7b; }
+body[data-vol="hogwarts"]:has([data-house-theme="3"]) { --horizon: #1A472A; --gold: #AAAAAA; --vol: #d7ded7; }
+body[data-vol="hogwarts"] .bar { background: color-mix(in srgb, var(--hall) 90%, var(--horizon)); border-color: color-mix(in srgb, var(--gold) 30%, transparent); }
+body[data-vol="hogwarts"] #view {
+  min-height: calc(100svh - var(--bar-h)); isolation: isolate;
+  background-image: radial-gradient(1px 1px at 19% 23%, #f5dfbba0 70%, transparent), radial-gradient(1px 1px at 71% 41%, #e8dfc780 70%, transparent), radial-gradient(1.4px 1.4px at 42% 79%, #eee4c790 50%, transparent), radial-gradient(.7px .7px at 85% 13%, #cbb7e699 60%, transparent), radial-gradient(ellipse at 50% 0, var(--horizon), transparent 75%);
+  background-size: 143px 107px, 211px 139px, 97px 83px, 173px 229px, 100% 100%; background-attachment: fixed;
+}
+.hw { position: relative; min-height: calc(100svh - var(--bar-h)); padding: 92px 0 80px; overflow: clip; }
+.hw::before { content: ''; position: fixed; inset: calc(var(--bar-h) + 16px) 16px 16px; border: 1px solid #d5b67b38; pointer-events: none; z-index: 4; }
+.hw::after { content: ''; position: fixed; inset: var(--bar-h) 0 0; box-shadow: inset 0 0 150px #04061180; pointer-events: none; z-index: -1; }
+.hw .wrap { max-width: 930px; position: relative; z-index: 2; }
+.hw p { line-height: 1.9; }
+.hw h1, .hw h2, .hw h3 { font-family: var(--serif); }
+.hw a, .hw button { -webkit-tap-highlight-color: transparent; }
+.hw :is(button,a,input):focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.hw h1:focus { outline: none; }
+.hw .btn-row { justify-content: center; margin: 30px 0; align-items: center; }
+.hw .btn { background: var(--vol); color: #221b18; border-color: var(--vol); }
+.hw .btn.ghost { background: transparent; color: var(--ink); }
+.hw .btn.ghost:hover { background: #dcbf8020; }
+.hw-air { position: fixed; inset: var(--bar-h) 0 auto; height: 190px; pointer-events: none; z-index: 1; }
+.hw-cloud { position: absolute; inset: -100px -20vw -140px; opacity: .24; filter: blur(35px); background: radial-gradient(ellipse at 15% 30%, #a28ea1 0, transparent 38%), radial-gradient(ellipse at 80% 65%, #b29a85 0, transparent 40%); }
+html[data-fx="rich"] .hw-cloud { animation: hw-cloud 43s ease-in-out infinite alternate; }
+@keyframes hw-cloud { to { transform: translate(7vw, 14px) scale(1.12); } }
+.hw-far { display: flex; justify-content: space-around; position: absolute; inset: 18px 5% auto; opacity: .32; }
+.hw-far.row-0 { inset: 0 12% auto; opacity: .2; }
+.hw-far .hw-candle { transform: scale(.65) translateY(var(--y)); }
+.hw-far.row-0 .hw-candle { transform: scale(.4) translateY(var(--y)); }
+.hw-candles { display: grid; grid-template-columns: repeat(28,minmax(0,1fr)); gap: 5px; position: fixed; top: calc(var(--bar-h) + 45px); left: max(28px, calc((100vw - 1060px)/2)); right: max(28px, calc((100vw - 1060px)/2)); pointer-events: none; z-index: 1; }
+.hw-candle { position: relative; height: 56px; display: grid; justify-items: center; align-content: end; transform: translateY(var(--y,0px)); }
+.hw-candle i { display: block; position: relative; height: 28px; width: 7px; border-radius: 2px 2px 1px 1px; background: linear-gradient(90deg,#695642,#c3ac80 55%,#7d684a); opacity: .4; }
+.hw-candle small { font: 9px var(--mono); color: #e6cca1; margin-top: 6px; opacity: .65; }
+.hw-candle.lit i { opacity: 1; background: linear-gradient(90deg,#b79a66,#fff0c4 55%,#bca16c); box-shadow: 0 -12px 26px #ffc95755; }
+.hw-candle.lit i::before { content: ''; position: absolute; width: 7px; height: 13px; top: -16px; border-radius: 80% 30% 60% 40%; background: #ffecbc; box-shadow: 0 0 9px #ffcb65,0 0 24px #f4a73980; }
+.hw-candle.skipped small::after { content: '·'; display: block; position: absolute; left: 50%; bottom: -8px; }
+.hw-candle.current small { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+html[data-fx="rich"] .hw-candle i { animation: hw-float 7s ease-in-out var(--delay,0s) infinite; }
+html[data-fx="rich"] .hw-far i { animation-duration: 12s; }
+html[data-fx="rich"] .hw-far.row-0 i { animation-duration: 17s; }
+@keyframes hw-float { 50% { translate: 0 -6px; } }
+.hw-idle-candles .hw-sky > p, .hw-idle-candles small { display: none; }
+.hw-idle-candles .hw-candle:nth-child(3n) { opacity: .35; }
+.hw-idle-candles .hw-candle i { opacity: .9; }
+.hw-idle-candles .hw-candle i::before { content: ''; position: absolute; top: -14px; width: 6px; height: 11px; background: #ffe4a0; border-radius: 80% 30% 60% 40%; box-shadow: 0 0 16px #f4b24e; }
+.hw-sky { text-align: center; position: relative; }
+.hw-sky h1 { font-size: clamp(32px,6vw,58px); line-height: 1.25; font-weight: 500; margin: 20px 0; }
+.hw-sky .eyebrow { color: #cfb887; }
+#hw-ceiling .hw-sky { padding: 0 0 28px; }
+#hw-ceiling .hw-sky > p { margin: 12px 0 0; font: 12px var(--mono); letter-spacing: .1em; }
+#hw-ceiling .hw-sky .eyebrow { margin-top: 10px; font-size: 10px; opacity: .7; }
+.hw-crest { object-fit: contain; display: block; width: 130px; height: 150px; margin: 0 auto; filter: drop-shadow(0 8px 8px #0005); }
+.hw-entry { padding: 12px 0 26px; }
+.hw-orbit { width: 260px; height: 260px; border: 1px solid #cfac6855; border-radius: 50%; position: relative; display: grid; place-items: center; margin: 45px auto 28px; background: radial-gradient(ellipse,#f6bd4c25,transparent 65%); box-shadow: 0 0 70px #efb25110,inset 0 0 45px #efb2510c; }
+.hw-orbit::before { content: ''; position: absolute; inset: 11px; border: 1px solid #cfac6828; border-radius: 50%; }
+.hw-orbit > .hw-crest { width: 158px; height: 182px; }
+.hw-orbit-house { position: absolute; padding: 8px; border-radius: 50%; background: var(--hall); opacity: .65; transition: opacity .25s,filter .25s; }
+.hw-orbit-house:hover, .hw-orbit-house:focus-visible { opacity: 1; filter: drop-shadow(0 0 9px #edbd60); }
+.hw-orbit-house .hw-crest { width: 30px; height: 35px; }
+.orbit-0 { top: -25px; left: calc(50% - 23px); }.orbit-1 { right: -23px; top: calc(50% - 25px); }.orbit-2 { bottom: -25px; left: calc(50% - 23px); }.orbit-3 { left: -23px; top: calc(50% - 25px); }
+.hw-entry h1 { font-size: clamp(46px,9vw,82px); letter-spacing: .16em; text-indent: .16em; margin: 32px 0 8px; }
+.hw-gold { color: #e7c991; background: linear-gradient(110deg,#b88f4f 10%,#fce9b8 35%,#d1ac69 50%,#fff5d4 60%,#bb914c 85%); background-size: 200% auto; background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+html[data-fx="rich"] .hw-gold { animation: hw-gild 12s ease-in-out infinite; }
+@keyframes hw-gild { 50% { background-position: 100% center; } }
+.hw-subtitle { font-family: var(--serif); letter-spacing: .45em; text-indent: .45em; font-size: 17px; color: #ddc69b; }
+.hw-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .65; }
+/* 羊皮纸的两端用圆柱渐变作轴杆；边缘裁切只作用于纸面底层。 */
+.hw-paper { isolation: isolate; --ink: var(--paper-ink); --ink-2: #55432e; --mute: #655039; --rule: #ab8d5f; --rule-2: #bea57c; --vol: #684927; --paper: var(--parchment); color: var(--paper-ink); position: relative; margin: 26px auto 40px; padding: 38px clamp(22px,5vw,56px); background: transparent; box-shadow: 0 22px 45px #0004; border-radius: 2% 1% 2% 1% / .5% 1% .6% 1%; }
+.hw-paper::before,.hw-paper::after { content: ''; position: absolute; left: -8px; right: -8px; height: 17px; border: 1px solid #8e6e44; border-radius: 8px; background: linear-gradient(#9c774b,#e5ce9e 25%,#f6e5bb 40%,#c6a678 70%,#88633d); box-shadow: 0 3px 5px #0003; }
+.hw-paper::before { top: -8px; }.hw-paper::after { bottom: -8px; transform: rotate(180deg); }
+.hw-paper > :nth-child(2) { margin-top: 0; }
+.hw-paper-skin { position: absolute; inset: 0 -2px; z-index: -1; pointer-events: none; background: linear-gradient(90deg,#aa875e25,transparent 16%,#fff7da25 45%,transparent 80%,#a8865c35),var(--parchment); clip-path: polygon(.4% 0,99.5% 0,100% 11%,99.6% 23%,100% 37%,99.7% 54%,100% 71%,99.6% 88%,100% 100%,0 100%,.4% 86%,0 69%,.3% 51%,0 33%,.5% 18%); }
+.hw .hw-paper .btn:not(.ghost) { color: #fff3dc; }
+.hw-modal { padding: 18px 4px 4px; border-top: 4px solid var(--metal); }
+.hw-modal .hw-crest { filter: drop-shadow(0 5px 12px color-mix(in srgb,var(--house) 45%,transparent)); }
+.hw-modal .btn { display: flex; margin: 24px auto 0; background: var(--house); color: var(--flag-ink); border-color: var(--metal); }
+.hw-register { max-width: 620px; text-align: center; padding-bottom: 24px; }
+.hw-register h2 { font-size: clamp(23px,4vw,30px); font-weight: 500; }
+.hw-register > p:not(.eyebrow) { font-size: 14px; max-width: 460px; margin: 12px auto 22px; }
+.hw-name { display: block; position: relative; max-width: 430px; margin: 24px auto; text-align: left; }
+.hw-name > span { display: block; font-size: 12px; color: #665037; }
+.hw-name input { width: 100%; min-width: 0; padding: 12px 0; font-family: var(--serif); font-size: 14px; border: 0; border-bottom: 1px solid #9a8058; background: transparent; color: #342516; border-radius: 0; }
+.hw-name input::placeholder { color: #766044; opacity: 1; font-size: 12px; }
+.hw-name i { position: absolute; height: 2px; background: #47321f; bottom: 0; left: 0; width: 100%; transform: scaleX(0); transform-origin: left; transition: transform .6s; }
+.hw-name:focus-within i { transform: scaleX(1); }
+.hw-seal { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; width: 122px; height: 122px; margin: 26px auto 20px; color: #f9dca4; border: 5px solid #8f302e; border-radius: 47% 53% 49% 51% / 52% 47% 53% 48%; background: radial-gradient(circle at 35% 20%,#a43d35,#6f121b 65%,#4c0a12); box-shadow: inset 0 0 0 2px #c46b4866,inset 0 0 0 8px #570f1766,0 8px 12px #4e291644; transition: transform .25s,box-shadow .25s; }
+.hw-seal:hover { transform: rotate(-4deg) scale(1.04); box-shadow: inset 0 0 0 2px #cb8c59,0 10px 24px #4e291655; }
+.hw-seal b { font: 43px var(--serif); line-height: 1.1; color: #dbb17b; text-shadow: 0 -1px 1px #38080c,0 1px 1px #df996c; }
+.hw-seal span { font-size: 12px; letter-spacing: .1em; }
+.hw-resume { display: flex; justify-content: center; gap: 24px; font-size: 12px; }
+.hw-explore { display: block; text-align: center; font-size: 12px; color: #c7b492; text-underline-offset: 5px; margin-top: -6px; }
+.hw-note { font-size: 12px; color: var(--mute); text-align: center; margin: 28px auto 0; max-width: 660px; }
+.hw-question-scroll { max-width: 730px; transform-origin: top; animation: hw-unroll .28s ease-out both; }
+.hw-question-scroll.rolling { animation: hw-roll .18s ease-in both; pointer-events: none; }
+@keyframes hw-unroll { from { opacity: .25; transform: scaleY(.86); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes hw-roll { to { opacity: 0; transform: scaleY(.08); } }
+.hw-question { font-size: clamp(23px,3vw,31px); font-weight: 500; line-height: 1.7; margin: 12px 0 28px; padding-right: 35px; }
+.hw-hat { width: 150px; height: 158px; stroke: #bca071; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 7px 8px #0005); }
+.hw-hat-body { fill: #44362d; }.hw-hat-mouth { fill: #211b19; transform-origin: 90px 125px; }
+.hw-hat-seat { position: absolute; right: -65px; top: -60px; transform: rotate(var(--tilt,0deg)); transition: transform .3s ease; z-index: 2; pointer-events: none; }
+.hw-hat-seat.nodding { animation: hw-nod .45s ease; }
+@keyframes hw-nod { 45% { transform: translateY(8px) rotate(7deg); } }
+html[data-fx="rich"] .hw-hat-mouth { animation: hw-murmur 9s infinite; }
+@keyframes hw-murmur { 0%,85%,94%,100% { transform: scaleY(1); } 89%,97% { transform: scaleY(.25); } }
+.hw-options { display: grid; gap: 0; }
+.hw-option { display: grid; grid-template-columns: 24px minmax(0,1fr) 40px; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 15px 3px; border: 0; border-bottom: 1px solid #7a5a3530; border-radius: 0; background: transparent; color: inherit; text-align: left; font-family: var(--serif); font-size: 17px; line-height: 1.8; transition: background .2s; }
+.hw-option .mono { font-size: 11px; opacity: .6; }
+.hw-option:hover,.hw-option.sel { background: #7453280d; }
+.hw-option.sel { color: #492c14; font-weight: 600; }
+.hw-ink { width: 40px; height: 30px; fill: none; stroke: #51351e; stroke-width: 1.7; stroke-linecap: round; }
+.hw-ink path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.hw-option.sel .hw-ink path { animation: hw-write .38s ease-out forwards; stroke-dashoffset: 0; }
+@keyframes hw-write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.hw-pets { border: 0; min-width: 0; margin: 24px 0; padding: 0; }
+.hw-pets legend { font: 20px var(--serif); padding: 0 0 8px; }
+.hw-pets small { font: 10px var(--sans); color: #70593d; margin-left: 8px; }
+.pet-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 22px; }.pet-grid .hw-option { font-size: 15px; grid-template-columns: 18px minmax(0,1fr) 28px; gap: 6px; }.pet-grid .hw-ink { width: 28px; }
+.hw-keyhint { font: 10px var(--mono); color: #6b5439; margin: 23px 0 0; }
+.hw-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+.hw-nav > a { font-size: 12px; margin-left: auto; }.hw-paper .btn.ghost { color: var(--paper-ink); }
+/* 旗面以布料明暗与金属细边形成体积，文字避开燕尾裁切区。 */
+.hw-flag { background: linear-gradient(90deg,#0004,transparent 18%,#ffffff0d 47%,#0002 70%,transparent 85%,#0004),var(--house); color: var(--flag-ink); clip-path: polygon(0 0,100% 0,100% 100%,50% 93%,0 100%); border: 0; border-top: 7px solid var(--metal); position: relative; text-align: center; }
+.hw-flag::before { content: ''; position: absolute; inset: 12px 12px 40px; border: 1px solid color-mix(in srgb,var(--metal) 65%,transparent); pointer-events: none; }
+.hw-atlas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; align-items: start; margin: 45px 0; }
+.hw-house { width: 100%; padding: 38px 18px 65px; min-height: 460px; transform-origin: top center; transition: transform .6s; font-family: var(--sans); }
+.hw-house:nth-child(even) { margin-top: 26px; }.hw-house:hover { transform: rotate(2deg); }.hw-house:focus-visible { outline: none; box-shadow: inset 0 0 0 4px var(--flag-ink); }
+.hw-house .hw-crest { width: 100%; max-width: 110px; height: 135px; }.hw-house-no { font: 10px var(--mono); letter-spacing: .18em; display: block; margin: 20px 0 14px; opacity: .75; }
+.hw-house h2 { font-size: 23px; margin: 10px 0; }.hw-house p { font: 13px/1.9 var(--serif); }
+.hw-portrait { line-height: 1.9; }.hw-portrait .hw-crest { margin-bottom: 20px; }.hw-portrait h2 { text-align: center; font: 28px var(--serif); }.hw-portrait small { color: var(--mute); font-size: 11px; }
+.hw-result-flag { max-width: 480px; margin: 0 auto 55px; padding: 45px 45px 90px; min-height: 600px; }.hw-result-flag .hw-crest { width: 170px; height: 195px; }.hw-result-flag > p:first-of-type { font: 11px var(--mono); margin-top: 30px; opacity: .8; }.hw-result-flag h1 { font-size: clamp(34px,6vw,49px); }.hw-result-flag h2 { font-size: 18px; font-weight: 400; }.hw-result-flag > p:last-child { font: 17px/2 var(--serif); }
+#hw-report > .hw-paper { max-width: 730px; }#hw-report > .hw-paper h2 { text-align: center; font-weight: 500; }
+.hw[data-house-theme] .hw-paper { --vol: var(--house); }.hw[data-house-theme="1"] .hw-paper { --vol: #655019; }
+/* 沙漏外架与玻璃分层，轴帽不被玻璃轮廓裁掉。 */
+.hw-glasses { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; max-width: 620px; margin: 30px auto; text-align: center; }
+.hw-hourglass { min-width: 0; }.hw-hourglass > b { font: 13px var(--serif); }.hw-hourglass > p { margin: 5px 0; font-size: 13px; }
+.hw-glass { width: 100%; max-width: 100px; height: 200px; position: relative; margin: 0 auto 20px; padding: 8px 0; filter: drop-shadow(0 8px 8px #0002); }
+.hw-glass::before,.hw-glass::after { content: ''; position: absolute; left: -3px; right: -3px; height: 10px; background: linear-gradient(#6f542d,#e1c88a 35%,#a0854e 65%,#624822); border-radius: 3px; z-index: 2; }.hw-glass::before { top: 0; }.hw-glass::after { bottom: 0; }
+.hw-vessel { position: relative; height: 100%; overflow: hidden; background: linear-gradient(90deg,#ffffff06,#fff4 18%,#ffffff08 28%,transparent 65%,#fff5 85%,#fff1); clip-path: polygon(0 0,100% 0,91% 27%,57% 50%,91% 74%,100% 100%,0 100%,9% 74%,43% 50%,9% 27%); box-shadow: inset 0 0 0 1px #c6b68d88; }
+.hw-vessel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg,transparent 12%,#fff5 15%,transparent 23%,transparent 73%,#fff3 79%,transparent 85%); pointer-events: none; }
+.hw-sand { position: absolute; bottom: 0; width: 100%; height: var(--fill); background: repeating-conic-gradient(#ffffff44 0% 25%,#0002 0% 50%),var(--house); background-size: 7px 9px; box-shadow: 0 -2px 6px var(--house); }
+.hw-gems { width: 100%; height: 100%; position: absolute; inset: 0; }.pouring .hw-sand { animation: hw-fill 1.2s ease-out both; transform-origin: bottom; }
 @keyframes hw-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes hw-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(170px) rotate(160deg); opacity: 0; } }
-@keyframes hw-banner { from { transform: scaleY(.05); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
-@keyframes hw-drop { from { transform: translateY(-70px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-html[data-fx="none"] body[data-vol="hogwarts"] .hw *,
-html[data-fx="none"] body[data-vol="hogwarts"] .hw *::before { animation: none !important; transition: none !important; }
-html[data-fx="lite"] body[data-vol="hogwarts"] .hw-candle.lit i::before { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  body[data-vol="hogwarts"] .hw *, body[data-vol="hogwarts"] .hw *::before { animation: none !important; transition: none !important; }
-}
+.hw-ceremony { min-height: 790px; position: relative; text-align: center; padding-top: 10px; }.hw-ceremony > .hw-hat { width: 115px; height: 120px; }.hw-ceremony .hw-glasses { margin-top: 25px; }.hw-speech { font: italic clamp(23px,4vw,34px)/1.8 var(--serif); max-width: 640px; min-height: 120px; margin: 12px auto 20px; text-wrap: balance; }
+.hw-reveal-flags { position: absolute; inset: 20px 8% 110px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; pointer-events: none; opacity: 0; }.hw-reveal-flags .hw-flag { padding: 45px 8px 65px; height: 340px; transform: translateY(-110%) scaleY(.2); transform-origin: top; transition: transform .65s,opacity .45s; }.hw-reveal-flags .hw-crest { width: 100%; max-width: 110px; height: 150px; }.hw-reveal-flags b { display: block; font: 19px var(--serif); margin-top: 22px; }.hw-reveal-flags.descend { opacity: 1; }.hw-reveal-flags.descend .hw-flag { transform: none; }.hw-reveal-flags.chosen-open .hw-flag:not(.chosen) { transform: scaleY(0); opacity: 0; }.hw-reveal-flags.chosen-open .chosen { position: absolute; left: 50%; width: min(320px,90%); height: 480px; transform: translateX(-50%); padding-top: 60px; }.hw-reveal-flags.chosen-open .chosen .hw-crest { max-width: 160px; height: 210px; animation: hw-crest-drop .65s both; }.hw-burst { position: absolute; inset: 0; width: 100%; height: 600px; pointer-events: none; }.hw-ceremony > .btn { position: relative; z-index: 3; margin-top: 12px; }
+@keyframes hw-crest-drop { from { opacity: 0; transform: translateY(-55px); filter: drop-shadow(0 0 35px #ffe4a0); } 60% { filter: drop-shadow(0 0 22px #ffe4a0); } to { opacity: 1; transform: none; filter: drop-shadow(0 0 2px #ffe4a0); } }
+@media (max-width: 800px) { .hw-hat-seat { right: -6px; top: -65px; }.hw-hat-seat .hw-hat { width: 105px; height: 110px; }.hw-atlas { gap: 12px; }.hw-house { padding-inline: 12px; }.hw-house h2 { font-size: 20px; } }
 @media (max-width: 600px) {
-  body[data-vol="hogwarts"] .hw { padding-top: 20px; }
-  body[data-vol="hogwarts"] .hw-sky { padding: 24px 14px; }
-  body[data-vol="hogwarts"] .hw-candles { grid-template-columns: repeat(14, minmax(0, 1fr)); row-gap: 10px; }
-  body[data-vol="hogwarts"] .pet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-vol="hogwarts"] .hw-option { padding: 12px 10px; gap: 8px; }
-  body[data-vol="hogwarts"] .hw-atlas { grid-template-columns: 1fr; }
-  body[data-vol="hogwarts"] .hw-glasses { gap: 8px; }
-  body[data-vol="hogwarts"] .hw-glasses small { font-size: 10px; }
-  body[data-vol="hogwarts"] .hw-ceremony { padding: 24px 12px; }
+  .hw { padding: 105px 0 55px; }.hw::before { inset: calc(var(--bar-h) + 8px) 8px 8px; }.hw .wrap { padding-inline: 24px; }.hw-far .hw-candle:nth-child(even) { display: none; }.hw-far { inset-inline: 10%; }.hw-candles { left: 24px; right: 24px; gap: 3px; top: calc(var(--bar-h) + 39px); }.hw-candle i { width: 5px; height: 23px; }.hw-candle small { font-size: 7px; }.hw-candle.lit i::before { width: 5px; }.hw-entry { padding-top: 0; }.hw-orbit { width: 220px; height: 220px; margin-top: 40px; }.hw-orbit > .hw-crest { width: 140px; height: 160px; }.hw-entry h1 { font-size: 44px; }.hw-subtitle { font-size: 14px; }.hw-paper { padding: 30px 20px; }.hw-register { padding-bottom: 24px; }.hw-register > p:not(.eyebrow) { font-size: 13px; }.hw-name input::placeholder { font-size: 10.5px; }.hw-seal { width: 114px; height: 114px; }.hw-question { font-size: 23px; padding-right: 0; }.hw-question-scroll > .mono { padding-right: 80px; }.hw-option { font-size: 16px; gap: 8px; grid-template-columns: 18px minmax(0,1fr) 32px; }.hw-ink { width: 32px; }.pet-grid { grid-template-columns: 1fr; }.hw-keyhint { font-size: 9px; }.hw-nav { gap: 10px; }.hw-nav > a { width: 100%; text-align: center; margin: 5px 0 0; }.hw-nav .btn.small { flex: 1; padding-inline: 6px; letter-spacing: 0; }.hw-atlas { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 14px; }.hw-house { min-height: 400px; padding: 26px 15px 65px; }.hw-house p { font-size: 12px; }.hw-house:nth-child(even) { margin-top: 18px; }.hw-house h2 { font-size: 19px; }.hw-house .hw-crest { height: 115px; }.hw-flag::before { inset-inline: 7px; }.hw-result-flag { min-height: 570px; padding: 35px 24px 80px; }.hw-result-flag .hw-crest { width: 140px; height: 175px; }.hw-result-flag > p:last-child { font-size: 16px; }.hw-glasses { gap: 10px; }.hw-glass { height: 145px; max-width: 58px; }.hw-hourglass > b { font-size: 11px; }.hw-hourglass > p { font-size: 11px; }.hw-glass::before,.hw-glass::after { left: -1px; right: -1px; }.hw-ceremony { min-height: 690px; }.hw-ceremony .hw-glasses { gap: 13px; }.hw-speech { min-height: 140px; }.hw-reveal-flags { inset-inline: 0; gap: 5px; }.hw-reveal-flags .hw-flag { height: 270px; padding-top: 25px; }.hw-reveal-flags .hw-crest { height: 95px; }.hw-reveal-flags b { font-size: 12px; }.hw-reveal-flags.chosen-open .chosen { height: 460px; }.hw-ceremony > .btn { max-width: 100%; font-size: 12px; }
 }
-/* 换题时为读屏把焦点放到题目上，不需要露出焦点框 */
-body[data-vol="hogwarts"] .hw-question:focus { outline: none; }
-/* 按钮行里的文字链接：竖直居中，窄屏换行时与按钮拉开距离 */
-body[data-vol="hogwarts"] .hw .btn-row > a:not(.btn) { align-self: center; padding: 8px 2px; }
+/* 仪式的舞台和台词分占两行，长旗落下时不盖住逐字出现的判词。 */
+.hw-ceremony { display: grid; grid-template-rows: 510px auto auto; align-content: start; }
+.hw-ceremony > .eyebrow { position: absolute; inset: 0 0 auto; }
+.hw-ceremony > .hw-glasses { grid-area: 1 / 1; align-self: start; width: min(620px,100%); margin-top: 55px; transition: opacity .35s; }
+.hw-ceremony > .hw-hat { position: absolute; top: 350px; left: calc(50% - 57.5px); transition: opacity .35s; }
+.hw-ceremony.banner-stage > :is(.hw-glasses,.hw-hat) { opacity: 0; }
+.hw-ceremony .hw-speech { grid-area: 2 / 1; margin: 0 auto 15px; min-height: 100px; }
+.hw-ceremony > .btn { grid-area: 3 / 1; justify-self: center; }
+.hw-reveal-flags { bottom: auto; height: 480px; }
+/* 长英文与档案名字允许自然折行，窄屏按钮保持完整触控面积。 */
+.hw :is(h1,h2,p,.hw-hourglass > b) { overflow-wrap: anywhere; }
+.hw-name { color-scheme: light; }
+.hw-name:has(input:not(:placeholder-shown)) i { transform: scaleX(1); }
+.hw-paper ::selection { background: #5a3e27; color: #fff0cf; }
+.hw[data-house-theme] .hw-portrait h2 { color: var(--house); }
+.hw[data-house-theme="1"] .hw-portrait h2 { color: #655019; }
+.hw[data-house-theme] .hw-paper::before,.hw[data-house-theme] .hw-paper::after { border-color: var(--house); }
+.hw-seal:active { transform: translateY(2px) scale(.98); }
+@media (max-width: 600px) {
+  .hw-nav .btn.small { min-height: 44px; }
+  .hw-ceremony { grid-template-rows: 490px auto auto; }
+  .hw-ceremony > .hw-hat { top: 280px; }
+  .hw-ceremony .hw-speech { min-height: 130px; }
+  .hw-reveal-flags { height: 460px; }
+  .hw-idle-candles .hw-candle:nth-child(even) { visibility: hidden; }
+}
+/* 无动效仍显示已选墨迹；减少动态效果优先于用户的特效档位。 */
+html[data-fx="none"] .hw *,html[data-fx="none"] .hw *::before,html[data-fx="none"] .hw *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .hw *,.hw *::before,.hw *::after { animation: none !important; transition: none !important; }.hw-dust,.hw-burst { display: none; } }
+
+/* 作答时：只留当前那支蜡烛的题号，远处装饰烛退暗，让最前排的 28 支进度烛成为主角。 */
+#hw-ceiling .hw-sky .eyebrow { display: none; }
+#hw-ceiling .hw-candle small { opacity: 0; transition: opacity .3s; }
+#hw-ceiling .hw-candle.current small { opacity: 1; text-decoration: none; color: #ffe6b0; }
+#hw-ceiling .hw-candle.skipped small { opacity: .7; }
+.hw:has(#hw-ceiling) .hw-far { opacity: .3; }
+#hw-ceiling .hw-candle:not(.lit) i { opacity: .55; }
+#hw-ceiling .hw-sky > p:not(.eyebrow) { display: inline-block; position: relative; z-index: 2; padding: 3px 14px; border-radius: 99px; background: #1d1826d9; box-shadow: 0 0 18px 6px #1d182680; }
