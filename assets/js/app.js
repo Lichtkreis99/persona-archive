@@ -181,17 +181,19 @@
     phitype: '<path d="M10 80h100"/>' + Array.from({ length: 21 }, (_, i) => `<path d="M${10 + i * 5} 80v${i % 5 ? -5 : -11}"/>`).join('') + '<path d="M60 22v116" class="t"/><circle cx="78" cy="58" r="10"/><path d="M78 42v32M62 58h32" class="t"/><circle cx="78" cy="58" r="2.6" class="f"/>',
     cpti: '<path d="M8 40C40 40 30 120 60 120S82 40 112 40" class="t"/>' + [[16, 40, 1], [30, 46, 0], [40, 66, 2], [46, 90, 1], [54, 112, 0], [66, 116, 1], [74, 98, 2], [80, 74, 0], [88, 52, 1], [102, 41, 0]].map(([x, y, k]) => `<circle cx="${x}" cy="${y}" r="5.5" class="${k === 0 ? 'f' : k === 1 ? 'h' : ''}"/>`).join(''),
     sbti: '<path d="M44 18h32M48 18v100a12 12 0 0 0 24 0V18"/><path d="M48 76h24v42a12 12 0 0 1-24 0Z" class="f w"/><path d="M76 40h8M76 56h5M76 72h8M76 88h5M76 104h8"/><circle cx="56" cy="64" r="2.4"/><circle cx="63" cy="52" r="1.8"/><circle cx="58" cy="40" r="1.4"/>',
+    // 霍格沃茨：一顶分院帽，帽檐下三颗星
+    hogwarts: '<path d="M22 118c10-6 24-9 38-9s28 3 38 9c-8 7-22 11-38 11s-30-4-38-11Z"/><path d="M38 110c4-22 8-40 16-56 4-9 10-18 22-24-6 8-8 16-6 26 3 14 8 30 12 54" /><path d="M48 92c6 3 14 3 22-1M46 100c8 2 18 2 28-1" class="t"/><path d="M56 70c3 2 7 2 10 0" class="t"/>' + [[30, 40, 2.2], [92, 52, 1.8], [100, 30, 1.4], [20, 68, 1.4], [84, 140, 1.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" class="f"/>`).join(''),
     // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
     dichos: '<path d="M20 20h68l12 12v108H20Z"/><path d="M26 40h68" class="t"/>' + [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 0, 2, 4, 6, 1].map((r, i) => `<rect x="${26.4 + i * 4.5}" y="${48 + r * 13}" width="2.6" height="7" rx="0.6" class="f"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${27.7 + i * 4.5} 136v-4" class="t"/>`).join('')
   };
   const coverSVG = (id, cls = '') => `<svg class="cv ${cls}" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${COVER[id] || ''}</svg>`;
-  const BOOK_H = [338, 320, 350, 328, 344, 324, 334, 342];
+  const BOOK_H = [338, 320, 350, 328, 344, 324, 334, 342, 330];
 
   /* ---------- 页面：书架 ----------
-     电脑端（rich）：书立排在书架上，一层最多八本，多了就分几层；鼠标移到哪本，哪本抽出并翻开封面（每层各翻开一本）；
+     电脑端（rich）：书立排在书架上，一层最多九本，多了就分几层；鼠标移到哪本，哪本抽出并翻开封面（每层各翻开一本）；
      其他档位：两列封面卡。 */
-  // 分层：一层最多八本，各层本数尽量平均（十五本分成 8 + 7）
-  function shelves(list) { const n = Math.ceil(list.length / 8), per = Math.ceil(list.length / n), out = []; for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per)); return out; }
+  // 分层：一层最多九本（书脊收窄到约 51px 仍放得下竖排书名），各层本数尽量平均（十五本分成 8 + 7）
+  function shelves(list) { const n = Math.ceil(list.length / 9), per = Math.ceil(list.length / n), out = []; for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per)); return out; }
   function pageShelf(view) {
     setBar('shelf');
     const done = volumes.filter((v) => db.me.results[v.id]).length;
@@ -924,7 +926,8 @@
     ['phitype', 'XyZ', 'https://neuroxyz.cn/tests/phitype.html', L('题库、计分与类型文案；插画为本站新绘', 'Questions, scoring and type write-ups; illustrations drawn for this site')],
     ['cpti', L('微信小程序「CPTI测试」', 'The “CPTI Test” WeChat mini program'), '', L('题库与关系文案、插画；两人关系的判定规则为本站自拟', 'Questions, relationship write-ups and illustrations; the pairing rules are this site’s own')],
     ['sbti', L('Q肉儿串', 'Q Rou’er Chuan'), 'https://cssbti.cn', L('题库、计分与人格文案；插画据原版高清重绘', 'Questions, scoring and type write-ups; illustrations redrawn in high resolution from the originals')],
-    ['dichos', '15dichos', 'https://15dichos.github.io', L('题库、计分、类型标准分与二分法说明、图标（MIT 协议）；类型中文名、介绍与关系表为本站补写', 'Questions, scoring, type reference scores, dichotomy notes and icons (MIT); type names, write-ups and the relation table are this site’s own')]
+    ['dichos', '15dichos', 'https://15dichos.github.io', L('题库、计分、类型标准分与二分法说明、图标（MIT 协议）；类型中文名、介绍与关系表为本站补写', 'Questions, scoring, type reference scores, dichotomy notes and icons (MIT); type names, write-ups and the relation table are this site’s own')],
+    ['hogwarts', 'wizard-tool.com', 'https://wizard-tool.com/tests/hogwarts-sorting.html', L('题库、判分、四院判词与院徽；原题来自 wizardmore 的 Extended Sorting Hat Quiz，译文来自 Pottermore 中文；四院介绍为本站补写', 'Questions, scoring, house verdicts and crests; the quiz is wizardmore’s Extended Sorting Hat Quiz in the Pottermore Chinese translation; house write-ups are this site’s own')]
   ];
   function pageAbout(view) {
     setBar('', L('ABOUT · 关于与致谢', 'ABOUT'));

@@ -1,0 +1,104 @@
+/* 第九册 · 礼堂：羊皮纸、夜空、漂浮蜡烛与学院宝石。 */
+body[data-vol="hogwarts"] {
+  --paper: #eee5cf; --paper-2: #e0d2b5; --card: #faf2df;
+  --ink: #322b3c; --ink-2: #53465e; --mute: #746755;
+  --rule: #c8b997; --rule-2: #e4d9c1; --vol: #4A3B6B;
+  background: var(--paper); color: var(--ink); color-scheme: light;
+}
+html[data-theme="dark"] body[data-vol="hogwarts"] {
+  --paper: #1b1821; --paper-2: #302939; --card: #27222d;
+  --ink: #eee5d2; --ink-2: #d3c7b9; --mute: #b5a68e;
+  --rule: #5e5263; --rule-2: #3d3346; --vol: #b8a0db;
+  color-scheme: dark;
+}
+body[data-vol="hogwarts"] .hw { padding: 36px 0 70px; }
+body[data-vol="hogwarts"] .hw .wrap { max-width: 900px; }
+body[data-vol="hogwarts"] .hw p { line-height: 1.85; }
+body[data-vol="hogwarts"] .hw-sky,
+body[data-vol="hogwarts"] .hw-ceremony {
+  color: #f5ead5; background-color: #171526;
+  /* 星空：几层大小互质的星点叠在一起，看不出网格 */
+  background-image: radial-gradient(circle at 18% 22%, #d7be84 0 1px, transparent 1.6px), radial-gradient(circle at 72% 45%, #e8dfc7 0 1px, transparent 1.8px), radial-gradient(circle at 40% 80%, #f3ead2cc 0 .7px, transparent 1.3px), radial-gradient(circle at 85% 12%, #cbb7e6aa 0 .8px, transparent 1.4px), radial-gradient(circle at 8% 66%, #fff6dd 0 1.3px, transparent 2.2px), radial-gradient(ellipse at 50% 0, #403253, transparent 75%);
+  background-size: 143px 107px, 211px 139px, 97px 83px, 173px 229px, 307px 191px, 100% 100%;
+  text-align: center; padding: 30px 24px; border: 1px solid #6f5c80; border-radius: 12px 12px 2px 2px;
+  box-shadow: inset 0 -12px 40px #09091566;
+}
+body[data-vol="hogwarts"] .hw-sky h1 { font-size: clamp(30px, 6vw, 52px); margin: 12px 0; color: inherit; }
+body[data-vol="hogwarts"] .hw-sky h2 { color: inherit; font-size: 22px; }
+body[data-vol="hogwarts"] .hw-sky .eyebrow { color: #d6bd8c; }
+body[data-vol="hogwarts"] .hw-crest { width: 140px; height: 150px; object-fit: contain; display: block; margin: 0 auto 12px; filter: drop-shadow(0 6px 6px #0003); }
+body[data-vol="hogwarts"] .hw-paper { background: var(--card); padding: clamp(20px, 4vw, 36px); border: 1px solid var(--rule); border-radius: 3px; margin: 20px 0; box-shadow: 0 5px 0 var(--paper-2); }
+body[data-vol="hogwarts"] .hw-note { font-size: 13px; color: var(--mute); }
+body[data-vol="hogwarts"] .hw-candles { display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); gap: 6px; padding: 20px 0 10px; }
+body[data-vol="hogwarts"] .hw-candle { position: relative; display: grid; justify-items: center; align-content: end; height: 78px; padding-top: 26px; }
+body[data-vol="hogwarts"] .hw-candle i { display: block; position: relative; width: 8px; height: 29px; background: linear-gradient(90deg, #ab977c, #e8d9b8, #ad997c); border-radius: 2px; }
+/* 漂浮：每支蜡烛高度错落（--y 由脚本按序号算），缓慢上下浮动；未点亮的偏暗，点亮后带暖色光晕 */
+body[data-vol="hogwarts"] .hw-candle { transform: translateY(var(--y, 0)); }
+body[data-vol="hogwarts"] .hw-candle i { opacity: .5; transition: opacity .4s, box-shadow .4s; }
+body[data-vol="hogwarts"] .hw-candle.lit i { opacity: 1; background: linear-gradient(90deg, #c7b08c, #fff1cf, #c9b28e); box-shadow: 0 -14px 22px #ffc95740, 0 -4px 10px #ffd98a33; }
+html[data-fx="rich"] body[data-vol="hogwarts"] .hw-candle { animation: hw-float 5.5s ease-in-out var(--delay, 0s) infinite; }
+@keyframes hw-float { 0%, 100% { transform: translateY(var(--y, 0)); } 50% { transform: translateY(calc(var(--y, 0px) - 4px)); } }
+body[data-vol="hogwarts"] .hw-candle small { font-size: 9px; color: #c0b5ce; margin-top: 5px; }
+body[data-vol="hogwarts"] .hw-candle.lit i::before { content: ''; position: absolute; width: 8px; height: 14px; top: -17px; background: #ffe4a0; border-radius: 80% 30% 60% 40%; box-shadow: 0 0 8px #ffc957, 0 0 22px #f4a73999; transform-origin: bottom; animation: hw-flame 1.4s ease-in-out infinite alternate; animation-delay: var(--delay); }
+body[data-vol="hogwarts"] .hw-candle.skipped small::after { content: '·'; color: #e9c780; position: absolute; bottom: -7px; left: 50%; }
+body[data-vol="hogwarts"] .hw-candle.current small { color: #ffe8ac; text-decoration: underline; text-underline-offset: 3px; }
+body[data-vol="hogwarts"] .hw-question { font-size: clamp(21px, 3vw, 29px); line-height: 1.7; margin: 12px 0 26px; }
+body[data-vol="hogwarts"] .hw-options { display: grid; gap: 10px; }
+body[data-vol="hogwarts"] .hw-option { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 18px; text-align: left; line-height: 1.7; background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--rule); border-radius: 2px 12px 12px 2px; color: var(--ink); cursor: pointer; transition: background .2s, transform .2s; font: inherit; }
+body[data-vol="hogwarts"] .hw-option .mono { opacity: .6; font-size: 12px; }
+body[data-vol="hogwarts"] .hw-option:hover,
+body[data-vol="hogwarts"] .hw-option.sel { background: var(--paper-2); border-color: var(--vol); transform: translateX(3px); }
+body[data-vol="hogwarts"] .hw button:focus-visible,
+body[data-vol="hogwarts"] .hw a:focus-visible { outline: 3px solid var(--vol); outline-offset: 4px; }
+body[data-vol="hogwarts"] .hw-pets { border: 0; padding: 0; margin: 18px 0; min-width: 0; }
+body[data-vol="hogwarts"] .hw-pets legend { font-weight: 600; margin-bottom: 10px; }
+body[data-vol="hogwarts"] .hw-pets small { font-size: 10px; color: var(--mute); font-weight: 400; }
+body[data-vol="hogwarts"] .pet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body[data-vol="hogwarts"] .hw-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+body[data-vol="hogwarts"] .hw-atlas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+body[data-vol="hogwarts"] .hw-house { border-top: 5px solid var(--house); text-align: left; cursor: pointer; color: var(--ink); font: inherit; margin-bottom: 0; }
+body[data-vol="hogwarts"] .hw-portrait small { color: var(--mute); }
+body[data-vol="hogwarts"] .hw-portrait h2 { text-align: center; }
+/* 揭晓动画仅存活于揭晓节点；离页或跳过会移除节点并清空脚本定时器。 */
+body[data-vol="hogwarts"] .hw-ceremony { min-height: 580px; overflow: hidden; position: relative; }
+body[data-vol="hogwarts"] .hw-glasses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 570px; margin: 0 auto; }
+body[data-vol="hogwarts"] .hw-glass { height: 180px; width: 78%; max-width: 90px; margin: 8px auto 16px; border-top: 6px solid #b6a384; border-bottom: 6px solid #b6a384; position: relative; overflow: hidden; background: #ffffff10; clip-path: polygon(0 0,100% 0,90% 30%,58% 50%,90% 70%,100% 100%,0 100%,10% 70%,42% 50%,10% 30%); }
+body[data-vol="hogwarts"] .hw-glass::after { content: ''; position: absolute; inset: 0; border-left: 2px solid #ebdbb488; border-right: 2px solid #ebdbb488; pointer-events: none; }
+body[data-vol="hogwarts"] .hw-sand { position: absolute; bottom: 0; width: 100%; height: var(--fill); background-color: var(--house); background-image: repeating-conic-gradient(#ffffff44 0% 25%, transparent 0% 50%); background-size: 8px 8px; transform-origin: bottom; animation: hw-fill 1.2s ease-out both; }
+body[data-vol="hogwarts"] .hw-gems i { position: absolute; top: -10px; left: var(--x); width: 7px; height: 9px; background: var(--house); box-shadow: inset 2px 2px 1px #fff7; animation: hw-fall .6s linear 2 both; animation-delay: var(--wait); }
+body[data-vol="hogwarts"] .hw-glasses small { font-size: 12px; }
+body[data-vol="hogwarts"] .hw-glasses p { margin: 2px 0; font-size: 13px; }
+body[data-vol="hogwarts"] .hw-hat { width: 85px; height: 70px; margin: 16px auto 0; padding-top: 35px; background: #80674d; color: #251a17; clip-path: polygon(15% 86%,32% 75%,40% 24%,78% 0,65% 30%,70% 73%,100% 94%,70% 100%,0 97%); }
+body[data-vol="hogwarts"] .hw-speech { min-height: 65px; font-family: var(--serif); font-size: 20px; max-width: 570px; margin: 12px auto; }
+body[data-vol="hogwarts"] .hw-banner { background: var(--house); color: #fff7dc; max-width: 170px; height: 180px; margin: 0 auto 20px; padding: 10px 12px 30px; clip-path: polygon(0 0,100% 0,100% 100%,50% 90%,0 100%); transform: scaleY(0); transform-origin: top; opacity: 0; }
+body[data-vol="hogwarts"] .hw-banner .hw-crest { width: 95px; height: 110px; }
+body[data-vol="hogwarts"] .hw-banner.unfurled { animation: hw-banner .65s ease-out both; }
+body[data-vol="hogwarts"] .hw-banner.unfurled img { animation: hw-drop .65s ease-out both; }
+body[data-vol="hogwarts"] .hw-ceremony .btn { color: #f5ead5; border-color: #b7a688; }
+body[data-vol="hogwarts"] .hw-ceremony.lite .hw-gems i { animation-iteration-count: 1; }
+@keyframes hw-flame { from { transform: rotate(-7deg) scale(.9); } to { transform: rotate(9deg) scale(1.05); } }
+@keyframes hw-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes hw-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(170px) rotate(160deg); opacity: 0; } }
+@keyframes hw-banner { from { transform: scaleY(.05); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes hw-drop { from { transform: translateY(-70px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+html[data-fx="none"] body[data-vol="hogwarts"] .hw *,
+html[data-fx="none"] body[data-vol="hogwarts"] .hw *::before { animation: none !important; transition: none !important; }
+html[data-fx="lite"] body[data-vol="hogwarts"] .hw-candle.lit i::before { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-vol="hogwarts"] .hw *, body[data-vol="hogwarts"] .hw *::before { animation: none !important; transition: none !important; }
+}
+@media (max-width: 600px) {
+  body[data-vol="hogwarts"] .hw { padding-top: 20px; }
+  body[data-vol="hogwarts"] .hw-sky { padding: 24px 14px; }
+  body[data-vol="hogwarts"] .hw-candles { grid-template-columns: repeat(14, minmax(0, 1fr)); row-gap: 10px; }
+  body[data-vol="hogwarts"] .pet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body[data-vol="hogwarts"] .hw-option { padding: 12px 10px; gap: 8px; }
+  body[data-vol="hogwarts"] .hw-atlas { grid-template-columns: 1fr; }
+  body[data-vol="hogwarts"] .hw-glasses { gap: 8px; }
+  body[data-vol="hogwarts"] .hw-glasses small { font-size: 10px; }
+  body[data-vol="hogwarts"] .hw-ceremony { padding: 24px 12px; }
+}
+/* 换题时为读屏把焦点放到题目上，不需要露出焦点框 */
+body[data-vol="hogwarts"] .hw-question:focus { outline: none; }
+/* 按钮行里的文字链接：竖直居中，窄屏换行时与按钮拉开距离 */
+body[data-vol="hogwarts"] .hw .btn-row > a:not(.btn) { align-self: center; padding: 8px 2px; }
