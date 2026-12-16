@@ -185,6 +185,7 @@
     // ISME：画框里一幅小小的构成——圆、楔形、细线与方块
     isme: '<rect x="22" y="28" width="76" height="100"/><rect x="28" y="34" width="64" height="88" class="t"/><circle cx="72" cy="58" r="12"/><path d="M36 108 70 74 74 92Z" class="f"/><path d="M36 64h22M36 70h14" class="t"/><rect x="62" y="102" width="12" height="12" class="t"/><path d="M48 140h24" class="t"/>',
     rbti: '<path d="M60 18 98 33v37c0 31-17 53-38 70C39 123 22 101 22 70V33Z"/><path d="M60 30v94M34 59h52M40 89h40" class="t"/><circle cx="60" cy="72" r="10" class="f"/>',
+    bird: '<path d="M12 108Q44 117 105 102M51 111l5-13m14 11-2-12M13 120l20-42Q56 74 61 50a18 18 0 0 1 36 4l13 6-15 3Q84 108 48 97Z"/><circle cx="85" cy="49" r="3" class="f"/><path d="M33 87Q78 48 74 74Q68 92 33 87ZM84 106l16-17" class="t"/>',
     hogwarts: '<path d="M22 118c10-6 24-9 38-9s28 3 38 9c-8 7-22 11-38 11s-30-4-38-11Z"/><path d="M38 110c4-22 8-40 16-56 4-9 10-18 22-24-6 8-8 16-6 26 3 14 8 30 12 54" /><path d="M48 92c6 3 14 3 22-1M46 100c8 2 18 2 28-1" class="t"/><path d="M56 70c3 2 7 2 10 0" class="t"/>' + [[30, 40, 2.2], [92, 52, 1.8], [100, 30, 1.4], [20, 68, 1.4], [84, 140, 1.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" class="f"/>`).join(''),
     // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
     dichos: '<path d="M20 20h68l12 12v108H20Z"/><path d="M26 40h68" class="t"/>' + [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 0, 2, 4, 6, 1].map((r, i) => `<rect x="${26.4 + i * 4.5}" y="${48 + r * 13}" width="2.6" height="7" rx="0.6" class="f"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${27.7 + i * 4.5} 136v-4" class="t"/>`).join('')
@@ -932,7 +933,8 @@
     ['dichos', '15dichos', 'https://15dichos.github.io', L('题库、计分、类型标准分与二分法说明、图标（MIT 协议）；类型中文名、介绍与关系表为本站补写', 'Questions, scoring, type reference scores, dichotomy notes and icons (MIT); type names, write-ups and the relation table are this site’s own')],
     ['hogwarts', 'wizard-tool.com', 'https://wizard-tool.com/tests/hogwarts-sorting.html', L('题库、判分、四院判词与院徽；原题来自 wizardmore 的 Extended Sorting Hat Quiz，译文来自 Pottermore 中文；四院介绍为本站补写', 'Questions, scoring, house verdicts and crests; the quiz is wizardmore’s Extended Sorting Hat Quiz in the Pottermore Chinese translation; house write-ups are this site’s own')],
     ['isme', L('戏姬しきコ（小红书）', 'Shikiko (Xiaohongshu)'), 'https://isme-art-personality.netlify.app', L('题库、计分、流派文案、光谱与配图（作品图版权归各自作者与收藏机构）', 'Questions, scoring, movement write-ups, spectra and artwork images (artworks belong to their artists and collections)')],
-    ['rbti', L('wandering reader（小红书）', 'wandering reader (Xiaohongshu)'), 'https://www.rbti.com.cn', L('题库、计分、人物代码与人物文案；原站标注 50 位，实际资料列表为 47 位', 'Questions, scoring, character codes and write-ups; the original advertises 50 characters but lists 47')]
+    ['rbti', L('wandering reader（小红书）', 'wandering reader (Xiaohongshu)'), 'https://www.rbti.com.cn', L('题库、计分、人物代码与人物文案；原站标注 50 位，实际资料列表为 47 位', 'Questions, scoring, character codes and write-ups; the original advertises 50 characters but lists 47')],
+    ['bird', L('@什么禽况（公众号）', '@什么禽况 (WeChat)'), 'https://octsanworld.com/', L('测测你是什么鸟的题目、判分、鸟类文案与插画', 'Which Bird Are You questions, scoring, profiles and illustrations')]
   ];
   function pageAbout(view) {
     setBar('', L('ABOUT · 关于与致谢', 'ABOUT'));
