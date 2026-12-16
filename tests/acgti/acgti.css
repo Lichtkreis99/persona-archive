@@ -1,0 +1,145 @@
+/* 移植并修改自 tianxingleo/ACGTI（Apache-2.0）。第十三册 · 赛璐珞动画摄影台。 */
+body[data-vol="acgti"] {
+  --paper:#e7e5d9; --paper-2:#efeee5; --card:#fffcf1; --ink:#242f32; --ink-2:#39474a; --mute:#596860;
+  --rule:#91a39d; --rule-2:#d5dbce; --vol:#b63828; --ac-blue:#086b79;
+  --ac-grid:color-mix(in srgb,var(--ac-blue) 10%,transparent);
+  --ac-pen:"Bradley Hand","Segoe Print","Kaiti SC",var(--serif);
+  color-scheme:light;
+}
+html[data-theme="dark"] body[data-vol="acgti"] {
+  --paper:#0e171c; --paper-2:#16242b; --card:#1c3038; --ink:#f6f0dc; --ink-2:#d1e2de; --mute:#abc0bf;
+  --rule:#58797f; --rule-2:#324d54; --vol:#ff8c70; --ac-blue:#81e4dc; color-scheme:dark;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="acgti"] {
+    --paper:#0e171c; --paper-2:#16242b; --card:#1c3038; --ink:#f6f0dc; --ink-2:#d1e2de; --mute:#abc0bf;
+    --rule:#58797f; --rule-2:#324d54; --vol:#ff8c70; --ac-blue:#81e4dc; color-scheme:dark;
+  }
+}
+body[data-vol="acgti"] :is(.bar,.pa-gohint) { backdrop-filter:none; -webkit-backdrop-filter:none }
+body[data-vol="acgti"] .bar { background:var(--paper) }
+.ac.wrap { max-width:960px; padding-block:clamp(18px,5vh,58px) 72px; overflow-wrap:anywhere }
+.ac :is(h1,h2),.ac-detail h2 { font:600 clamp(21px,3vw,30px)/1.5 var(--serif); margin:16px 0 }
+.ac h1 { font-size:clamp(26px,4vw,44px) }
+.ac h1:focus { outline:none }
+.ac :focus-visible { outline:2px solid var(--ac-blue); outline-offset:3px }
+.ac small,.ac-detail small,.ac footer,.ac-quiz p { color:var(--mute); font-size:13px }
+.ac footer { text-align:center; margin-top:32px }
+.ac .btn-row { align-items:center; gap:14px 20px; margin-top:26px }
+.ac :is(.btn,select) { border-radius:2px; min-height:44px }
+.ac .btn:not(.ghost) { background:var(--vol); border-color:var(--vol); color:var(--card) }
+.ac select { background:var(--card); color:var(--ink); border:1px solid var(--rule); padding:6px; max-width:100%; font:inherit }
+.ac-sheet,.ac-card {
+  background:var(--card); border:1px solid var(--rule); box-shadow:3px 4px 0 var(--paper-2),4px 5px 0 var(--rule);
+}
+.ac-sheet {
+  position:relative; padding:42px clamp(18px,5vw,58px) 36px; margin-bottom:26px;
+  background-image:linear-gradient(90deg,transparent 11px,var(--rule-2) 11px 12px,transparent 12px);
+}
+/* 两个长孔和中间的圆孔对准摄影台定位尺。 */
+.ac-sheet::before,.ac-cel::before {
+  content:""; position:absolute; top:15px; left:50%; transform:translateX(-50%);
+  width:12px; height:12px; border-radius:50%; background:var(--paper);
+  box-shadow:inset 0 1px 2px var(--rule);
+}
+.ac-sheet::after,.ac-cel::after {
+  content:""; position:absolute; left:50%; top:17px; width:30px; height:8px;
+  margin-left:-15px; border-radius:3px; box-shadow:-82px 0 var(--paper),82px 0 var(--paper);
+}
+.ac-label {
+  display:flex; justify-content:space-between; gap:10px; align-items:center;
+  border-block:1px solid var(--ac-blue); color:var(--ac-blue);
+  font:600 13px/1.6 var(--mono); letter-spacing:.08em; padding:6px 0; margin-bottom:20px;
+}
+.ac-label span:last-child { white-space:nowrap; border-left:1px solid; padding-left:12px }
+.ac-cover,.ac-quiz { max-width:760px; margin-inline:auto }
+.ac-title,.ac-art,.ac-bg {
+  background-image:linear-gradient(var(--ac-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ac-grid) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+.ac-title { position:relative; padding:40px 8px; text-align:center; border:1px solid var(--rule) }
+.ac-title small { position:absolute; left:10px; top:4px; font-family:var(--mono) }
+.ac-title h1 { color:var(--vol); font:italic 700 clamp(46px,12vw,110px)/1.2 var(--ac-pen); transform:rotate(-4deg); margin:0 }
+.ac-title h2 { margin:12px 0 6px; letter-spacing:.1em }
+.ac-title p { margin:0; font-family:var(--mono); color:var(--ac-blue) }
+.ac-cover label { display:flex; align-items:baseline; gap:16px; margin:24px 0; border-bottom:1px solid var(--rule); padding:6px 0 }
+.ac-cover label :is(input,b) { flex:1; min-width:0; background:none; border:none; font:600 20px var(--ac-pen) }
+.ac-strip { display:flex; border:1px solid var(--rule); margin-bottom:32px }
+.ac-strip i { flex:1; height:15px; border-right:1px solid var(--rule) }
+.ac-strip i:nth-child(6n) { border-right:2px solid var(--ink-2) }
+.ac-strip .marked { background:var(--ac-blue) }
+.ac-strip .now { background:var(--vol) }
+.ac-quiz small { color:var(--vol); border:1px solid; padding:3px 8px }
+.ac-quiz h1 { font-size:clamp(20px,3vw,28px); min-height:4.5em; margin-bottom:24px }
+.ac-scale { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); border:1px solid var(--rule-2) }
+.ac-scale button {
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:clamp(50px,10vw,82px) 1fr auto; justify-items:center; gap:6px;
+  padding:4px 0 10px; background:none; border:0; border-right:1px solid var(--rule-2); color:var(--ac-blue);
+  line-height:1.45; font-size:clamp(11px,1.8vw,14px); hyphens:auto; text-wrap:balance;
+}
+.ac-scale button:nth-child(4) { color:var(--mute) }
+.ac-scale button:nth-child(n+5) { color:var(--vol) }
+.ac-scale i {
+  display:grid; place-items:center; width:var(--size); max-width:72px; aspect-ratio:1;
+  border:2px solid; border-radius:50%; align-self:center;
+}
+.ac-scale kbd { font:12px var(--mono) }
+.ac-scale button:is(:hover,[aria-pressed="true"]) { background:var(--ac-grid) }
+.ac-scale [aria-pressed="true"] i::after {
+  content:""; width:30%; height:58%; border:solid currentColor; border-width:0 3px 3px 0;
+  transform:translate(5%,-12%) rotate(42deg);
+}
+.ac-quiz:not([data-fx="none"]) .picked i::after { animation:ac-mark .19s ease-out }
+@keyframes ac-mark { from { clip-path:inset(0 100% 0 0) } to { clip-path:inset(0) } }
+.ac-hero { display:grid; grid-template-columns:40% minmax(0,1fr); align-items:center; gap:6% }
+.ac-hero h1 { margin:8px 0 0 }
+.ac-hero h2 { font-size:clamp(17px,2.4vw,22px) }
+.ac-hero strong,.ac-near p { color:var(--ac-blue); font:600 18px var(--mono) }
+.ac-code { display:inline-block; transform:rotate(-5deg); font:italic 700 clamp(26px,5vw,46px)/1.2 var(--ac-pen); color:var(--vol) }
+.ac-art { color:var(--vol); background-color:var(--paper-2) }
+.ac-tags { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 }
+.ac-tags span { border:1px solid; color:var(--ac-blue); padding:2px 8px; font-size:13px }
+.ac-near,.ac-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; text-align:center }
+.ac-grid { grid-template-columns:repeat(auto-fill,minmax(min(150px,43%),1fr)); gap:20px 14px }
+.ac-card { padding:7px 7px 12px; align-content:start; overflow-wrap:anywhere }
+.ac-card:hover { border-color:var(--vol) }
+.ac-grid strong,.ac-grid small,.ac-near strong { display:block; margin-top:6px }
+.ac-detail { overflow-wrap:anywhere }
+.ac-detail .ac-art { margin:auto; max-width:210px }
+.ac-detail small { display:block; margin-bottom:18px }
+/* 曝光分三次落片，最后显影。轻量档缩短移动距离，计时保持一致。 */
+/* 首次存档提示等到摄影台收起后再显示，避免挡住跳过按钮。 */
+body[data-vol="acgti"]:has(.ac-stage) .key-nudge { display:none }
+.ac-stage { text-align:center; overflow:hidden; padding:8px 0 20px; --drop:-80%; --tilt:9deg }
+.ac-stage.lite { --drop:-16%; --tilt:2deg }
+.ac-light {
+  position:relative; width:min(76%,36vh,340px); aspect-ratio:3/4; margin:28px auto;
+  background:radial-gradient(ellipse,#fffef0,#cae8dc); box-shadow:0 0 32px #8cdac655;
+  outline:8px double var(--rule); color:#17626c;
+}
+.ac-cel,.ac-print { position:absolute; inset:0 }
+.ac-cel { border:1px solid #29687388; background-color:#f6fff323; text-align:left; padding:6px; font:12px var(--mono); animation:ac-drop .62s var(--ease) both }
+.ac-line { animation-delay:.78s }
+.ac-line svg { display:block; width:100% }
+.ac-paint { animation-delay:1.56s; background:radial-gradient(circle at 50% 46%,#ef795a80 0 36%,transparent 36%),linear-gradient(35deg,#58ada859 32%,transparent 32%) }
+.ac-print { animation:ac-print .95s 2.22s both }
+.ac-print .ac-art { background:none }
+.ac-light .ac-code { position:absolute; bottom:4%; right:-5%; color:#ac3322; font-size:clamp(26px,6vw,42px) }
+.ac-code span { display:inline-block; background:#fffbed; padding:0 .06em; animation:ac-print .14s both }
+@keyframes ac-drop { from { opacity:0; transform:translateY(var(--drop)) rotate(var(--tilt)) } to { opacity:1; transform:none } }
+@keyframes ac-print { from { opacity:0 } to { opacity:1 } }
+@media (max-width:600px) {
+  .ac-sheet { padding:38px 14px 24px; background-image:none }
+  .ac-hero { grid-template-columns:1fr; gap:14px }
+  .ac-hero .ac-art { max-width: min(52vw,220px); margin:auto }
+  .ac-hero p { margin:6px 0 }
+  .ac-hero h2 { margin:6px 0 }
+  .ac .btn-row { gap:12px }
+  .ac .btn { padding-inline:12px }
+  .ac-near { gap:8px; font-size:13px }
+  .ac-scale span { max-width:2.1em }
+  html[lang^="en"] .ac-scale span { max-width:100% }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ac *, .ac .picked i::after { animation:none !important; transition:none !important }
+}

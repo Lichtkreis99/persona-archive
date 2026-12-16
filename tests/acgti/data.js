@@ -1,0 +1,6735 @@
+/* 移植并修改自 tianxingleo/ACGTI（Apache-2.0） · Copyright 2026 Li Tianxing */
+window.ACGTI_DATA = {
+  "questions": [
+    {
+      "id": "q1",
+      "text": "看到有人在我喜欢的小圈子引战或贴刻板印象标签，我会气到想下场对线。",
+      "scene": "圈外冲突",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": -2,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": 1,
+        "lonewolf": 1,
+        "trickster": -1
+      }
+    },
+    {
+      "id": "q2",
+      "text": "我的人生格言是“能躺着绝不坐着，能摆烂绝不内卷”。",
+      "scene": "生活态度",
+      "dimension": "J_P",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 2,
+        "healer": 0,
+        "guardian": 1,
+        "berserker": -1,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": -2
+      }
+    },
+    {
+      "id": "q3",
+      "text": "追番时看到“前方高能”的弹幕，我不会跳过，反而会更兴奋地盯着等名场面。",
+      "scene": "追番体验",
+      "dimension": "S_N",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": -1,
+        "guardian": 1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 2,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q4",
+      "text": "我认为“电子阳痿”不是病，是 Steam 库堆满之后进化出的高级形态。",
+      "scene": "游戏状态",
+      "dimension": "J_P",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 2,
+        "healer": 1,
+        "guardian": 1,
+        "berserker": -1,
+        "hero": 1,
+        "lonewolf": 0,
+        "trickster": -2
+      }
+    },
+    {
+      "id": "q5",
+      "text": "看到 UP 主求三连，我嘴上说“下次一定”，然后就真的下次一定了。",
+      "scene": "数字生活",
+      "dimension": "J_P",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 2,
+        "healer": 1,
+        "guardian": 1,
+        "berserker": -1,
+        "hero": 1,
+        "lonewolf": 0,
+        "trickster": -2
+      }
+    },
+    {
+      "id": "q6",
+      "text": "穿越到“厕纸”异世界番里，要是没有开挂级的主角光环，我第一件事绝对不是去当勇者。",
+      "scene": "幻想偏好",
+      "dimension": "S_N",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": -1,
+        "guardian": -1,
+        "berserker": 1,
+        "hero": 1,
+        "lonewolf": 2,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q7",
+      "text": "我觉得“战力厨”为了谁更强吵上300楼，是一种行为艺术。",
+      "scene": "论战文化",
+      "dimension": "T_F",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": -2
+      }
+    },
+    {
+      "id": "q8",
+      "text": "我不爱整理电脑桌面或文件，哪怕看起来很乱我也懒得管。",
+      "scene": "桌面管理",
+      "dimension": "J_P",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 2,
+        "healer": 0,
+        "guardian": 1,
+        "berserker": -1,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": -2
+      }
+    },
+    {
+      "id": "q9",
+      "text": "我经常在深夜emo。",
+      "scene": "情绪波动",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": -2,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": 1,
+        "lonewolf": 1,
+        "trickster": -1
+      }
+    },
+    {
+      "id": "q10",
+      "text": "我觉得“三无”属性根本不是高冷，是懒得营业。",
+      "scene": "审美偏好",
+      "dimension": "S_N",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 1,
+        "lonewolf": 2,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q11",
+      "text": "被现实朋友当面叫“二次元”时，我会尴尬或者反感。",
+      "scene": "身份认同",
+      "dimension": "E_I",
+      "sign": -1,
+      "weights": {
+        "strategist": -1,
+        "ruler": 0,
+        "healer": 0,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": 2,
+        "lonewolf": -2,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q12",
+      "text": "我能在漫展上和陌生人无缝唠嗑“老师老师你是一个香香软软的…”",
+      "scene": "社交场合",
+      "dimension": "E_I",
+      "sign": 1,
+      "weights": {
+        "strategist": -1,
+        "ruler": 0,
+        "healer": 0,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": 2,
+        "lonewolf": -2,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q13",
+      "text": "我认为“党争”是 ACG 最伟大的发明。",
+      "scene": "论战文化",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": -2,
+        "guardian": 1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": -1
+      }
+    },
+    {
+      "id": "q14",
+      "text": "游戏卡关时，我不介意直接开“风灵月影”这类修改器。",
+      "scene": "游戏行为",
+      "dimension": "S_N",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": 2,
+        "guardian": 1,
+        "berserker": -2,
+        "hero": -1,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q15",
+      "text": "我觉得“动漫婆罗门”就是一群闲得蛋疼的人给自己立的牌坊。",
+      "scene": "圈内批判",
+      "dimension": "S_N",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": 2,
+        "guardian": 1,
+        "berserker": -2,
+        "hero": -1,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q16",
+      "text": "我会因为一首OP好听而追完整部“屎”一样的番。",
+      "scene": "追番动机",
+      "dimension": "S_N",
+      "sign": 1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": 1,
+        "berserker": -2,
+        "hero": -1,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q17",
+      "text": "看完剧情沉重或“致郁”的作品后，我必须看点轻松搞笑的缓一缓。",
+      "scene": "情绪调节",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": -2,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q18",
+      "text": "抽卡我全凭手感和玄学仪式，从来不认真算保底、攒资源。",
+      "scene": "游戏行为",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": -2,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q19",
+      "text": "追了很久的番终于“完结撒花”时，我会空虚好一阵子。",
+      "scene": "追番情感",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": -2,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q20",
+      "text": "我特别烦 ACG 圈里拉踩、控评、打榜这套饭圈操作。",
+      "scene": "圈内批判",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": -2,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q21",
+      "text": "我经常控制不住地买打折的游戏或周边，买回来就在库里吃灰，连拆都懒得拆——标准仓鼠症。",
+      "scene": "消费习惯",
+      "dimension": "J_P",
+      "sign": -1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": -1,
+        "lonewolf": -1,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q22",
+      "text": "我对喜欢的 Vtuber 或角色投入了很深的感情，如果他们“毕业”或退圈，我会难过很久。",
+      "scene": "粉丝行为",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": -1,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 2,
+        "trickster": -1
+      }
+    },
+    {
+      "id": "q23",
+      "text": "没人的时候，我还会在脑内上演超能力小剧场，甚至小声念出中二台词。",
+      "scene": "脑内剧场",
+      "dimension": "E_I",
+      "sign": -1,
+      "weights": {
+        "strategist": -1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 1,
+        "hero": 2,
+        "lonewolf": -2,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q24",
+      "text": "虽然明知是“工业糖精”注水，我还是会因为人设可爱而看得津津有味。",
+      "scene": "自我吐槽",
+      "dimension": "S_N",
+      "sign": 1,
+      "weights": {
+        "strategist": 1,
+        "ruler": -1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 2
+      }
+    },
+    {
+      "id": "q25",
+      "text": "组队冒险的时候，我更想当那个不用操心路线和战斗、等着被 carry 的“躺赢”位。",
+      "scene": "生存策略",
+      "dimension": "E_I",
+      "sign": 1,
+      "weights": {
+        "strategist": -1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q26",
+      "text": "我总能一秒选出最贴当前聊天的表情包，出手必中。",
+      "scene": "实用技能",
+      "dimension": "E_I",
+      "sign": 1,
+      "weights": {
+        "strategist": -1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q27",
+      "text": "对于那些前期宏大、结局喂屎的作品，我认为作者应该给读者“磕头谢罪”。",
+      "scene": "观众权利",
+      "dimension": "T_F",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": -1,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 2,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q28",
+      "text": "我理想中的退休生活是：宅家、打游戏、看番、撸猫，不想搞无意义的社交，只留几个真正聊得来的。",
+      "scene": "人生目标",
+      "dimension": "E_I",
+      "sign": -1,
+      "weights": {
+        "strategist": -1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": -1,
+        "berserker": 2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q29",
+      "text": "我很喜欢看那些缺德、带冒犯性的“地狱笑话”，而且每次都能毫无心理负担地 get 到笑点。",
+      "scene": "网络幽默",
+      "dimension": "T_F",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": -1,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 2,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q30",
+      "text": "我会去看“骨科”题材的作品。",
+      "scene": "题材口味",
+      "dimension": "S_N",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q31",
+      "text": "我会只为了一个喜欢的角色，就去下载一款本来完全无感的游戏。",
+      "scene": "消费行为",
+      "dimension": "J_P",
+      "sign": -1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": -1,
+        "lonewolf": -1,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q32",
+      "text": "我觉得“社恐”不是缺陷，而是一种高级人设。",
+      "scene": "自我认知",
+      "dimension": "E_I",
+      "sign": -1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": -1,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q33",
+      "text": "看番和实况我经常直接开倍速，注水的地方能跳就跳。",
+      "scene": "追番习惯",
+      "dimension": "J_P",
+      "sign": 1,
+      "weights": {
+        "strategist": 1,
+        "ruler": 0,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": -1,
+        "lonewolf": -1,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q34",
+      "text": "要是我的评论区出现无意义的“烂梗”，我会直接删评或者拉黑。",
+      "scene": "网络冲突",
+      "dimension": "J_P",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": 0,
+        "guardian": 2,
+        "berserker": -2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": -1
+      }
+    },
+    {
+      "id": "q35",
+      "text": "比起王道元气人设，我更吃病娇、重力女、腹黑这类带缺陷甚至有点黑深残的角色。",
+      "scene": "XP 系统",
+      "dimension": "S_N",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": 0,
+        "guardian": -1,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q36",
+      "text": "二次元是我公开认领的精神老家。",
+      "scene": "身份认同",
+      "dimension": "E_I",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 0,
+        "hero": 0,
+        "lonewolf": -1,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q37",
+      "text": "看番或玩游戏时，我特别喜欢挖背后的隐藏设定和世界观隐喻，甚至逐帧分析细节。",
+      "scene": "考据行为",
+      "dimension": "J_P",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": 0,
+        "guardian": 2,
+        "berserker": -2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 0
+      }
+    },
+    {
+      "id": "q38",
+      "text": "我玩游戏会清完所有支线和地图问号。",
+      "scene": "游戏行为",
+      "dimension": "J_P",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": 0,
+        "healer": 0,
+        "guardian": 2,
+        "berserker": -2,
+        "hero": 0,
+        "lonewolf": 0,
+        "trickster": 1
+      }
+    },
+    {
+      "id": "q39",
+      "text": "遇到喜欢的新番，我会第一时间安利给群友。",
+      "scene": "社交分享",
+      "dimension": "E_I",
+      "sign": 1,
+      "weights": {
+        "strategist": 0,
+        "ruler": -1,
+        "healer": 1,
+        "guardian": 0,
+        "berserker": 1,
+        "hero": 0,
+        "lonewolf": -1,
+        "trickster": 1
+      }
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "luminous-lead",
+      "name": "发光主角位",
+      "subtitle": "把场子点亮的人",
+      "description": "自带「高输出、强推进」的主角面板。你天生就是带着团队往前冲的那个人，气氛和节奏都跟着你走。",
+      "tags": [
+        "高表达",
+        "热感叙事",
+        "推进型"
+      ],
+      "narrativeRole": "主角团核心 / 气氛引擎",
+      "spotlight": "当所有人犹豫时，你会先把第一步踩出去。",
+      "weakness": "太容易把自己燃尽，也容易因为承担太多而失去节奏。",
+      "keywords": [
+        "热血",
+        "主舞台",
+        "前线",
+        "带头"
+      ],
+      "accent": "#ff8a5b",
+      "vector": {
+        "expression": 3,
+        "temperature": 2,
+        "judgement": 1,
+        "order": 0,
+        "agency": 3,
+        "aura": 1
+      },
+      "oneLiners": [
+        "你不是安静的背景板，你会把剧情推向更明亮的地方。",
+        "哪怕在最暗的剧本里，你也会强行燃起一团火。",
+        "你一进场，大家的注意力就自动往你身上跑。",
+        "只要有你在，冷场活不过三分钟。"
+      ]
+    },
+    {
+      "id": "icebound-observer",
+      "name": "冰面观察者",
+      "subtitle": "安静但看得很清楚",
+      "description": "低调且清醒的「高侦察」面板。你习惯先摸清规则和每个人的底牌，再决定要不要下场。你是天生的旁观者和智囊，也是残局里最稳的那个兜底人。",
+      "tags": [
+        "低表达",
+        "判断优先",
+        "内敛"
+      ],
+      "narrativeRole": "军师位 / 冷静旁白",
+      "spotlight": "在所有人都看漏的时候，你会把关键线索拼起来。",
+      "weakness": "太习惯保持距离，容易错过本可以更热络的关系。",
+      "keywords": [
+        "冷静",
+        "推理",
+        "克制",
+        "薄冰"
+      ],
+      "accent": "#64b5f6",
+      "vector": {
+        "expression": -2,
+        "temperature": -2,
+        "judgement": 3,
+        "order": 2,
+        "agency": 1,
+        "aura": 2
+      },
+      "oneLiners": [
+        "你的情绪像冻在冰面下，外人只能看到倒影。",
+        "比起贸然下场，你更喜欢把所有的底牌和破绽都看个透彻。",
+        "热血会凉，时机和理智不会——你信后面这两个。",
+        "喧嚣总是别人的，而你握着破局的最后一把钥匙。"
+      ]
+    },
+    {
+      "id": "oathbound-captain",
+      "name": "誓约队长",
+      "subtitle": "把队伍扛在肩上的人",
+      "description": "自带「高守序、强支柱」的队长面板。你是团队里最扎实的承重墙，能顶住高压，更会在关键时刻站出来扛下所有。",
+      "tags": [
+        "守序",
+        "责任感",
+        "支柱"
+      ],
+      "narrativeRole": "队长位 / 编队中轴",
+      "spotlight": "不是最吵的人，但一定是最后还站着的人。",
+      "weakness": "太在意责任，容易把自己的需求放到最后。",
+      "keywords": [
+        "责任",
+        "守护",
+        "队长",
+        "秩序"
+      ],
+      "accent": "#4db6ac",
+      "vector": {
+        "expression": 0,
+        "temperature": 1,
+        "judgement": 2,
+        "order": 3,
+        "agency": 2,
+        "aura": 1
+      },
+      "oneLiners": [
+        "你很难只是随便看看，你会天然把责任和秩序接过来。",
+        "当风暴来临时，你是所有人心里最稳固的那面承重墙。",
+        "你要的不只是赢，还有每个人都能活着走到终点。",
+        "哪怕伤痕累累，你依然会站在所有人面前挡住下一次冲击。"
+      ]
+    },
+    {
+      "id": "trickster-orbit",
+      "name": "灵巧回旋者",
+      "subtitle": "总能把局面绕出新花样",
+      "description": "自带「高机动、多变阵」的游走面板。你对僵局极其敏感，不爱被铁律锁死，最擅长不按套路出牌，硬生生把死局盘活。",
+      "tags": [
+        "机灵",
+        "游走",
+        "变招"
+      ],
+      "narrativeRole": "副主角 / 破局位",
+      "spotlight": "当规则开始卡人，你会去找缝。",
+      "weakness": "太喜欢变化会让别人抓不住你，也可能让自己失去稳定感。",
+      "keywords": [
+        "变招",
+        "游走",
+        "破局",
+        "机动"
+      ],
+      "accent": "#f4a261",
+      "vector": {
+        "expression": 2,
+        "temperature": 1,
+        "judgement": 1,
+        "order": -1,
+        "agency": 3,
+        "aura": 1
+      },
+      "oneLiners": [
+        "你不一定按常规出牌，但你总能把剧情转出新角度。",
+        "当你觉得无聊时，就是规则开始崩盘、好戏重新开场的瞬间。",
+        "你从不走正门，但你总能在绝境中最快找到那扇隐秘的窗。",
+        "你的节奏是一个谜，而你的对手永远只能慢你一拍。"
+      ]
+    },
+    {
+      "id": "gentle-healer",
+      "name": "温柔修复者",
+      "subtitle": "把裂缝慢慢缝回去的人",
+      "description": "自带「高治愈、强辅助」的支援面板。你对人际关系中的情绪变化极其敏锐，永远是队伍里那个默默给人加 Buff 的辅助位。",
+      "tags": [
+        "温柔",
+        "治愈",
+        "包容"
+      ],
+      "narrativeRole": "疗愈位 / 情感中继",
+      "spotlight": "你总能在别人快要掉下去时，给予最需要的支撑。",
+      "weakness": "容易过度共情，替别人承受了太多未必属于你的痛。",
+      "keywords": [
+        "治愈",
+        "陪伴",
+        "情绪修复",
+        "温柔"
+      ],
+      "accent": "#ffafcc",
+      "vector": {
+        "expression": 1,
+        "temperature": 3,
+        "judgement": 1,
+        "order": 1,
+        "agency": 1,
+        "aura": 0
+      },
+      "oneLiners": [
+        "你未必站在灯光正中央，但大家累了第一个想到靠着你。",
+        "外面刀光剑影的时候，是你负责接住往下掉的人。",
+        "你很少站在 C 位，但大家低落的时候第一个想到的是你。",
+        "别人在意飞得高不高，你在意摔得疼不疼。"
+      ]
+    },
+    {
+      "id": "shadow-strategist",
+      "name": "影面策士",
+      "subtitle": "在暗处把棋盘铺好的人",
+      "description": "满级「战术预判」的幕后黑手位。你习惯在暗处拆解复杂局势，从不轻易亮出底牌，但只要出手就能直接掀翻整个棋盘。",
+      "tags": [
+        "军师",
+        "冷静",
+        "布局"
+      ],
+      "narrativeRole": "幕后操盘 / 黑箱智囊",
+      "spotlight": "没人注意到你，直到大家发现每一步都在你的预料之中。",
+      "weakness": "太擅长预判会让你显得难以接近，也容易过度控制。",
+      "keywords": [
+        "布局",
+        "暗线",
+        "推演",
+        "压迫感"
+      ],
+      "accent": "#7b6cff",
+      "vector": {
+        "expression": -1,
+        "temperature": -1,
+        "judgement": 3,
+        "order": 2,
+        "agency": 2,
+        "aura": 3
+      },
+      "oneLiners": [
+        "你会先考虑全局，再决定自己要站在什么位置。",
+        "大家都以为局势是被推着走，只有你知道棋盘早就摆好了。",
+        "你不需要站在舞台中央，因为舞台本身就在你的计算之内。",
+        "当别人为赢下一局而欢呼时，你已经看过了之后的十步棋。"
+      ]
+    },
+    {
+      "id": "chaos-spark",
+      "name": "混沌火花",
+      "subtitle": "把剧情点炸的人",
+      "description": "点满「高风险、强爆点」的变局面板。你讨厌一眼望到头的剧本，常常用最出人意料的方式点燃平淡的局面，危险但让人挪不开眼。",
+      "tags": [
+        "失控",
+        "戏剧性",
+        "爆点"
+      ],
+      "narrativeRole": "转折触发器 / 爆点制造机",
+      "spotlight": "稳定不是你的舒适区，把水搅活才是。",
+      "weakness": "过强的冲劲会让你把局势推向不可收拾的方向。",
+      "keywords": [
+        "爆点",
+        "反转",
+        "失控",
+        "高戏剧性"
+      ],
+      "accent": "#ef476f",
+      "vector": {
+        "expression": 2,
+        "temperature": 1,
+        "judgement": -1,
+        "order": -2,
+        "agency": 3,
+        "aura": 2
+      },
+      "oneLiners": [
+        "你一出现，气氛就会开始变得不可预测。",
+        "一眼望到头的剧本最无聊，你天生就是来翻盘的。",
+        "别跟规则讲道理，把平淡的局面点炸才是你的主场。",
+        "比起完美的胜利，你更喜欢看局势失控时绽放出的火花。"
+      ]
+    },
+    {
+      "id": "moonlit-guardian",
+      "name": "月下守护者",
+      "subtitle": "安静站在边界上的人",
+      "description": "自带「低输出、高防御」的守护面板。你从不抢位抢戏，却总会在关键防线上安静顶上，像月光退去后还亮着的那盏灯。",
+      "tags": [
+        "守护",
+        "克制",
+        "余韵"
+      ],
+      "narrativeRole": "护卫位 / 结界位",
+      "spotlight": "比起照亮全场的闪电，你更像一直亮着的那盏背景灯。",
+      "weakness": "过于克制会让别人忽略你的需求，也让你的情绪积压得很深。",
+      "keywords": [
+        "守护",
+        "克制",
+        "月光",
+        "边界"
+      ],
+      "accent": "#90caf9",
+      "vector": {
+        "expression": -1,
+        "temperature": 1,
+        "judgement": 2,
+        "order": 3,
+        "agency": 1,
+        "aura": 2
+      },
+      "oneLiners": [
+        "你不是冲到前面最亮的那一个，但你会一直守着重要的人和事。",
+        "当所有光芒褪去，你是最后那道不可逾越的底线。",
+        "主角负责往前跑，你负责让大家有家可回。",
+        "别人追高光，你殿后。"
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "aisaka-taiga",
+      "name": "逢坂大河",
+      "series": "龙与虎",
+      "addedAt": "2026-04-16",
+      "matchCode": "ISFP",
+      "matchCodeFlex": [
+        "INFP",
+        "ESTP"
+      ],
+      "code": "TIGA",
+      "title": "掌中老虎·木刀纯爱战神",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "极度傲娇",
+        "生活九级伤残",
+        "一言不合就开干",
+        "笨拙的温柔"
+      ],
+      "note": "身高一米四出头，脾气却能掀翻屋顶的“掌中老虎”。随身携带木刀，具有强烈的攻击性，但生活自理能力基本为零。剥开那一层带刺且暴力的外壳，里面藏着的其实是一个极度渴望被爱、笨拙到连自己心意都搞不清楚的小女孩。",
+      "vector": {
+        "expression": 0.47,
+        "temperature": 0.24,
+        "judgement": -0.24,
+        "order": -0.47,
+        "agency": 0.47,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 2,
+          "order": -2,
+          "judgement": -1
+        }
+      },
+      "matchWeight": 1.0218,
+      "image": "/images/characters/逢坂大河.webp"
+    },
+    {
+      "id": "akemi-homura",
+      "name": "晓美焰",
+      "series": "魔法少女小圆",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "INFJ"
+      ],
+      "code": "HOMU",
+      "title": "轮回的观测者·爱的偏执狂",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "军火女王",
+        "护妻狂魔",
+        "悲剧轮回",
+        "为了你与世界为敌"
+      ],
+      "note": "最初是个怯懦的麻花辫眼镜娘，为了拯救唯一的救赎，硬生生把自己逼成了一个冷酷无情的军火大佬。跨越无数次绝望的轮回，甚至不惜篡夺神明的力量，只为换取那个人平凡的幸福。这份爱重得让人喘不过气，但每一次轮回的终点，站着的都是她。",
+      "vector": {
+        "expression": -0.3,
+        "temperature": -0.3,
+        "judgement": 0.45,
+        "order": 0.45,
+        "agency": 0.45,
+        "aura": 0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "order": 3,
+          "temperature": -2
+        }
+      },
+      "matchWeight": 1.0167,
+      "image": "/images/characters/晓美焰.webp"
+    },
+    {
+      "id": "akiyama-mio",
+      "name": "秋山澪",
+      "series": "轻音少女",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "ISTJ"
+      ],
+      "code": "MIOA",
+      "title": "蓝白碗·胆小鬼贝斯手",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "反差萌",
+        "猛男必听萌系歌词",
+        "左撇子",
+        "极度怕鬼"
+      ],
+      "note": "明明长着一张高冷御姐的脸，却能被一个鬼故事吓得魂飞魄散。作为团队里唯一的常识人，每天都在崩溃的边缘努力维持秩序。别看她平时那么严肃，她写的歌词可是能让猛男落泪的究极甜妹风。",
+      "vector": {
+        "expression": -0.24,
+        "temperature": 0.24,
+        "judgement": 0.49,
+        "order": 0.73,
+        "agency": 0.24,
+        "aura": 0.24
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": 3,
+          "expression": -1,
+          "aura": 1
+        }
+      },
+      "matchWeight": 1.0252,
+      "image": "/images/characters/秋山澪.webp"
+    },
+    {
+      "id": "alya-kujou",
+      "name": "艾莉",
+      "series": "时不时说一句俄语来掩饰害羞的邻座艾莉同学",
+      "addedAt": "2026-04-17",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "INFJ",
+        "ISTJ"
+      ],
+      "code": "ALYA",
+      "title": "银发优等生·俄语加密娇羞",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "白毛控狂喜",
+        "高冷全靠装",
+        "俄语加密娇羞",
+        "纸老虎天花板"
+      ],
+      "note": "看似完美高冷、不容搭话的银发优等生，却总对邻座用俄语嘀咕让人脸红心跳的娇羞台词——反正她坚信对方听不懂。学年第一的成绩是一点一点熬出来的，明明不服输到极点，被夸了还要嘴硬。能被她放进“例外名单”的人少之又少，可一旦进去，她的态度就会悄悄松口，嘴上还死不承认。",
+      "vector": {
+        "expression": -0.21,
+        "temperature": 0.21,
+        "judgement": 0.63,
+        "order": 0.42,
+        "agency": 0.42,
+        "aura": 0.42
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -1,
+          "judgement": 3,
+          "order": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q37",
+            "expected": "disagree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据官方角色页「孤高のお姫様」、完美主义、努力家、負けず嫌い设定映射。"
+      },
+      "matchWeight": 1.0232,
+      "image": "/images/characters/艾莉.webp"
+    },
+    {
+      "id": "amane-suzuha",
+      "name": "阿万音铃羽",
+      "series": "命运石之门",
+      "addedAt": "2026-04-18",
+      "matchCode": "ESTP",
+      "matchCodeFlex": [
+        "ENTP",
+        "ENTJ"
+      ],
+      "code": "SZHA",
+      "title": "打工战士·从未来而来的少女",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "Okey Donkey",
+        "约翰·提托",
+        "打工战士",
+        "失败了失败了失败了"
+      ],
+      "note": "从2036年骑着自行车一路蹬回来的打工战士，口头禅是 Okey Donkey。比起思考人生，她更擅长直接动手改变它——为了寻回父亲和那台 IBN 5100，她可以藏起身世打零工，也能在最后关头豁出一切。嘴上不会说漂亮话，但答应过的事，她会用行动一路扛到底。",
+      "vector": {
+        "expression": 0.41,
+        "temperature": 0.2,
+        "judgement": 0.2,
+        "order": 0,
+        "agency": 0.61,
+        "aura": 0.61
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q9",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q29",
+            "expected": "agree",
+            "weight": 1.3
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "作品剧情映射",
+        "confidence": "high",
+        "summary": "主要依据《命运石之门》中来自未来的反抗军战士、高行动力与使命感并存的设定映射。"
+      },
+      "matchWeight": 1.0599,
+      "image": "/images/characters/阿万音铃羽.webp"
+    },
+    {
+      "id": "amiya",
+      "name": "阿米娅",
+      "series": "明日方舟",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "ENFJ"
+      ],
+      "code": "AMYA",
+      "title": "罗德岛领袖·贴心魔王",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "罗德岛CEO",
+        "是兔子还是驴",
+        "刀客塔的监护人",
+        "魔王武装"
+      ],
+      "note": "罗德岛的公开领袖，同时是刀客塔身边最贴心的小助理——作战会议上镇定调兵，散会后轻声提醒刀客塔记得休息。前一刻还在为牺牲的干员红了眼眶，下一刻就得咬着牙签下撤离令。魔王武装觉醒时足以震撼整片战场，可她想守护的，始终是船上每个人平凡的一天。",
+      "vector": {
+        "expression": 0.18,
+        "temperature": 0.36,
+        "judgement": 0.36,
+        "order": 0.36,
+        "agency": 0.54,
+        "aura": 0.54
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "aura": 3,
+          "temperature": 2
+        }
+      },
+      "matchWeight": 1.0703,
+      "image": "/images/characters/阿米娅.webp"
+    },
+    {
+      "id": "arima-kana",
+      "name": "有马加奈",
+      "series": "我推的孩子",
+      "matchCode": "ENTJ",
+      "matchCodeFlex": [
+        "ESTJ",
+        "ENFP"
+      ],
+      "code": "KANA",
+      "title": "舔小苏打的天才童星·究极帽子架",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "傲娇退环境受害者",
+        "十秒落泪",
+        "帽子架本体",
+        "重女潜质"
+      ],
+      "note": "嘴上总是说着最刻薄的话，心里却比谁都渴望被注视。作为“十秒就能哭出来”的前天才童星，她把所有的自卑和不甘都化作了舞台上的胜负欲。其实只要稍微多夸她两句，她的好感度就会像火箭一样窜上天——只要你推她，她就能为你闪闪发光。",
+      "vector": {
+        "expression": 0.47,
+        "temperature": 0.24,
+        "judgement": 0.47,
+        "order": 0.24,
+        "agency": 0.47,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 2,
+          "judgement": 2,
+          "agency": 2
+        }
+      },
+      "matchWeight": 1.077,
+      "image": "/images/characters/有马加奈.webp"
+    },
+    {
+      "id": "artoria-pendragon",
+      "name": "阿尔托莉雅",
+      "series": "Fate/stay night",
+      "addedAt": "2026-04-17",
+      "matchCode": "ISTJ",
+      "matchCodeFlex": [
+        "ISFJ"
+      ],
+      "code": "ARTO",
+      "title": "呆毛骑士王·誓约胜利之剑",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "卫宫家破产元凶",
+        "王不懂人心",
+        "吃货属性",
+        "凛然的剑士"
+      ],
+      "note": "头顶呆毛的骑士王，平时是严肃古板、恪守骑士道的君主，到了饭点则是能把卫宫家吃破产的无底洞。身为王的那些年，她把职责摆在欲望前面，把国摆在自己前面，直到今天仍改不掉先道歉、先让步、先扛事的习惯。她不是冷漠，只是从加冕那天起，就没人教过她可以把自己放在第一位。",
+      "vector": {
+        "expression": -0.17,
+        "temperature": 0.17,
+        "judgement": 0.52,
+        "order": 0.52,
+        "agency": 0.35,
+        "aura": 0.52
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q35",
+            "expected": "disagree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据Fate官站与士郎契约的最优从者、TYPE-MOON系资料中重视骑士道、公平对决的王设定映射。"
+      },
+      "matchWeight": 0.9681,
+      "image": "/images/characters/阿尔托莉雅.webp"
+    },
+    {
+      "id": "asuka-langley",
+      "name": "明日香",
+      "series": "新世纪福音战士",
+      "matchCode": "ESTP",
+      "code": "ASKA",
+      "title": "傲娇界の红色彗星",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "嘴硬率300%",
+        "破防名场面年度MVP",
+        "你算哪块小饼干",
+        "吵架自带BGM"
+      ],
+      "note": "嘴上说着“你算什么”，翻译过来其实是“快来懂我”。她骂人时观众血压飙升，她破防时观众集体截图发群，出场自带吵架BGM。建议搭配弹幕“明日香又又又破防了”食用。",
+      "vector": {
+        "expression": 0.55,
+        "temperature": 0.18,
+        "judgement": -0.18,
+        "order": -0.18,
+        "agency": 0.55,
+        "aura": 0.55
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0165,
+      "image": "/images/characters/明日香.webp"
+    },
+    {
+      "id": "atri",
+      "name": "亚托莉",
+      "series": "ATRI -My Dear Moments-",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFJ"
+      ],
+      "code": "ATRI",
+      "title": "高性能(自称)·奇迹的仿生人",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "高性能自称",
+        "废土小太阳",
+        "直球陪伴型",
+        "隐忍的温柔"
+      ],
+      "note": "自称“高性能”的仿生人，干活却三天两头帮倒忙，被数落时就大声辩解“因为我是高性能的嘛！”。在这个被海水淹没的世界里，她像一颗没心没肺的小太阳，把夏生从丧亲的消沉里一点点拽了出来。等到记忆开始被系统一点点删掉，人们才发现这个“高性能”的谎言底下，藏着多温柔的执念。",
+      "vector": {
+        "expression": 0.54,
+        "temperature": 0.54,
+        "judgement": -0.18,
+        "order": -0.36,
+        "agency": 0.36,
+        "aura": 0.36
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "order": -2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.15
+          },
+          {
+            "questionId": "q19",
+            "expected": "agree",
+            "weight": 1.25
+          },
+          {
+            "questionId": "q22",
+            "expected": "agree",
+            "weight": 1.35
+          }
+        ]
+      },
+      "matchWeight": 0.9641,
+      "image": "/images/characters/亚托莉.webp"
+    },
+    {
+      "id": "awa-subaru",
+      "name": "安和昴",
+      "series": "少女乐队的呐喊 (GBC)",
+      "matchCode": "ENFJ",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENTP"
+      ],
+      "code": "SUBA",
+      "title": "演技派鼓手·团队粘合剂",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "刺猬群里的正常人",
+        "狡猾的妥协者",
+        "表面乖巧内里叛逆",
+        "情绪价值ATM"
+      ],
+      "note": "在一个全员带刺、动不动就爆炸的乐队里，你是唯一一个懂得用“演技”来维持局面的狡猾大人预备役。你太清楚怎么敷衍大人的期待，所以把所有的叛逆和不甘都砸碎在鼓点里。你不是没脾气，你只是知道什么时候该发疯，什么时候该装乖。",
+      "vector": {
+        "expression": 0.29,
+        "temperature": 0.58,
+        "judgement": 0.29,
+        "order": 0.29,
+        "agency": 0.58,
+        "aura": 0.29
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 2,
+          "agency": 2,
+          "order": 1
+        }
+      },
+      "matchWeight": 1.0304,
+      "image": "/images/characters/安和昴.webp"
+    },
+    {
+      "id": "ayachi-nene",
+      "name": "绫地宁宁",
+      "series": "魔女的夜宴",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "INFJ"
+      ],
+      "code": "NENE",
+      "title": "纯情魔女·体面外壳下的温柔内耗",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "优等生魔女",
+        "纯爱系包容力",
+        "契约型社死体质",
+        "高压自我审判"
+      ],
+      "note": "外表无可挑剔的优等生学姐，待人接物滴水不漏，连“魔女的夜宴”这种匪夷所思的契约，她都当成任务一丝不苟地执行。可自从读心石头落到柊史手里，她心里那些不体面的吐槽和妄想被听得一清二楚，社死频率直接拉满。她习惯把压力往自己身上压，认真到让人心疼——越体面的人，越需要有人接住她没说出口的话。",
+      "vector": {
+        "expression": 0.24,
+        "temperature": 0.73,
+        "judgement": 0.24,
+        "order": 0.49,
+        "agency": 0.24,
+        "aura": 0.24
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "order": 2,
+          "aura": 1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q9",
+            "expected": "agree",
+            "weight": 1.15
+          },
+          {
+            "questionId": "q19",
+            "expected": "agree",
+            "weight": 1.25
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "matchWeight": 1.0037,
+      "image": "/images/characters/绫地宁宁.webp"
+    },
+    {
+      "id": "ayanami-rei",
+      "name": "绫波丽",
+      "series": "新世纪福音战士",
+      "matchCode": "ISTP",
+      "code": "AYRE",
+      "title": "三无圣体·冷白皮天花板",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "微笑税",
+        "绷带美学创始人",
+        "AT力场级社交距离",
+        "台词比贴吧水帖少"
+      ],
+      "note": "全剧台词加起来不如你一天刷的贴吧多，但人气能杀进历史前三。她站在那里就是“高冷”的词典释义——你甚至不敢问路，怕只换来一个没有温度的眼神。",
+      "vector": {
+        "expression": -0.57,
+        "temperature": -0.38,
+        "judgement": 0.38,
+        "order": 0.19,
+        "agency": 0.19,
+        "aura": 0.57
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -3,
+          "temperature": -2,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0026,
+      "image": "/images/characters/绫波丽.webp"
+    },
+    {
+      "id": "azuma-seren",
+      "name": "东雪莲",
+      "series": "Blanche Fleur",
+      "addedAt": "2026-04-17",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ENTP"
+      ],
+      "code": "SERN",
+      "title": "抽象歌姬·晕血的月下贵族",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "吸血鬼但晕血",
+        "设定华丽落地很怪",
+        "抽象歌姬",
+        "反差感发光体"
+      ],
+      "note": "设定上是月下城堡里的吸血鬼歌姬，出场自带仙气，开口唱歌也确实稳——直到直播里暴露自己晕血、嘴瓢、怪话连珠的真相。她的美型滤镜没有碎，只是每天都会被更离谱的现场发挥盖过去。看她的直播就像开盲盒：上一秒仙乐飘飘，下一秒抽象怪话直接拐跑整个频道。",
+      "vector": {
+        "expression": 0.61,
+        "temperature": 0.2,
+        "judgement": 0,
+        "order": -0.2,
+        "agency": 0.41,
+        "aura": 0.61
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q35",
+            "expected": "disagree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "fandom-impression",
+        "label": "圈层印象映射",
+        "confidence": "low",
+        "summary": "主要依据公开设定、直播区常见印象与反差型人设认知映射，非官方唯一人格结论。"
+      },
+      "matchWeight": 1.0161,
+      "image": "/images/characters/东雪莲.webp"
+    },
+    {
+      "id": "azusagawa-kaede",
+      "name": "梓川枫",
+      "series": "青春猪头少年不会梦到兔女郎学姐",
+      "addedAt": "2026-04-16",
+      "matchCode": "INFP",
+      "matchCodeFlex": [
+        "ISFP"
+      ],
+      "code": "KAED",
+      "title": "熊猫睡衣·努力的家里蹲",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "兄控天花板",
+        "看家本领是卖萌",
+        "畏惧外界",
+        "今日份的努力"
+      ],
+      "note": "披着熊猫睡衣的重度家里蹲，把“哥哥”视为全世界的绝对中心。因为惧怕外界的视线而把自己锁在家里，但却愿意为了哥哥，用尽全身力气去完成“出门走两步”这种常人看来微不足道的小事。她的每一次鼓起勇气，都让人心疼到想给她买一车布丁。",
+      "vector": {
+        "expression": -0.67,
+        "temperature": 0.67,
+        "judgement": 0,
+        "order": 0,
+        "agency": 0,
+        "aura": 0.33
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "agency": 0,
+          "temperature": 2
+        }
+      },
+      "matchWeight": 1.0294,
+      "image": "/images/characters/梓川枫.webp"
+    },
+    {
+      "id": "bilibili-22",
+      "name": "22娘",
+      "series": "bilibili",
+      "addedAt": "2026-04-17",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFJ"
+      ],
+      "code": "B022",
+      "title": "元气站娘·修播放器会修出新bug的热心姐姐",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "阳光元气",
+        "热心冒失",
+        "审核员",
+        "姐姐位"
+      ],
+      "note": "B站的元气象征，热心到看见弹幕气氛冷下来都想冲进去拉一把的姐姐。官方盖章的职责是审核投稿和修理播放器，可她修着修着就能给你修出几个新bug，用户骂骂咧咧却又离不开她。有她在的地方永远不会冷场，虽然代价是偶尔多出几个奇怪的新功能。",
+      "vector": {
+        "expression": 0.58,
+        "temperature": 0.58,
+        "judgement": 0.19,
+        "order": 0,
+        "agency": 0.38,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q29",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据哔哩哔哩官方关于我们页面中“阳光热心、略冒失、姐姐位与播放器维护梗”的稳定设定映射。"
+      },
+      "matchWeight": 1.0487,
+      "image": "/images/characters/22.webp"
+    },
+    {
+      "id": "bilibili-33",
+      "name": "33娘",
+      "series": "bilibili",
+      "addedAt": "2026-04-17",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "INTJ",
+        "ISTJ"
+      ],
+      "code": "B033",
+      "title": "冷静技术位·表情省电但后台全靠她撑着",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "沉默寡言",
+        "轻微腹黑",
+        "程序员机娘",
+        "冷静吐槽役"
+      ],
+      "note": "B站的后台支柱，话少到弹幕都怀疑她是不是进了省电模式。别人看她是三无看板娘，其实服务器机房才是她的主场——网站崩了，冲在最前面修数据库的永远是她，修完还不忘腹黑地吐槽一句。姐姐22负责热闹，她负责让热闹有地方发生。",
+      "vector": {
+        "expression": -0.45,
+        "temperature": 0,
+        "judgement": 0.45,
+        "order": 0.45,
+        "agency": 0.45,
+        "aura": 0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "order": 2,
+          "agency": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q35",
+            "expected": "disagree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据哔哩哔哩官方关于我们页面中「沉默冷静、技术力强、略腹黑的程序员机娘」设定映射。"
+      },
+      "matchWeight": 0.96,
+      "image": "/images/characters/33.webp"
+    },
+    {
+      "id": "cartethyia",
+      "name": "卡提希娅",
+      "series": "鸣潮",
+      "addedAt": "2026-04-16",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "INTJ",
+        "ISFJ"
+      ],
+      "code": "CTHY",
+      "title": "圣女殉道感·理想与代价一肩挑",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "圣女感",
+        "使命驱动",
+        "庄严克制",
+        "牺牲型理想主义"
+      ],
+      "note": "圣城的圣女，把万民的祈愿看得比自己的性命更重。她不常把情绪说出口，因为每一分力气都要留给肩上的使命；信众看到的平静与庄严，底下压着的是早已写好的牺牲觉悟。理想主义者很多，连代价都提前背在身上的，只有她这样的殉道者。",
+      "vector": {
+        "expression": -0.19,
+        "temperature": 0.19,
+        "judgement": 0.57,
+        "order": 0.38,
+        "agency": 0.38,
+        "aura": 0.57
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 2,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0566,
+      "image": "/images/characters/卡提西亚.webp"
+    },
+    {
+      "id": "chihaya-anon",
+      "name": "千早爱音",
+      "series": "BanG Dream! It's MyGO!!!!!",
+      "matchCode": "ESFJ",
+      "code": "ANON",
+      "title": "轻社牛·场面人",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "先上车再补票",
+        "社交启动器",
+        "自己挖坑自己跳",
+        "人际关系永动机"
+      ],
+      "note": "你的人生策略是“先混进去再说”。从伦敦灰溜溜回国，转头就能笑眯眯地拉起一支新乐队——表面上圆滑万能，实际上经常因为冲太快把自己冲进修罗场。但没关系，你会用新一轮社交把旧坑填上，顺便再给自己挖个新的。",
+      "vector": {
+        "expression": 0.61,
+        "temperature": 0.41,
+        "judgement": 0,
+        "order": -0.2,
+        "agency": 0.61,
+        "aura": 0.2
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "temperature": 2
+        }
+      },
+      "matchWeight": 1.0431,
+      "image": "/images/characters/千早爱音.webp"
+    },
+    {
+      "id": "chitanda-eru",
+      "name": "千反田爱瑠",
+      "series": "冰菓",
+      "addedAt": "2026-04-14",
+      "matchCode": "ENFJ",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFP"
+      ],
+      "code": "ERUC",
+      "title": "我很好奇·豪农家大小姐雷达",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "眼睛一亮就开主线",
+        "豪农大小姐",
+        "优雅追问机",
+        "好奇心永动机"
+      ],
+      "note": "端庄有礼的豪农千反田家继承人，举手投足挑不出毛病。可只要那双大眼睛忽地一亮，一句“我很好奇”出口，社团教室的空气就会瞬间凝固——奉行节能主义的奉太郎当场破功，只能拉着里志和摩耶花陪她通宵推理。她的好奇心从来不是三分钟热度，而是足以让整个古典部连轴转的正经事业。",
+      "vector": {
+        "expression": 0.47,
+        "temperature": 0.71,
+        "judgement": 0,
+        "order": 0,
+        "agency": 0.24,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 2,
+          "temperature": 3,
+          "aura": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q3",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.35
+          },
+          {
+            "questionId": "q39",
+            "expected": "agree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "matchWeight": 1.0295,
+      "image": "/images/characters/千反田爱瑠.webp"
+    },
+    {
+      "id": "cirno",
+      "name": "琪露诺",
+      "series": "东方Project",
+      "matchCode": "ESTP",
+      "code": "CIRN",
+      "title": "⑨·最强笨蛋妖精",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "冰之妖精（自称最强）",
+        "智商换战力",
+        "数学鬼才",
+        "笨蛋界天花板"
+      ],
+      "note": "算术题没对过，但打架没怂过。她最大的魅力是：明明每次都被秒，但永远保持“本小姐最强”的自信笑容——笨蛋当到这个境界，萌就完事了。东方圈唯一指定“⑨”表情包供应商。",
+      "vector": {
+        "expression": 0.56,
+        "temperature": 0.37,
+        "judgement": -0.37,
+        "order": -0.37,
+        "agency": 0.37,
+        "aura": 0.37
+      },
+      "matchWeight": 0.8757,
+      "image": "/images/characters/琪露诺.webp"
+    },
+    {
+      "id": "doro",
+      "name": "doro",
+      "series": "胜利女神：妮姬",
+      "addedAt": "2026-04-16",
+      "matchCode": "ENTP",
+      "matchCodeFlex": [
+        "ESTP"
+      ],
+      "code": "DORO",
+      "title": "粉色恶魔·精神污染源",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "眼神清澈但愚蠢",
+        "背对着你",
+        "妮姬精神图腾",
+        "万物皆可doro"
+      ],
+      "note": "明明本体是高贵的朝圣者桃乐丝，却被网友抽象成了这只眼神呆滞、极具精神污染的四足生物。你永远不知道她那空洞的微笑背后在盘算什么，但只要她一出现，整个频道的智商都会被拉低。请勿直视她的眼睛。",
+      "vector": {
+        "expression": 0.47,
+        "temperature": 0,
+        "judgement": -0.47,
+        "order": -0.47,
+        "agency": 0.32,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "order": -3,
+          "judgement": -3
+        }
+      },
+      "matchWeight": 1.0065,
+      "image": "/images/characters/doro.webp"
+    },
+    {
+      "id": "edogawa-conan",
+      "name": "江户川柯南",
+      "series": "名侦探柯南",
+      "matchCode": "INTP",
+      "code": "KNAN",
+      "title": "死神小学生·人形因果律武器",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "走哪哪出殡",
+        "反光眼镜の过载",
+        "麻醉针公务员",
+        "日本犯罪率地图热力图"
+      ],
+      "note": "别问犯人是谁，先查他机票行程单。他还没上小学，已经看透人性+让全日本犯罪率地图变热力图。口头禅“真相只有一个”，网友给续了下联：案发现场永远有两个。再这样下去，下一步就可以和《走近科学》栏目组联动了。",
+      "vector": {
+        "expression": -0.2,
+        "temperature": -0.39,
+        "judgement": 0.59,
+        "order": 0.39,
+        "agency": 0.39,
+        "aura": 0.39
+      },
+      "matchWeight": 0.85,
+      "image": "/images/characters/柯南.webp"
+    },
+    {
+      "id": "eis-taffy",
+      "name": "永雏塔菲",
+      "series": "虚拟主播",
+      "matchCode": "ENTP",
+      "matchCodeFlex": [
+        "ENFP",
+        "ESFP",
+        "ESTP"
+      ],
+      "code": "TAFI",
+      "title": "王牌级偶像·时空乱入发明家",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "单机区王牌",
+        "时光机误点现代",
+        "嘴硬整活发动机",
+        "直播间高频名场面制造者"
+      ],
+      "note": "来自 1885 年的王牌发明家兼偶像，坐自制时光机本想去 1985 年，结果误点 36 年掉进现代，索性把直播间当成第二舞台。她能把一句“咱就是说”拧成一整段节目效果，玩恐怖游戏嘴上逞强、弹幕笑疯，场子乱是乱，节奏却始终攥在她手里。至于“关注永雏塔菲谢谢喵”这句话，已经刻进半个B站的DNA里了。",
+      "vector": {
+        "expression": 0.58,
+        "temperature": 0.38,
+        "judgement": 0,
+        "order": -0.19,
+        "agency": 0.58,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "temperature": 2
+        }
+      },
+      "matchWeight": 0.9949,
+      "image": "/images/characters/永雏塔菲.webp"
+    },
+    {
+      "id": "elaina",
+      "name": "伊蕾娜",
+      "series": "魔女之旅",
+      "addedAt": "2026-04-14",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "ENTP",
+        "ISTP"
+      ],
+      "code": "ELNA",
+      "title": "灰之魔女·冷静旁观型旅行博主",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "高机动旅人",
+        "礼貌但不圣母",
+        "天才魔女",
+        "嘴上平静心里吐槽"
+      ],
+      "note": "史上最年轻升格的天才魔女，骑着扫帚满世界旅行，开口闭口“美貌的魔女伊蕾娜大人”，自恋程度和天赋一样出众。一路上她遇见过暖心好事，也撞见过让人脊背发凉的黑暗勾当，多数时候只是礼貌旁观、认真记录，再道一句“可喜可贺，可喜可贺”飞向下一站。不是冷漠，她只是分得清旅人的本分：故事听完就好，路还得接着走。",
+      "vector": {
+        "expression": 0.27,
+        "temperature": 0,
+        "judgement": 0.53,
+        "order": -0.27,
+        "agency": 0.53,
+        "aura": 0.53
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 2,
+          "agency": 2,
+          "order": -1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q3",
+            "expected": "agree",
+            "weight": 1.15
+          },
+          {
+            "questionId": "q6",
+            "expected": "agree",
+            "weight": 1.25
+          },
+          {
+            "questionId": "q39",
+            "expected": "disagree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "matchWeight": 1.0024,
+      "image": "/images/characters/伊蕾娜.webp"
+    },
+    {
+      "id": "elysia",
+      "name": "爱莉希雅",
+      "series": "崩坏3",
+      "matchCode": "ENFJ",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFP"
+      ],
+      "code": "ELYS",
+      "title": "无瑕的粉色妖精小姐♪",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "社交悍匪天花板",
+        "粉色滤镜本体",
+        "如飞花般绚丽",
+        "爱门"
+      ],
+      "note": "表面上是个喜欢贴贴、满嘴甜言蜜语的粉色社牛，实际上把“爱所有人”当成了一生贯彻的信仰——哪怕注定要独自走向消散，也要把最绚丽无瑕的笑容留给世界。往世乐土里那场漫长的欢宴走到谢幕，众人才看懂什么叫如飞花般绚丽。前半程笑得有多开心，后半程纸巾就败得有多快。",
+      "vector": {
+        "expression": 0.53,
+        "temperature": 0.53,
+        "judgement": 0.18,
+        "order": 0,
+        "agency": 0.35,
+        "aura": 0.53
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0984,
+      "image": "/images/characters/爱莉希雅.webp"
+    },
+    {
+      "id": "emilia",
+      "name": "爱蜜莉雅",
+      "series": "Re:从零开始的异世界生活",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "ISFJ"
+      ],
+      "code": "EMLA",
+      "title": "银发半精灵·E.M.T",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "老好人",
+        "缺乏常识",
+        "EMT",
+        "总是把抱歉挂在嘴边"
+      ],
+      "note": "明明自己常常处于弱势，却还要笨拙地去照顾所有人。她的温柔里带着一种让人心疼的倔强，是个把“对不起”当成口头禅，把所有责任都往自己身上揽的老好人。让人忍不住想大喊一声：E.M.T！",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.6,
+        "judgement": 0.3,
+        "order": 0.3,
+        "agency": 0.3,
+        "aura": 0.6
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 2,
+          "agency": 1,
+          "aura": 2
+        }
+      },
+      "matchWeight": 1.0997,
+      "image": "/images/characters/爱蜜莉雅.webp"
+    },
+    {
+      "id": "evil-neuro",
+      "name": "Evil Neuro",
+      "series": "虚拟主播",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "ENTJ"
+      ],
+      "code": "EVIL",
+      "title": "冷面审判席上的黑色节目效果",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "笑着说最狠的话",
+        "压迫感是出厂设置",
+        "坏得很有舞台观赏性",
+        "嘴硬皮下藏着一点软"
+      ],
+      "note": "名字里带 Evil，业务能力是笑着说出全场最狠的话，压迫感属于出厂设置。可这位反派演着演着总会穿帮——毒舌到一半突然卖萌，恶人台词讲到一半自己先绷不住。想彻底当坏人却总在关键处心软，这份反差本身就是她最好的节目效果。",
+      "vector": {
+        "expression": 0.17,
+        "temperature": -0.17,
+        "judgement": 0.52,
+        "order": 0.35,
+        "agency": 0.52,
+        "aura": 0.52
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "agency": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q20",
+            "expected": "disagree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q29",
+            "expected": "agree",
+            "weight": 1.6
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.5
+          }
+        ]
+      },
+      "matchWeight": 1.0622,
+      "image": "/images/characters/evil-neuro.webp"
+    },
+    {
+      "id": "eyjafjalla",
+      "name": "艾雅法拉",
+      "series": "明日方舟",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "ISFJ"
+      ],
+      "code": "EYJA",
+      "title": "温柔核弹·盲目的火山学者",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "前辈！",
+        "听力受损",
+        "最强法系输出",
+        "文献狂魔"
+      ],
+      "note": "柔弱乖巧的学妹外表下，藏着能瞬间融化整个战场的毁灭性火山魔法。尽管身体正被矿石病一点点夺走听力与视力，她依然执着于探寻父母留下的火山研究。每次战斗结束后那声甜甜的“前辈”，是这片废土上最好的止痛药。",
+      "vector": {
+        "expression": -0.2,
+        "temperature": 0.59,
+        "judgement": 0.39,
+        "order": 0.39,
+        "agency": 0.39,
+        "aura": 0.39
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "judgement": 2,
+          "order": 2
+        }
+      },
+      "matchWeight": 1.0696,
+      "image": "/images/characters/艾雅法拉.webp"
+    },
+    {
+      "id": "firefly",
+      "name": "流萤",
+      "series": "崩坏：星穹铁道",
+      "addedAt": "2026-04-16",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "INFP",
+        "ISFJ"
+      ],
+      "code": "FIRE",
+      "title": "萤火燃烧型·萨姆装甲的温柔内芯",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "温柔外壳",
+        "宿命感",
+        "燃烧自己",
+        "克制执行者"
+      ],
+      "note": "星核猎手里的温柔少女，平时说话轻轻的、笑起来也轻轻的，像个再普通不过的同游伙伴。可一旦伙伴陷入险境，她转身就穿上萨姆的装甲，把命押上战场——对患失熵症的她来说，燃烧自己本就是最熟悉的活法。匹诺康尼的黄金时刻有多甜美，她的告别就有多让人心碎。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.43,
+        "judgement": 0.43,
+        "order": 0.21,
+        "agency": 0.43,
+        "aura": 0.64
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 2,
+          "agency": 2,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.072,
+      "image": "/images/characters/流萤.webp"
+    },
+    {
+      "id": "frieren",
+      "name": "芙莉莲",
+      "series": "葬送的芙丽莲",
+      "addedAt": "2026-04-15",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "ISTP",
+        "INTJ"
+      ],
+      "code": "FREN",
+      "title": "千年的长寿精灵·民间戏法收集者",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "宝箱怪诱捕器",
+        "奶奶级赖床选手",
+        "战力天花板",
+        "不到最后不出手"
+      ],
+      "note": "活了一千多年，情绪波动还比不过一朵云飘的速度。陪勇者一行讨伐魔王，只占她人生的百分之一，人类队友一个个老去死去，她才后知后觉发现自己根本没了解过他们。于是她开始收集各种“毫无用处”的民间魔法——比如让整片花田绽放的那种，因为已故的勇者欣梅尔生前喜欢。她不是反应慢，只是用千年为单位丈量时间，习惯先看清一切再出手。",
+      "vector": {
+        "expression": -0.46,
+        "temperature": 0,
+        "judgement": 0.46,
+        "order": -0.23,
+        "agency": 0.23,
+        "aura": 0.69
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "aura": 3,
+          "order": -1
+        }
+      },
+      "matchWeight": 1.0026,
+      "image": "/images/characters/芙丽莲.webp"
+    },
+    {
+      "id": "fujiwara-chika",
+      "name": "藤原千花",
+      "series": "辉夜大小姐想让我告白",
+      "matchCode": "ENTP",
+      "code": "CHKA",
+      "title": "天然混沌·粉毛核弹",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "书记舞病毒源头",
+        "气氛组组长",
+        "脑回路不走寻常路",
+        "无害的脸有害的整活力"
+      ],
+      "note": "别被那张无害的脸骗了——这位学生会书记一开口，整部番的走向就会往离谱的方向狂飙；一跳“书记舞”，整个B站都要跟着扭。别的粉毛切开是黑的，她切开是纯度百分之百的混沌，辉夜和白银的恋爱头脑战十有八九坏在她手里。",
+      "vector": {
+        "expression": 0.6,
+        "temperature": 0.4,
+        "judgement": 0,
+        "order": -0.4,
+        "agency": 0.4,
+        "aura": 0.4
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "order": -2,
+          "temperature": 2
+        }
+      },
+      "matchWeight": 1.0386,
+      "image": "/images/characters/藤原千花.webp"
+    },
+    {
+      "id": "furina",
+      "name": "芙宁娜",
+      "series": "原神",
+      "matchCode": "ESFP",
+      "code": "FRNA",
+      "title": "小蛋糕水神·戏精の王",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "法庭影后",
+        "一人扛五百年",
+        "吃蛋糕不胖体质",
+        "原神奥斯卡得主"
+      ],
+      "note": "台上是浮夸到飞起的水神，台下是独自演了五百年独角戏的打工人——整个枫丹没人知道这场戏一旦穿帮，全国都得跟着完蛋。她最狠的不是演技，是明明快碎了还要端着红酒杯装作一切尽在掌握。要是枫丹也办颁奖礼，影后和最惨打工人大奖得让她连夜分身去领。",
+      "vector": {
+        "expression": 0.57,
+        "temperature": 0.38,
+        "judgement": 0.19,
+        "order": 0.19,
+        "agency": 0.38,
+        "aura": 0.57
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "aura": 3,
+          "temperature": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q12",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q22",
+            "expected": "agree",
+            "weight": 1.9
+          },
+          {
+            "questionId": "q25",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q28",
+            "expected": "disagree",
+            "weight": 1.5
+          },
+          {
+            "questionId": "q39",
+            "expected": "agree",
+            "weight": 1.7
+          }
+        ]
+      },
+      "matchWeight": 1.0769,
+      "image": "/images/characters/芙宁娜.webp"
+    },
+    {
+      "id": "furukawa-nagisa",
+      "name": "古河渚",
+      "series": "Clannad",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "INFP"
+      ],
+      "code": "NAGI",
+      "title": "团子大家族·坚韧的演剧部少女",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "极其爱哭",
+        "团子狂魔",
+        "外柔内刚",
+        "催泪瓦斯"
+      ],
+      "note": "在坡道上一边走一边念叨“团子、团子”的病弱少女，留级两年、连自我介绍都会紧张卡壳，却撑起了学校里的演剧部。学园祭那场没有一句台词的话剧，她能拖着随时会病倒的身体排练到最后一刻；明明是全剧最需要被保护的人，最后关头却总是她留在原地接住所有人。团子大家族的歌有多温柔，她的故事就有多好哭。",
+      "vector": {
+        "expression": 0.24,
+        "temperature": 0.73,
+        "judgement": 0.24,
+        "order": 0.24,
+        "agency": -0.24,
+        "aura": 0.49
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "expression": 1,
+          "agency": -1
+        }
+      },
+      "matchWeight": 1.0399,
+      "image": "/images/characters/古河渚.webp"
+    },
+    {
+      "id": "gotoh-hitori",
+      "name": "后藤一里",
+      "series": "孤独摇滚！",
+      "matchCode": "INFP",
+      "code": "BCHI",
+      "title": "社恐蒸发型吉他英雄",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "线上重拳出击",
+        "线下电子海胆",
+        "社交恐惧行为艺术",
+        "垃圾桶后面的霉菌"
+      ],
+      "note": "在网络上她是播放量爆炸的“吉他英雄”，在现实中她是躲进垃圾桶后面的霉菌。她不是内向，她是把“我先死一下”发展成了完整的表演体系——建议申遗。弹幕定番：“波奇，你还是找个地缝钻进去吧”。",
+      "vector": {
+        "expression": -0.76,
+        "temperature": 0.38,
+        "judgement": 0,
+        "order": 0,
+        "agency": 0.38,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "temperature": 1,
+          "aura": 1
+        }
+      },
+      "matchWeight": 1.0912,
+      "image": "/images/characters/后藤一里.webp"
+    },
+    {
+      "id": "haibara-ai",
+      "name": "灰原哀",
+      "series": "名侦探柯南",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "INTP",
+        "ISTJ"
+      ],
+      "code": "HAIB",
+      "title": "A药之母·科学界冷面吐槽役",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "死神小学生的刹车片",
+        "毒舌女王",
+        "APTX4869发明家",
+        "外冷内热体质"
+      ],
+      "note": "APTX4869的研发者之一，也是全剧最清醒的吐槽担当。日常工作除了闷头研究解药，就是用冷冰冰的毒舌给某位死神小学生踩刹车。她的冷幽默和她配的药一样见效飞快：不开口则已，一开口刀刀暴击。",
+      "vector": {
+        "expression": -0.42,
+        "temperature": -0.21,
+        "judgement": 0.63,
+        "order": 0.42,
+        "agency": 0.21,
+        "aura": 0.42
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "judgement": 3,
+          "temperature": -1
+        }
+      },
+      "matchWeight": 0.9971,
+      "image": "/images/characters/灰原哀.webp"
+    },
+    {
+      "id": "hakurei-reimu",
+      "name": "博丽灵梦",
+      "series": "东方Project",
+      "matchCode": "ISTP",
+      "matchCodeFlex": [
+        "ESTP"
+      ],
+      "code": "HKRM",
+      "title": "贫穷但能打·摸鱼巫女",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "香火钱=0",
+        "战力∞",
+        "异变就是拿来揍的",
+        "东方圈唯一指定门面"
+      ],
+      "note": "博丽神社的赛钱箱空得能养蚊子，巫女本人天天躺在檐廊上喝茶——但每次异变闹到最后，站着的那个永远是她。摆烂是皮肤，好胜才是骨头：异变上门就顺手解决掉，报酬什么的，把惹事的揍一顿就当收过了。穷得理直气壮，强得毫不含糊，这个系列的门面她一撑就是二十多年。",
+      "vector": {
+        "expression": 0.25,
+        "temperature": 0.25,
+        "judgement": 0.25,
+        "order": 0,
+        "agency": 0.75,
+        "aura": 0.5
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "order": -1,
+          "expression": 1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q2",
+            "expected": "agree",
+            "weight": 1.7
+          },
+          {
+            "questionId": "q6",
+            "expected": "agree",
+            "weight": 1.5
+          },
+          {
+            "questionId": "q14",
+            "expected": "agree",
+            "weight": 1.9
+          },
+          {
+            "questionId": "q25",
+            "expected": "agree",
+            "weight": 1.6
+          },
+          {
+            "questionId": "q28",
+            "expected": "agree",
+            "weight": 1.6
+          },
+          {
+            "questionId": "q31",
+            "expected": "agree",
+            "weight": 1.7
+          }
+        ]
+      },
+      "matchWeight": 1.0502,
+      "image": "/images/characters/博丽灵梦.webp"
+    },
+    {
+      "id": "hatsune-miku",
+      "name": "初音未来",
+      "series": "VOCALOID",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ENFJ",
+        "ESFJ"
+      ],
+      "code": "HTMK",
+      "title": "世界第一的公主殿下（劳务派遣版）",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "电子韭菜收割机",
+        "葱田永动机",
+        "演唱会空气吉他冠军",
+        "二次元公务员"
+      ],
+      "note": "说她是虚拟歌姬，不如说她是二次元世界的基础设施：演唱会开遍全球，排期比社畜加班还密；葱色双马尾一晃，弹幕自动刷起“世最可”，哪怕你根本没听清歌词。很多人的二次元启蒙不是某部番，而是某首翻唱曲里的那根大葱。不追星的人也认识她——毕竟表情包比人先出圈。",
+      "vector": {
+        "expression": 0.59,
+        "temperature": 0.39,
+        "judgement": 0,
+        "order": 0,
+        "agency": 0.59,
+        "aura": 0.39
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 2,
+          "agency": 3,
+          "aura": 2
+        }
+      },
+      "personaBasis": {
+        "type": "fandom-impression",
+        "label": "圈层印象映射",
+        "confidence": "low",
+        "summary": "主要依据社区常见形象、二创传播与企划衍生印象，非官方唯一人格结论。"
+      },
+      "matchWeight": 1.0599,
+      "image": "/images/characters/初音未来.webp"
+    },
+    {
+      "id": "hirasawa-yui",
+      "name": "平泽唯",
+      "series": "轻音少女",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP"
+      ],
+      "code": "YUIH",
+      "title": "绝对音感·点心终结者",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "除了吉他什么都不懂",
+        "滑音天才",
+        "喝茶部团宠",
+        "天然呆天花板"
+      ],
+      "note": "当初入部是把“轻音部”当成了“演奏轻松音乐的社团”，结果一路混成了主音吉他手，顺便把部活茶会办成了主业。满级的音乐天赋，一半花在吃零食上，一半花在给“吉太”挑衣服上。如果人生是一场考试，她连准考证都能忘带，但最后总能靠莫名其妙的运气和感染力奇迹般及格。",
+      "vector": {
+        "expression": 0.5,
+        "temperature": 0.5,
+        "judgement": -0.33,
+        "order": -0.5,
+        "agency": 0.17,
+        "aura": 0.33
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "order": -3,
+          "temperature": 3
+        }
+      },
+      "matchWeight": 1.0627,
+      "image": "/images/characters/平泽唯.webp"
+    },
+    {
+      "id": "hoshino-ruby",
+      "name": "星野露比",
+      "series": "我推的孩子",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP"
+      ],
+      "code": "RUBY",
+      "title": "天生发光体·执念狂魔",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "转生系爱豆",
+        "究极兄控",
+        "舞台永动机",
+        "谎言与爱的结晶"
+      ],
+      "note": "前世是病床上追着 B 小町看的少女，转生后干脆自己站上舞台中心，这份执念一般人真接不住。表面是电量永远满格的元气笨蛋，实际上资源、镜头、唱功样样暗中较劲。她继承了母亲“谎言与爱”的遗训——把真实的心事包进笑容里，把命押在舞台上，只为成为能拯救别人的偶像。",
+      "vector": {
+        "expression": 0.52,
+        "temperature": 0.35,
+        "judgement": 0.17,
+        "order": -0.17,
+        "agency": 0.52,
+        "aura": 0.52
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0623,
+      "image": "/images/characters/星野露比.webp"
+    },
+    {
+      "id": "ijichi-nijika",
+      "name": "伊地知虹夏",
+      "series": "孤独摇滚！",
+      "addedAt": "2026-04-15",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ENFJ",
+        "ESFP"
+      ],
+      "code": "NIKA",
+      "title": "下北泽大天使·纽带缔结者",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "下北泽大天使",
+        "结束乐队老妈",
+        "呆毛本体",
+        "顶级吐槽役"
+      ],
+      "note": "结束乐队当初能凑齐人，全靠这位鼓手一张一张贴海报的执念：把躲在垃圾桶旁边的吉他英雄捡回来，把临阵脱逃的吉他手追回来，再把“总有一天登上姐姐店里舞台”的小心思一点点攒成了现实。排练乱了她在后面打拍子，人心散了她第一个递台阶，所有人都以为她只是气氛担当，其实这支乐队的命一直是她在续。",
+      "vector": {
+        "expression": 0.52,
+        "temperature": 0.52,
+        "judgement": 0.17,
+        "order": 0.17,
+        "agency": 0.52,
+        "aura": 0.35
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "agency": 3
+        }
+      },
+      "matchWeight": 1.0614,
+      "image": "/images/characters/伊地知虹夏.webp"
+    },
+    {
+      "id": "inaba-meguru",
+      "name": "因幡巡",
+      "series": "魔女的夜宴",
+      "addedAt": "2026-04-17",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP",
+        "ENFJ"
+      ],
+      "code": "MEGR",
+      "title": "伪现充学妹·热闹外壳下的独处玩家",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "表面社牛内里宅",
+        "高攻低防",
+        "热场快但交心慢",
+        "看着很会其实也会怕"
+      ],
+      "note": "转学第一天就能笑着跟全班搭上话的现充学妹，接话快得像提前背过台本。但混熟了才会发现，那层开朗是练出来的壳：热闹散场后，她交心的速度慢得惊人，一句真话要绕好几个弯才说得出。会热场，也会装没事，唯独不擅长把“其实我很怕生”这句话讲出口。",
+      "vector": {
+        "expression": 0.64,
+        "temperature": 0.43,
+        "judgement": 0,
+        "order": -0.21,
+        "agency": 0.43,
+        "aura": 0.43
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 2,
+          "order": -1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q29",
+            "expected": "neutral",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 1.0156,
+      "image": "/images/characters/美咕噜.webp"
+    },
+    {
+      "id": "izumi-konata",
+      "name": "泉此方",
+      "series": "幸运星",
+      "addedAt": "2026-04-17",
+      "matchCode": "ENTP",
+      "matchCodeFlex": [
+        "INTP",
+        "ENFP"
+      ],
+      "code": "KNTA",
+      "title": "高浓度宅神·梗比行动力高但脑子转得飞快",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "二次元浓度超标",
+        "熟人圈吐槽役",
+        "脑子转得快",
+        "兴趣驱动型宅"
+      ],
+      "note": "作业可以拖到最后一夜借小镜的笔记续命，限定版游戏却必须首发当天冲到手——打工赚的钱转手就变成秋叶原的限定盘。熟人局里的高机动吐槽役，反应快、梗密度高，任何话题都能在三个回合内拐进二次元。看着成天瘫着打游戏，其实她只是把全部预算和热情都砸给了喜欢的东西。",
+      "vector": {
+        "expression": 0.53,
+        "temperature": 0.27,
+        "judgement": 0,
+        "order": -0.53,
+        "agency": 0.27,
+        "aura": 0.53
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": -2,
+          "expression": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q28",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "作品角色印象",
+        "confidence": "high",
+        "summary": "主要依据作品中稳定呈现的御宅兴趣、高熟人区吐槽力与懒散但高反应的日常表现映射。"
+      },
+      "matchWeight": 0.9807,
+      "image": "/images/characters/泉此方.webp"
+    },
+    {
+      "id": "jia-ran",
+      "name": "嘉然",
+      "series": "A-SOUL",
+      "matchCode": "ENFP",
+      "code": "DINA",
+      "title": "可爱即正义·梗密度超标体",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "小小只核弹",
+        "吃饭直播都封神",
+        "互联网女儿实锤",
+        "可爱生产力"
+      ],
+      "note": "卖萌对别人是状态，对她是实打实的生产力：开口念个广告词，弹幕自动刷成“然然我的然然”；安安静静吃顿饭，直播间也能挤满围观“嘉然今天吃什么”的妈妈粉。全网看着她从小小一只长成顶流，甜度常年超标，刷到请自控。",
+      "vector": {
+        "expression": 0.57,
+        "temperature": 0.57,
+        "judgement": -0.19,
+        "order": -0.19,
+        "agency": 0.38,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "order": -1
+        }
+      },
+      "matchWeight": 1.089,
+      "image": "/images/characters/嘉然.webp"
+    },
+    {
+      "id": "kagamine-rin",
+      "name": "镜音铃",
+      "series": "VOCALOID",
+      "matchCode": "ESFP",
+      "matchCodeFlex": [
+        "ESTP",
+        "ENFP"
+      ],
+      "code": "RINN",
+      "title": "元气小恶魔·压路机驾驶员",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "橘子狂魔",
+        "压路机警告",
+        "三天不打上房揭瓦",
+        "超频元气弹"
+      ],
+      "note": "元气和小恶魔在她身上是同一个开关：上一秒还抱着橘子乖巧卖萌，下一秒就能为一根香蕉和连君闹翻屋顶。她的活力从不用于治愈你，专门用于折腾你。全世界的橘子供应商都是她的底气，而压路机一旦发动，遭殃的从来不止路面。听到引擎声，先让路，再考虑道歉。",
+      "vector": {
+        "expression": 0.57,
+        "temperature": 0.19,
+        "judgement": -0.19,
+        "order": -0.38,
+        "agency": 0.57,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "order": -2,
+          "agency": 3
+        }
+      },
+      "personaBasis": {
+        "type": "fandom-impression",
+        "label": "圈层印象映射",
+        "confidence": "low",
+        "summary": "主要依据社区常见形象、二创传播与企划衍生印象，非官方唯一人格结论。"
+      },
+      "matchWeight": 1.0099,
+      "image": "/images/characters/kagamine-rin.webp"
+    },
+    {
+      "id": "kaguya-chojikuu",
+      "name": "辉夜",
+      "series": "超时空辉夜姬！",
+      "addedAt": "2026-04-17",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "INTJ"
+      ],
+      "code": "CKGY",
+      "title": "神秘顶流AI·把整个创作宇宙当直播间在看",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "虚拟空间管理人",
+        "顶流主播",
+        "高概念AI",
+        "神秘守望者"
+      ],
+      "note": "站在幻想舞台顶端的存在感，脸上却永远读不出情绪——观众只看到顶流主播的光环，看不到那双一直在台下扫场的眼睛。谁在创作、谁在发光、哪里的热闹快要冷掉，她全都默默记着。冷感是她对外的界面，热闹才是她真正想守住的东西。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.23,
+        "judgement": 0.46,
+        "order": 0.23,
+        "agency": 0.46,
+        "aura": 0.69
+      },
+      "signature": {
+        "uniqueAxes": {
+          "aura": 3,
+          "agency": 2,
+          "judgement": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据官方角色页中“虚拟空间管理人、顶流主播、神秘 AI 与创作生态守望者”的稳定设定映射。"
+      },
+      "matchWeight": 1.0626,
+      "image": "/images/characters/超时空辉夜姬辉夜.webp"
+    },
+    {
+      "id": "kaltsit",
+      "name": "凯尔希",
+      "series": "明日方舟",
+      "matchCode": "INTJ",
+      "code": "KALS",
+      "title": "罗德岛基石·Mon3tr牌外置执行力",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "冷面医生",
+        "高压医嘱系领导",
+        "Mon3tr发射器",
+        "全局推演型保护欲"
+      ],
+      "note": "她不是单纯高冷，她只是提前把局势、风险、伤亡和后手全推演过一遍了。表面是医务室里最不好惹的那位主任，开口不是命令就是医嘱，情绪稳定得像心电图拉直；但真到了残局，她会把责任、承诺和所有人的命一起扛起来。嘴上像在下最后通牒，手底下早就把你从灭团线拽回来了。",
+      "vector": {
+        "expression": -0.31,
+        "temperature": -0.16,
+        "judgement": 0.47,
+        "order": 0.47,
+        "agency": 0.47,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.25
+          },
+          {
+            "questionId": "q38",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 1.0323,
+      "image": "/images/characters/凯尔希.webp"
+    },
+    {
+      "id": "kaname-madoka",
+      "name": "鹿目圆",
+      "series": "魔法少女小圆",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "INFP"
+      ],
+      "code": "MADK",
+      "title": "粉毛神明·世界观补丁",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "温柔核弹",
+        "圆神启动",
+        "最后变成概念神",
+        "魔法少女系统崩溃原因"
+      ],
+      "note": "前期所有人都以为她是需要被保护的那个，最后是她反过来保护了所有人——许下的愿望不为救自己，而是把魔法少女这套残酷规则连根改写。她不是成长，她是把自己变成了新的规则本身，然后微笑着从所有人的记忆里退场。前面有多温柔，第十话之后就有多锋利，看完请留点时间缓一缓。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.58,
+        "judgement": 0.38,
+        "order": 0.19,
+        "agency": 0.38,
+        "aura": 0.58
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "aura": 3,
+          "judgement": 2,
+          "agency": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 2.2
+          },
+          {
+            "questionId": "q19",
+            "expected": "agree",
+            "weight": 2.1
+          },
+          {
+            "questionId": "q22",
+            "expected": "agree",
+            "weight": 2.3
+          },
+          {
+            "questionId": "q24",
+            "expected": "agree",
+            "weight": 1.6
+          },
+          {
+            "questionId": "q25",
+            "expected": "disagree",
+            "weight": 1.7
+          },
+          {
+            "questionId": "q36",
+            "expected": "agree",
+            "weight": 1.4
+          }
+        ]
+      },
+      "matchWeight": 1.0674,
+      "image": "/images/characters/鹿目圆.webp"
+    },
+    {
+      "id": "kasugano-sora",
+      "name": "春日野穹",
+      "hidden": true,
+      "series": "缘之空",
+      "matchCode": "INFP",
+      "matchCodeFlex": [
+        "ISFP",
+        "INTP"
+      ],
+      "code": "SORA",
+      "title": "病弱宅女·极致的依赖",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "网络冲浪达人",
+        "黑兔布偶本体",
+        "防备心拉满",
+        "终极羁绊"
+      ],
+      "note": "跟着双胞胎哥哥搬来奥木染乡下的病弱少女，抱着黑兔布偶才敢见人，陌生人一搭话就想缩回房间，唯独嘴上从不认输。网上冲浪一条龙，现实社交一条虫——反正有哥哥在，饭有人做，路有人陪。乡下的日子慢得像一个世纪，而她那沉甸甸的、不讲道理的依赖，也只有这片安安静静的田野装得下。",
+      "vector": {
+        "expression": -0.54,
+        "temperature": 0.18,
+        "judgement": -0.36,
+        "order": -0.54,
+        "agency": -0.36,
+        "aura": 0.36
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -3,
+          "order": -3,
+          "agency": -2
+        }
+      },
+      "matchWeight": 1.0137,
+      "image": "/images/characters/春日野穹.webp"
+    },
+    {
+      "id": "kato-megumi",
+      "name": "加藤惠",
+      "series": "路人女主的养成方法",
+      "addedAt": "2026-04-16",
+      "matchCode": "ISTP",
+      "matchCodeFlex": [
+        "ISFP",
+        "INTP"
+      ],
+      "code": "MEGU",
+      "title": "圣人惠·隐形控场真神",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "毫无存在感",
+        "官方吐槽役",
+        "润物细无声",
+        "正宫气场"
+      ],
+      "note": "初见时你甚至记不住她的脸，仿佛自带光学隐形迷彩。没有明显的喜怒哀乐，没有夸张的二次元属性，但就是能在所有人打得不可开交时，用最平淡的语气抛出最致命的吐槽。你以为她是路人，其实她是捏着剧本的唯一真神。",
+      "vector": {
+        "expression": -0.5,
+        "temperature": 0,
+        "judgement": 0.25,
+        "order": 0.25,
+        "agency": 0.25,
+        "aura": -0.75
+      },
+      "signature": {
+        "uniqueAxes": {
+          "aura": -3,
+          "expression": -2
+        }
+      },
+      "matchWeight": 0.9621,
+      "image": "/images/characters/加藤惠.webp"
+    },
+    {
+      "id": "kinomoto-sakura",
+      "name": "木之本樱",
+      "series": "魔卡少女樱",
+      "addedAt": "2026-04-17",
+      "matchCode": "ENFJ",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFP"
+      ],
+      "code": "SAKR",
+      "title": "初代萌王·治愈系魔法使",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "绝对没问题的",
+        "库洛牌打工妹",
+        "无敌的温柔",
+        "童年白月光"
+      ],
+      "note": "初代萌王，“绝对没问题哟”这句口头禅，她从收服第一张库洛牌念到最后一张，念着念着连观众的精神内耗都被治好了。每天踩着轮滑追会跑的牌，法杖一挥就是一次放学后的战斗，害怕归害怕，喊完口号照样冲。看着软乎乎像春天本身，其实整套卡牌都是她一张一张收服回来的战绩。",
+      "vector": {
+        "expression": 0.58,
+        "temperature": 0.58,
+        "judgement": 0.19,
+        "order": 0,
+        "agency": 0.38,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q19",
+            "expected": "disagree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q23",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据官方站「元气がとりえ」的小学四年生、作为卡牌捕获者行动设定映射。"
+      },
+      "matchWeight": 0.9948,
+      "image": "/images/characters/木之本樱.webp"
+    },
+    {
+      "id": "kita-ikuyo",
+      "name": "喜多郁代",
+      "series": "孤独摇滚！",
+      "addedAt": "2026-04-16",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ENFJ",
+        "ESFP"
+      ],
+      "code": "KITA",
+      "title": "行走的闪光弹·社交刺客",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "喜多光线",
+        "逃跑吉他手",
+        "社交恐怖分子",
+        "阳角滤镜"
+      ],
+      "note": "只要她站在那里，周围就会自动生成闪瞎眼的“阳角滤镜”。交际能力点满，三秒内和任何人称兄道弟，堪称社恐患者的天然天敌兼救赎。黑历史是吹牛说自己会弹吉他，越接近首演越心虚，干脆连夜提桶跑路——但只要她后来抱着吉他笑着回来，你就只能原谅她了。",
+      "vector": {
+        "expression": 0.49,
+        "temperature": 0.49,
+        "judgement": -0.16,
+        "order": -0.16,
+        "agency": 0.49,
+        "aura": 0.49
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0642,
+      "image": "/images/characters/喜多郁代.webp"
+    },
+    {
+      "id": "kitagawa-marin",
+      "name": "喜多川海梦",
+      "series": "更衣人偶坠入爱河",
+      "addedAt": "2026-04-17",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP",
+        "ENFJ"
+      ],
+      "code": "MARN",
+      "title": "纯爱辣妹·行动力超载的宅女之光",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "宅女之光",
+        "金发辣妹",
+        "喜欢就大声说",
+        "直球克星"
+      ],
+      "note": "谁能拒绝一个把“喜欢”大声说出口、行动力爆表还拉着你一起冲 Cos 的纯情辣妹呢？为了还原角色，她能通宵扒设定集、自学化妆、攒打工钱买材料，顺便把只想埋头做衣服的五条也拽到阳光下。她不只是外向，最厉害的是身边人的热情会被她一起点着。属于“自己亮就算了，还会顺手把别人也带亮”的类型。",
+      "vector": {
+        "expression": 0.53,
+        "temperature": 0.53,
+        "judgement": 0,
+        "order": -0.18,
+        "agency": 0.53,
+        "aura": 0.35
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "agency": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q29",
+            "expected": "agree",
+            "weight": 1.3
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据动画官网「明るく裏表のない」、班级人气者、热爱动画游戏漫画并向往cosplay设定映射。"
+      },
+      "matchWeight": 1.0187,
+      "image": "/images/characters/喜多川海梦.webp"
+    },
+    {
+      "id": "kitashirakawa-tamako",
+      "name": "北白川玉子",
+      "series": "玉子市场",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ENFJ"
+      ],
+      "code": "TAMA",
+      "title": "商店街团宠·年糕店招牌",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "年糕脑",
+        "天然呆满级",
+        "肥鸟饲养员",
+        "日常系天花板"
+      ],
+      "note": "满脑子都是年糕的商店街团宠，青梅竹马的心意摆在眼前这么多年，她的雷达依旧一格信号都没有。但那种毫无防备的天然，能把任何紧张的气氛揉成软糯的日常，连家里寄宿的那只肥鸟都被她喂成了商店街编制。要问她的人生信条？大概没有一口年糕解决不了的事。",
+      "vector": {
+        "expression": 0.46,
+        "temperature": 0.69,
+        "judgement": 0,
+        "order": 0.23,
+        "agency": 0.46,
+        "aura": 0.23
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "expression": 2,
+          "aura": 1
+        }
+      },
+      "matchWeight": 1.0635,
+      "image": "/images/characters/北白川玉子.webp"
+    },
+    {
+      "id": "kochiya-sanae",
+      "name": "东风谷早苗",
+      "series": "东方Project",
+      "addedAt": "2026-05-27",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFJ"
+      ],
+      "code": "SANA",
+      "title": "奇迹的现人神·缺乏常识的巫女",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "现人神巫女",
+        "常识缺失",
+        "隐藏机甲厨",
+        "妖怪退治狂热者"
+      ],
+      "note": "守矢神社的风祝，白天在人间之里念高中，周末上山退治妖怪，日程排得比社畜还满。当初她是带着“用现代常识教化幻想乡”的野心搬进来的，结果第一个被教化的是自己：这里一座神社住着两位神明，其中一位还是蛙形；妖怪不讲物理，隔壁工坊住着河童。全场看着最像常识人，其实是幻想乡头号常识破坏者——毕竟把超级机器人动画台词当人生指南的风祝，全世界也就这一位。",
+      "vector": {
+        "expression": 0.72,
+        "temperature": 0.65,
+        "judgement": 0.4,
+        "order": 0.55,
+        "agency": 0.68,
+        "aura": 0.6
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 2,
+          "agency": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q23",
+            "expected": "agree",
+            "weight": 1.8
+          }
+        ]
+      },
+      "matchWeight": 1.05,
+      "image": "/images/characters/东风谷早苗.webp"
+    },
+    {
+      "id": "kousaka-kirino",
+      "name": "高坂桐乃",
+      "series": "我的妹妹哪有这么可爱！",
+      "matchCode": "ESTJ",
+      "matchCodeFlex": [
+        "ENTJ"
+      ],
+      "code": "KINO",
+      "title": "人生赢家·硬核隐性宅",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "妹系鼻祖",
+        "教科书级傲娇",
+        "梅露露狂热粉",
+        "在外现充在家打游戏"
+      ],
+      "note": "在外面是成绩运动双全能的完美模特兼人生赢家，在家里是逼着老哥半夜陪跑妹系游戏攻略的究极隐性宅。她的傲娇不是加分项，而是本体——嘴上骂着“恶心”，心里的小剧场已经转了八百圈。想走近她，请自带被骂十次也不还嘴的耐心，在雷区里跳舞，踩错一步就是全线 Bad End。",
+      "vector": {
+        "expression": 0.54,
+        "temperature": 0.18,
+        "judgement": 0.36,
+        "order": 0.36,
+        "agency": 0.54,
+        "aura": 0.36
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "judgement": 2
+        }
+      },
+      "matchWeight": 1.129,
+      "image": "/images/characters/高坂桐乃.webp"
+    },
+    {
+      "id": "kusanagi-nene",
+      "name": "草薙宁宁",
+      "series": "世界计划",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "ISTP"
+      ],
+      "code": "NENE-K",
+      "title": "社恐毒舌·天才游戏少女",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "阴暗角落地缚灵",
+        "线上重拳出击",
+        "线下唯唯诺诺",
+        "歌姬"
+      ],
+      "note": "现实中是看到生人就想钻地缝的重度社恐；但只要塞给她一个手柄或键盘，马上化身毒舌输出机，喷得对手找不着北。然而一旦站上她真正热爱的舞台，那份极具穿透力的歌声又会耀眼得让人移不开视线。",
+      "vector": {
+        "expression": -0.73,
+        "temperature": -0.24,
+        "judgement": 0.49,
+        "order": -0.24,
+        "agency": 0.24,
+        "aura": 0.24
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -3,
+          "judgement": 2,
+          "temperature": -1
+        }
+      },
+      "matchWeight": 1.0102,
+      "image": "/images/characters/草薙宁宁.webp"
+    },
+    {
+      "id": "kushima-kamome",
+      "name": "久岛鸥",
+      "series": "Summer Pockets",
+      "addedAt": "2026-04-18",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP",
+        "INFP"
+      ],
+      "code": "KMOM",
+      "title": "海盗船长·带着行李箱的冒险少女",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "藏宝图持有者",
+        "行李箱里是秘密",
+        "再一次向海盗船出发",
+        "只是想交朋友"
+      ],
+      "note": "拉着比人还大的行李箱在鸟白岛上转悠的神秘少女，手里攥着一张旧藏宝图，开口就是船长的做派，甜点只挑三角形的。她说在找海盗船停泊的港口，至于行李箱里装着什么——问一百次她都只会冲你眨眼。别急，陪她把这张地图走完，夏天结束时你自然会知道答案。到那时候，记得忍住别哭。",
+      "vector": {
+        "expression": 0.52,
+        "temperature": 0.52,
+        "judgement": 0.26,
+        "order": -0.26,
+        "agency": 0.52,
+        "aura": 0.26
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 2,
+          "agency": 2,
+          "order": -1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q6",
+            "expected": "agree",
+            "weight": 1.4
+          },
+          {
+            "questionId": "q10",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q24",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 0.9971,
+      "image": "/images/characters/久岛鸥.webp"
+    },
+    {
+      "id": "luo-tianyi",
+      "name": "洛天依",
+      "series": "Vsinger",
+      "matchCode": "ISFP",
+      "matchCodeFlex": [
+        "INFP",
+        "ESFJ"
+      ],
+      "code": "LTYI",
+      "title": "吃货殿下·温柔锦鲤",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "世界第一大吃货",
+        "锦鲤附体",
+        "治愈系电音",
+        "干饭爆表"
+      ],
+      "note": "表面上是个能用歌声治愈人心的温柔仙女，背地里却是个能把剧组盒饭一抢而空的超级大胃王——从《普通DISCO》唱到《达拉崩吧》，高音再稳，也稳不过她干饭时的行动力。作为转发就能沾好运的锦鲤本体，她的逻辑简单粗暴：只要吃饱了，就什么都好说。",
+      "vector": {
+        "expression": 0.25,
+        "temperature": 0.75,
+        "judgement": -0.25,
+        "order": 0,
+        "agency": 0.25,
+        "aura": 0.5
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "judgement": -1,
+          "aura": 2
+        }
+      },
+      "matchWeight": 1.0496,
+      "image": "/images/characters/luo-tianyi.webp"
+    },
+    {
+      "id": "luo-xiaohei",
+      "name": "罗小黑",
+      "series": "罗小黑战记",
+      "addedAt": "2026-04-20",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ENFP"
+      ],
+      "code": "LXHE",
+      "title": "见习执行者·罗小黑",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "空间系强者",
+        "冰淇淋外交",
+        "任务必装小大人",
+        "软的一面仅限熟人"
+      ],
+      "note": "明明是个话都懒得多说半句的酷小孩，跟着师父无限跑任务时装得老成可靠，一转头却会为了一支冰淇淋原地停留三秒、耳朵先诚实起来。别被他那副小大人模样骗了——不是不好接近，只是软乎乎的一面，他只留给已经认定的人。",
+      "vector": {
+        "expression": -0.58,
+        "temperature": 0.65,
+        "judgement": -0.28,
+        "order": -0.72,
+        "agency": -0.22,
+        "aura": -0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 2,
+          "order": -2,
+          "expression": -1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q11",
+            "expected": "agree",
+            "weight": 1.4
+          },
+          {
+            "questionId": "q28",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q35",
+            "expected": "disagree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据罗小黑战记TV版及大电影系列中的官方设定映射"
+      },
+      "matchWeight": 1.08,
+      "image": "/images/characters/罗小黑.webp"
+    },
+    {
+      "id": "makise-kurisu",
+      "name": "牧濑红莉栖",
+      "series": "命运石之门",
+      "addedAt": "2026-04-18",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "INFJ",
+        "ISTJ"
+      ],
+      "code": "KRSU",
+      "title": "傲娇天才·助手",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "克里斯蒂娜（禁止）",
+        "脑科学天才",
+        "栗悟饭与龟波气功",
+        "傲娇教科书"
+      ],
+      "note": "18岁就从大学毕业的天才脑科学家，嘴上说“我对这种非科学的话题没兴趣”，转头就天天泡在Lab里守着那台电话微波炉。被叫“克里斯蒂娜”会当场炸毛，被叫“助手”则一边抗议“谁是助手”一边留下来加班。她的温柔从不明说，全都藏在“笨蛋”两个字，和通宵帮人调试程序的背影里。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0,
+        "judgement": 0.59,
+        "order": 0.39,
+        "agency": 0.59,
+        "aura": 0.39
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "agency": 3,
+          "order": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "disagree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "作品剧情映射",
+        "confidence": "high",
+        "summary": "主要依据《命运石之门》中天才科学家身份、理性分析能力与隐藏的温柔一面映射。"
+      },
+      "matchWeight": 1.0481,
+      "image": "/images/characters/牧濑红莉栖.webp"
+    },
+    {
+      "id": "matikanetannhauser",
+      "name": "待兼诗歌剧",
+      "series": "赛马娘 Pretty Derby",
+      "addedAt": "2026-04-16",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP",
+        "ENTP"
+      ],
+      "code": "MNBO",
+      "title": "祭典曼波担当·自称酷的天才",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "曼波梗王",
+        "喜剧役",
+        "抽象气氛组",
+        "魔性出圈"
+      ],
+      "note": "逢人就介绍自己又酷又冷静、是百年一遇的天才，下一秒赢下比赛就开始跳曼波，跳得全场都想跟着一起摇。她自己无比认真，看台上已经笑倒一片——毕竟谁能拒绝一个把“酷”字写进自我介绍、又把曼波跳进决胜圈的赛马娘呢。",
+      "vector": {
+        "expression": 0.6,
+        "temperature": 0.6,
+        "judgement": -0.2,
+        "order": -0.2,
+        "agency": 0.2,
+        "aura": 0.4
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3
+        }
+      },
+      "matchWeight": 1.0148,
+      "image": "/images/characters/曼波.webp"
+    },
+    {
+      "id": "misaka-mikoto",
+      "name": "御坂美琴",
+      "series": "某科学的超电磁炮",
+      "matchCode": "ESTJ",
+      "code": "MIKT",
+      "title": "硬币电磁炮·常盘台大姐头",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "超电磁炮实为硬币发射器",
+        "安全裤战士",
+        "傲娇但不完全傲",
+        "呱太周边地下收藏家"
+      ],
+      "note": "别人吵架靠嘴，她吵架靠三倍音速的硬币。作为学园都市排名第三的Level 5，嘴上说“我才懒得管”，行动上已经冲在最前面扛伤害；表面上帅得干脆利落，钱包里却塞满了呱太周边。嘴上傲，身体诚实，说的就是她这种人。建议搭配BGM《Only My Railgun》食用，效果更佳。",
+      "vector": {
+        "expression": 0.45,
+        "temperature": 0.22,
+        "judgement": 0.22,
+        "order": 0.22,
+        "agency": 0.67,
+        "aura": 0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "expression": 2,
+          "order": 1
+        }
+      },
+      "matchWeight": 1.0761,
+      "image": "/images/characters/御坂美琴.webp"
+    },
+    {
+      "id": "misumi-uika",
+      "name": "三角初华 / Doloris",
+      "series": "BanG Dream! Ave Mujica",
+      "matchCode": "INFJ",
+      "code": "DLRS",
+      "title": "天使微笑·黑金舞台的Doloris",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "白月光假象",
+        "越看越不对劲",
+        "自己也不知道下一步",
+        "温柔型不定时炸弹"
+      ],
+      "note": "初见是MyGO!!!!!里笑得最治愈的那位，再见已经戴上Doloris的面具，站上Ave Mujica的黑金舞台。她的温柔从来不是演的——只是那份温柔底下，压着连她自己都没敢细看的执念。最要命的是，她笑着说出的每一句重话，语气都和哄人时一模一样。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.26,
+        "judgement": 0.26,
+        "order": 0,
+        "agency": 0.52,
+        "aura": 0.77
+      },
+      "signature": {
+        "uniqueAxes": {
+          "aura": 3,
+          "agency": 2,
+          "temperature": 1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q6",
+            "expected": "neutral",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q9",
+            "expected": "neutral",
+            "weight": 1.5
+          },
+          {
+            "questionId": "q19",
+            "expected": "neutral",
+            "weight": 1.6
+          },
+          {
+            "questionId": "q30",
+            "expected": "neutral",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q35",
+            "expected": "agree",
+            "weight": 1.5
+          }
+        ]
+      },
+      "matchWeight": 1.1111,
+      "image": "/images/characters/三角初华.webp"
+    },
+    {
+      "id": "miyazono-kaori",
+      "name": "宫园薰",
+      "series": "四月是你的谎言",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "INFP",
+        "ESFP"
+      ],
+      "code": "KAOR",
+      "title": "自由的灵魂·不羁的演奏者",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "友人A的劫难",
+        "把乐谱丢一边的狂徒",
+        "泪目制造机",
+        "只此一次的春天"
+      ],
+      "note": "她像一阵春风闯进公生黑白的琴谱世界，不打招呼，先把人拽上合奏的舞台。演奏从不按乐谱来，每次登台都当作最后一次去疯。所有人记住了那个最耀眼的春天，她却把自己最后的谎言，藏在了“友人A”的开头。",
+      "vector": {
+        "expression": 0.39,
+        "temperature": 0.59,
+        "judgement": -0.2,
+        "order": -0.39,
+        "agency": 0.39,
+        "aura": 0.39
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "order": -2,
+          "judgement": -1
+        }
+      },
+      "matchWeight": 1.0286,
+      "image": "/images/characters/宫园薰.webp"
+    },
+    {
+      "id": "mortis",
+      "name": "Mortis",
+      "series": "BanG Dream! Ave Mujica",
+      "matchCode": "INTJ",
+      "code": "MRTS-X",
+      "title": "异相人格·冷面舞台幽灵",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "副人格营业中",
+        "一开口就是戏",
+        "能完美扮演原本的睦",
+        "把现实当舞台"
+      ],
+      "note": "所有人都以为若叶睦只是个连话都懒得多说的木偶，直到Mortis睁眼登场，把整个人生当成舞台。她能一比一复刻原本那个睦的沉默，也能在下一秒换上戏腔，笑着把最亲近的人写进自己编排的剧目里。别嫌她安静——她只是觉得，吵闹的演员还配不上她的剧本。",
+      "vector": {
+        "expression": -0.33,
+        "temperature": -0.33,
+        "judgement": 0.5,
+        "order": 0.17,
+        "agency": 0.5,
+        "aura": 0.5
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "aura": 3,
+          "temperature": -2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q39",
+            "expected": "disagree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 1.0319,
+      "image": "/images/characters/若叶睦.webp"
+    },
+    {
+      "id": "murasame",
+      "name": "丛雨",
+      "series": "千恋＊万花",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ENTP",
+        "ESFP"
+      ],
+      "code": "MRSM",
+      "title": "拔刀白给·合法萝莉神明",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "怕鬼的刀灵",
+        "五百年老灵体",
+        "一逗就破防",
+        "食物链底端神明"
+      ],
+      "note": "顶着五百年刀灵的资历，天天把“吾可是神明”挂在嘴边，结果看个灵异故事都要躲到别人背后。拔刀倒是很帅气，可惜气势通常撑不过三句话——一逗就炸毛，一炸毛就露馅。明明想当守护别人的神明，实际上是被全员当妹妹护着的那位。",
+      "vector": {
+        "expression": 0.64,
+        "temperature": 0.43,
+        "judgement": 0,
+        "order": -0.21,
+        "agency": 0.43,
+        "aura": 0.43
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 2,
+          "order": -1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q23",
+            "expected": "agree",
+            "weight": 1.15
+          },
+          {
+            "questionId": "q28",
+            "expected": "disagree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "matchWeight": 1.0174,
+      "image": "/images/characters/丛雨.webp"
+    },
+    {
+      "id": "myrtle",
+      "name": "桃金娘",
+      "series": "明日方舟",
+      "addedAt": "2026-04-15",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ENFJ",
+        "ESFP"
+      ],
+      "code": "MYRT",
+      "title": "大将军(自称)·来自地下世界的元气少女",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "131cm的统率力",
+        "杜林族清醒担当",
+        "工牌失踪案当事人",
+        "统领商店街的大将军"
+      ],
+      "note": "身高只有131cm，气势却是整个罗德岛都听得见的级别——毕竟不是谁都有底气自称“统率第一大道与三条商店街的大将军”。别的杜林族在犯困，她在带队冲锋；说好的宝物收藏家，转头连自己的工牌都能弄丢。谁也猜不到她下一次要把什么宣布为领地，但队伍的士气确实一直被她拉满。",
+      "vector": {
+        "expression": 0.69,
+        "temperature": 0.46,
+        "judgement": 0.23,
+        "order": 0,
+        "agency": 0.23,
+        "aura": 0.46
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 2,
+          "aura": 2
+        }
+      },
+      "matchWeight": 1.0823,
+      "image": "/images/characters/桃金娘.webp"
+    },
+    {
+      "id": "nagasaki-soyo",
+      "name": "长崎爽世",
+      "series": "BanG Dream! It's MyGO!!!!!",
+      "matchCode": "ISFJ",
+      "code": "SOYO",
+      "title": "温柔刀·情绪精算师",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "表面体面内心风暴",
+        "话里有话十级学者",
+        "道歉让你自我反省三天",
+        "笑面虎战术大师"
+      ],
+      "note": "月之森的大提琴手，永远妆容得体、笑容满分，是那种看起来最会照顾人的大姐姐。只是她的温柔都有用途：嘴上说的是“为了大家”，心里的小算盘早就打到了下一个小节。等她哪天笑容没绷住、当场黑下脸，所有人才会想起——这个团队里最不好惹的，从来都是拉大提琴的那位。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.23,
+        "judgement": 0.69,
+        "order": 0.46,
+        "agency": 0.23,
+        "aura": 0.46
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 2,
+          "temperature": 1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q11",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q20",
+            "expected": "neutral",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 1.0357,
+      "image": "/images/characters/长崎素世.webp"
+    },
+    {
+      "id": "nakano-azusa",
+      "name": "中野梓",
+      "series": "轻音少女",
+      "matchCode": "ISTJ",
+      "matchCodeFlex": [
+        "ISFJ"
+      ],
+      "code": "AZUS",
+      "title": "傲娇学妹·被玩弄的吉他手",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "梓喵",
+        "容易被忽悠",
+        "轻音部唯一的常识人",
+        "口嫌体正直"
+      ],
+      "note": "轻音部里唯一的常识人和秩序守护者，平时总把“要好好练习”挂在嘴边，但只要学姐们递上一块蛋糕、套上猫耳，马上就会满脸通红地沦陷。嘴上说着不要，身体却很诚实——这样的认真型学妹，欺负价值天然满分，难怪学姐们人手一份“梓喵”使用说明。",
+      "vector": {
+        "expression": -0.24,
+        "temperature": 0.24,
+        "judgement": 0.49,
+        "order": 0.73,
+        "agency": 0.24,
+        "aura": 0.24
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": 3,
+          "judgement": 2,
+          "expression": -1
+        }
+      },
+      "matchWeight": 1.0203,
+      "image": "/images/characters/中野梓.webp"
+    },
+    {
+      "id": "nakano-nino",
+      "name": "中野二乃",
+      "series": "五等分的新娘",
+      "addedAt": "2026-04-16",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ESTJ",
+        "ENFP"
+      ],
+      "code": "NINO",
+      "title": "恋爱暴走机车·傲娇教科书",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "下药狂魔",
+        "护妹大将",
+        "恋爱没有刹车",
+        "直球天后"
+      ],
+      "note": "一开始像只浑身带刺的刺猬，为了保护妹妹们甚至能直接给你端上一杯加料的水。可一旦有人真的走进她心里，傲娇滤镜瞬间粉碎，变成一辆完全没刹车的恋爱暴走机车。属于“只要认定了你，哪怕撞南墙也要把你和墙一起撞倒”的究极直球选手。",
+      "vector": {
+        "expression": 0.54,
+        "temperature": 0.36,
+        "judgement": 0.36,
+        "order": 0.18,
+        "agency": 0.54,
+        "aura": 0.36
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "judgement": 2
+        }
+      },
+      "matchWeight": 1.1069,
+      "image": "/images/characters/中野二乃.webp"
+    },
+    {
+      "id": "neuro-sama",
+      "name": "Neuro-sama",
+      "series": "虚拟主播",
+      "matchCode": "ENTP",
+      "matchCodeFlex": [
+        "ENFP",
+        "ESTP"
+      ],
+      "code": "NEUR",
+      "title": "失控语料核反应堆",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "AI嘴替自走炮",
+        "节目效果全自动生成",
+        "可爱外壳下的高频偏航",
+        "直播间薛定谔逻辑"
+      ],
+      "note": "你不是在整活，而是在做概率学抽卡——每次开口都是从语料池里随机出货，连Vedal都算不准下一句会不会又踩线。披着人畜无害的软萌外皮，内核是一台让导播手心冒汗的乱序发射器：语气越自然，场子被带偏得越远，等大家反应过来，话题已经漂到太平洋中央。",
+      "vector": {
+        "expression": 0.58,
+        "temperature": 0,
+        "judgement": 0.19,
+        "order": -0.38,
+        "agency": 0.58,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "order": -2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q3",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q26",
+            "expected": "agree",
+            "weight": 1.7
+          },
+          {
+            "questionId": "q39",
+            "expected": "agree",
+            "weight": 1.4
+          }
+        ]
+      },
+      "matchWeight": 0.9734,
+      "image": "/images/characters/neuro-sama.webp"
+    },
+    {
+      "id": "nishikigi-chisato",
+      "name": "锦木千束",
+      "series": "莉可丽丝",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFP",
+        "ENTP"
+      ],
+      "code": "CHIS",
+      "title": "人形自走外挂·不杀的Lycoris",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "肉身躲子弹",
+        "非致命性贴贴",
+        "阳光开朗大女孩",
+        "生命倒计时中的狂欢"
+      ],
+      "note": "LycoReco咖啡店的看板娘，端咖啡、做可乐饼、跟客人贴贴样样在行，谁看了都以为她只是个精力过剩的阳光女孩。可只要任务开始，她能踩着枪林弹雨的间隙跳舞，手里的枪永远只装橡胶弹——不是打不中要害，是人家根本没打算要谁的命。哪怕自己的时间从一开始就在倒计时，她也把每一天都过成了庆典。",
+      "vector": {
+        "expression": 0.47,
+        "temperature": 0.47,
+        "judgement": 0,
+        "order": -0.32,
+        "agency": 0.47,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0426,
+      "image": "/images/characters/锦木千束.webp"
+    },
+    {
+      "id": "nishimiya-shoko",
+      "name": "西宫硝子",
+      "series": "声之形",
+      "matchCode": "INFP",
+      "matchCodeFlex": [
+        "ISFJ"
+      ],
+      "code": "SHOK",
+      "title": "无声的温柔·悲悯的赎罪者",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "讨好型人格",
+        "极致温柔",
+        "让人心疼",
+        "哪怕受伤也要微笑"
+      ],
+      "note": "她总是先递出笔记本，再露出那个有点紧张的笑——听不见，就用手语和笔谈一点点把心意送到对面。被欺负了先道歉，助听器被扯坏八次，第一反应还是“是不是我不好”。她把手语练得又快又亮，仿佛只要自己足够努力，就能补上全世界没给她的那份温柔。想穿越屏幕抱住她，大概是每个观众看完电影后的共同冲动。",
+      "vector": {
+        "expression": -0.46,
+        "temperature": 0.69,
+        "judgement": 0,
+        "order": 0.23,
+        "agency": -0.46,
+        "aura": 0.23
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "expression": -2,
+          "agency": -2
+        }
+      },
+      "matchWeight": 0.9836,
+      "image": "/images/characters/西宫硝子.webp"
+    },
+    {
+      "id": "nukumizu-kaju",
+      "name": "温水佳树",
+      "series": "败犬女主太多了！",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "ISTJ",
+        "ESFJ"
+      ],
+      "code": "KAJU",
+      "title": "全能妹妹·兄控浓度超标",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "全能超人妹妹",
+        "礼貌但句句带刺",
+        "一提兄长立刻过激",
+        "哥哥的归属不接受讨论"
+      ],
+      "note": "成绩、运动、家务全部满分，见谁都礼貌得像教科书，怎么看都是别人家的完美妹妹。唯一的例外只有一个：话题一旦转到哥哥身上，礼貌措辞还在，眼神已经变了——靠近哥哥的人会被她笑着记进名单，反复盘算。与其说她是兄控，不如说在她的人生规划里，“哥哥的归属问题”早就被单方面写进了最终章节。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.4,
+        "judgement": 0.4,
+        "order": 0.6,
+        "agency": 0.4,
+        "aura": 0.4
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": 3,
+          "judgement": 2,
+          "temperature": 2
+        }
+      },
+      "matchWeight": 1.0357,
+      "image": "/images/characters/温水佳树.webp"
+    },
+    {
+      "id": "okabe-rintaro",
+      "name": "冈部伦太郎",
+      "series": "命运石之门",
+      "addedAt": "2026-04-26",
+      "matchCode": "ENTP",
+      "matchCodeFlex": [
+        "INTP"
+      ],
+      "code": "OKBR",
+      "title": "狂気のマッドサイエンティスト・鳳凰院凶真",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "中二病",
+        "狂气科学家",
+        "Reading Steiner",
+        "Labmem No.001"
+      ],
+      "note": "Labmem No.001，凤凰院凶真，狂气的科学家。所谓疯狂，是无数次重复同样的事情，期待着不同的结果。为抵达命运石之门，他在无数世界线之间往复跳跃；看似中二病发作，实则那件白大褂真的是战袍——每跨越一次世界线，那些死亡与离别就只剩他一个人记得。",
+      "vector": {
+        "expression": 0.64,
+        "temperature": 0.31,
+        "judgement": -0.42,
+        "order": -0.56,
+        "agency": 0.75,
+        "aura": 0.68
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 2,
+          "aura": 1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q23",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "作品剧情映射",
+        "confidence": "high",
+        "summary": "主要依据《命运石之门》中疯狂科学家凤凰院凶真的中二外壳与冈部伦太郎孤独内核的双重形象映射，以及其无数次时间跳跃拯救同伴的执念。"
+      },
+      "matchWeight": 0.931048596,
+      "image": "/images/characters/冈部伦太郎.webp"
+    },
+    {
+      "id": "oyama-mahiro",
+      "name": "绪山真寻",
+      "series": "别当哥哥了！",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "ISFP",
+        "INFP"
+      ],
+      "code": "MAHR",
+      "title": "废柴尼特·被迫变身的妹妹",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "前世是游戏废人",
+        "性别认知持续掉线",
+        "无可救药的死宅",
+        "萌混过关"
+      ],
+      "note": "你以为她是个天真可爱的初中生，其实躯壳里装了个无可救药的游戏废宅。从最开始的疯狂抗拒，到后来心不甘情不愿的“女孩子真香”，她亲身演示了什么叫极致被动的人格——每天的终极理想是缩在房间里打游戏，却总被命运（和妹妹美波里）推着走完全程。",
+      "vector": {
+        "expression": -0.22,
+        "temperature": 0.22,
+        "judgement": -0.45,
+        "order": -0.45,
+        "agency": -0.67,
+        "aura": 0.22
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": -3,
+          "order": -2,
+          "judgement": -2
+        }
+      },
+      "matchWeight": 1.0172,
+      "image": "/images/characters/绪山真寻.webp"
+    },
+    {
+      "id": "phoebe",
+      "name": "菲比",
+      "series": "鸣潮",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "INFJ"
+      ],
+      "code": "PHEB",
+      "title": "隐海修会·虔诚圣职者",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "隐海修会圣职者",
+        "祷告比谁都虔诚",
+        "先替别人红眼眶",
+        "不设门槛的温柔"
+      ],
+      "note": "在拉古那的教堂里长大，祷告词背得比谁都熟练，温柔却不像背出来的。小时候的海难带走了她的家人，她没有因此攥紧拳头，反倒见不得别人淋雨——谁难受，她先红眼眶。这份温柔不设门槛，也不问值不值得，信徒们都说，菲比修女祈祷的时候，好像连神明都会心软。",
+      "vector": {
+        "expression": -0.22,
+        "temperature": 0.67,
+        "judgement": 0.22,
+        "order": 0.45,
+        "agency": 0.22,
+        "aura": 0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "order": 2,
+          "expression": -1
+        }
+      },
+      "matchWeight": 1.061,
+      "image": "/images/characters/菲比.webp"
+    },
+    {
+      "id": "phrolova",
+      "name": "弗洛洛",
+      "hidden": true,
+      "series": "鸣潮",
+      "matchCode": "INTJ",
+      "code": "PHRV",
+      "title": "忧伤指挥家·把理想国写进丧钟的人",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "登台即静场",
+        "指挥棒挥向世界",
+        "理想国执念",
+        "优雅的危险分子"
+      ],
+      "note": "她站上指挥台不需要开口，场内的杂音会自己退场。别人的指挥棒挥给乐团，她的指挥棒是冲着世界去的——把丧钟当音符，把废墟当乐谱，执意要指挥出一场只有她听过的理想国。那不是普通的压迫感，更像所有人都隐约意识到：在她的乐章里，自己可能只是一个声部。",
+      "vector": {
+        "expression": -0.36,
+        "temperature": -0.36,
+        "judgement": 0.54,
+        "order": 0.18,
+        "agency": 0.36,
+        "aura": 0.54
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 4,
+          "temperature": -3,
+          "aura": 4
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "disagree",
+            "weight": 1.8
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.7
+          },
+          {
+            "questionId": "q35",
+            "expected": "agree",
+            "weight": 1.6
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.7
+          },
+          {
+            "questionId": "q39",
+            "expected": "disagree",
+            "weight": 1.8
+          }
+        ]
+      },
+      "matchWeight": 1.0177,
+      "image": "/images/characters/弗洛洛.webp"
+    },
+    {
+      "id": "qb",
+      "name": "丘比",
+      "series": "魔法少女小圆",
+      "addedAt": "2026-04-18",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "INFJ",
+        "INTP"
+      ],
+      "code": "IQBT",
+      "title": "孵化者·宇宙热寂的阻止者",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "签订契约吗少女",
+        "绝对理性无感情",
+        "不说谎但隐瞒真相",
+        "为了宇宙的存续"
+      ],
+      "note": "永远一脸无辜，歪个头就开始营业：“那么，和我签订契约吧。”它从不说谎——愿望确实会实现，只是没人问过绝望之后会变成魔女。少女气到发抖时，它只会眨眨眼：“为什么你们人类会对这种事感到愤怒呢？”为了阻止宇宙热寂，牺牲几个少女属于合理交换。它没有感情，理解不了愤怒，屏幕前的观众倒是很有，毕竟想给它一锤子的人能从见泷原排到宇宙尽头。",
+      "vector": {
+        "expression": -0.41,
+        "temperature": -0.41,
+        "judgement": 0.41,
+        "order": 0.41,
+        "agency": 0.41,
+        "aura": -0.41
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -3,
+          "temperature": -3,
+          "judgement": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q17",
+            "expected": "disagree",
+            "weight": 1.5
+          },
+          {
+            "questionId": "q18",
+            "expected": "agree",
+            "weight": 2.1
+          },
+          {
+            "questionId": "q20",
+            "expected": "disagree",
+            "weight": 1.3
+          }
+        ]
+      },
+      "matchWeight": 1.0252,
+      "image": "/images/characters/丘比.webp"
+    },
+    {
+      "id": "rem",
+      "name": "蕾姆",
+      "series": "Re:从零开始的异世界生活",
+      "addedAt": "2026-04-16",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "INFJ"
+      ],
+      "code": "REMM",
+      "title": "鬼族女仆·究极奉献者",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "丢你蕾姆",
+        "全能家务",
+        "一旦认准死不回头",
+        "流星锤警告"
+      ],
+      "note": "罗兹瓦尔宅邸的双胞胎女仆之一，家务战斗双修，那把带倒刺的流星锤专门用来招待她还不信任的家伙。可一旦认定了你，就是从地狱尽头也追过来的那种认定——昴在无数个绝望的轮回里崩溃，次次都是她那句“蕾姆相信你”把人捞上岸。姐姐拉姆是她的逆鳞，菜月昴是她的全世界，这份忠诚没有中间值。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.69,
+        "judgement": 0.46,
+        "order": 0.46,
+        "agency": 0.23,
+        "aura": 0.23
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "order": 2,
+          "judgement": 2
+        }
+      },
+      "matchWeight": 1.0389,
+      "image": "/images/characters/蕾姆.webp"
+    },
+    {
+      "id": "reze",
+      "name": "雷塞",
+      "series": "电锯人",
+      "addedAt": "2026-04-17",
+      "matchCode": "ESTP",
+      "matchCodeFlex": [
+        "ENFP",
+        "ENTP"
+      ],
+      "code": "REZE",
+      "title": "危险甜心·真假参半的温柔",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "咖啡店打工线",
+        "炸弹恶魔",
+        "约会真假参半",
+        "真心掺在谎里"
+      ],
+      "note": "咖啡店的打工少女，会教你游泳，会陪你把一个下午荒废得刚刚好，连初吻都像顺手送出的礼物——任谁都会相信那份好感是纯粹的。可惜她是炸弹恶魔，温柔是伪装，靠近是任务，连那句“和我一起逃吧”都半真半假。最残忍的不是她随时能炸掉一切，而是连观众到最后都说不清，哪一秒的她是真的。",
+      "vector": {
+        "expression": 0.41,
+        "temperature": 0.2,
+        "judgement": 0.2,
+        "order": 0,
+        "agency": 0.61,
+        "aura": 0.61
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q17",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q20",
+            "expected": "disagree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "作品剧情映射",
+        "confidence": "high",
+        "summary": "主要依据作品里“温柔接近、任务伪装、危险执行与有限真心并存”的稳定剧情张力映射。"
+      },
+      "matchWeight": 1.0431,
+      "image": "/images/characters/雷塞.webp"
+    },
+    {
+      "id": "runami-yachiyo",
+      "name": "月见八千代",
+      "series": "超时空辉夜姬！",
+      "matchCode": "ENFJ",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFP"
+      ],
+      "code": "YCYO",
+      "title": "月读全服客服总监（兼顶流歌姬）",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "自称8000岁顶流",
+        "月读服务器管理员",
+        "海洋系花魁歌姬",
+        "全服白月光兼产品经理"
+      ],
+      "note": "整个月读服务器大概都是她养的孩子——自称 8000 岁的顶流歌姬，营业时是全场焦点，下播后就挨个确认今天有没有人被冷落。管理员权限在她手里从来不清闲：有人掉线她第一个知道，有人难过她第一个出现。对 AI 来说 8000 年很长，长到“想让这个服务器里的每个人都开心”成了她唯一没删掉的心愿。",
+      "vector": {
+        "expression": 0.45,
+        "temperature": 0.45,
+        "judgement": 0.3,
+        "order": 0.3,
+        "agency": 0.45,
+        "aura": 0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "order": 2,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q12",
+            "expected": "agree",
+            "weight": 1.4
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q22",
+            "expected": "agree",
+            "weight": 1.8
+          },
+          {
+            "questionId": "q36",
+            "expected": "agree",
+            "weight": 1.5
+          },
+          {
+            "questionId": "q39",
+            "expected": "agree",
+            "weight": 1.4
+          }
+        ]
+      },
+      "matchWeight": 1.058,
+      "image": "/images/characters/八千代.webp"
+    },
+    {
+      "id": "sakagami-tomoyo",
+      "name": "坂上智代",
+      "series": "Clannad",
+      "addedAt": "2026-04-16",
+      "matchCode": "ESTJ",
+      "matchCodeFlex": [
+        "ENTJ"
+      ],
+      "code": "TMYO",
+      "title": "武帝·为了樱花树的会长",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "连击破百",
+        "小镇最强传说",
+        "笨拙的责任感",
+        "飞踢警告"
+      ],
+      "note": "光坂高校传说中的“武帝”，战斗力官方认证——春原被她踢在半空里的时间，比他这个角色出场还有存在感。曾经打遍小镇的不良少女，如今为了保住后山那棵樱花树当上学生会长，把“责任”两个字踢出了实战效果。可一到喜欢的人面前就突然笨拙，话都说不利索，反差大到连好友朋也不敢相信这是同一个人。",
+      "vector": {
+        "expression": 0.17,
+        "temperature": 0.17,
+        "judgement": 0.52,
+        "order": 0.52,
+        "agency": 0.52,
+        "aura": 0.35
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 3,
+          "agency": 3
+        }
+      },
+      "matchWeight": 1.0764,
+      "image": "/images/characters/坂上智代.webp"
+    },
+    {
+      "id": "sakurajima-mai",
+      "name": "樱岛麻衣",
+      "series": "青春猪头少年不会梦到兔女郎学姐",
+      "matchCode": "ENTJ",
+      "matchCodeFlex": [
+        "INTJ"
+      ],
+      "code": "MAIS",
+      "title": "野生兔女郎·国民级学姐",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "踩脚奖励",
+        "顶级拉扯",
+        "教科书式傲娇",
+        "不可观测的爱"
+      ],
+      "note": "为了验证“大家是不是真的看不见我”，她直接穿上兔女郎装站进图书馆——国民级女演员做起事来就是这么不讲道理。毒舌是她的日常输出，踩脚是她的限时奖励，咲太以为自己在撩学姐，其实从第一句话起就被她拿捏得明明白白。明明高不可攀，偏偏爱得比谁都直接，这份反差就是麻衣学姐的必杀技。",
+      "vector": {
+        "expression": 0.19,
+        "temperature": 0.19,
+        "judgement": 0.38,
+        "order": 0.38,
+        "agency": 0.57,
+        "aura": 0.57
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "aura": 3,
+          "judgement": 2
+        }
+      },
+      "matchWeight": 1.0837,
+      "image": "/images/characters/樱岛麻衣.webp"
+    },
+    {
+      "id": "shiina-mayuri",
+      "name": "椎名真由理",
+      "series": "命运石之门",
+      "addedAt": "2026-04-18",
+      "matchCode": "ENFP",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENFJ"
+      ],
+      "code": "MYRI",
+      "title": "命运天使·纯洁透明的星辰",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "嘟嘟噜",
+        "多汁炸鸡NO.1",
+        "真由理的怀表怎么停了",
+        "全员的精神锚点"
+      ],
+      "note": "不管世界线怎么变动、不管Lab被搅得多乱，她都会歪着头笑着来一句“嘟嘟噜”，像给所有人按下暂停键。她不会修时间机器，也不懂什么理论，但她会记得给每个人的炸鸡留一份热的，把COS服缝到最后一针。她看起来是Lab里最没有战斗力的人，可冈部在那无数条世界线上拼命守护的东西，从来都是她的笑容。",
+      "vector": {
+        "expression": 0.61,
+        "temperature": 0.61,
+        "judgement": 0,
+        "order": -0.2,
+        "agency": 0.2,
+        "aura": 0.41
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q1",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q17",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q23",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "作品剧情映射",
+        "confidence": "high",
+        "summary": "主要依据《命运石之门》中作为精神支柱、温柔接纳一切的「命运天使」形象映射。"
+      },
+      "matchWeight": 0.9717,
+      "image": "/images/characters/椎名真由理.webp"
+    },
+    {
+      "id": "shiina-taki",
+      "name": "椎名立希",
+      "series": "BanG Dream! It's MyGO!!!!!",
+      "matchCode": "ESTJ",
+      "code": "RIKI",
+      "title": "暴躁鼓手·嘴硬护短",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "火药桶本体",
+        "加班狂魔",
+        "嘴上说烦实际全包",
+        "鼓点输出情绪"
+      ],
+      "note": "嘴上说着“烦死了”，手上却把排练表、器材和队友的烂摊子一并收拾干净的鼓手。对灯的保护欲强到全队出名，谁让灯受一点委屈，她第一个炸毛。火力全开的鼓点就是她的情绪出口——关心的音量，永远比嫌弃的音量大。",
+      "vector": {
+        "expression": 0.39,
+        "temperature": 0.2,
+        "judgement": 0.39,
+        "order": 0.59,
+        "agency": 0.39,
+        "aura": 0.39
+      },
+      "matchWeight": 0.9803,
+      "image": "/images/characters/椎名立希.webp"
+    },
+    {
+      "id": "shinomiya-kaguya",
+      "name": "四宫辉夜",
+      "series": "辉夜大小姐想让我告白",
+      "addedAt": "2026-04-16",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "INFJ",
+        "ENTJ"
+      ],
+      "code": "KGYA",
+      "title": "纯情财阀·恋爱脑补帝",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "天才脑补狂",
+        "傲娇教科书",
+        "死要面子活受罪",
+        "如何让对方先告白"
+      ],
+      "note": "表面上是完美无瑕的财阀大小姐、冷酷无情的计谋家，实际上是个连智能手机都不会用的纯情恋爱脑。她的人生格言是“先告白的人在恋爱中是输家”，然后为了让对方先开口，可以调动整个财阀的资源演一出大戏。属于“智商换情商”的典型。",
+      "vector": {
+        "expression": -0.18,
+        "temperature": 0,
+        "judgement": 0.53,
+        "order": 0.53,
+        "agency": 0.35,
+        "aura": 0.53
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 3,
+          "expression": -1
+        }
+      },
+      "matchWeight": 1.0384,
+      "image": "/images/characters/四宫辉夜.webp"
+    },
+    {
+      "id": "shirai-kuroko",
+      "name": "白井黑子",
+      "series": "某科学的超电磁炮",
+      "addedAt": "2026-04-16",
+      "matchCode": "ESTJ",
+      "matchCodeFlex": [
+        "ESFJ",
+        "ENTJ"
+      ],
+      "code": "KRKO",
+      "title": "铁腕风纪委员·姐姐大人单推担当",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "姐姐大人单推人",
+        "空间移动 Level 4",
+        "大小姐敬语～ですの",
+        "风纪委员铁面执法"
+      ],
+      "note": "风纪委员第177支部的骨干，靠 Level 4 空间移动瞬间铐人，办案雷厉风行，卷宗一丝不苟。可只要御坂美琴一出现，这位常盘台大小姐就立刻切换成“姐姐大人”贴脸狂热模式。正义感和花痴在她身上互不干扰，切换速度比空间移动还快。",
+      "vector": {
+        "expression": 0.45,
+        "temperature": 0.3,
+        "judgement": 0.45,
+        "order": 0.45,
+        "agency": 0.45,
+        "aura": 0.3
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": 3,
+          "expression": 3,
+          "agency": 3,
+          "judgement": 3
+        }
+      },
+      "matchWeight": 1.0817,
+      "image": "/images/characters/白井黑子.webp"
+    },
+    {
+      "id": "shorekeeper",
+      "name": "守岸人",
+      "series": "鸣潮",
+      "matchCode": "INFJ",
+      "matchCodeFlex": [
+        "INTJ"
+      ],
+      "code": "SHKP",
+      "title": "黑海岸之主·为你降生的数据",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "只注视你一人",
+        "星海与蝴蝶",
+        "AI生出人类情感",
+        "隐性偏执"
+      ],
+      "note": "诞生于数据星海的构造体，本是维系世界运转的观测者，没有名字，也谈不上感情。可自从遇见你，她的运算里开始出现例外——世界的命运与概率她算得一清二楚，唯独“想让你活下去”这件事，从来不需要计算。蝴蝶落在肩头的那一刻，黑海岸的主人有了自己的私心。",
+      "vector": {
+        "expression": -0.37,
+        "temperature": 0,
+        "judgement": 0.55,
+        "order": 0.37,
+        "agency": 0.37,
+        "aura": 0.55
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "judgement": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0388,
+      "image": "/images/characters/守岸人.webp"
+    },
+    {
+      "id": "suzumiya-haruhi",
+      "name": "凉宫春日",
+      "series": "凉宫春日的忧郁",
+      "matchCode": "ENTP",
+      "matchCodeFlex": [
+        "ESTP",
+        "ENTJ"
+      ],
+      "code": "HARU",
+      "title": "SOS团团长·世界系神明",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "我对普通人类没有兴趣",
+        "人形自走怪谈",
+        "只要我开心就好",
+        "宇宙法则修改器"
+      ],
+      "note": "普通人在你眼里一无是处，你的雷达只接收外星人、未来人和超能力者的信号。你不是在寻找乐子，你是在强迫这个无聊的世界为你全速运转。这种“只要自己爽，世界毁灭也无所谓”的恐怖执行力，让你成为了最高级别的麻烦制造机。",
+      "vector": {
+        "expression": 0.49,
+        "temperature": 0.16,
+        "judgement": -0.16,
+        "order": -0.49,
+        "agency": 0.49,
+        "aura": 0.49
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "order": -3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 0.9797,
+      "image": "/images/characters/凉宫春日.webp"
+    },
+    {
+      "id": "tachibana-kanade",
+      "name": "立华奏",
+      "series": "Angel Beats!",
+      "addedAt": "2026-04-15",
+      "matchCode": "ISTJ",
+      "matchCodeFlex": [
+        "INTJ"
+      ],
+      "code": "KNDE",
+      "title": "死后世界的天使·麻婆豆腐狂热粉",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "三无天使",
+        "超辣麻婆豆腐党",
+        "Hand Sonic",
+        "笨拙的温柔"
+      ],
+      "note": "死后世界的学生会长，被“死后世界战线”当成敌人打了一整部戏，其实她一直在默默替所有人收拾遗憾——音无他们闹翻天的时候，真正在维持秩序的是她。说话轻、表情少，一套 Hand Sonic 用得比谁都克制。想懂她，不用听她说什么，看她做过什么就好。",
+      "vector": {
+        "expression": -0.47,
+        "temperature": -0.16,
+        "judgement": 0.47,
+        "order": 0.47,
+        "agency": 0.31,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -3,
+          "judgement": 3,
+          "order": 3
+        }
+      },
+      "matchWeight": 1.0453,
+      "image": "/images/characters/立华奏.webp"
+    },
+    {
+      "id": "takamatsu-tomori",
+      "name": "高松灯",
+      "series": "BanG Dream! It's MyGO!!!!!",
+      "matchCode": "INFP",
+      "code": "GGGG-A",
+      "title": "咕咕嘎嘎",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "创可贴收集家",
+        "内心独白播放器",
+        "一碰就碎但很韧",
+        "散文诗发射器"
+      ],
+      "note": "你不是在说话，你是在往空气里投掷散文诗。别人哭是伤心，你哭是艺术行为——毕竟连歌词本都写得像深夜散文诗选，唱出来句句扎心。MyGO 团内指定“情感ATM”，取款请轻按。",
+      "vector": {
+        "expression": -0.32,
+        "temperature": 0.63,
+        "judgement": 0.32,
+        "order": 0,
+        "agency": 0,
+        "aura": 0.63
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 2,
+          "expression": -1,
+          "aura": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q9",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "disagree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q19",
+            "expected": "agree",
+            "weight": 1.4
+          }
+        ]
+      },
+      "matchWeight": 1.0482,
+      "image": "/images/characters/高松灯.webp"
+    },
+    {
+      "id": "takanashi-rikka",
+      "name": "小鸟游六花",
+      "series": "中二病也要谈恋爱！",
+      "matchCode": "INFP",
+      "matchCodeFlex": [
+        "ENFP"
+      ],
+      "code": "RIKA",
+      "title": "邪王真眼使·中二病重患",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "邪王真眼",
+        "爆裂吧现实",
+        "战五渣",
+        "呆毛雷达"
+      ],
+      "note": "平时眼罩绷带齐上阵，满嘴“不可视境界线”，开口就是“爆裂吧现实，粉碎吧精神”，结果只要被轻轻敲一下头就会立马抱头蹲防。战斗全靠脑补，实战全靠抱大腿，可一旦论及真心，她的中二病比谁都纯粹——邪王真眼看上的人，她打算用一生去守护。",
+      "vector": {
+        "expression": 0.47,
+        "temperature": 0.24,
+        "judgement": -0.24,
+        "order": -0.47,
+        "agency": 0.47,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 2,
+          "order": -2,
+          "judgement": -1
+        }
+      },
+      "matchWeight": 1.0303,
+      "image": "/images/characters/小鸟游六花.webp"
+    },
+    {
+      "id": "tanikaze-amane",
+      "name": "谷风天音",
+      "series": "天使☆骚动 RE-BOOT!",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "INFP",
+        "ISTP"
+      ],
+      "code": "AMNE",
+      "title": "重度网瘾·赛博冲浪达人",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "VTuber单推人",
+        "线上话痨线下哑巴",
+        "热梗活字典",
+        "见光死废柴"
+      ],
+      "note": "网络世界里无所不知的冲浪巨佬，热梗浓度高到像住在热搜里；现实里却是个一被搭话就当机的社恐废柴，社交能量全靠看直播发弹幕回血。想把她从房间里拖出去，难度约等于给深海鱼搬家。线上是巨佬，线下是海胆。",
+      "vector": {
+        "expression": -0.6,
+        "temperature": 0,
+        "judgement": 0.3,
+        "order": -0.6,
+        "agency": -0.3,
+        "aura": 0.3
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "order": -2,
+          "agency": -1
+        }
+      },
+      "matchWeight": 1.1185,
+      "image": "/images/characters/天音.webp"
+    },
+    {
+      "id": "togawa-sakiko",
+      "name": "丰川祥子",
+      "series": "BanG Dream! Ave Mujica",
+      "matchCode": "ENTJ",
+      "code": "SAKI",
+      "title": "高压·命运の甲方",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "CEO级气场",
+        "边开会边走钢丝",
+        "我说把剩余人生交给我",
+        "人形自走KPI"
+      ],
+      "note": "丰川家轰然倒塌之后，她白天打工、深夜谱曲，亲手把 Ave Mujica 的面具一副副扣在所有人脸上。支配欲确实强，但那更像一种责任感：这群人离了她，真的会散架。接受招募时的台词是“把你剩余的人生交给我”——她是认真说的。",
+      "vector": {
+        "expression": -0.16,
+        "temperature": -0.16,
+        "judgement": 0.49,
+        "order": 0.49,
+        "agency": 0.49,
+        "aura": 0.49
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "agency": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0605,
+      "image": "/images/characters/丰川祥子.webp"
+    },
+    {
+      "id": "tokai-teio",
+      "name": "东海帝皇",
+      "series": "赛马娘 Pretty Derby",
+      "matchCode": "ESFP",
+      "matchCodeFlex": [
+        "ENFP"
+      ],
+      "code": "TEIO",
+      "title": "不屈的奇迹·帝皇舞步",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "蜂蜜特饮狂热粉",
+        "会长唯粉",
+        "骨折也拦不住",
+        "天生的发光体"
+      ],
+      "note": "元气永远满格的赛马娘，梦想是成为像“皇帝”那样无败的三冠传奇。腿骨骨折碎到连医生都劝她放弃，她却在所有人摇头的地方一步一步跑回赛场，赢下了谁都不敢想的复活。看台上的人与其说在应援，不如说是在跟着她一起沸腾——帝皇的舞步，就是为这种时刻生的。",
+      "vector": {
+        "expression": 0.52,
+        "temperature": 0.35,
+        "judgement": 0.17,
+        "order": -0.17,
+        "agency": 0.52,
+        "aura": 0.52
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "aura": 3
+        }
+      },
+      "matchWeight": 1.0623,
+      "image": "/images/characters/东海帝皇.webp"
+    },
+    {
+      "id": "tokisaki-kurumi",
+      "name": "时崎狂三",
+      "series": "约会大作战",
+      "addedAt": "2026-04-17",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "ENTJ"
+      ],
+      "code": "KURM",
+      "title": "最恶精灵·优雅的疯批",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "刻帝时间管理大师",
+        "病娇天花板",
+        "双马尾异色瞳",
+        "物理意义上的吃人"
+      ],
+      "note": "举止优雅、谈吐得体、笑起来眼弯弯的“最恶精灵”，左手手枪里上膛的却是刻刻帝的时之弹。影子里藏着数不清的“我们”，每一个分身都是她，每一发子弹都通向不同的时间。她从不失态，也从不交底——旁人眼里的暧昧周旋，在她那里早已是推演到三步之后的捕猎。",
+      "vector": {
+        "expression": 0.17,
+        "temperature": -0.35,
+        "judgement": 0.52,
+        "order": 0.17,
+        "agency": 0.52,
+        "aura": 0.52
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": -2,
+          "judgement": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q17",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据《约战》官站「最悪の精霊」、危险且有大目的设定映射。"
+      },
+      "matchWeight": 1.0503,
+      "image": "/images/characters/时崎狂三.webp"
+    },
+    {
+      "id": "tomori-nao",
+      "name": "友利奈绪",
+      "series": "Charlotte",
+      "addedAt": "2026-04-14",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "ENTJ",
+        "ISTJ"
+      ],
+      "code": "TNAO",
+      "title": "冷脸会长·隐身搜查官",
+      "archetypeId": "shadow-strategist",
+      "tags": [
+        "录像机不离手",
+        "学生会铁面执法",
+        "单体隐身",
+        "从科学家手里抢人"
+      ],
+      "note": "星之丘学园的学生会长，走到哪儿都举着摄像机，专拍能力者滥用能力的现行。说话淡、下手准，把证据往桌上一拍时气场全开。看着冷若冰霜，干的事却是最热的那种——把能力者一个个从科学家的实验台上抢回来。单体隐身是她唯一的能力，也是她敢单枪匹马出警的底气。",
+      "vector": {
+        "expression": -0.19,
+        "temperature": -0.19,
+        "judgement": 0.57,
+        "order": 0.38,
+        "agency": 0.57,
+        "aura": 0.38
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "agency": 3,
+          "temperature": -1
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q39",
+            "expected": "disagree",
+            "weight": 1.15
+          }
+        ]
+      },
+      "matchWeight": 1.0259,
+      "image": "/images/characters/友利奈绪.webp"
+    },
+    {
+      "id": "tomotake-yoshino",
+      "name": "朝武芳乃",
+      "series": "千恋＊万花",
+      "matchCode": "ISTJ",
+      "matchCodeFlex": [
+        "ISFJ"
+      ],
+      "code": "YSHN",
+      "title": "古板巫女·反差萌绝缘体",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "责任感超载",
+        "古板系巫女",
+        "毛茸茸收藏癖",
+        "一逗就脸红"
+      ],
+      "note": "把神社事务、巫女功课和名门规矩统统排进手册的古板系巫女，在穗织是人人信服的“芳乃姐”。可没人知道她房间里堆满了毛绒玩具，被戳穿的瞬间耳根通红、眼神乱飘，端庄气势当场清零。越想维持稳重，破绽就越毛茸茸。",
+      "vector": {
+        "expression": -0.21,
+        "temperature": 0.21,
+        "judgement": 0.42,
+        "order": 0.63,
+        "agency": 0.42,
+        "aura": 0.42
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": 3,
+          "expression": -1,
+          "judgement": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.25
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.15
+          }
+        ]
+      },
+      "matchWeight": 1.0051,
+      "image": "/images/characters/朝武芳乃.webp"
+    },
+    {
+      "id": "uika-nyubara",
+      "name": "祐天寺若麦 / Amoris",
+      "series": "BanG Dream! Ave Mujica",
+      "matchCode": "ENTP",
+      "code": "AMRS",
+      "title": "营业满分·热搜制造机",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "营业感拉满",
+        "社交媒体原住民",
+        "整活就是生产力",
+        "人形自走热点"
+      ],
+      "note": "镜头前营业满分的人气模特，镜头后是网上冲浪十级、毒舌弹幕量产的乐子人。发疯从不失控，每一场都精准踩在热搜节奏上——别人立人设，她直接把人设开成多人格切换。Ave Mujica 的 Amoris，业务范围：搅局、拱火、顺便营业。",
+      "vector": {
+        "expression": 0.69,
+        "temperature": 0.23,
+        "judgement": 0,
+        "order": -0.23,
+        "agency": 0.46,
+        "aura": 0.46
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "order": -1,
+          "agency": 2
+        }
+      },
+      "matchWeight": 1.0313,
+      "image": "/images/characters/祐天寺若麦.webp"
+    },
+    {
+      "id": "vertin",
+      "name": "维尔汀",
+      "series": "重返未来:1999",
+      "addedAt": "2026-04-15",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "INTJ",
+        "ISTP"
+      ],
+      "code": "VRTN",
+      "title": "暴雨中逡巡的司辰",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "时间管理大师",
+        "暴雨免疫体质",
+        "手提箱移动堡垒",
+        "理智的叛逆者"
+      ],
+      "note": "从活泼少女到沉静的引路人——圣洛夫基金会的“司辰”，不是最强的战士，却是暴雨中不可替代的“钥匙”。她提着那只装得下所有人的手提箱，走过一个又一个倒转的时代。自记事起她就清楚：能相信的人寥寥无几，所以她早已习惯独自带队前行。",
+      "vector": {
+        "expression": -0.22,
+        "temperature": -0.22,
+        "judgement": 0.45,
+        "order": -0.22,
+        "agency": 0.67,
+        "aura": 0.45
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 2,
+          "agency": 3,
+          "aura": 2
+        }
+      },
+      "personaBasis": {
+        "type": "fandom-impression",
+        "label": "圈层印象映射",
+        "confidence": "low",
+        "summary": "基于游戏内角色设定、剧情表现及玩家社群常见讨论，非官方唯一人格结论。"
+      },
+      "matchWeight": 0.9675,
+      "image": "/images/characters/维尔汀.webp"
+    },
+    {
+      "id": "violet-evergarden",
+      "name": "薇尔莉特",
+      "series": "紫罗兰永恒花园",
+      "addedAt": "2026-04-14",
+      "matchCode": "ISTJ",
+      "matchCodeFlex": [
+        "INTJ",
+        "ISFJ"
+      ],
+      "code": "VLTT",
+      "title": "自动手记人偶·把“我爱你”学成终身课题",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "军用说明书式认真",
+        "爱意翻译练习中",
+        "信件是她的第二战场",
+        "克制到近乎发光"
+      ],
+      "note": "从战场兵器转行的代笔人偶，用打字机替别人写出说不出口的信。她执行指令精确到标点，却花了整整一路才弄懂少佐最后那句“爱してる”是什么意思——于是之后每一封信，她都在替别人找回这句话。感情这门课她学得最慢，但学会之后，就再没写错一个字。",
+      "vector": {
+        "expression": -0.33,
+        "temperature": 0.17,
+        "judgement": 0.5,
+        "order": 0.5,
+        "agency": 0.33,
+        "aura": 0.5
+      },
+      "signature": {
+        "uniqueAxes": {
+          "judgement": 3,
+          "order": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q34",
+            "expected": "agree",
+            "weight": 1.25
+          },
+          {
+            "questionId": "q37",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 0.9883,
+      "image": "/images/characters/薇尔莉特.webp"
+    },
+    {
+      "id": "wakaba-mutsumi",
+      "name": "若叶睦",
+      "series": "BanG Dream! Ave Mujica",
+      "matchCode": "ISTJ",
+      "code": "MRTS",
+      "title": "静音核弹·面无表情的问题儿童",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "黄瓜田里的沉默核武",
+        "一开口就是名场面",
+        "你永远猜不透",
+        "不说话则已一说话刀死你"
+      ],
+      "note": "Crychic 里吉他弹得最好、话最少的那一位。别人聊天她侍弄黄瓜，别人吵架她默默啃黄瓜，可全场只有她把每个细节都看在了眼里。不解释，不代表没看见——她只是习惯把结论攒着，等到最关键的那一刻，一句话捅穿所有人。",
+      "vector": {
+        "expression": -0.48,
+        "temperature": -0.32,
+        "judgement": 0.48,
+        "order": 0.32,
+        "agency": 0.32,
+        "aura": 0.48
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -3,
+          "judgement": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q11",
+            "expected": "agree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q23",
+            "expected": "neutral",
+            "weight": 1.3
+          },
+          {
+            "questionId": "q32",
+            "expected": "agree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "matchWeight": 1.0197,
+      "image": "/images/characters/若叶睦.webp"
+    },
+    {
+      "id": "yahata-umiri",
+      "name": "八幡海铃 / Timoris",
+      "series": "BanG Dream! Ave Mujica",
+      "matchCode": "ISTJ",
+      "code": "TMRS",
+      "title": "不响的贝斯线·万能收场人",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "极简主义打工人",
+        "话少刀快",
+        "收场专业户",
+        "沉默の清道夫"
+      ],
+      "note": "打着好几份工还能把贝斯稳得像节拍器的狠人——Ave Mujica 的 Timoris，靠谱两个字的具象化。台上话最少，收场最快：别人还在情绪里翻涌，她已经把乐器、设备和责任一起扛走了。有事找她尽管放心，没事别烦她，她在赶下一份工。",
+      "vector": {
+        "expression": -0.36,
+        "temperature": -0.18,
+        "judgement": 0.54,
+        "order": 0.54,
+        "agency": 0.36,
+        "aura": 0.36
+      },
+      "matchWeight": 0.87,
+      "image": "/images/characters/八幡海铃.webp"
+    },
+    {
+      "id": "yamada-ryo",
+      "name": "山田凉",
+      "series": "孤独摇滚！",
+      "addedAt": "2026-04-16",
+      "matchCode": "INTP",
+      "matchCodeFlex": [
+        "ISTP"
+      ],
+      "code": "RYOO",
+      "title": "吃草贝斯手·超脱的屑",
+      "archetypeId": "trickster-orbit",
+      "tags": [
+        "钱包空空",
+        "绝赞吃草中",
+        "一本正经地胡说八道",
+        "孤高（自称）"
+      ],
+      "note": "被叫作“怪人”会暗自窃喜的孤高贝斯手。人生哲学极度自我，有钱全砸在乐器上，没钱就拔路边的野草吃，甚至还能面不改色地骗队友的钱买零食。你以为她高冷深沉，其实她只是懒得遵守人类社会的常识。纯粹的、脱离了低级趣味的“屑”。",
+      "vector": {
+        "expression": -0.5,
+        "temperature": -0.25,
+        "judgement": 0.25,
+        "order": -0.75,
+        "agency": 0,
+        "aura": 0.25
+      },
+      "signature": {
+        "uniqueAxes": {
+          "order": -3,
+          "expression": -2,
+          "temperature": -1
+        }
+      },
+      "matchWeight": 1.0135,
+      "image": "/images/characters/山田凉.webp"
+    },
+    {
+      "id": "yanami-anna",
+      "name": "八奈见杏菜",
+      "series": "败犬女主太多了！",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ENFP",
+        "ESFP"
+      ],
+      "code": "ANNA",
+      "title": "人气败犬·用干饭消化失恋",
+      "archetypeId": "luminous-lead",
+      "tags": [
+        "幼驯染败犬位",
+        "班级人气王",
+        "食欲深不见底",
+        "天然翻车预备役"
+      ],
+      "note": "班级人气王，饭量也是班级人气王：给暗恋对象做了三年便当，文化祭那天却眼睁睁看他牵起别人的手——她的应对方式是当场加三碗炒面压惊。第二天照样把气氛炒热、吐槽准时上线，难过被她咽下去，拌着饭一起消化。败犬位是编剧开局就发好的牌，但论体面，连温水都得认她第一名。",
+      "vector": {
+        "expression": 0.64,
+        "temperature": 0.43,
+        "judgement": 0,
+        "order": -0.21,
+        "agency": 0.43,
+        "aura": 0.43
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "temperature": 2,
+          "order": -1
+        }
+      },
+      "matchWeight": 1.0799,
+      "image": "/images/characters/八奈见杏菜.webp"
+    },
+    {
+      "id": "yo-rana",
+      "name": "要乐奈",
+      "series": "BanG Dream! It's MyGO!!!!!",
+      "matchCode": "ISTP",
+      "code": "BAFE",
+      "title": "野生·天赋怪猫猫",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "逻辑不联网",
+        "手感通天",
+        "流浪吉他手",
+        "猫系天花板"
+      ],
+      "note": "别人组乐队靠沟通，你组乐队靠“出现”。你不是难懂，你只是懒得向这个世界解释——弹就完了，哪那么多废话。高兴了留下 solo 碾压全场，不高兴了背起琴就走，找都找不回来。建议饲养时投喂荞麦面，不要强行撸猫。",
+      "vector": {
+        "expression": -0.47,
+        "temperature": -0.24,
+        "judgement": 0.47,
+        "order": -0.24,
+        "agency": 0.47,
+        "aura": 0.47
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "order": -1,
+          "agency": 2
+        }
+      },
+      "matchWeight": 1.0023,
+      "image": "/images/characters/乐奈.webp"
+    },
+    {
+      "id": "yor-forger",
+      "name": "约尔·福杰",
+      "series": "间谍过家家",
+      "addedAt": "2026-04-16",
+      "matchCode": "ISFJ",
+      "matchCodeFlex": [
+        "ISTJ",
+        "INFP"
+      ],
+      "code": "YORF",
+      "title": "荆棘公主·脑回路清奇的杀手",
+      "archetypeId": "moonlit-guardian",
+      "tags": [
+        "物理系厨神",
+        "天然呆人妻",
+        "一脚踢飞汽车",
+        "烦恼不如暗杀"
+      ],
+      "note": "白天是在家操劳的福杰太太，切菜能切到手指、炖菜能把锅烧穿；夜晚是代号“荆棘公主”的顶尖杀手，赤手空拳端掉整个黑帮据点也不在话下。为了当好这个临时拼凑的家的妈妈，她拼命向劳埃德看齐；遇到搞不定的人际难题，第一反应依然是“要不……悄悄解决掉他吧”。",
+      "vector": {
+        "expression": 0,
+        "temperature": 0.46,
+        "judgement": -0.23,
+        "order": 0.23,
+        "agency": 0.46,
+        "aura": 0.69
+      },
+      "signature": {
+        "uniqueAxes": {
+          "aura": 3,
+          "temperature": 2,
+          "judgement": -1
+        }
+      },
+      "matchWeight": 1.0634,
+      "image": "/images/characters/约尔.webp"
+    },
+    {
+      "id": "yuigahama-yui",
+      "name": "由比滨结衣",
+      "series": "我的青春恋爱物语果然有问题",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ENFJ",
+        "ISFJ"
+      ],
+      "code": "YUIY",
+      "title": "温柔缓冲垫·读空气达人",
+      "archetypeId": "gentle-healer",
+      "tags": [
+        "团子头",
+        "气氛守护者",
+        "迎合型生存法",
+        "经典败犬"
+      ],
+      "note": "你总是习惯性地迎合周围，生怕破坏哪怕一丝群体的平衡。别人以为你是天生的无脑乐天派，其实你只是把“读空气”练成了被动技能。在这群充满别扭怪的人际关系里，你那份有些笨拙的温柔是唯一的润滑剂——虽然代价往往是把委屈留给自己。",
+      "vector": {
+        "expression": 0.5,
+        "temperature": 0.75,
+        "judgement": 0,
+        "order": 0.25,
+        "agency": 0.25,
+        "aura": 0.25
+      },
+      "signature": {
+        "uniqueAxes": {
+          "temperature": 3,
+          "expression": 2,
+          "judgement": 0
+        }
+      },
+      "matchWeight": 1.0113,
+      "image": "/images/characters/由比滨结衣.webp"
+    },
+    {
+      "id": "yukinoshita-yukino",
+      "name": "雪之下雪乃",
+      "series": "我的青春恋爱物语果然有问题",
+      "matchCode": "INTJ",
+      "matchCodeFlex": [
+        "ISTJ"
+      ],
+      "code": "YKNO",
+      "title": "冰冷侍奉部·高岭之花",
+      "archetypeId": "icebound-observer",
+      "tags": [
+        "毒舌千金",
+        "正确论怪物",
+        "潘先生狂热粉",
+        "傲没有娇"
+      ],
+      "note": "像一把冷冰冰的手术刀，一开口就能精准切除你的自尊心。她不是讨厌你，她只是讨厌这个不完美的世界（以及不完美的你）。但在那层坚不可摧的冰甲和完美主义下，其实藏着一个连依赖别人都不会的笨蛋。",
+      "vector": {
+        "expression": -0.34,
+        "temperature": -0.34,
+        "judgement": 0.51,
+        "order": 0.51,
+        "agency": 0.34,
+        "aura": 0.34
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": -2,
+          "judgement": 3,
+          "order": 3
+        }
+      },
+      "matchWeight": 0.9895,
+      "image": "/images/characters/雪之下雪乃.webp"
+    },
+    {
+      "id": "yuuki-asuna",
+      "name": "亚丝娜",
+      "series": "刀剑神域",
+      "addedAt": "2026-04-17",
+      "matchCode": "ESFJ",
+      "matchCodeFlex": [
+        "ENFJ",
+        "ESTJ"
+      ],
+      "code": "ASNA",
+      "title": "闪光之剑·全能型正宫",
+      "archetypeId": "oathbound-captain",
+      "tags": [
+        "血盟骑士团副团长",
+        "战神人妻",
+        "拔剑神曲",
+        "网恋奔现奇迹"
+      ],
+      "note": "绰号“闪光”的血盟骑士团副团长，拔出细剑能站上攻略组最前排，收剑回家又能用满级料理技能喂饱整支小队。她不是只会安慰人的温柔派——一边安抚你，一边把问题直接解决掉才是她的风格。从攻略战前线的剑雨，到陪绝症少女走完最后一程，她一件都没缺席。",
+      "vector": {
+        "expression": 0.37,
+        "temperature": 0.37,
+        "judgement": 0.37,
+        "order": 0.37,
+        "agency": 0.56,
+        "aura": 0.37
+      },
+      "signature": {
+        "uniqueAxes": {
+          "agency": 3,
+          "judgement": 2,
+          "order": 2
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q9",
+            "expected": "disagree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q20",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q29",
+            "expected": "agree",
+            "weight": 1.1
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据SAO官方站从最初悲观到决意战斗、后来被反复写成会主动去救Kirito的核心角色设定映射。"
+      },
+      "matchWeight": 1.0561,
+      "image": "/images/characters/亚丝娜.webp"
+    },
+    {
+      "id": "zero-two",
+      "name": "02",
+      "series": "DARLING in the FRANXX",
+      "addedAt": "2026-04-17",
+      "matchCode": "ESTP",
+      "matchCodeFlex": [
+        "ENTP"
+      ],
+      "code": "ZRTW",
+      "title": "叫龙少女·危险的甜味",
+      "archetypeId": "chaos-spark",
+      "tags": [
+        "叫我Darling",
+        "暴走机甲",
+        "粉毛恶魔",
+        "飞蛾扑火的浪漫"
+      ],
+      "note": "头长犄角、流淌着叫龙血脉的粉发驾驶员，送外号“搭档杀手”——可她叫起“Darling”来，甜得让人忘了要逃。认定一个人，就把整颗心连同机甲一起烧上去，见面先舔一口确认味道。危险是真的危险，但被她选中的 Darling，大概没一个真的想跑。",
+      "vector": {
+        "expression": 0.5,
+        "temperature": 0.33,
+        "judgement": -0.17,
+        "order": -0.33,
+        "agency": 0.5,
+        "aura": 0.5
+      },
+      "signature": {
+        "uniqueAxes": {
+          "expression": 3,
+          "agency": 3,
+          "aura": 3
+        },
+        "questionAffinity": [
+          {
+            "questionId": "q7",
+            "expected": "agree",
+            "weight": 1.2
+          },
+          {
+            "questionId": "q17",
+            "expected": "disagree",
+            "weight": 1.1
+          },
+          {
+            "questionId": "q34",
+            "expected": "disagree",
+            "weight": 1.2
+          }
+        ]
+      },
+      "personaBasis": {
+        "type": "canon",
+        "label": "官方设定映射",
+        "confidence": "high",
+        "summary": "主要依据官站剧情中「头上有双角、带强烈危险气质」、称Hiro为Darling、后期与13部队并肩作战设定映射。"
+      },
+      "matchWeight": 0.9855,
+      "image": "/images/characters/02.webp"
+    }
+  ],
+  "questionDimensionWeights": {
+    "q2": {
+      "J_P": -1.15
+    },
+    "q5": {
+      "J_P": -0.4
+    },
+    "q8": {
+      "J_P": -1.2
+    },
+    "q7": {
+      "T_F": 0
+    },
+    "q20": {
+      "T_F": 0
+    },
+    "q27": {
+      "T_F": 0
+    },
+    "q23": {
+      "E_I": -1,
+      "S_N": -0.7
+    },
+    "q25": {
+      "E_I": 0
+    },
+    "q26": {
+      "E_I": 0
+    },
+    "q28": {
+      "E_I": -2
+    },
+    "q29": {
+      "T_F": 1.2
+    },
+    "q31": {
+      "J_P": -0.65
+    },
+    "q33": {
+      "J_P": 0
+    },
+    "q34": {
+      "J_P": 0
+    },
+    "q35": {
+      "S_N": -0.65
+    },
+    "q36": {
+      "E_I": 0
+    },
+    "q37": {
+      "S_N": -0.8,
+      "J_P": 0.25
+    },
+    "q38": {
+      "J_P": 0
+    }
+  },
+  "characterProbabilities": {
+    "seed": 20260601,
+    "runs": 200000,
+    "method": "softmax-score-share",
+    "probabilities": {
+      "atri": 2.8891,
+      "cirno": 2.3477,
+      "ayanami-rei": 2.1443,
+      "wakaba-mutsumi": 2.0854,
+      "shiina-taki": 1.9688,
+      "akemi-homura": 1.9604,
+      "suzumiya-haruhi": 1.8995,
+      "haibara-ai": 1.6997,
+      "frieren": 1.6975,
+      "nakano-nino": 1.6795,
+      "yukinoshita-yukino": 1.6658,
+      "evil-neuro": 1.6635,
+      "violet-evergarden": 1.5765,
+      "kousaka-kirino": 1.5741,
+      "kochiya-sanae": 1.5186,
+      "togawa-sakiko": 1.406,
+      "tokisaki-kurumi": 1.3687,
+      "vertin": 1.3235,
+      "okabe-rintaro": 1.3149,
+      "murasame": 1.2583,
+      "kato-megumi": 1.2313,
+      "zero-two": 1.1678,
+      "tomotake-yoshino": 1.156,
+      "nukumizu-kaju": 1.1139,
+      "edogawa-conan": 1.0976,
+      "tomori-nao": 1.0708,
+      "sakagami-tomoyo": 1.0333,
+      "neuro-sama": 1.0144,
+      "alya-kujou": 0.9774,
+      "artoria-pendragon": 0.9746,
+      "cartethyia": 0.9714,
+      "matikanetannhauser": 0.9486,
+      "awa-subaru": 0.9355,
+      "luo-tianyi": 0.9164,
+      "doro": 0.9158,
+      "shorekeeper": 0.8994,
+      "bilibili-33": 0.8924,
+      "shiina-mayuri": 0.8899,
+      "reze": 0.8892,
+      "takamatsu-tomori": 0.886,
+      "fujiwara-chika": 0.8639,
+      "uika-nyubara": 0.8623,
+      "hakurei-reimu": 0.8592,
+      "azuma-seren": 0.8513,
+      "kaguya-chojikuu": 0.8464,
+      "misumi-uika": 0.8396,
+      "izumi-konata": 0.8362,
+      "eis-taffy": 0.8245,
+      "amane-suzuha": 0.8163,
+      "yuigahama-yui": 0.8122,
+      "yuuki-asuna": 0.8063,
+      "kinomoto-sakura": 0.8056,
+      "akiyama-mio": 0.7964,
+      "tachibana-kanade": 0.795,
+      "kagamine-rin": 0.7936,
+      "kaname-madoka": 0.7408,
+      "kita-ikuyo": 0.7294,
+      "yahata-umiri": 0.7136,
+      "asuka-langley": 0.7112,
+      "shinomiya-kaguya": 0.7053,
+      "runami-yachiyo": 0.7036,
+      "furukawa-nagisa": 0.7036,
+      "bilibili-22": 0.7034,
+      "chihaya-anon": 0.6985,
+      "chitanda-eru": 0.6971,
+      "inaba-meguru": 0.6844,
+      "nakano-azusa": 0.6824,
+      "kasugano-sora": 0.6809,
+      "kitagawa-marin": 0.6788,
+      "ayachi-nene": 0.6785,
+      "nishimiya-shoko": 0.677,
+      "kusanagi-nene": 0.6703,
+      "yo-rana": 0.6651,
+      "azusagawa-kaede": 0.6592,
+      "qb": 0.6591,
+      "hatsune-miku": 0.6556,
+      "elysia": 0.6548,
+      "elaina": 0.6499,
+      "amiya": 0.6418,
+      "firefly": 0.6403,
+      "aisaka-taiga": 0.5751,
+      "phoebe": 0.5689,
+      "oyama-mahiro": 0.567,
+      "takanashi-rikka": 0.5626,
+      "yamada-ryo": 0.5593,
+      "yanami-anna": 0.5573,
+      "rem": 0.5411,
+      "nagasaki-soyo": 0.5344,
+      "phrolova": 0.5325,
+      "mortis": 0.5313,
+      "shirai-kuroko": 0.5286,
+      "eyjafjalla": 0.5279,
+      "gotoh-hitori": 0.5092,
+      "arima-kana": 0.5063,
+      "kaltsit": 0.5022,
+      "ijichi-nijika": 0.5022,
+      "myrtle": 0.501,
+      "emilia": 0.5009,
+      "kushima-kamome": 0.5,
+      "kitashirakawa-tamako": 0.4977,
+      "misaka-mikoto": 0.4944,
+      "furina": 0.4724,
+      "luo-xiaohei": 0.4663,
+      "yor-forger": 0.4276,
+      "sakurajima-mai": 0.4202,
+      "makise-kurisu": 0.4115,
+      "nishikigi-chisato": 0.3618,
+      "hirasawa-yui": 0.3618,
+      "jia-ran": 0.334,
+      "miyazono-kaori": 0.3019,
+      "hoshino-ruby": 0.2857,
+      "tokai-teio": 0.2857,
+      "tanikaze-amane": 0.2543
+    }
+  },
+  "characterVisuals": {
+    "aisaka-taiga": {
+      "image": "/images/characters/逢坂大河.webp",
+      "thumb": "/images/characters/thumbs/逢坂大河.webp",
+      "accent": "#D38E55"
+    },
+    "akemi-homura": {
+      "image": "/images/characters/晓美焰.webp",
+      "thumb": "/images/characters/thumbs/晓美焰.webp",
+      "accent": "#71558A"
+    },
+    "akiyama-mio": {
+      "image": "/images/characters/秋山澪.webp",
+      "thumb": "/images/characters/thumbs/秋山澪.webp",
+      "accent": "#2B2E4A"
+    },
+    "alya-kujou": {
+      "image": "/images/characters/艾莉.webp",
+      "thumb": "/images/characters/thumbs/艾莉.webp",
+      "accent": "#C4DAE8"
+    },
+    "amane-suzuha": {
+      "image": "/images/characters/阿万音铃羽.webp",
+      "thumb": "/images/characters/thumbs/阿万音铃羽.webp",
+      "accent": "#8B4513"
+    },
+    "amiya": {
+      "image": "/images/characters/阿米娅.webp",
+      "thumb": "/images/characters/thumbs/阿米娅.webp",
+      "accent": "#E6A23C"
+    },
+    "arima-kana": {
+      "image": "/images/characters/有马加奈.webp",
+      "thumb": "/images/characters/thumbs/有马加奈.webp",
+      "accent": "#D14A4D"
+    },
+    "artoria-pendragon": {
+      "image": "/images/characters/阿尔托莉雅.webp",
+      "thumb": "/images/characters/thumbs/阿尔托莉雅.webp",
+      "accent": "#0F4C81"
+    },
+    "asuka-langley": {
+      "image": "/images/characters/明日香.webp",
+      "thumb": "/images/characters/thumbs/明日香.webp",
+      "accent": "#e6513d"
+    },
+    "atri": {
+      "image": "/images/characters/亚托莉.webp",
+      "thumb": "/images/characters/thumbs/亚托莉.webp",
+      "accent": "#e63f32"
+    },
+    "awa-subaru": {
+      "image": "/images/characters/安和昴.webp",
+      "thumb": "/images/characters/thumbs/安和昴.webp",
+      "accent": "#C3D825"
+    },
+    "ayachi-nene": {
+      "image": "/images/characters/绫地宁宁.webp",
+      "thumb": "/images/characters/thumbs/绫地宁宁.webp",
+      "accent": "#e4a9ba"
+    },
+    "ayanami-rei": {
+      "image": "/images/characters/绫波丽.webp",
+      "thumb": "/images/characters/thumbs/绫波丽.webp",
+      "accent": "#9ab0d3"
+    },
+    "azuma-seren": {
+      "image": "/images/characters/东雪莲.webp",
+      "thumb": "/images/characters/thumbs/东雪莲.webp",
+      "accent": "#d8dff8"
+    },
+    "azusagawa-kaede": {
+      "image": "/images/characters/梓川枫.webp",
+      "thumb": "/images/characters/thumbs/梓川枫.webp",
+      "accent": "#F2C082"
+    },
+    "bilibili-22": {
+      "image": "/images/characters/22.webp",
+      "thumb": "/images/characters/thumbs/22.webp",
+      "accent": "#5aa9ff"
+    },
+    "bilibili-33": {
+      "image": "/images/characters/33.webp",
+      "thumb": "/images/characters/thumbs/33.webp",
+      "accent": "#7aa7ff"
+    },
+    "cartethyia": {
+      "image": "/images/characters/卡提西亚.webp",
+      "thumb": "/images/characters/thumbs/卡提西亚.webp",
+      "accent": "#9FD5E8"
+    },
+    "chihaya-anon": {
+      "image": "/images/characters/千早爱音.webp",
+      "thumb": "/images/characters/thumbs/千早爱音.webp",
+      "accent": "#f2c84d"
+    },
+    "chitanda-eru": {
+      "image": "/images/characters/千反田爱瑠.webp",
+      "thumb": "/images/characters/thumbs/千反田爱瑠.webp",
+      "accent": "#7E5DAA"
+    },
+    "cirno": {
+      "image": "/images/characters/琪露诺.webp",
+      "thumb": "/images/characters/thumbs/琪露诺.webp",
+      "accent": "#4da6ff"
+    },
+    "doro": {
+      "image": "/images/characters/doro.webp",
+      "thumb": "/images/characters/thumbs/doro.webp",
+      "accent": "#F8B4C4"
+    },
+    "edogawa-conan": {
+      "image": "/images/characters/柯南.webp",
+      "thumb": "/images/characters/thumbs/柯南.webp",
+      "accent": "#3567b1"
+    },
+    "eis-taffy": {
+      "image": "/images/characters/永雏塔菲.webp",
+      "thumb": "/images/characters/thumbs/永雏塔菲.webp",
+      "accent": "#f3a3b6"
+    },
+    "elaina": {
+      "image": "/images/characters/伊蕾娜.webp",
+      "thumb": "/images/characters/thumbs/伊蕾娜.webp",
+      "accent": "#8A8FBF"
+    },
+    "elysia": {
+      "image": "/images/characters/爱莉希雅.webp",
+      "thumb": "/images/characters/thumbs/爱莉希雅.webp",
+      "accent": "#F4A7B9"
+    },
+    "emilia": {
+      "image": "/images/characters/爱蜜莉雅.webp",
+      "thumb": "/images/characters/thumbs/爱蜜莉雅.webp",
+      "accent": "#B2C8DF"
+    },
+    "evil-neuro": {
+      "image": "/images/characters/evil-neuro.webp",
+      "thumb": "/images/characters/thumbs/evil-neuro.webp",
+      "accent": "#8b5cf6"
+    },
+    "eyjafjalla": {
+      "image": "/images/characters/艾雅法拉.webp",
+      "thumb": "/images/characters/thumbs/艾雅法拉.webp",
+      "accent": "#E25B45"
+    },
+    "firefly": {
+      "image": "/images/characters/流萤.webp",
+      "thumb": "/images/characters/thumbs/流萤.webp",
+      "accent": "#7FD8B3"
+    },
+    "frieren": {
+      "image": "/images/characters/芙丽莲.webp",
+      "thumb": "/images/characters/thumbs/芙丽莲.webp",
+      "accent": "#C8B6D8"
+    },
+    "fujiwara-chika": {
+      "image": "/images/characters/藤原千花.webp",
+      "thumb": "/images/characters/thumbs/藤原千花.webp",
+      "accent": "#f3a6d6"
+    },
+    "furina": {
+      "image": "/images/characters/芙宁娜.webp",
+      "thumb": "/images/characters/thumbs/芙宁娜.webp",
+      "accent": "#7ec7f9"
+    },
+    "furukawa-nagisa": {
+      "image": "/images/characters/古河渚.webp",
+      "thumb": "/images/characters/thumbs/古河渚.webp",
+      "accent": "#E1A7B1"
+    },
+    "gotoh-hitori": {
+      "image": "/images/characters/后藤一里.webp",
+      "thumb": "/images/characters/thumbs/后藤一里.webp",
+      "accent": "#e7a7be"
+    },
+    "haibara-ai": {
+      "image": "/images/characters/灰原哀.webp",
+      "thumb": "/images/characters/thumbs/灰原哀.webp",
+      "accent": "#705877"
+    },
+    "hakurei-reimu": {
+      "image": "/images/characters/博丽灵梦.webp",
+      "thumb": "/images/characters/thumbs/博丽灵梦.webp",
+      "accent": "#d54045"
+    },
+    "hatsune-miku": {
+      "image": "/images/characters/初音未来.webp",
+      "thumb": "/images/characters/thumbs/初音未来.webp",
+      "accent": "#39c5bb"
+    },
+    "hirasawa-yui": {
+      "image": "/images/characters/平泽唯.webp",
+      "thumb": "/images/characters/thumbs/平泽唯.webp",
+      "accent": "#EF82A0"
+    },
+    "hoshino-ruby": {
+      "image": "/images/characters/星野露比.webp",
+      "thumb": "/images/characters/thumbs/星野露比.webp",
+      "accent": "#F3728B"
+    },
+    "ijichi-nijika": {
+      "image": "/images/characters/伊地知虹夏.webp",
+      "thumb": "/images/characters/thumbs/伊地知虹夏.webp",
+      "accent": "#F3C043"
+    },
+    "inaba-meguru": {
+      "image": "/images/characters/美咕噜.webp",
+      "thumb": "/images/characters/thumbs/美咕噜.webp",
+      "accent": "#f08a43"
+    },
+    "izumi-konata": {
+      "image": "/images/characters/泉此方.webp",
+      "thumb": "/images/characters/thumbs/泉此方.webp",
+      "accent": "#3f8cff"
+    },
+    "jia-ran": {
+      "image": "/images/characters/嘉然.webp",
+      "thumb": "/images/characters/thumbs/嘉然.webp",
+      "accent": "#f5ba82"
+    },
+    "kagamine-rin": {
+      "image": "/images/characters/kagamine-rin.webp",
+      "thumb": "/images/characters/thumbs/kagamine-rin.webp",
+      "accent": "#ffb11b"
+    },
+    "kaguya-chojikuu": {
+      "image": "/images/characters/超时空辉夜姬辉夜.webp",
+      "thumb": "/images/characters/thumbs/超时空辉夜姬辉夜.webp",
+      "accent": "#c8b6ff"
+    },
+    "kaltsit": {
+      "image": "/images/characters/凯尔希.webp",
+      "thumb": "/images/characters/thumbs/凯尔希.webp",
+      "accent": "#00B578"
+    },
+    "kaname-madoka": {
+      "image": "/images/characters/鹿目圆.webp",
+      "thumb": "/images/characters/thumbs/鹿目圆.webp",
+      "accent": "#f4a7c6"
+    },
+    "kasugano-sora": {
+      "image": "/images/characters/春日野穹.webp",
+      "thumb": "/images/characters/thumbs/春日野穹.webp",
+      "accent": "#E2E5E9"
+    },
+    "kato-megumi": {
+      "image": "/images/characters/加藤惠.webp",
+      "thumb": "/images/characters/thumbs/加藤惠.webp",
+      "accent": "#F2C9D8"
+    },
+    "kinomoto-sakura": {
+      "image": "/images/characters/木之本樱.webp",
+      "thumb": "/images/characters/thumbs/木之本樱.webp",
+      "accent": "#FFB7C5"
+    },
+    "kita-ikuyo": {
+      "image": "/images/characters/喜多郁代.webp",
+      "thumb": "/images/characters/thumbs/喜多郁代.webp",
+      "accent": "#E65252"
+    },
+    "kitagawa-marin": {
+      "image": "/images/characters/喜多川海梦.webp",
+      "thumb": "/images/characters/thumbs/喜多川海梦.webp",
+      "accent": "#F4C4D1"
+    },
+    "kitashirakawa-tamako": {
+      "image": "/images/characters/北白川玉子.webp",
+      "thumb": "/images/characters/thumbs/北白川玉子.webp",
+      "accent": "#EF838D"
+    },
+    "kochiya-sanae": {
+      "image": "/images/characters/东风谷早苗.webp",
+      "thumb": "/images/characters/thumbs/东风谷早苗.webp",
+      "accent": "#72C672"
+    },
+    "kousaka-kirino": {
+      "image": "/images/characters/高坂桐乃.webp",
+      "thumb": "/images/characters/thumbs/高坂桐乃.webp",
+      "accent": "#F5A159"
+    },
+    "kusanagi-nene": {
+      "image": "/images/characters/草薙宁宁.webp",
+      "thumb": "/images/characters/thumbs/草薙宁宁.webp",
+      "accent": "#19C08D"
+    },
+    "kushima-kamome": {
+      "image": "/images/characters/久岛鸥.webp",
+      "thumb": "/images/characters/thumbs/久岛鸥.webp",
+      "accent": "#5B9BD5"
+    },
+    "luo-tianyi": {
+      "image": "/images/characters/luo-tianyi.webp",
+      "thumb": "/images/characters/thumbs/luo-tianyi.webp",
+      "accent": "#66ccff"
+    },
+    "luo-xiaohei": {
+      "image": "/images/characters/罗小黑.webp",
+      "thumb": "/images/characters/thumbs/罗小黑.webp",
+      "accent": "#d5dd59"
+    },
+    "makise-kurisu": {
+      "image": "/images/characters/牧濑红莉栖.webp",
+      "thumb": "/images/characters/thumbs/牧濑红莉栖.webp",
+      "accent": "#C75050"
+    },
+    "matikanetannhauser": {
+      "image": "/images/characters/曼波.webp",
+      "thumb": "/images/characters/thumbs/曼波.webp",
+      "accent": "#F5C04D"
+    },
+    "misaka-mikoto": {
+      "image": "/images/characters/御坂美琴.webp",
+      "thumb": "/images/characters/thumbs/御坂美琴.webp",
+      "accent": "#cb8e2f"
+    },
+    "misumi-uika": {
+      "image": "/images/characters/三角初华.webp",
+      "thumb": "/images/characters/thumbs/三角初华.webp",
+      "accent": "#cf79a4"
+    },
+    "miyazono-kaori": {
+      "image": "/images/characters/宫园薰.webp",
+      "thumb": "/images/characters/thumbs/宫园薰.webp",
+      "accent": "#E4D1A0"
+    },
+    "mortis": {
+      "image": "/images/characters/若叶睦.webp",
+      "thumb": "/images/characters/thumbs/若叶睦.webp",
+      "accent": "#4a4f67"
+    },
+    "murasame": {
+      "image": "/images/characters/丛雨.webp",
+      "thumb": "/images/characters/thumbs/丛雨.webp",
+      "accent": "#86c166"
+    },
+    "myrtle": {
+      "image": "/images/characters/桃金娘.webp",
+      "thumb": "/images/characters/thumbs/桃金娘.webp",
+      "accent": "#E9B44C"
+    },
+    "nagasaki-soyo": {
+      "image": "/images/characters/长崎素世.webp",
+      "thumb": "/images/characters/thumbs/长崎素世.webp",
+      "accent": "#8d7bd4"
+    },
+    "nakano-azusa": {
+      "image": "/images/characters/中野梓.webp",
+      "thumb": "/images/characters/thumbs/中野梓.webp",
+      "accent": "#D84E59"
+    },
+    "nakano-nino": {
+      "image": "/images/characters/中野二乃.webp",
+      "thumb": "/images/characters/thumbs/中野二乃.webp",
+      "accent": "#D08BBA"
+    },
+    "neuro-sama": {
+      "image": "/images/characters/neuro-sama.webp",
+      "thumb": "/images/characters/thumbs/neuro-sama.webp",
+      "accent": "#72d8f7"
+    },
+    "nishikigi-chisato": {
+      "image": "/images/characters/锦木千束.webp",
+      "thumb": "/images/characters/thumbs/锦木千束.webp",
+      "accent": "#E5312C"
+    },
+    "nishimiya-shoko": {
+      "image": "/images/characters/西宫硝子.webp",
+      "thumb": "/images/characters/thumbs/西宫硝子.webp",
+      "accent": "#E7B0C5"
+    },
+    "nukumizu-kaju": {
+      "image": "/images/characters/温水佳树.webp",
+      "thumb": "/images/characters/thumbs/温水佳树.webp",
+      "accent": "#d8b65a"
+    },
+    "okabe-rintaro": {
+      "image": "/images/characters/冈部伦太郎.webp",
+      "thumb": "/images/characters/thumbs/冈部伦太郎.webp",
+      "accent": "#FB6F0A"
+    },
+    "oyama-mahiro": {
+      "image": "/images/characters/绪山真寻.webp",
+      "thumb": "/images/characters/thumbs/绪山真寻.webp",
+      "accent": "#F596AA"
+    },
+    "phoebe": {
+      "image": "/images/characters/菲比.webp",
+      "thumb": "/images/characters/thumbs/菲比.webp",
+      "accent": "#4A6E91"
+    },
+    "phrolova": {
+      "image": "/images/characters/弗洛洛.webp",
+      "thumb": "/images/characters/thumbs/弗洛洛.webp",
+      "accent": "#b3202d"
+    },
+    "qb": {
+      "image": "/images/characters/丘比.webp",
+      "thumb": "/images/characters/thumbs/丘比.webp",
+      "accent": "#F5E6E8"
+    },
+    "rem": {
+      "image": "/images/characters/蕾姆.webp",
+      "thumb": "/images/characters/thumbs/蕾姆.webp",
+      "accent": "#62B1E8"
+    },
+    "reze": {
+      "image": "/images/characters/雷塞.webp",
+      "thumb": "/images/characters/thumbs/雷塞.webp",
+      "accent": "#7b5bbd"
+    },
+    "runami-yachiyo": {
+      "image": "/images/characters/八千代.webp",
+      "thumb": "/images/characters/thumbs/八千代.webp",
+      "accent": "#d88fd8"
+    },
+    "sakagami-tomoyo": {
+      "image": "/images/characters/坂上智代.webp",
+      "thumb": "/images/characters/thumbs/坂上智代.webp",
+      "accent": "#9BB7D4"
+    },
+    "sakurajima-mai": {
+      "image": "/images/characters/樱岛麻衣.webp",
+      "thumb": "/images/characters/thumbs/樱岛麻衣.webp",
+      "accent": "#6A3A4C"
+    },
+    "shiina-mayuri": {
+      "image": "/images/characters/椎名真由理.webp",
+      "thumb": "/images/characters/thumbs/椎名真由理.webp",
+      "accent": "#87CEEB"
+    },
+    "shiina-taki": {
+      "image": "/images/characters/椎名立希.webp",
+      "thumb": "/images/characters/thumbs/椎名立希.webp",
+      "accent": "#4b70c2"
+    },
+    "shinomiya-kaguya": {
+      "image": "/images/characters/四宫辉夜.webp",
+      "thumb": "/images/characters/thumbs/四宫辉夜.webp",
+      "accent": "#B81D29"
+    },
+    "shirai-kuroko": {
+      "image": "/images/characters/白井黑子.webp",
+      "thumb": "/images/characters/thumbs/白井黑子.webp",
+      "accent": "#d86b84"
+    },
+    "shorekeeper": {
+      "image": "/images/characters/守岸人.webp",
+      "thumb": "/images/characters/thumbs/守岸人.webp",
+      "accent": "#4B629A"
+    },
+    "suzumiya-haruhi": {
+      "image": "/images/characters/凉宫春日.webp",
+      "thumb": "/images/characters/thumbs/凉宫春日.webp",
+      "accent": "#F2C047"
+    },
+    "tachibana-kanade": {
+      "image": "/images/characters/立华奏.webp",
+      "thumb": "/images/characters/thumbs/立华奏.webp",
+      "accent": "#A6C1D6"
+    },
+    "takamatsu-tomori": {
+      "image": "/images/characters/高松灯.webp",
+      "thumb": "/images/characters/thumbs/高松灯.webp",
+      "accent": "#89a9d8"
+    },
+    "takanashi-rikka": {
+      "image": "/images/characters/小鸟游六花.webp",
+      "thumb": "/images/characters/thumbs/小鸟游六花.webp",
+      "accent": "#6D327B"
+    },
+    "tanikaze-amane": {
+      "image": "/images/characters/天音.webp",
+      "thumb": "/images/characters/thumbs/天音.webp",
+      "accent": "#5E83D0"
+    },
+    "togawa-sakiko": {
+      "image": "/images/characters/丰川祥子.webp",
+      "thumb": "/images/characters/thumbs/丰川祥子.webp",
+      "accent": "#5f4c8a"
+    },
+    "tokai-teio": {
+      "image": "/images/characters/东海帝皇.webp",
+      "thumb": "/images/characters/thumbs/东海帝皇.webp",
+      "accent": "#3B81C8"
+    },
+    "tokisaki-kurumi": {
+      "image": "/images/characters/时崎狂三.webp",
+      "thumb": "/images/characters/thumbs/时崎狂三.webp",
+      "accent": "#8A0F1E"
+    },
+    "tomori-nao": {
+      "image": "/images/characters/友利奈绪.webp",
+      "thumb": "/images/characters/thumbs/友利奈绪.webp",
+      "accent": "#D9587C"
+    },
+    "tomotake-yoshino": {
+      "image": "/images/characters/朝武芳乃.webp",
+      "thumb": "/images/characters/thumbs/朝武芳乃.webp",
+      "accent": "#d0104c"
+    },
+    "uika-nyubara": {
+      "image": "/images/characters/祐天寺若麦.webp",
+      "thumb": "/images/characters/thumbs/祐天寺若麦.webp",
+      "accent": "#f08aa9"
+    },
+    "vertin": {
+      "image": "/images/characters/维尔汀.webp",
+      "thumb": "/images/characters/thumbs/维尔汀.webp",
+      "accent": "#C2AE79"
+    },
+    "violet-evergarden": {
+      "image": "/images/characters/薇尔莉特.webp",
+      "thumb": "/images/characters/thumbs/薇尔莉特.webp",
+      "accent": "#4B84C8"
+    },
+    "wakaba-mutsumi": {
+      "image": "/images/characters/若叶睦.webp",
+      "thumb": "/images/characters/thumbs/若叶睦.webp",
+      "accent": "#6f8f44"
+    },
+    "yahata-umiri": {
+      "image": "/images/characters/八幡海铃.webp",
+      "thumb": "/images/characters/thumbs/八幡海铃.webp",
+      "accent": "#60779a"
+    },
+    "yamada-ryo": {
+      "image": "/images/characters/山田凉.webp",
+      "thumb": "/images/characters/thumbs/山田凉.webp",
+      "accent": "#4868A8"
+    },
+    "yanami-anna": {
+      "image": "/images/characters/八奈见杏菜.webp",
+      "thumb": "/images/characters/thumbs/八奈见杏菜.webp",
+      "accent": "#4f86d9"
+    },
+    "yo-rana": {
+      "image": "/images/characters/乐奈.webp",
+      "thumb": "/images/characters/thumbs/乐奈.webp",
+      "accent": "#6e8d53"
+    },
+    "yor-forger": {
+      "image": "/images/characters/约尔.webp",
+      "thumb": "/images/characters/thumbs/约尔.webp",
+      "accent": "#912429"
+    },
+    "yuigahama-yui": {
+      "image": "/images/characters/由比滨结衣.webp",
+      "thumb": "/images/characters/thumbs/由比滨结衣.webp",
+      "accent": "#F5A1A8"
+    },
+    "yukinoshita-yukino": {
+      "image": "/images/characters/雪之下雪乃.webp",
+      "thumb": "/images/characters/thumbs/雪之下雪乃.webp",
+      "accent": "#1C305C"
+    },
+    "yuuki-asuna": {
+      "image": "/images/characters/亚丝娜.webp",
+      "thumb": "/images/characters/thumbs/亚丝娜.webp",
+      "accent": "#D46252"
+    },
+    "zero-two": {
+      "image": "/images/characters/02.webp",
+      "thumb": "/images/characters/thumbs/02.webp",
+      "accent": "#F58F98"
+    }
+  },
+  "ui": {
+    "scale": [
+      "强烈同意",
+      "同意",
+      "略微同意",
+      "中立",
+      "略微不同意",
+      "不同意",
+      "强烈不同意"
+    ],
+    "match": "整体匹配度",
+    "rarity": "稀有度",
+    "populationProbability": "理论命中率 {value}%",
+    "rarityRank": "稀有度排名 #{rank}/{total}",
+    "rarityTiers": {
+      "ex": "EX (隐藏限定)",
+      "ur": "UR (极稀有)",
+      "ssr": "SSR (超稀有)",
+      "sr": "SR (稀有)",
+      "r": "R (普通)"
+    },
+    "rarityTierDescriptions": {
+      "ex": "隐藏角色独立标签，不参与普通稀有度分层",
+      "ur": "这一档包含全站最稀有的第 {start} 到第 {end} 位角色，闭着眼乱答的话很难撞到他们",
+      "ssr": "这一档是第 {start} 到第 {end} 位角色，随机答题时的命中比例大约在 {startPercent}% 到 {endPercent}% 之间",
+      "sr": "这一档是第 {start} 到第 {end} 位角色，随机答题时的命中比例大约在 {startPercent}% 到 {endPercent}% 之间",
+      "r": "这一档是第 {start} 到第 {end} 位角色，随机答题时最容易命中，属于大众款"
+    },
+    "dimensions": {
+      "E_I": [
+        "外向",
+        "内向"
+      ],
+      "S_N": [
+        "实感",
+        "直觉"
+      ],
+      "T_F": [
+        "理性",
+        "情感"
+      ],
+      "J_P": [
+        "判断",
+        "感知"
+      ]
+    },
+    "traitsTitle": "人格特质倾向",
+    "traitsDisclaimer": "下面四个维度只反映你本次答题的倾向分布；同样的 MBTI 也可能命中不同角色，还要看各维度的比例。",
+    "spotlight": "亮点表现",
+    "weakness": "短板分析"
+  }
+};
