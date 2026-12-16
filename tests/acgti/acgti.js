@@ -898,7 +898,7 @@
     const min = Math.min(...diffs), max = Math.max(...diffs);
     const line = min===max ? L('四个维度的差距相同。','All four gaps are equal.') :
       L('最接近的是'+list(min)+'，相差最远的是'+list(max)+'。','Closest on '+list(min)+'. Furthest apart on '+list(max)+'.');
-    return `<div style="overflow-wrap:anywhere">${rows[0].featuredCharacter.id===rows[1].featuredCharacter.id?`<h3>${L('撞角色了','Same character!')}</h3>`:''}
+    return `<div class="acgti-compare" style="overflow-wrap:anywhere">${rows[0].featuredCharacter.id===rows[1].featuredCharacter.id?`<h3>${L('撞角色了','Same character!')}</h3>`:''}
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:center">
       ${rows.map(({featuredCharacter:c},i)=>`<div><div style="max-width:130px;margin:auto">${image(c)}</div><b>${esc(c.name)}</b><p>${esc(labels[i])}</p></div>`).join('')}</div>
       ${scales(rows,labels)}<p>${esc(line)}</p></div>`;

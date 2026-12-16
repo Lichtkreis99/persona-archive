@@ -163,3 +163,42 @@ html[data-theme="dark"] .rb-image { --art-plate:#e6dccb; --art-pad:6px; --art-ed
   .rb-card:hover, .rb .btn:not(:disabled):hover { border-color:var(--vol); box-shadow:0 3px var(--rb-gold); }
 }
 .rb :is(.rb-option,.rb-card,.btn):not(:disabled):active { transform:translateY(1px); box-shadow:inset 0 0 0 2px var(--rb-gold); }
+
+/* 云纹绫与撞边。合并对照页只复用织纹。 */
+body[data-vol="rbti"], .rbti-compare {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 136'%3E%3Cg stroke='%23829993' stroke-opacity='.18' fill='none' stroke-width='.8'%3E%3Cpath id='c' d='M8 45H75C91 45 97 26 78 28C71 3 39 9 40 27C23 21 18 42 36 39H70C81 39 81 32 74 33C71 16 47 16 46 32H57C56 24 68 25 67 33M56 51H82Q90 51 98 43T121 35H160M99 50Q105 41 117 41H136'/%3E%3Cuse href='%23c' x='55' y='66'/%3E%3C/g%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg,#87958e08 0 1px,transparent 1px 3px);
+  background-size:220px 136px,auto;
+}
+body[data-vol="rbti"] {
+  isolation:isolate; background-color:#dbe5e1;
+  --rb-silk:#bdceca; --rb-thread:#839995; --rb-petal:#466960;
+}
+html[data-theme="dark"] body[data-vol="rbti"] {
+  background-color:#1b2633; --rb-silk:#34404d; --rb-thread:#bda574; --rb-petal:#e1c899;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="rbti"] {
+    background-color:#1b2633; --rb-silk:#34404d; --rb-thread:#bda574; --rb-petal:#e1c899;
+  }
+}
+body[data-vol="rbti"] .rb-paper {
+  box-shadow:0 0 0 2px var(--paper-2),0 0 0 3px var(--rb-thread),
+    0 0 0 9px var(--rb-silk),0 0 0 10px var(--rb-gold),0 7px 18px #17242c26;
+}
+@media (min-width:1100px) {
+  body[data-vol="rbti"] .rb .wrap { max-width:760px }
+  body[data-vol="rbti"]::before, body[data-vol="rbti"]::after {
+    content:""; position:fixed; z-index:-1; pointer-events:none;
+  }
+  /* 以海棠枝的轮廓裁出深浅两色的线描。 */
+  body[data-vol="rbti"]::before {
+    left:0; width:min(340px,50% - 394px); height:76%; top:13%;
+    background:var(--rb-petal); opacity:.44;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 540'%3E%3Cg fill='none' stroke='black' stroke-linejoin='round' stroke-linecap='round' stroke-width='1.3'%3E%3Cpath d='M0 508Q45 454 64 377T126 261L156 179Q165 139 152 108M0 518Q56 452 69 380Q81 327 131 264L159 180M78 342Q80 286 48 247M113 282Q169 263 191 222L222 196M143 214L115 170L109 135M78 344Q121 326 166 321L208 290M46 441Q80 405 112 407'/%3E%3Cg id='leaf'%3E%3Cpath d='M0 0Q-3 -32 51 -43Q39 3 0 0ZM0 0L45 -39M18 -16L20 -29M27 -23L40 -23M10 -9L27 -10'/%3E%3C/g%3E%3Cuse href='%23leaf' transform='translate(155 165) rotate(-23)'/%3E%3Cuse href='%23leaf' transform='translate(81 316) rotate(-77)'/%3E%3Cuse href='%23leaf' transform='translate(135 325) rotate(47)'/%3E%3Cuse href='%23leaf' transform='translate(175 246) scale(.8) rotate(28)'/%3E%3Cuse href='%23leaf' transform='translate(63 421) rotate(66)'/%3E%3Cg id='f'%3E%3Cpath id='petal' d='M0 -3C-29 -19 -12 -36 -2 -29C14 -38 22 -12 0 -3M-4 -9L-8 -18M2 -11L4 -21'/%3E%3Cuse href='%23petal' transform='rotate(72)'/%3E%3Cuse href='%23petal' transform='rotate(144)'/%3E%3Cuse href='%23petal' transform='rotate(216)'/%3E%3Cuse href='%23petal' transform='rotate(288)'/%3E%3Ccircle r='6'/%3E%3Cpath d='M0 0L-4 -12M0 0L11 -5M0 0L6 10M0 0L-10 4'/%3E%3C/g%3E%3Cuse href='%23f' transform='translate(151 102) rotate(15)'/%3E%3Cuse href='%23f' transform='translate(106 141) scale(.72)'/%3E%3Cuse href='%23f' transform='translate(50 245) rotate(-14) scale(.85)'/%3E%3Cuse href='%23f' transform='translate(195 218) scale(.68)'/%3E%3Cuse href='%23f' transform='translate(115 404)'/%3E%3Cpath d='M152 93Q136 67 142 47C122 23 162 25 142 47M186 231L218 179Q216 153 232 164Q245 176 218 179M207 291C193 269 236 265 207 291M49 246L28 209Q6 189 24 188Q38 187 28 209'/%3E%3C/g%3E%3Ctext x='32' y='44' font-family='serif' font-size='21' opacity='.64'%3E太%3Ctspan x='32' dy='35'%3E虚%3C/tspan%3E%3Ctspan x='32' dy='35'%3E幻%3C/tspan%3E%3Ctspan x='32' dy='35'%3E境%3C/tspan%3E%3C/text%3E%3C/svg%3E") left center/contain no-repeat;
+  }
+  body[data-vol="rbti"]::after {
+    right:9%; bottom:11%; width:58px; height:58px; opacity:.72; transform:rotate(-5deg);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg stroke='%23ae5240' fill='none' stroke-width='3'%3E%3Cpath d='M4 3L57 4L56 56L3 57Z'/%3E%3Cpath stroke-width='1' d='M7 6H54V54H6Z'/%3E%3Cpath d='M12 48V12H25V27H12M13 20H24M35 12H48V48H42M36 13V27H48M36 20H48M18 37H42M30 30V50M27 37L18 47M33 37L41 46'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  }
+}

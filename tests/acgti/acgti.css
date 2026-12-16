@@ -163,3 +163,73 @@ body[data-vol="acgti"]:has(.ac-stage) .key-nudge { display:none }
 }
 .ac-scale button:enabled:active i { transform:scale(.94); background-color:var(--ac-grid) }
 .ac-card:enabled:active, .ac .btn:enabled:active { transform:translateY(1px); box-shadow:1px 1px var(--ac-blue) }
+
+/* 摄影台的切割垫和透射光固定在纸稿下方。 */
+body[data-vol="acgti"] {
+  --ac-mat:#b8c9bc; --ac-line:#315f531b; --ac-glow:#fffde8aa; --ac-edge:#fffef0;
+  --ac-guide:#274f4e; --ac-film:.68;
+  isolation:isolate; background-color:var(--ac-mat);
+}
+html[data-theme="dark"] body[data-vol="acgti"] {
+  --ac-mat:#0a1318; --ac-line:#89c1be10; --ac-glow:#60c8cf42; --ac-edge:#abe8de;
+  --ac-guide:#97c6bc; --ac-film:.48;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="acgti"] {
+    --ac-mat:#0a1318; --ac-line:#89c1be10; --ac-glow:#60c8cf42; --ac-edge:#abe8de;
+    --ac-guide:#97c6bc; --ac-film:.48;
+  }
+}
+body[data-vol="acgti"]::before {
+  content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+  background:
+    radial-gradient(ellipse 610px 85% at 50% 45%,var(--ac-glow) 45%,transparent),
+    linear-gradient(var(--ac-line) 1px,transparent 1px) center/24px 24px,
+    linear-gradient(90deg,var(--ac-line) 1px,transparent 1px) center/24px 24px,
+    linear-gradient(var(--ac-line) 1px,transparent 1px) center/120px 120px,
+    linear-gradient(90deg,var(--ac-line) 1px,transparent 1px) center/120px 120px;
+}
+body[data-vol="acgti"] .ac-sheet {
+  --ac-cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23748e88'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M0 10H20M10 0V20'/%3E%3C/svg%3E");
+  background-image:var(--ac-cross),var(--ac-cross),var(--ac-cross),var(--ac-cross);
+  background-repeat:no-repeat; background-size:16px 16px;
+  background-position:6px 6px,right 6px top 6px,left 6px bottom 6px,right 6px bottom 6px;
+  box-shadow:0 0 0 4px var(--ac-edge),0 0 0 6px var(--rule),0 0 28px 8px var(--ac-glow);
+}
+/* 纸稿上沿的定位条，圆钉分列长圆钉两侧。 */
+body[data-vol="acgti"] .ac-sheet::before {
+  pointer-events:none; top:10px; width:min(72%,320px); height:20px; border-radius:3px;
+  background:linear-gradient(#869595,#536261);
+  box-shadow:inset 0 1px #ffffff80,0 2px 2px #12282a44;
+}
+body[data-vol="acgti"] .ac-sheet::after {
+  pointer-events:none; margin:0; top:13px; width:min(60%,220px); height:14px; transform:translateX(-50%);
+  box-shadow:none; background:
+    radial-gradient(circle,#fffced 4px,#c3ccc7 5px,#344847 6px,transparent 7px) left/14px 14px no-repeat,
+    radial-gradient(circle,#fffced 4px,#c3ccc7 5px,#344847 6px,transparent 7px) right/14px 14px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14'%3E%3Crect x='1' y='1' width='34' height='12' rx='6' fill='%23fffced' stroke='%23344847'/%3E%3C/svg%3E") center no-repeat;
+}
+body[data-vol="acgti"] .ac footer { background:var(--paper); padding:8px }
+@media (min-width:1100px) {
+  body[data-vol="acgti"] .ac.wrap { max-width:760px }
+  /* 左侧安全框尺用蒙版换墨色。 */
+  body[data-vol="acgti"]::after {
+    content:""; pointer-events:none; position:fixed; z-index:-1;
+    top:19%; height:68%; width:90px; left:max(16px, calc(50% - 490px)); /* 以 720px 卡片左缘为基准再留 40px 空隙，避免窄桌面贴边 */
+    background:var(--ac-guide); opacity:.72;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 540'%3E%3Cdefs%3E%3Cpattern id='t' width='32' height='40' patternUnits='userSpaceOnUse'%3E%3Cpath stroke='black' d='M0 0H32M0 10H8M0 20H16M0 30H8'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23t)' d='M0 40H32V521H0Z'/%3E%3Cpath stroke='black' fill='none' d='M80 40H1V520H80M80 80H20V480H80M0 280H75M60 265V295'/%3E%3Cg font-family='monospace' font-size='14'%3E%3Ctext y='20'%3EFIELD GUIDE%3C/text%3E%3Ctext x='45' y='58'%3E12F%3C/text%3E%3Ctext x='45' y='98'%3E10F%3C/text%3E%3Ctext x='45' y='474'%3E10F%3C/text%3E%3Ctext x='45' y='514'%3E12F%3C/text%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  body[data-vol="acgti"] #view::before {
+    content:""; pointer-events:none; position:fixed; z-index:-1;
+    right:0; top:26%; width:calc(50% - 390px); height:62%; opacity:var(--ac-film);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 400'%3E%3Cg fill='%23daffff' fill-opacity='.16' stroke='%23587979' stroke-width='2'%3E%3Crect x='62' y='35' width='320' height='308' transform='rotate(9 180 190)'/%3E%3Crect x='54' y='45' width='320' height='300' transform='rotate(-7 180 190)'/%3E%3Cg transform='rotate(3 180 190)'%3E%3Crect x='32' y='62' width='320' height='300' stroke='%23f8ffff'/%3E%3Cpath fill='none' d='M58 90H370V336H58ZM49 213H67M58 204V222'/%3E%3Cpath fill='%23202e33' d='M90 53H158L151 84H97Z'/%3E%3Cpath fill='none' stroke='%23ffe0a2' stroke-width='4' d='M99 77L113 28Q124 4 135 28L149 77M96 82H152'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") right center/contain no-repeat;
+  }
+}
+body[data-vol="acgti"] #ac-report > .btn-row { background:var(--paper); padding:12px }
+/* 合并对照页只在本册条目内铺网格。 */
+.acgti-compare {
+  --ac-mark:color-mix(in srgb,var(--ink) 6%,transparent);
+  background:linear-gradient(var(--ac-mark) 1px,transparent 1px) center/24px 24px,
+    linear-gradient(90deg,var(--ac-mark) 1px,transparent 1px) center/24px 24px;
+  outline:1px solid var(--rule); outline-offset:8px;
+}

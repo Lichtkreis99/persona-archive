@@ -271,7 +271,7 @@
     const rows = [a,b].map(r=>evaluate(r.answers).order.slice(0,4));
     const common = rows[0].filter(id=>rows[1].includes(id));
     const title = id=>esc(P[id].title);
-    return `<div style="overflow-wrap:anywhere">
+    return `<div class="laufey-compare" style="overflow-wrap:anywhere">
       <h3>${rows[0][0]===rows[1][0] ? L('同一张唱片','Same record') : L('两人的前四名','Top four eras')}</h3>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
       ${rows.map((row,i)=>`<div><div style="max-width:210px;margin:auto">${sleeve(row[0])}</div>

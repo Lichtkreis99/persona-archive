@@ -298,7 +298,7 @@
       const rows = events.map(e => e.scores), diffs = rows[0].map((x,i) => Math.abs(x-rows[1][i]));
       const list = v => dims.filter((_,i) => diffs[i] === v).join(L('、',', '));
       const min = list(Math.min(...diffs)), max = list(Math.max(...diffs));
-      return `<div style="overflow-wrap:anywhere">${events[0].name === events[1].name ? `<h3>${L('同一种鸟','Same bird')}</h3>` : ''}
+      return `<div class="bird-compare" style="overflow-wrap:anywhere">${events[0].name === events[1].name ? `<h3>${L('同一种鸟','Same bird')}</h3>` : ''}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:center">
         ${events.map((e,i) => `<div><div style="max-width:140px;margin:auto">${img(e.ranking[0].bird,recs[i].nest)}</div><b>${text(e.name)}</b><p>${esc(labels[i])}</p></div>`).join('')}</div>
         ${scales(rows,labels)}<p>${L('七项里你们最接近的是'+min+'，相差最远的是'+max+'。','Closest on '+min+'. Furthest apart on '+max+'.')}</p></div>`;
