@@ -1,0 +1,207 @@
+/* 第十六册 · 交换日记 */
+body[data-vol="love"] {
+  --paper:#ede2d5; --paper-2:#e7d7c8; --card:#fffaf0; --ink:#382735; --ink-2:#58414b;
+  --mute:#715967; --rule:#b89d98; --rule-2:#e9d9c9; --vol:#963668; --lv-gold:#986118;
+  --lv-light:1; isolation:isolate; color-scheme:light;
+}
+html[data-theme="dark"] body[data-vol="love"] {
+  --paper:#201a20; --paper-2:#473238; --card:#32262a; --ink:#fff2dc; --ink-2:#ebdccc;
+  --mute:#d8bfb5; --rule:#987774; --rule-2:#574044; --vol:#f6a8ce; --lv-gold:#ffcc85;
+  --lv-light:.55; color-scheme:dark;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="love"] {
+    --paper:#201a20; --paper-2:#473238; --card:#32262a; --ink:#fff2dc; --ink-2:#ebdccc;
+    --mute:#d8bfb5; --rule:#987774; --rule-2:#574044; --vol:#f6a8ce; --lv-gold:#ffcc85;
+    --lv-light:.55; color-scheme:dark;
+  }
+}
+/* 关闭外壳顶栏与提示的磨砂效果。 */
+body[data-vol="love"] :is(.bar,.pa-gohint) { backdrop-filter:none; -webkit-backdrop-filter:none }
+body[data-vol="love"] .bar { background:var(--paper) }
+body[data-vol="love"] .bar :is(.brand,.nav a,.day-sw) {
+  min-width:44px; min-height:44px; align-items:center; justify-content:center;
+}
+body[data-vol="love"] .nav a { display:inline-flex }
+@media (max-width:460px) {
+  body[data-vol="love"] .bar { height:auto }
+  body[data-vol="love"] .bar .wrap { flex-direction:column; gap:0; padding:0 6px }
+  body[data-vol="love"] .nav { gap:0; max-width:100%; flex-wrap:wrap; justify-content:center }
+}
+.lv-diary { overflow-wrap:anywhere; color:var(--ink) }
+.lv-diary.wrap { max-width:760px; padding-block:clamp(28px,6vh,68px) 72px }
+.lv-diary :is(h1,h2) { font-family:var(--serif); line-height:1.35; margin:12px 0; font-weight:600 }
+.lv-diary h1 { font-size:clamp(32px,6vw,54px); letter-spacing:.06em; color:var(--vol) }
+.lv-diary h1:focus { outline:none }
+.lv-diary h2 { font-size:clamp(19px,3vw,24px); margin-top:28px }
+.lv-diary header h2 { margin:6px 0 }
+.lv-diary :is(small,kbd,h1 span) { font:13px/1.6 var(--mono); color:var(--mute); letter-spacing:.05em }
+.lv-diary h1 span { display:block; font-size:16px }
+.lv-diary a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; text-underline-offset:5px }
+.lv-diary .btn-row { margin-top:24px; align-items:center; gap:8px 18px }
+.lv-diary .btn { padding-inline:16px; letter-spacing:.04em }
+.lv-diary .btn:not(.ghost) { background:var(--vol); border-color:var(--vol) }
+.lv-diary label { display:flex; gap:16px; align-items:center; margin-top:24px }
+.lv-diary label .field { flex:1; min-width:0; border:0; border-bottom:1px solid var(--vol); border-radius:0; font-size:16px }
+.lv-diary label b { min-width:0 }
+.lv-front,.lv-quiz header { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.lv-front,.lv-post,.lv-quiz header { padding-bottom:18px; border-bottom:1px dashed var(--rule) }
+.lv-diary .lv-letter { font:clamp(16px,2.4vw,18px)/2 var(--serif); color:var(--ink-2); margin:24px 0;
+  background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--rule-2) calc(2em - 1px) 2em) }
+.lv-quiz h1 { font-size:clamp(20px,3.2vw,27px); line-height:1.55; margin:24px 0; letter-spacing:0 }
+.lv-post { display:grid; grid-template-columns:38% minmax(0,1fr); align-items:center; gap:7% }
+.lv-diary svg { color:var(--vol); width:100% }
+.lv-imprint { transform:rotate(-8deg) }
+.lv-by { border-bottom:1px solid var(--rule); padding-bottom:4px; font-size:14px }
+.lv-diary ul { padding:0; list-style:none }
+.lv-diary li { padding:8px 0; border-bottom:1px dotted var(--rule) }
+.lv-diary li::before { content:"✦"; margin-right:12px; color:var(--lv-gold) }
+.lv-diary blockquote { margin:16px 0 32px; border-left:3px double var(--lv-gold); padding-left:16px; font:18px/1.8 var(--serif) }
+/* 点阵纸沿左侧装订，右上别一枚回形针。 */
+.lv-diary {
+  --dots:radial-gradient(circle,color-mix(in srgb,var(--rule) 40%,transparent) .8px,transparent 1px) 2px 2px/16px 16px;
+  --washi:repeating-linear-gradient(45deg,#fff3 0 4px,transparent 4px 10px),#edb75fca;
+}
+.lv-card,.lv-book,.lv-leaf {
+  position:relative; border:1px solid var(--rule-2); border-radius:3px 12px 12px 3px;
+  background:linear-gradient(90deg,transparent 3%,var(--rule-2) 3% calc(3% + 1px),transparent calc(3% + 1px)),var(--dots),var(--card);
+  box-shadow:-6px 1px var(--vol),0 3px var(--paper-2),0 5px var(--card),0 8px var(--vol),0 18px 26px #41273224;
+}
+.lv-card { padding:clamp(28px,6vw,52px) }
+.lv-card::before,.lv-card::after {
+  content:""; position:absolute; border:2px solid var(--lv-gold); border-radius:12px;
+  width:16px; height:56px; top:-14px; right:8%; transform:rotate(9deg);
+}
+.lv-card::after { width:8px; height:42px; right:calc(8% + 4px); top:-7px; border-top:0 }
+.lv-note {
+  position:relative; margin:18px 6% 10px auto; transform:rotate(6deg); padding:16px 18px 12px;
+  background:#ffe5a7; color:#682e42; box-shadow:1px 3px 5px #48233530; font:600 16px var(--serif);
+}
+.lv-note::before,.lv-option::before {
+  content:""; position:absolute; width:64%; height:18px; top:-9px; left:18%;
+  background:var(--washi); transform:rotate(-11deg);
+  clip-path:polygon(0 0,100% 0,97% 35%,100% 68%,97% 100%,0 100%,3% 60%);
+}
+.lv-note::after { content:" ♥"; color:#963668 }
+.lv-quiz header { padding-right:32px }
+.lv-option {
+  position:relative; display:flex; gap:14px; align-items:center; width:100%; min-height:58px;
+  background:color-mix(in srgb,var(--card) 86%,var(--lv-gold)); padding:12px 44px 12px 14px;
+  text-align:left; border:0; margin:18px 0; box-shadow:0 2px 4px #48233525;
+}
+.lv-option:nth-of-type(even) { background:color-mix(in srgb,var(--card) 90%,var(--vol)) }
+.lv-option::before { width:36px; height:12px; top:-5px; left:10%; opacity:.72 }
+.lv-option:nth-of-type(even)::before { left:72%; transform:rotate(9deg) }
+.lv-option kbd { border:1px solid; padding:2px 8px; color:var(--vol) }
+.lv-option[aria-pressed="true"] { box-shadow:inset 0 0 0 2px var(--vol) }
+.lv-option[aria-pressed="true"]::after {
+  content:"♥"; position:absolute; right:12px; top:calc(50% - 16px); color:#ad356a;
+  font:28px/32px var(--serif); transform:rotate(-8deg); -webkit-text-stroke:1px #fff5e0;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-fx="none"]) .lv-option[aria-pressed="true"]::after { animation:lv-press 220ms ease-out }
+}
+@media (hover:none) and (pointer:coarse) { .lv-hint { display:none } }
+.lv-post h1 { font-size:clamp(26px,4vw,40px) }
+.lv-scale,.lv-match {
+  display:grid; grid-template-columns:42% 1fr; gap:6%; align-items:center; padding:16px 0;
+  border-bottom:1px dashed var(--rule-2);
+}
+.lv-scale b { color:var(--vol) }
+.lv-scale small:last-child { float:right }
+.lv-scale p,.lv-match p { margin:0 }
+.lv-track {
+  position:relative; margin:6px 0; height:13px;
+  background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%),var(--paper-2);
+}
+.lv-track i {
+  display:block; height:100%; transform-origin:left;
+  background:repeating-linear-gradient(45deg,#fff3 0 3px,transparent 3px 8px),var(--vol);
+}
+.lv-scale:nth-of-type(even) i,.lv-book .lv-track:nth-of-type(odd) i { background:var(--washi) }
+.lv-scale i { position:relative }
+.lv-scale i::after {
+  content:""; position:absolute; top:-3px; right:-1px; width:3px; height:19px; background:var(--ink);
+}
+.lv-match { grid-template-columns:min(35%,120px) 1fr; text-align:center }
+.lv-match p { text-align:left }
+.lv-grid {
+  display:grid; grid-template-columns:auto repeat(4,minmax(0,1fr)); gap:10px; text-align:center;
+  align-items:center; margin:18px 0;
+}
+.lv-ticket {
+  min-width:44px; min-height:44px; background:var(--card); padding:8px; border:1px dashed var(--rule);
+  display:flex; flex-direction:column; gap:6px; align-items:center; align-self:stretch;
+}
+.lv-ticket b { font:600 15px/1.5 var(--serif) }
+.lv-ticket:nth-child(odd) svg { transform:rotate(-4deg) }
+@media (hover:hover) {
+  .lv-ticket:hover,.lv-option:hover { outline:2px solid var(--vol); outline-offset:-4px }
+}
+@media (max-width:580px) {
+  .lv-diary.wrap { padding-inline:16px 10px }
+  .lv-post { display:flex; flex-direction:column; text-align:center; gap:14px }
+  .lv-imprint { width:min(45vw,164px) }
+  .lv-card { padding:28px 16px 24px 20px }
+  .lv-diary .btn-row { gap:8px 12px }
+  .lv-diary .btn { padding-inline:12px }
+  .lv-option { gap:8px; padding-left:8px }
+  .lv-diary :is(small,kbd),.lv-ticket b { font-size:12px; letter-spacing:0 }
+  .lv-scale { display:block }
+  .lv-scale p { margin-top:6px }
+  .lv-grid { gap:4px; grid-template-columns:26px repeat(4,minmax(0,1fr)) }
+  .lv-grid small:nth-child(5n+1) { writing-mode:vertical-rl; justify-self:center }
+  .lv-album { padding-inline:12px 6px }
+  .lv-ticket { padding:5px 1px }
+  .lv-grid b { max-width:3em }
+  .lv-grid small { white-space:nowrap }
+  .lv-note { font-size:14px; padding:12px }
+}
+/* 纸页从右侧掀起，最后一张翻过后落印，再依次拉出四条胶带。 */
+.lv-show { text-align:center }
+body[data-vol="love"]:has(.lv-show) .key-nudge { visibility:hidden }
+.lv-book { width:min(94%,340px); margin:24px auto; padding:20px min(8%,36px); perspective:900px }
+.lv-book .lv-imprint { width:min(100%,165px); margin:0 auto 18px; animation:lv-press 580ms 1720ms both }
+.lv-book i { animation:lv-pull 500ms both }
+.lv-leaf {
+  position:absolute; inset:0; transform-origin:left; animation:lv-flip 340ms ease-in both;
+  box-shadow:0 0 4px #38273522; padding:24px; text-align:right;
+}
+.lv-leaf::after {
+  content:""; display:block; height:70%; margin-top:20px;
+  background:repeating-linear-gradient(transparent 0 26px,var(--rule-2) 26px 28px);
+}
+.lv-show.lite .lv-leaf { animation-name:lv-lite }
+.lv-show h2 { animation:lv-rise 450ms 2100ms both }
+@keyframes lv-flip { to { transform:rotateY(-91deg); opacity:0 } }
+@keyframes lv-lite { to { transform:scaleX(0); opacity:0 } }
+@keyframes lv-press {
+  0% { opacity:0; transform:translateY(-10px) rotate(-8deg) scale(1.25) }
+  55% { opacity:.76; transform:translateY(3px) rotate(-8deg) scale(.95) }
+  100% { opacity:1; transform:rotate(-8deg) }
+}
+@keyframes lv-pull { from { transform:scaleX(0) } }
+@keyframes lv-rise { from { opacity:0; transform:translateY(8px) } }
+
+/* 桌面手账：左侧胶带卷、回形针与心形贴纸，右侧相纸和贴纸底板。 */
+@media (min-width:1100px) {
+  body[data-vol="love"] {
+    background-image:
+      radial-gradient(ellipse at 50% 12%,#ffc67726,transparent 71%),
+      repeating-linear-gradient(3deg,transparent 0 7px,#81574409 8px 9px),
+      linear-gradient(90deg,#7246201c,transparent 35% 65%,#7246201c);
+  }
+  body[data-vol="love"]::before,body[data-vol="love"]::after {
+    content:""; position:fixed; z-index:-1; pointer-events:none; top:calc(var(--bar-h) + 4vh);
+    width:min(320px,calc(50vw - 380px)); height:84vh; opacity:var(--lv-light);
+    background-size:contain; background-repeat:no-repeat;
+  }
+  body[data-vol="love"]::before {
+    left:0; background-position:left center;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 660'%3E%3Cdefs%3E%3Cpattern id='stripe' width='22' height='22' patternTransform='rotate(23)' patternUnits='userSpaceOnUse'%3E%3Crect width='22' height='22' fill='%23e8a447'/%3E%3Cpath d='M5 0V22' stroke='%23ffcf79' stroke-width='9'/%3E%3C/pattern%3E%3Cpath id='clip' d='M20 24V85A15 15 0 0 0 50 85V16A11 11 0 0 0 28 16V80A7 7 0 0 0 42 80V22'/%3E%3C/defs%3E%3Cg transform='translate(0 60) rotate(-17 95 70)'%3E%3Cellipse cx='90' cy='118' rx='84' ry='42' opacity='.18' fill='%23352126'/%3E%3Cpath fill='%23b67439' d='M8 58H168V116C168 171 8 171 8 116Z'/%3E%3Cpath fill='url(%23stripe)' stroke='%23c88341' d='M8 58Q19 103 152 98L229 105L222 119L228 129L222 140L226 158Q14 171 8 116Z'/%3E%3Cellipse cx='88' cy='58' rx='80' ry='39' fill='%23ffda91' stroke='%23b57636'/%3E%3Cellipse cx='88' cy='58' rx='69' ry='33' fill='none' stroke='%23edb860' stroke-width='7'/%3E%3Cellipse cx='88' cy='58' rx='53' ry='26' fill='%23805234' stroke='%23fff1cd' stroke-width='5'/%3E%3Cpath d='M44 69Q88 46 132 69Q91 95 44 69Z' fill='%23d4b389'/%3E%3C/g%3E%3Cg fill='none' stroke-linecap='round' transform='translate(65 295) rotate(32)'%3E%3Cuse href='%23clip' x='2' y='4' stroke='%23392023' stroke-width='6' opacity='.18'/%3E%3Cuse href='%23clip' stroke='%23914652' stroke-width='6'/%3E%3Cuse href='%23clip' stroke='%23ffa199' stroke-width='2'/%3E%3Cg transform='translate(35 46) rotate(-49)'%3E%3Cuse href='%23clip' stroke='%23996832' stroke-width='6'/%3E%3Cuse href='%23clip' stroke='%23ffe097' stroke-width='2'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(34 505) rotate(-15)' stroke='%23fff6ea' stroke-width='5' stroke-linejoin='round'%3E%3Cpath fill='%23b8537a' d='M45 79C-43 21 21 -10 45 23C70 -12 132 24 45 79Z'/%3E%3Cpath fill='%23ffa4aa' d='M116 88C61 48 104 31 116 52C134 32 169 53 116 88Z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  body[data-vol="love"]::after {
+    right:0; background-position:right center;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 660'%3E%3Cdefs%3E%3Cg id='photo'%3E%3Crect width='172' height='210' x='4' y='6' fill='%2330192a' opacity='.15'/%3E%3Crect width='172' height='210' fill='%23fff8e9' stroke='%23d3bda1'/%3E%3Cpath fill='%23e1d3c4' stroke='%23cebfae' d='M12 12H160V163H12Z'/%3E%3Cpath fill='%23fff' opacity='.25' d='M12 12H160L12 122Z'/%3E%3C/g%3E%3Cg id='flower' fill='%23cc6481' stroke='%23fff7e6' stroke-width='4'%3E%3Cpath d='M0 -19C-20 -51 -43 -13 -24 -5C-53 4 -29 34 -13 21C-14 49 23 43 17 18C47 30 48 -12 23 -9C42 -31 8 -48 0 -19Z'/%3E%3Ccircle r='10' fill='%23ffc558'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23photo' transform='translate(115 27) rotate(18)'/%3E%3Cuse href='%23photo' transform='translate(62 111) rotate(-8)'/%3E%3Cuse href='%23photo' transform='translate(89 124) rotate(12)'/%3E%3Cpath d='M123 121L217 147L208 157L214 170L120 147L126 135Z' fill='%23c54c79' opacity='.62'/%3E%3Cpath d='M135 137L203 155' stroke='%23ffecdb' stroke-width='7' stroke-dasharray='3 9'/%3E%3Cg transform='translate(51 465) rotate(-14)'%3E%3Crect x='3' y='6' width='209' height='174' rx='13' fill='%23432839' opacity='.13'/%3E%3Crect width='209' height='174' rx='13' fill='%23efdabd' stroke='%23c7a37d'/%3E%3Cuse href='%23flower' x='51' y='46'/%3E%3Cuse href='%23flower' x='144' y='124'/%3E%3Cg fill='%23e8a342' stroke='%23fff7e6' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M145 11L155 35L182 38L161 55L168 81L145 67L123 81L129 55L108 38L135 35Z'/%3E%3Cpath d='M48 91Q52 126 86 127Q53 130 48 164Q44 130 12 127Q44 122 48 91Z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+}

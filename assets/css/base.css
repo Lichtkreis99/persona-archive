@@ -384,7 +384,7 @@ html[data-fx="none"] .pa-gohint { transition: none; }
 html[data-theme="dark"] .day-sw svg { transform: rotate(180deg); }
 /* 明暗固定的页面藏起昼夜按钮；有夜间配色的几册（15dichos、霍格沃茨、ISME、RBTI、鸟）照常显示 */
 body[data-tone="dark"] .day-sw,
-body[data-vol]:not([data-vol="dichos"]):not([data-vol="hogwarts"]):not([data-vol="isme"]):not([data-vol="rbti"]):not([data-vol="bird"]):not([data-vol="acgti"]):not([data-vol="laufey"]):not([data-vol="city"]) .day-sw { display: none; }
+body[data-vol]:not([data-vol="dichos"]):not([data-vol="hogwarts"]):not([data-vol="isme"]):not([data-vol="rbti"]):not([data-vol="bird"]):not([data-vol="acgti"]):not([data-vol="laufey"]):not([data-vol="city"]):not([data-vol="love"]) .day-sw { display: none; }
 
 /* 英文模式：拉丁字母先走西文字体（宋体、苹方里的英文字形偏窄、偏怪），中文字符仍落到原字体 */
 html[data-lang="en"] {
@@ -456,6 +456,8 @@ html[data-lang="en"] p { hyphens: auto; }
   body[data-vol="laufey"] :is(a, button, summary, label, select, [role="button"], [data-close], .lf-option, #lf-pass, .lf-grid button):not(:disabled) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 10a3 3 0 1 1 .1 0M24 10L18 19L10 22M6 20L13 24M8 22V28' stroke='%2324231f' stroke-width='4'/%3E%3Cpath d='M24 10a3 3 0 1 1 .1 0M24 10L18 19L10 22M6 20L13 24M8 22V28' stroke='%23fff6df' stroke-width='1.6'/%3E%3Ccircle cx='8' cy='28' r='3' stroke='%23231e19' stroke-width='2' fill='%23883742'/%3E%3Ccircle cx='8' cy='28' r='2.5' stroke='%23fff5dd'/%3E%3C/g%3E%3C/svg%3E") 8 28, pointer; }
   body[data-vol="city"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M2 2L29 8L24 28L5 22Z M7 9L24 13M8 14L16 16' stroke='%23241947' stroke-width='4'/%3E%3Cpath d='M2 2L29 8L24 28L5 22Z M7 9L24 13M8 14L16 16' stroke='%23fff4cf' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 2 2, default; }
   body[data-vol="city"] :is(a, button, summary, label, select, [role="button"], [data-close]):not(:disabled) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M2 2L29 8L24 28L5 22Z M9 13L13 19L23 11' stroke='%23241947' stroke-width='4'/%3E%3Cpath d='M2 2L29 8L24 28L5 22Z M9 13L13 19L23 11' stroke='%23ffba76' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 2 2, pointer; }
+  body[data-vol="love"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M3 3L22 11C34 17 24 33 14 25L4 13C0 7 6 3 11 8L21 18Q23 24 17 21L10 13' stroke='%23422338' stroke-width='4'/%3E%3Cpath d='M3 3L22 11C34 17 24 33 14 25L4 13C0 7 6 3 11 8L21 18Q23 24 17 21L10 13' stroke='%23ffdeef' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 3 3, default; }
+  body[data-vol="love"] :is(a, button, summary, label, select, [role="button"], [data-close]):not(:disabled) { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M3 3L22 11C34 17 24 33 14 25L4 13C0 7 6 3 11 8L21 18Q23 24 17 21L10 13M20 5V2M25 7L28 4M28 11H30' stroke='%23422338' stroke-width='4'/%3E%3Cpath d='M3 3L22 11C34 17 24 33 14 25L4 13C0 7 6 3 11 8L21 18Q23 24 17 21L10 13M20 5V2M25 7L28 4M28 11H30' stroke='%23ffcb74' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 3 3, pointer; }
   body[data-vol] :is(input:not([type="button"]):not([type="submit"]):not([type="radio"]):not([type="checkbox"]), textarea) { cursor: text; }
   body[data-vol] .ph-ruler.drag .ph-rtrack { cursor: grabbing; }
 }
@@ -524,7 +526,7 @@ html[data-theme="dark"] body:not([data-vol]) {
 
 /* 下排共用的操作区。正文中的行内链接保持随文排版。 */
 body:is([data-vol="dichos"], [data-vol="hogwarts"], [data-vol="isme"], [data-vol="rbti"],
-        [data-vol="bird"], [data-vol="acgti"], [data-vol="laufey"], [data-vol="city"]) {
+        [data-vol="bird"], [data-vol="acgti"], [data-vol="laufey"], [data-vol="city"], [data-vol="love"]) {
   & :where(button, a, summary, input, select):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   & .btn { transition: transform 140ms, background-color 140ms, color 140ms, box-shadow 140ms, border-color 140ms; }
   & button:disabled { cursor: not-allowed; }
