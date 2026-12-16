@@ -48,8 +48,37 @@
     const colors = ['#b0362a', '#3d5a6c'];
     return (names ? `<p style="display:flex;gap:20px;flex-wrap:wrap">${names.map((n, j) => `<span><i style="display:inline-block;width:10px;height:10px;background:${colors[j]};border-radius:${j ? '0' : '50%'}"></i> ${esc(n)}</span>`).join('')}</p>` : '') + DIM.map((d, i) => `<section style="margin:24px 0"><h3>${text(d.name.split('/').join(' ←→ '))}</h3><div style="position:relative;display:flex;justify-content:space-between;margin:18px 12px 8px;border-top:1px solid var(--rule,#a8874a);padding-top:25px;font:12px var(--mono)">${codes.map(c => `<span style="width:0;display:flex;justify-content:center">${L(c, c)}</span>`).join('')}${events.map((ev, j) => `<i aria-label="${esc((names ? names[j] + '：' : '') + L(d.labels[ev.levels[i]], d.labels[ev.levels[i]]))}" style="position:absolute;left:${ev.levels[i] * 25}%;top:${-6 + j * 13}px;transform:translateX(-50%);width:11px;height:11px;border:1px solid var(--paper,#fff);border-radius:${j ? '0' : '50%'};background:${colors[j]}"></i>`).join('')}</div>${details ? `<b>${text(d.labels[events[0].levels[i]])}</b><p>${text(d.descriptions[events[0].levels[i]])}</p>${events[0].scores ? `<small>${events[0].scores[i]} / 30 · ${L('原站不显示分数，按原站计分算出', 'Scores calculated using the original rules; not shown on the original site')}</small>` : ''}` : ''}</section>`).join('');
   }
-  function duplicate(c) { return C.filter(x => x.id !== c.id && x.code.join() === c.code.join()); }
-  function duplicateNote(c) { const ds = duplicate(c); return ds.length ? `<p class="rb-note">${L('与' + ds.map(x => x.name).join('、') + '代码相同，按原站规则取在前者', 'Same code as ' + ds.map(x => x.name).join(', ') + '; the earlier entry wins under the original rules')}</p>` : ''; }
+  // 同码组沿用原站列表顺序，只在展示时补充其余人物。
+  function codeGroup(c) {
+    const key = c.code.join();
+    return C.filter(x => x.code.join() === key);
+  }
+  function duplicateNote(c) {
+    const others = codeGroup(c).filter(x => x.id !== c.id);
+    if (!others.length) return '';
+    const names = others.map(x => `<button type="button" data-character="${esc(x.id)}" aria-haspopup="dialog">${text(x.name)}</button>`).join(L('、', ', '));
+    return `<p class="rb-same-code">${L('与你四维代码完全相同的还有：', 'Others with your four-dimensional code: ')}${names}${L('。原站按列表顺序只给出一位，她们的小传同样适合你。', '. The original shows only the first match. These profiles fit you too.')}</p>`;
+  }
+  function atlasNote(c, detail = false) {
+    const [first, ...others] = codeGroup(c);
+    if (!others.length) return '';
+    if (first.id === c.id) {
+      if (!detail) return '';
+      const names = others.map(x => text(x.name)).join(L('、', ', '));
+      return `<p class="rb-note">${L('与' + names + '同码，原站按列表顺序取第一位。', 'Same code as ' + names + '. The original shows the first match.')}</p>`;
+    }
+    const name = text(first.name);
+    return `<em>${L('与' + name + '同码，测出' + name + '时会一并列出', 'Shares a code with ' + name + ' and appears alongside them in results.')}</em>`;
+  }
+  function bindProfiles(view, ctx) {
+    let close = null;
+    view.querySelectorAll('[data-character]').forEach(b => b.addEventListener('click', () => {
+      if (close) close();
+      const c = C.find(x => x.id === b.dataset.character);
+      close = ctx.modal(`<div class="rb-modal"><h2>${text(c.name)}</h2>${image(c)}${atlasNote(c, true)}${body(c)}${scales([{ levels: levelsOf(c) }], null, true)}<button class="btn" data-close>${L('合上图鉴', 'Close')}</button></div>`);
+    }));
+    ctx.onLeave(() => { if (close) close(); });
+  }
   function intro(view, ctx) {
     const st = ctx.kv.get(KEY);
     const about = Object.entries(M).filter(([k]) => k.startsWith('deep_') && !['deep_page_title', 'deep_back_button'].includes(k)).map(([k, v]) => /title$/.test(k) ? `<h3>${text(v)}</h3>` : `<p>${text(v)}</p>`).join('');
@@ -104,10 +133,8 @@
     ctx.onLeave(() => { stopped = true; cancel(); document.removeEventListener('keydown', onKey); view.innerHTML = ''; }); draw();
   }
   function atlas(view, ctx) {
-    view.innerHTML = shell(`<header class="rb-atlas-heading"><p>${L('金陵群芳 · 绣像本', 'The illustrated register')}</p><h1>${L('千红一窟，万艳同杯', 'Many lives, one dream')}</h1><a href="#/v/rbti">${L('返回扉页', 'Back to the cover')}</a></header><div class="rb-atlas">${C.map(c => `<button class="rb-card" data-character="${c.id}">${image(c)}<strong>${text(c.name)}</strong><small class="mono">${text(c.code.join(' · '))}</small><span>${text(quote(c))}</span>${['jiayuanchun', 'yuanyang', 'xueyima'].includes(c.id) ? `<em>${L('按原站规则测不出', 'Unreachable under original rules')}</em>` : ''}</button>`).join('')}</div>${source()}`);
-    let close = null;
-    view.querySelectorAll('[data-character]').forEach(b => b.addEventListener('click', () => { if (close) close(); const c = C.find(x => x.id === b.dataset.character); close = ctx.modal(`<div class="rb-modal"><h2>${text(c.name)}</h2>${duplicateNote(c)}${body(c)}${scales([{ levels: levelsOf(c) }], null, true)}<button class="btn" data-close>${L('合上图鉴', 'Close')}</button></div>`); }));
-    ctx.onLeave(() => { if (close) close(); });
+    view.innerHTML = shell(`<header class="rb-atlas-heading"><p>${L('金陵群芳 · 绣像本', 'The illustrated register')}</p><h1>${L('千红一窟，万艳同杯', 'Many lives, one dream')}</h1><a href="#/v/rbti">${L('返回扉页', 'Back to the cover')}</a></header><div class="rb-atlas">${C.map(c => `<button class="rb-card" data-character="${c.id}">${image(c)}<strong>${text(c.name)}</strong><small class="mono">${text(c.code.join(' · '))}</small><span>${text(quote(c))}</span>${atlasNote(c)}</button>`).join('')}</div>${source()}`);
+    bindProfiles(view, ctx);
   }
   function reveal(view, ctx, ev) {
     if (ctx.fx === 'none' || reduced()) return;
@@ -135,7 +162,8 @@
     if (!rec || !unpack(pack(rec))) { location.hash = '#/v/rbti'; return; }
     const ev = evaluate(rec.answers), c = character(ev), animate = !friend && fresh; fresh = false;
     const near = C.map((x, i) => ({ c: x, i, d: distance(ev.levels, characterLevels[i]) })).filter(x => x.c.id !== c.id).sort((a, b) => a.d - b.d || a.i - b.i).slice(0, 3);
-    view.innerHTML = shell(`<div id="rb-reveal"></div><article id="rb-report"><header class="rb-paper"><div class="rb-portrait">${image(c)}<div class="rb-inscription"><h1 tabindex="-1">${text(c.name)}</h1><p>${text(quote(c))}</p>${seal(c.name)}</div></div><p>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date)}</p><h2>${text(verdict(ev))}</h2><small class="mono">${text(code(ev))}</small></header><section class="rb-paper"><h2>${L('壹 · 人物小传', 'I · Your character')}</h2>${body(c)}</section><section class="rb-paper"><h2>${L('贰 · 四维', 'II · Four dimensions')}</h2>${scales([ev], null, true)}</section><section class="rb-paper"><h2>${L('叁 · 与你最近的几位', 'III · Nearby characters')}</h2>${duplicateNote(c)}<div class="rb-near">${near.map(x => `<a class="rb-card" href="#/v/rbti/atlas">${image(x.c)}<strong>${text(x.c.name)}</strong><small>${L('距离', 'Distance')} ${x.d}</small></a>`).join('')}</div></section><p class="rb-note">${L('趣味测试，仅供娱乐，不代表专业心理评估。', 'For entertainment only; not a professional psychological assessment.')}</p><div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(friend.id)}">${L('与我对照', 'Compare with me')}</a>` : `<button class="btn" id="rb-share">${L('分享结果图', 'Share result image')}</button><a class="btn ghost" href="#/me">${L('我的档案', 'My archive')}</a><a href="#/v/rbti">${L('重新开卷', 'Start again')}</a>`}${atlasLink()}</div>${source()}</article>`);
+    view.innerHTML = shell(`<div id="rb-reveal"></div><article id="rb-report"><header class="rb-paper"><div class="rb-portrait">${image(c)}<div class="rb-inscription"><h1 tabindex="-1">${text(c.name)}</h1><p>${text(quote(c))}</p>${seal(c.name)}</div></div>${duplicateNote(c)}<p>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date)}</p><h2>${text(verdict(ev))}</h2><small class="mono">${text(code(ev))}</small></header><section class="rb-paper"><h2>${L('壹 · 人物小传', 'I · Your character')}</h2>${body(c)}</section><section class="rb-paper"><h2>${L('贰 · 四维', 'II · Four dimensions')}</h2>${scales([ev], null, true)}</section><section class="rb-paper"><h2>${L('叁 · 与你最近的几位', 'III · Nearby characters')}</h2><div class="rb-near">${near.map(x => `<a class="rb-card" href="#/v/rbti/atlas">${image(x.c)}<strong>${text(x.c.name)}</strong><small>${L('距离', 'Distance')} ${x.d}</small></a>`).join('')}</div></section><p class="rb-note">${L('趣味测试，仅供娱乐，不代表专业心理评估。', 'For entertainment only; not a professional psychological assessment.')}</p><div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(friend.id)}">${L('与我对照', 'Compare with me')}</a>` : `<button class="btn" id="rb-share">${L('分享结果图', 'Share result image')}</button><a class="btn ghost" href="#/me">${L('我的档案', 'My archive')}</a><a href="#/v/rbti">${L('重新开卷', 'Start again')}</a>`}${atlasLink()}</div>${source()}</article>`);
+    bindProfiles(view, ctx);
     const share = view.querySelector('#rb-share'); if (share) share.addEventListener('click', ctx.openShare);
     if (animate) reveal(view, ctx, ev);
   }

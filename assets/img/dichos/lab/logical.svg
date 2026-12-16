@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52.916668 52.916666" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
+<title>逻辑 · 双输入与门</title>
+<style>svg:root{color:#243b30}</style>
+<path d="M16 12h10a14 14 0 0 1 0 28H16zM9 19h7m-7 14h7m24-7h4M5 11h4V6h6M5 44h5v-4h2"/><circle cx="6" cy="19" r="3"/><circle cx="6" cy="33" r="3"/><circle cx="47" cy="26" r="3"/><path d="M21 21l8 10m-8 0 8-10"/>
+</svg>

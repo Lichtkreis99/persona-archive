@@ -137,6 +137,15 @@ body[data-vol="rbti"] .bar { background:var(--paper); backdrop-filter:none; -web
   body[data-vol="rbti"] *, body[data-vol="rbti"] *::before, body[data-vol="rbti"] *::after { animation:none !important; transition:none !important; }
 }
 
-/* 人物像是透明墨线：夜间（含朋友对照页）反相成浅色线 */
-html[data-theme="dark"] .rb-image img { filter:invert(1) sepia(.3) brightness(.92); }
-@media (prefers-color-scheme:dark) { html:not([data-theme="light"]) .rb-image img { filter:invert(1) sepia(.3) brightness(.92); } }
+/* 宣纸底板与墨线共用图片边界，留白向内收。朋友对照页也跟随全站主题。 */
+.rb-image { --art-plate:transparent; --art-pad:0px; }
+html[data-theme="dark"] .rb-image { --art-plate:#e6dccb; --art-pad:6px; --art-edge:#b6a48a; }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) .rb-image { --art-plate:#e6dccb; --art-pad:6px; --art-edge:#b6a48a; }
+}
+.rb-image > img {
+  box-sizing:border-box; background:var(--art-plate); padding:var(--art-pad);
+  box-shadow:inset 0 0 0 1px var(--art-edge,transparent);
+}
+.rb-modal .rb-image { max-width:180px; margin:0 auto 18px; }
+.rb-same-code button { background:none; border:0; padding:0; color:var(--rb-blue); text-decoration:underline; text-underline-offset:.2em; }

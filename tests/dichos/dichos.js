@@ -11,6 +11,19 @@
   const versionName = v => [PA.L('简单版 · 60 题', 'Simple · 60'), PA.L('标准版 · 120 题', 'Standard · 120'), PA.L('完整版 · 240 题', 'Full · 240')][VERSIONS.indexOf(v)];
   const typeName = code => PA.L(D.profiles[code].name, code);
   const poleName = pole => PA.L(pole.label, pole.icon.replace('.svg', ''));
+  // 外部图片有独立的颜色环境，对照页另垫浅色卡纸。
+  function poleImage(pole, shared = false) {
+    const src = PA.ctx.asset('assets/img/dichos/lab/' + pole.icon);
+    const style = shared ? ' style="width:32px;height:32px;vertical-align:middle;background:#eee7d7;border-radius:3px"' : '';
+    return `<img${style} src="${esc(src)}" alt="">`;
+  }
+
+  // 铭牌按原表前四维排列，从左到右、从上到下读取。
+  function typePlate(type) {
+    const poles = D.dims.slice(0, 4).map(d => type.scores[d.key] > 50 ? d.pos : d.neg);
+    return `<span class="dc-plate" role="img" aria-label="${esc(poles.map(poleName).join(' / '))}">${poles.map(p => poleImage(p)).join('')}</span>`;
+  }
+
   const source = () => `<p class="dc-source">${PA.L('题库、标准分、权重与二分法说明来自', 'Questions, scores and meanings from')} <a href="${D.source}" target="_blank" rel="noopener">15dichos</a> · ${PA.L('MIT 协议', 'MIT license')} · <button class="dc-link" data-license>${PA.L('查看授权', 'License')}</button></p>`;
 
   /* 抽题逐步对应原站 randomSelect；同一随机源继续用于原站的正向洗牌。 */
@@ -154,7 +167,7 @@
     // 对照嵌入外壳朋友页时没有本册主题，只补齐必要的条形布局。
     const shared = records.length > 1;
     const style = text => shared ? ` style="${text}"` : '';
-    return `<div class="dc-rails${shared ? '' : ' single'}">${D.dims.map((d, i) => `<div class="dc-rail"${style('padding:14px 0;border-bottom:1px solid var(--rule)')}><div class="dc-poles"${style('display:flex;justify-content:space-between;align-items:center;gap:8px')}><span><img${style('width:30px;height:30px;vertical-align:middle;background:#eee7d7;border-radius:3px')} src="${esc(PA.ctx.asset('assets/img/dichos/' + d.pos.icon))}" alt="">${esc(poleName(d.pos))}</span><small class="mono">${String(i + 1).padStart(2, '0')}</small><span>${esc(poleName(d.neg))}<img${style('width:30px;height:30px;vertical-align:middle;background:#eee7d7;border-radius:3px')} src="${esc(PA.ctx.asset('assets/img/dichos/' + d.neg.icon))}" alt=""></span></div>${records.map((r, j) => `<div class="dc-meter-row"${style('display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12px')}>${shared ? `<span${style('flex:0 1 80px;overflow-wrap:anywhere')}>${esc(names[j])}</span>` : ''}<div class="dc-track ${j ? 'second' : ''}"${style('position:relative;flex:1;min-width:60px;height:10px;background:var(--rule-2)')}><i style="width:${Number(r.scores[i])}%;${shared ? `display:block;height:100%;background:${j ? 'var(--ink-2)' : 'var(--vol)'}` : ''}"></i><b${style('position:absolute;left:50%;top:-3px;height:16px;width:1px;background:var(--mute)')}></b></div><span class="mono">${esc(r.scores[i])}% / ${(100 - Number(r.scores[i])).toFixed(1)}%</span></div>`).join('')}</div>`).join('')}</div>`;
+    return `<div class="dc-rails${shared ? '' : ' single'}">${D.dims.map((d, i) => `<div class="dc-rail"${style('padding:14px 0;border-bottom:1px solid var(--rule)')}><div class="dc-poles"${style('display:flex;justify-content:space-between;align-items:center;gap:8px')}><span>${poleImage(d.pos, shared)}${esc(poleName(d.pos))}</span><small class="mono">${String(i + 1).padStart(2, '0')}</small><span>${esc(poleName(d.neg))}${poleImage(d.neg, shared)}</span></div>${records.map((r, j) => `<div class="dc-meter-row"${style('display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12px')}>${shared ? `<span${style('flex:0 1 80px;overflow-wrap:anywhere')}>${esc(names[j])}</span>` : ''}<div class="dc-track ${j ? 'second' : ''}"${style('position:relative;flex:1;min-width:60px;height:10px;background:var(--rule-2)')}><i style="width:${Number(r.scores[i])}%;${shared ? `display:block;height:100%;background:${j ? 'var(--ink-2)' : 'var(--vol)'}` : ''}"></i><b${style('position:absolute;left:50%;top:-3px;height:16px;width:1px;background:var(--mute)')}></b></div><span class="mono">${esc(r.scores[i])}% / ${(100 - Number(r.scores[i])).toFixed(1)}%</span></div>`).join('')}</div>`).join('')}</div>`;
   }
   function profile(code) {
     const p = D.profiles[code];
@@ -245,7 +258,7 @@
     draw();
   }
   function atlas(view, ctx) {
-    view.innerHTML = shell(`<header><p class="eyebrow">${PA.L('第八册 · 图鉴', 'VOLUME 08 · ATLAS')}</p><h1>${PA.L('十六个分拣格', 'Sixteen types')}</h1><p>${PA.L('点开卡片阅读类型介绍。', 'Select a type to read its portrait.')}</p>${note()}</header><div class="dc-atlas">${D.types.map(t => `<button class="dc-type" data-type="${t.name}"><b class="mono">${t.name}</b><span>${esc(typeName(t.name))}</span><small>${esc(PA.L(D.profiles[t.name].alias, t.name))}</small></button>`).join('')}</div><h2>${PA.L('操作手册 / 十五个二分法', 'OPERATOR MANUAL / Fifteen dichotomies')}</h2><p class="dc-note">${esc(PA.L(D.meaningSource, 'Original meanings: mainly Talanov, with Gulenko and Romanov.'))}</p><div class="dc-meanings">${D.dims.map((d, i) => `<details><summary>${i + 1} · ${esc(poleName(d.pos))} / ${esc(poleName(d.neg))}</summary><div class="dc-meaning-pair">${[d.pos, d.neg].map(p => `<article><img src="${esc(ctx.asset('assets/img/dichos/' + p.icon))}" alt=""><h3>${esc(poleName(p))}</h3><p>${esc(PA.L(p.desc, 'Original Chinese meaning: ' + p.desc))}</p></article>`).join('')}</div></details>`).join('')}</div><div class="btn-row"><a class="btn" href="#/v/dichos">${PA.L('领取卡片', 'Start')}</a>${ctx.db.me.results.dichos ? `<a class="btn ghost" href="#/v/dichos/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div>${source()}`);
+    view.innerHTML = shell(`<header><p class="eyebrow">${PA.L('第八册 · 图鉴', 'VOLUME 08 · ATLAS')}</p><h1>${PA.L('十六个分拣格', 'Sixteen types')}</h1><p>${PA.L('点开卡片阅读类型介绍。', 'Select a type to read its portrait.')}</p>${note()}</header><div class="dc-atlas">${D.types.map(t => `<button class="dc-type" data-type="${t.name}">${typePlate(t)}<b class="mono">${t.name}</b><span>${esc(typeName(t.name))}</span><small>${esc(PA.L(D.profiles[t.name].alias, t.name))}</small></button>`).join('')}</div><h2>${PA.L('操作手册 / 十五个二分法', 'OPERATOR MANUAL / Fifteen dichotomies')}</h2><p class="dc-note">${esc(PA.L(D.meaningSource, 'Original meanings: mainly Talanov, with Gulenko and Romanov.'))}</p><div class="dc-meanings">${D.dims.map((d, i) => `<details><summary>${i + 1} · ${esc(poleName(d.pos))} / ${esc(poleName(d.neg))}</summary><div class="dc-meaning-pair">${[d.pos, d.neg].map(p => `<article>${poleImage(p)}<h3>${esc(poleName(p))}</h3><p>${esc(PA.L(p.desc, 'Original Chinese meaning: ' + p.desc))}</p></article>`).join('')}</div></details>`).join('')}</div><div class="btn-row"><a class="btn" href="#/v/dichos">${PA.L('领取卡片', 'Start')}</a>${ctx.db.me.results.dichos ? `<a class="btn ghost" href="#/v/dichos/result">${PA.L('我的结果', 'My result')}</a>` : ''}</div>${source()}`);
     bindCommon(view, ctx);
     ctx.reveal(view);
   }
