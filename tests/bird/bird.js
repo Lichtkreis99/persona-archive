@@ -274,7 +274,7 @@
   PA.register({
     id:'bird', no:'12', title:L('鸟','Bird'), sub:L('测测你是什么鸟','Which Bird Are You'),
     desc:L('选一个鸟窝，记下十四次观察，看看哪只鸟最像你。','Choose a nest and find your bird in fourteen observations.'),
-    meta:L('14 题 · 22 种鸟','14 questions · 22 birds'), color:'#276451', ready:true,
+    meta:L('14 题 · 22 种鸟','14 questions · 22 birds'), color:'#50697e', ready:true,
     route(view,parts,ctx) {
       const tasks = [], local = Object.create(ctx);
       local.onLeave = fn => tasks.push(fn);

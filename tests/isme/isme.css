@@ -1,7 +1,7 @@
 /* 第十册：展墙、轨道光池与展览图录。所有装饰都围绕作品陈列。 */
 body[data-vol="isme"] {
   --paper:#f0eee8; --paper-2:#e5e2da; --card:#faf9f5;
-  --ink:#2c2d29; --ink-2:#55564e; --mute:#727368; --rule:#c9c8bd; --rule-2:#e1dfd5; --vol:#35382f;
+  --ink:#2c2d29; --ink-2:#55564e; --mute:#626357; --rule:#c9c8bd; --rule-2:#e1dfd5; --vol:#35382f;
   --is-light:#fffdf4ba; --is-floor:#d8d5ca;
   background:var(--paper); color:var(--ink); color-scheme:light;
 }
@@ -54,8 +54,8 @@ body[data-vol="isme"] .bar { background:var(--paper); border-bottom-color:var(--
 .is-hanging:nth-child(6) { grid-column:4 / 7; grid-row:2; width:80%; justify-self:center; }
 .is-hanging:nth-child(7) { grid-column:7 / 10; grid-row:2; }
 .is-hanging:nth-child(8) { grid-column:10 / 13; grid-row:2; width:78%; align-self:start; }
-.is-hanging::before { content:""; position:absolute; z-index:-1; inset:-35px -22px; background:radial-gradient(ellipse at 50% 20%,var(--is-light),transparent 70%); opacity:0; transition:opacity .45s; pointer-events:none; }
-.is-hanging:hover::before,.is-hanging:focus-visible::before { opacity:1; }
+.is-hanging::before { content:""; position:absolute; z-index:-1; inset:-35px -22px; background:radial-gradient(ellipse at 50% 20%,var(--is-light),transparent 70%); opacity:0; transition:opacity 150ms; pointer-events:none; }
+.is-hanging:focus-visible::before { opacity:1; }
 .is-frame { margin:0; min-width:0; }
 .is-mat { padding:clamp(7px,1.3vw,16px); border:5px solid #383a32; background:#f7f5ee; box-shadow:2px 6px 9px #0002,0 18px 24px -16px #0005; }
 .is-frame-constructivism .is-mat { border:2px solid #20231f; }
@@ -69,8 +69,8 @@ body[data-vol="isme"] .bar { background:var(--paper); border-bottom-color:var(--
 .is-frame figcaption { margin-top:22px; border-left:1px solid var(--rule); padding:0 0 0 13px; font-size:11px; color:var(--ink-2); line-height:1.8; }
 .is-wall-label { display:block; margin-top:15px; font-size:10px; line-height:1.7; }
 .is-wall-label strong { display:inline; font-size:12px; font-weight:400; margin-left:9px; }
-.is-wall-label > span:last-child { display:block; max-height:0; opacity:0; transition:opacity .3s; position:absolute; background:var(--card); padding:8px; z-index:3; pointer-events:none; box-shadow:0 3px 8px #0001; }
-.is-hanging:hover .is-wall-label > span:last-child,.is-hanging:focus-visible .is-wall-label > span:last-child { max-height:100px; opacity:1; }
+.is-wall-label > span:last-child { display:block; opacity:0; transition:opacity 150ms; position:absolute; background:var(--card); padding:8px; z-index:3; pointer-events:none; box-shadow:0 3px 8px #0001; }
+.is-hanging:focus-visible .is-wall-label > span:last-child { opacity:1; }
 .is-admission { max-width:660px; margin:auto; text-align:center; border-top:1px solid var(--rule); padding-top:34px; }
 .is-roster { font-family:var(--serif); font-size:clamp(19px,2.4vw,25px); letter-spacing:.05em; }
 .is-admission .btn-row,.is-colophon .btn-row { justify-content:center; }
@@ -82,7 +82,7 @@ body[data-vol="isme"] .bar { background:var(--paper); border-bottom-color:var(--
 .is-desk:has(.is-registration) .is-atlas-link { grid-column:1 / -1; }
 .is-registration { display:block; text-align:left; font-size:10px; letter-spacing:.16em; color:var(--mute); }
 .is-registration .field { width:100%; margin-top:6px; padding:9px 0; border:0; border-bottom:1px solid var(--ink-2); border-radius:0; background:transparent; font-size:14px; letter-spacing:.04em; }
-.is-registration .field:focus { outline:none; border-bottom-color:var(--ink); box-shadow:0 1px 0 var(--ink); }
+.is-registration .field:focus { border-bottom-color:var(--ink); box-shadow:0 1px 0 var(--ink); }
 .is-atlas-link { font-size:12px; margin:18px 0 0; }
 .is-admission .is-note:last-child { margin-top:26px; }
 .is-atlas-head { text-align:center; padding-top:24px; }
@@ -99,9 +99,9 @@ body[data-vol="isme"] .bar { background:var(--paper); border-bottom-color:var(--
 .is-room-number span { color:var(--mute); }
 .is-question h1 { max-width:820px; margin:32px 0 42px; min-height:2.7em; }
 .is-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; margin:0 0 38px; }
-.is-option { position:relative; display:flex; flex-direction:column; gap:20px; align-items:flex-start; text-align:left; min-height:190px; padding:22px 20px; border:1px solid var(--rule); border-top:2px solid var(--rule); background:var(--card); color:var(--ink); font:14px/1.9 var(--sans); box-shadow:1px 5px 8px #0000000a; transition:background .3s,border-color .3s,box-shadow .3s; }
+.is-option { position:relative; display:flex; flex-direction:column; gap:20px; align-items:flex-start; text-align:left; min-height:190px; padding:22px 20px; border:1px solid var(--rule); border-top:2px solid var(--rule); background:var(--card); color:var(--ink); font:14px/1.9 var(--sans); box-shadow:1px 5px 8px #0000000a; }
 .is-option > span:first-child { font:12px var(--mono); color:var(--mute); border-bottom:1px solid var(--rule); padding-bottom:10px; width:100%; }
-.is-option:hover,.is-option.sel { background:radial-gradient(ellipse at 50% 0,var(--is-light),transparent 85%),var(--card); border-color:var(--ink-2); box-shadow:0 8px 20px #00000012; }
+.is-option.sel { background:radial-gradient(ellipse at 50% 0,var(--is-light),transparent 85%),var(--card); border-color:var(--ink-2); box-shadow:0 8px 20px #00000012; }
 .is-option { border:0; border-top:0; background:var(--card); box-shadow:0 0 0 1px #0000000d,1px 1px 0 #0000000f,3px 4px 0 -1px #00000010,0 14px 18px -14px #0004; }
 .is-option > span:last-child { font-family:var(--serif); font-size:15px; line-height:1.85; }
 .is-option.sel { box-shadow:0 0 0 1px var(--ink-2),3px 4px 0 -1px #00000014,0 18px 26px -16px #0006; }
@@ -216,3 +216,20 @@ body[data-vol="isme"] .modal:has(.is-modal-entry),body[data-vol="isme"] .modal .
   body[data-vol="isme"] .modal:has(.is-modal-entry),body[data-vol="isme"] .modal .card:has(.is-modal-entry) { animation:none; }
 }
 html[data-fx="none"] body[data-vol="isme"] .modal:has(.is-modal-entry),html[data-fx="none"] body[data-vol="isme"] .modal .card:has(.is-modal-entry) { animation:none; }
+
+@media (max-width: 560px) {
+  .is-note, .is-index, .is-english, .is-intro-meta, .is-key-hint, .is-frame figcaption,
+  .is-wall-label, .is-registration, .is-room-number, .is-guide small, .is-traits span, .is-small-label small { font-size:12px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .is-key-hint { display:none; }
+}
+.is-hanging, .is-mat, .is-option { transition:transform 150ms, box-shadow 150ms; }
+@media (hover: hover) {
+  .is-hanging:hover::before { opacity:1; }
+  .is-hanging:hover .is-wall-label > span:last-child { opacity:1; }
+  .is-hanging:hover, .is-option:hover { transform:translateY(-2px); }
+  .is-hanging:hover .is-mat, .is-option:hover, .isme .btn:not(:disabled):hover { box-shadow:2px 8px 14px #0003,0 20px 26px -16px #0007; }
+}
+.is-hanging:active .is-mat, .is-option:active, .isme .btn:not(:disabled):active { box-shadow:0 1px 3px #0005; }
+.is-hanging:active, .is-option:active, .isme .btn:not(:disabled):active { transform:translateY(1px); }

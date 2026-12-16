@@ -154,7 +154,9 @@
         }
       }
     });
-    return `<div class="dc-card${live ? (punched ? ' dc-live-card dc-punched' : ' dc-live-card') : ''}" role="img" aria-label="${esc(st ? PA.L('十五列答卷穿孔卡，已答 ', 'Fifteen-column answer card, completed ') + st.answers.filter(a => a !== null).length + '/' + st.order.length : PA.L('Hollerith 穿孔卡：', 'Hollerith card: ') + lettering)}"><svg viewBox="0 0 650 ${height}" aria-hidden="true"><defs><mask id="${id}"><path d="M24 0H650V${height}H0V24Z" fill="white"/>${holes}</mask></defs><path class="dc-stock" d="M24 0H650V${height}H0V24Z" mask="url(#${id})"/><g class="dc-print" mask="url(#${id})"><text class="dc-decoded" x="28" y="31">${esc(st ? PA.L('15DICHOS / 答卷', '15DICHOS / ANSWERS') : letters.join(''))}</text>${lines}<text x="28" y="${height - 10}">${PA.L('08 · 十五列 / 左是 · 右否 · 中孔中立', '08 · FIFTEEN COLUMNS / YES ← NEUTRAL → NO')}</text></g>${chips}</svg></div>`;
+    const cardTitle = esc(st ? PA.L('15DICHOS / 答卷', '15DICHOS / ANSWERS') : letters.join(''));
+    const legend = PA.L('08 · 十五列 / 左是 · 右否 · 中孔中立', '08 · FIFTEEN COLUMNS / YES ← NEUTRAL → NO');
+    return `<div class="dc-card${live ? (punched ? ' dc-live-card dc-punched' : ' dc-live-card') : ''}" role="img" aria-label="${esc(st ? PA.L('十五列答卷穿孔卡，已答 ', 'Fifteen-column answer card, completed ') + st.answers.filter(a => a !== null).length + '/' + st.order.length : PA.L('Hollerith 穿孔卡：', 'Hollerith card: ') + lettering)}"><svg viewBox="0 0 650 ${height}" aria-hidden="true"><defs><mask id="${id}"><path d="M24 0H650V${height}H0V24Z" fill="white"/>${holes}</mask></defs><path class="dc-stock" d="M24 0H650V${height}H0V24Z" mask="url(#${id})"/><g class="dc-print" mask="url(#${id})"><text class="dc-decoded" x="28" y="31">${cardTitle}</text>${lines}<text x="28" y="${height - 10}">${legend}</text></g>${chips}</svg><span class="dc-caption" aria-hidden="true">${cardTitle}<br>${legend}</span></div>`;
   }
   // 每个数字独立滚动；未变化的百位与十位保持静止，避免整串读数跳动。
   function counter(current, total, previous) {

@@ -1,17 +1,17 @@
 /* 第十一册 · 太虚幻境册页。只沿用外壳三种字体；所有动效均有限时结束。 */
 body[data-vol="rbti"] {
-  --paper:#f3ecdf; --paper-2:#e9dfcd; --card:#f3ecdf; --ink:#2b2420; --ink-2:#51463d; --mute:#736456;
+  --paper:#f3ecdf; --paper-2:#e9dfcd; --card:#f3ecdf; --ink:#2b2420; --ink-2:#51463d; --mute:#695a4d;
   --rule:#b6a48a; --rule-2:#ded1bb; --vol:#b0362a; --rb-blue:#3d5a6c; --rb-gold:#a8874a;
   background-color:var(--paper); color:var(--ink); color-scheme:light;
 }
 html[data-theme="dark"] body[data-vol="rbti"] {
   --paper:#1b1715; --paper-2:#29221d; --card:#1b1715; --ink:#e8dcc8; --ink-2:#d1c1a8; --mute:#b8a78d;
-  --rule:#79664c; --rule-2:#403329; --vol:#c8503e; --rb-blue:#90aebb; color-scheme:dark;
+  --rule:#79664c; --rule-2:#403329; --vol:#e9725d; --rb-blue:#90aebb; color-scheme:dark;
 }
 @media (prefers-color-scheme:dark) {
   html:not([data-theme="light"]) body[data-vol="rbti"] {
     --paper:#1b1715; --paper-2:#29221d; --card:#1b1715; --ink:#e8dcc8; --ink-2:#d1c1a8; --mute:#b8a78d;
-    --rule:#79664c; --rule-2:#403329; --vol:#c8503e; --rb-blue:#90aebb; color-scheme:dark;
+    --rule:#79664c; --rule-2:#403329; --vol:#e9725d; --rb-blue:#90aebb; color-scheme:dark;
   }
 }
 body[data-vol="rbti"] .bar { background:var(--paper); backdrop-filter:none; -webkit-backdrop-filter:none; }
@@ -54,7 +54,7 @@ body[data-vol="rbti"] .bar { background:var(--paper); backdrop-filter:none; -web
 .rb-question h1 { margin:22px 0 32px; font-size:clamp(24px,3.8vw,32px); }
 .rb-options { display:grid; gap:13px; }
 .rb-option { display:grid; grid-template-columns:2em 1fr 30px; align-items:center; gap:14px; width:100%; text-align:left; padding:17px 18px; border:0; border-left:2px solid var(--rule); background:var(--paper-2); min-height:65px; }
-.rb-option:hover, .rb-option.sel { border-left-color:var(--vol); }
+.rb-option.sel { border-left-color:var(--vol); }
 .rb-number { font-family:var(--serif); color:var(--mute); }
 .rb-pick { font-family:var(--serif); font-style:normal; color:var(--vol); border:2px solid currentColor; text-align:center; line-height:24px; width:28px; height:28px; visibility:hidden; }
 .rb-option.sel .rb-pick { visibility:visible; }
@@ -76,7 +76,6 @@ body[data-vol="rbti"] .bar { background:var(--paper); backdrop-filter:none; -web
 .rb-card small { font-size:10px; }
 .rb-card > span:not(.rb-image) { font-family:var(--serif); font-size:13px; }
 .rb-card em { color:var(--vol); font-size:10px; font-style:normal; border-top:1px solid var(--rule); padding-top:6px; }
-.rb-card:hover { border-color:var(--vol); }
 .rb-near { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
 .rb-modal { max-width:720px; }
 .rb-modal h2 { font-size:34px; }
@@ -149,3 +148,18 @@ html[data-theme="dark"] .rb-image { --art-plate:#e6dccb; --art-pad:6px; --art-ed
 }
 .rb-modal .rb-image { max-width:180px; margin:0 auto 18px; }
 .rb-same-code button { background:none; border:0; padding:0; color:var(--rb-blue); text-decoration:underline; text-underline-offset:.2em; }
+
+@media (max-width: 560px) {
+  .rb-progress small, .rb-card small, .rb-card em, .rb-near .rb-seal { font-size:12px; }
+  .rb-card { overflow-wrap:anywhere; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .rb-options + .rb-note { display:none; }
+}
+.rb-option, .rb-card { transition:border-color 120ms, box-shadow 120ms, transform 120ms; }
+@media (hover: hover) {
+  /* 用内阴影加宽朱线，选项文字不随边框移动。 */
+  .rb-option:hover { border-left-color:var(--vol); box-shadow:inset 3px 0 var(--vol); }
+  .rb-card:hover, .rb .btn:not(:disabled):hover { border-color:var(--vol); box-shadow:0 3px var(--rb-gold); }
+}
+.rb :is(.rb-option,.rb-card,.btn):not(:disabled):active { transform:translateY(1px); box-shadow:inset 0 0 0 2px var(--rb-gold); }

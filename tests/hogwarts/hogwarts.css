@@ -3,7 +3,7 @@ body[data-vol="hogwarts"] {
   --paper: #efe7d6; --paper-2: #e8dfcd; --card: #efe7d6;
   --ink: #1c1916; --ink-2: #494237; --mute: #6c6253;
   --rule: #a79b85; --rule-2: #d7ccb7; --vol: #1c1916; --metal: #a9864a;
-  --wash-opacity: .22; --wash-blend: multiply; --house-label: var(--house, var(--ink));
+  --wash-opacity: .22; --wash-blend: multiply; --house-label: var(--ink);
   --art-plate: transparent; --art-pad: 0px;
   background: var(--paper); color: var(--ink); color-scheme: light;
 }
@@ -39,8 +39,8 @@ body[data-vol="hogwarts"] .bar { background: var(--paper); border-color: var(--r
 .hw .btn-row { justify-content: center; align-items: center; margin: 28px 0; }
 .hw .btn, .hw-modal .btn { border: 1px solid var(--ink); border-radius: 0; background: var(--ink); color: var(--paper); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; box-shadow: none; min-height: 44px; }
 .hw .btn.ghost { background: transparent; color: var(--ink); }
-.hw .btn:hover { transform: translateY(-1px); }
 .hw .btn:disabled { opacity: .4; }
+.hw .btn:focus-visible { outline-color: var(--ink); }
 .hw-sky { text-align: center; }
 .hw-sky h1 { font-size: clamp(29px,4.6vw,46px); line-height: 1.5; }
 .hw-far { display: flex; justify-content: space-around; height: 45px; max-width: 740px; margin: 0 auto 20px; opacity: .22; pointer-events: none; }
@@ -60,7 +60,7 @@ body[data-vol="hogwarts"] .bar { background: var(--paper); border-color: var(--r
 .hw-bookplate > .hw-hat { width: 100%; height: auto; aspect-ratio: 520 / 498; transform-origin: 50% 80%; }
 .hw-corner { position: absolute; padding: 6px; }
 .hw-corner .hw-crest { width: 34px; height: 42px; }
-.hw-corner:hover .hw-crest, .hw-corner:focus-visible .hw-crest, .hw-house:hover .hw-crest { filter: none; }
+.hw-corner:focus-visible .hw-crest { filter: none; }
 .corner-0 { top: 10px; left: 0; }.corner-1 { top: 10px; right: 0; }.corner-2 { bottom: 10px; left: 0; }.corner-3 { bottom: 10px; right: 0; }
 .hw-flourish { display: block; width: 130px; height: 26px; margin: 12px auto; }
 .hw-entry h1 { margin: 18px 0 12px; letter-spacing: .05em; }
@@ -95,7 +95,7 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
 .hw-option .mono { font: italic 12px var(--serif); color: var(--mute); }
 .hw-option.sel { font-weight: 600; }
 .hw-pointer { position: absolute; top: 21px; left: -25px; width: 24px; height: 16px; opacity: 0; }
-.hw-option:hover .hw-pointer, .hw-option:focus-visible .hw-pointer { opacity: 1; }
+.hw-option:focus-visible .hw-pointer { opacity: 1; }
 .hw-ink { position: absolute; bottom: 4px; left: 42px; width: calc(100% - 48px); height: 5px; fill: none; stroke: var(--ink); stroke-width: 1; }
 .hw-ink path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .hw-option.sel .hw-ink path { stroke-dashoffset: 0; animation: hw-write .28s ease-out; }
@@ -107,7 +107,7 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
 .pet-grid .hw-option { font-size: 15px; grid-template-columns: 20px minmax(0,1fr); gap: 6px; }
 .pet-grid .hw-ink { left: 30px; width: calc(100% - 35px); }
 /* 选项线刻插图：透明墨层作遮罩，随主题取墨色。 */
-.hw-art { position: relative; display: block; flex: none; background: var(--art-plate); border-radius: 2px; box-shadow: 0 0 0 1px var(--art-plate); transition: transform .2s ease; }
+.hw-art { position: relative; display: block; flex: none; background: var(--art-plate); border-radius: 2px; box-shadow: 0 0 0 1px var(--art-plate); transition: transform 140ms ease; }
 .hw-art > img { position: absolute; inset: var(--art-pad); width: calc(100% - 2 * var(--art-pad)); height: calc(100% - 2 * var(--art-pad)); object-fit: contain; user-select: none; }
 .hw-options.cards { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 0 18px; margin-top: 8px; }
 .hw-options.cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 34px; }
@@ -116,7 +116,7 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
 .cards.two .hw-art { width: 196px; height: 196px; }
 .cards .hw-pointer { display: none; }
 .cards .hw-ink { left: 18%; width: 64%; }
-.cards .hw-option:hover .hw-art, .cards .hw-option:focus-visible .hw-art { transform: translateY(-3px); }
+.cards .hw-option:focus-visible .hw-art { transform: translateY(-3px); }
 .pet-grid.cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 10px; }
 .pet-grid.cards .hw-art { width: 100px; height: 100px; }
 .rows .hw-option { grid-template-columns: 25px 84px minmax(0,1fr); align-items: center; }
@@ -132,8 +132,7 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
 .hw-flag { position: relative; isolation: isolate; text-align: center; border: 0; border-radius: 0; background: transparent; color: var(--ink); }
 .hw-flag-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .hw-atlas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; align-items: start; margin: 40px 0; }
-.hw-house { width: 100%; min-height: 470px; padding: 45px 28px 85px; transform-origin: top center; transition: transform .45s ease; font-family: var(--serif); }
-.hw-house:hover { transform: rotate(1.5deg); }
+.hw-house { width: 100%; min-height: 470px; padding: 45px 28px 85px; transform-origin: top center; transition: transform 140ms ease, box-shadow 140ms; font-family: var(--serif); }
 .hw-house-no { display: block; font: 10px var(--mono); letter-spacing: .16em; margin: 20px 0 12px; }
 .hw-house h2 { font-size: 22px; margin: 12px 0; }
 .hw-house p { font-size: 13px; }
@@ -207,3 +206,20 @@ html[data-fx="rich"] .hw-bookplate > .hw-hat { animation: hw-breathe 12s ease-in
 }
 html[data-fx="none"] .hw *,html[data-fx="none"] .hw *::before,html[data-fx="none"] .hw *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .hw *,.hw *::before,.hw *::after { animation: none !important; transition: none !important; }.hw-burst { display: none; } }
+
+@media (max-width: 560px) {
+  .hw .eyebrow, #hw-ceiling .hw-sky > p, .hw-subtitle, .hw-name > span, .hw-note,
+  .hw-pets small, .hw-keyhint, .hw-house-no, .hw-portrait small, .hw-result-flag > p:first-of-type,
+  .hw-hourglass > b, .hw-hourglass > p { font-size: 12px; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .hw-keyhint { display: none; }
+}
+.hw-option { transition: transform 140ms, border-color 140ms, box-shadow 140ms; }
+@media (hover: hover) {
+  .hw-option:hover { transform: translateY(-2px); border-color: var(--ink); box-shadow: 0 1px var(--ink); }
+  .hw-option:hover .hw-pointer { opacity: 1; }
+  .hw-house:hover, .hw .btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 3px var(--metal); }
+  .hw-corner:hover { color: var(--ink-2); box-shadow: 0 2px var(--metal); }
+}
+.hw :is(.hw-option,.hw-house,.btn):not(:disabled):active { transform: translateY(1px); box-shadow: inset 0 -2px var(--metal); }

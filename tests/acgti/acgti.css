@@ -57,7 +57,7 @@ body[data-vol="acgti"] .bar { background:var(--paper) }
   background-image:linear-gradient(var(--ac-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ac-grid) 1px,transparent 1px);
   background-size:22px 22px;
 }
-.ac-title { position:relative; padding:40px 8px; text-align:center; border:1px solid var(--rule) }
+.ac-title { --ac-grid:color-mix(in srgb,var(--ac-blue) 5%,transparent); position:relative; padding:40px 8px; text-align:center; border:1px solid var(--rule) }
 .ac-title small { position:absolute; left:10px; top:4px; font-family:var(--mono) }
 .ac-title h1 { color:var(--vol); font:italic 700 clamp(46px,12vw,110px)/1.2 var(--ac-pen); transform:rotate(-4deg); margin:0 }
 .ac-title h2 { margin:12px 0 6px; letter-spacing:.1em }
@@ -84,7 +84,7 @@ body[data-vol="acgti"] .bar { background:var(--paper) }
   border:2px solid; border-radius:50%; align-self:center;
 }
 .ac-scale kbd { font:12px var(--mono) }
-.ac-scale button:is(:hover,[aria-pressed="true"]) { background:var(--ac-grid) }
+.ac-scale button[aria-pressed="true"] { background:var(--ac-grid) }
 .ac-scale [aria-pressed="true"] i::after {
   content:""; width:30%; height:58%; border:solid currentColor; border-width:0 3px 3px 0;
   transform:translate(5%,-12%) rotate(42deg);
@@ -102,7 +102,6 @@ body[data-vol="acgti"] .bar { background:var(--paper) }
 .ac-near,.ac-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; text-align:center }
 .ac-grid { grid-template-columns:repeat(auto-fill,minmax(min(150px,43%),1fr)); gap:20px 14px }
 .ac-card { padding:7px 7px 12px; align-content:start; overflow-wrap:anywhere }
-.ac-card:hover { border-color:var(--vol) }
 .ac-grid strong,.ac-grid small,.ac-near strong { display:block; margin-top:6px }
 .ac-detail { overflow-wrap:anywhere }
 .ac-detail .ac-art { margin:auto; max-width:210px }
@@ -137,9 +136,30 @@ body[data-vol="acgti"]:has(.ac-stage) .key-nudge { display:none }
   .ac .btn-row { gap:12px }
   .ac .btn { padding-inline:12px }
   .ac-near { gap:8px; font-size:13px }
-  .ac-scale span { max-width:2.1em }
-  html[lang^="en"] .ac-scale span { max-width:100% }
+  .ac-scale span:not(.ac-end) { max-width:2.1em }
+  html[lang^="en"] .ac-scale span:not(.ac-end) { max-width:100% }
 }
 @media (prefers-reduced-motion:reduce) {
   .ac *, .ac .picked i::after { animation:none !important; transition:none !important }
 }
+
+/* 七档等宽，短标签向量表内侧延伸，英文也不折行。 */
+.ac-end { display:none }
+@media (max-width: 560px) {
+  .ac-scale button { font-size:12px; grid-template-rows:50px auto auto }
+  .ac-scale button > span:first-of-type { display:none }
+  .ac-scale kbd { grid-row:2 }
+  .ac-scale button .ac-end { display:block; grid-row:3; white-space:nowrap; justify-self:start; padding-inline:4px; pointer-events:none }
+  .ac-scale button:last-child .ac-end { justify-self:end }
+}
+@media (hover: none) and (pointer: coarse) {
+  .ac-scale + p { display:none }
+}
+.ac-scale button, .ac-scale i, .ac-card { transition:transform 120ms, box-shadow 120ms, background-color 120ms, border-color 120ms }
+@media (hover: hover) {
+  .ac-scale button:enabled:hover { background-color:var(--ac-grid) }
+  .ac-scale button:enabled:hover i { box-shadow:inset 0 0 0 1px currentColor }
+  .ac-card:enabled:hover, .ac .btn:enabled:hover { border-color:var(--ac-blue); box-shadow:3px 4px var(--ac-blue) }
+}
+.ac-scale button:enabled:active i { transform:scale(.94); background-color:var(--ac-grid) }
+.ac-card:enabled:active, .ac .btn:enabled:active { transform:translateY(1px); box-shadow:1px 1px var(--ac-blue) }

@@ -212,7 +212,9 @@
     let close;
     view.innerHTML = shell(`<small>THE FINAL HOUR　/　12 LPs</small><h1>${L('唱片柜','Record cabinet')}</h1>
       <a href="#/v/laufey">${L('返回扉页','Back to cover')}</a>
-      <div class="lf-grid">${ids.map(id=>`<button data-era="${id}" aria-haspopup="dialog">${sleeve(id)}<span>${esc(P[id].subtitle)}</span></button>`).join('')}</div>${source()}`);
+      <div class="lf-grid">${ids.map(id=>`<button data-era="${id}" aria-haspopup="dialog">${sleeve(id)}
+        <small class="lf-caption"><b>${esc(P[id].title)}</b><br>From: ${esc(P[id].album)}</small>
+        <span>${esc(P[id].subtitle)}</span></button>`).join('')}</div>${source()}`);
     view.querySelectorAll('[data-era]').forEach((b,i)=>b.addEventListener('click',()=>{
       close?.();
       close = ctx.modal(`<div class="lf">${notes(ids[i])}<button class="btn" data-close>${L('合上唱片柜','Close')}</button></div>`);

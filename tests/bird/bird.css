@@ -64,7 +64,6 @@ body[data-vol="bird"] .bar { background:var(--paper); }
 .bd-option path { fill:none; stroke:var(--vol); stroke-width:3; stroke-linecap:round; visibility:hidden; }
 .bd-option[aria-pressed=true] path { visibility:visible; }
 .bd-option kbd { color:var(--mute); }
-.bd-card:hover,.bd-option:hover,.bd-switch button:hover { border-color:var(--vol); }
 .bd-grid,.bd-near { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; text-align:center; }
 .bd-card { display:flex; flex-direction:column; padding:16px; text-align:left; gap:5px; }
 .bd-card strong { font-size:21px; }
@@ -109,4 +108,19 @@ body[data-vol="bird"] .bar { background:var(--paper); }
   .bd-pencil i { width:16px; height:16px; }
   .bd-pencil .marked::after { height:16px; margin:auto; }
   .bd-near { gap:6px; font-size:14px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .bd-option + .bd-note { display:none; }
+}
+.bd-option, .bd-card, .bd-switch button, .bd-option svg {
+  transition:border-color 120ms, box-shadow 120ms, transform 120ms;
+}
+@media (hover: hover) {
+  .bd-option:hover, .bd-card:hover, .bd-switch button:hover, .bd-option:hover svg { border-color:var(--vol); }
+  .bd-option:hover svg { box-shadow:0 0 0 1px var(--vol); }
+  .bd-card:hover, .bird .btn:not(:disabled):hover { box-shadow:0 3px 0 var(--rule); transform:translateY(-2px); }
+}
+.bird :is(.bd-option,.bd-card,.bd-switch button,.btn):not(:disabled):active {
+  transform:translateY(1px); box-shadow:inset 0 0 0 2px var(--rust);
 }

@@ -806,8 +806,9 @@
         ${label(L('镜头','CUT')+' '+cut+' / 39')}
         <div class="ac-strip" aria-hidden="true">${Q.map((_,i)=>`<i class="${i===s.step?'now':i<s.answers.length?'marked':''}"></i>`).join('')}</div>
         ${q ? `<small>${esc(q.scene)}</small><h1 tabindex="-1">${esc(q.text)}</h1>
-          <div class="ac-scale">${U.scale.map((t,i)=>`<button data-answer="${i}" aria-pressed="${+answer()===i}" style="--size:${38+16*Math.abs(3-i)}%">
-          <i aria-hidden="true"></i><span>${esc(t)}</span><kbd>${i+1}</kbd></button>`).join('')}</div>
+          <div class="ac-scale">${U.scale.map((t,i)=>`<button data-answer="${i}" aria-pressed="${+answer()===i}" aria-label="${esc(t)}" style="--size:${38+16*Math.abs(3-i)}%">
+          <i aria-hidden="true"></i><span>${esc(t)}</span>
+          ${i === 0 || i === 6 ? `<span class="ac-end" aria-hidden="true">${i === 0 ? L('同意','Agree') : L('不同意','Disagree')}</span>` : ''}<kbd>${i+1}</kbd></button>`).join('')}</div>
           <p>${L('1–7 选择 · ← → 翻页','1–7 to choose · ← → to turn pages')}</p>` :
           `<h1 tabindex="-1">${L('39 个镜头已拍完。','All 39 shots are ready.')}</h1>${button('submit',L('查看结果','View result'))}`}
         <div class="btn-row"><button class="btn ghost" id="ac-prev" ${s.step ? '' : 'disabled'}>${L('上一题','Previous')}</button>
@@ -970,7 +971,7 @@
   PA.register({
     id:'acgti', no:'13', title:'ACGTI', sub:L('二次元角色原型','ACG Type Indicator'),
     desc:L('在摄影表上记下你的选择，看看哪位角色与你最像。','Mark your choices on the exposure sheet and meet your closest character.'),
-    meta, color:'#b63828', ready:true,
+    meta, color:'#056573', ready:true,
     route(view,parts,ctx) {
       const tasks = [], local = Object.create(ctx);
       local.onLeave = fn=>tasks.push(fn);

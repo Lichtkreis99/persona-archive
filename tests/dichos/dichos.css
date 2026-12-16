@@ -1,10 +1,10 @@
 /* 第八册 · 1960 年代数据处理室。墙板、珐琅机器、卡纸和折页纸构成四层材质。 */
 body[data-vol="dichos"] {
   --paper: #d6d0be; --paper-2: #c4c4b5; --card: #efe4c6;
-  --ink: #28362f; --ink-2: #48554b; --mute: #59645a;
+  --ink: #28362f; --ink-2: #435044; --mute: #495447;
   --rule: #a7ad99; --rule-2: #c1c8b6; --vol: #3e4a43;
   --dc-machine: #3e4a43; --dc-panel: #d6d0be; --dc-kraft: #efe4c6;
-  --dc-print: #916453; --dc-paper: #f6f7e9; --dc-stripe: #e3ecd9;
+  --dc-print: #815140; --dc-paper: #f6f7e9; --dc-stripe: #e3ecd9;
   --dc-paper-ink: #2c4033; --dc-light: #e8a33a; --dc-red: #c8423a;
   background: var(--paper); color: var(--ink); color-scheme: light;
   background-image: repeating-linear-gradient(90deg, transparent 0 119px, #36403812 119px 120px, #ffffff15 120px 122px);
@@ -14,7 +14,7 @@ html[data-theme="dark"] body[data-vol="dichos"] {
   --ink: #dddccd; --ink-2: #c2c7b9; --mute: #adb7a7;
   --rule: #5b695d; --rule-2: #415044; --vol: #b5c8ae;
   --dc-machine: #28382f; --dc-panel: #a5a18e; --dc-kraft: #b7ad92;
-  --dc-print: #634336; --dc-paper: #bfc9b3; --dc-stripe: #aebfa3;
+  --dc-print: #503426; --dc-paper: #bfc9b3; --dc-stripe: #aebfa3;
   --dc-paper-ink: #24352a; color-scheme: dark;
 }
 /* 系统主题通常由外壳写入属性；此处覆盖尚未写入属性的初始状态。 */
@@ -22,7 +22,7 @@ html[data-theme="dark"] body[data-vol="dichos"] {
   html:not([data-theme]) body[data-vol="dichos"] {
     --paper:#202924; --paper-2:#29362f; --card:#b7ad92; --ink:#dddccd; --ink-2:#c2c7b9; --mute:#adb7a7;
     --rule:#5b695d; --rule-2:#415044; --vol:#b5c8ae; --dc-machine:#28382f; --dc-panel:#a5a18e;
-    --dc-kraft:#b7ad92; --dc-print:#634336; --dc-paper:#bfc9b3; --dc-stripe:#aebfa3; --dc-paper-ink:#24352a; color-scheme:dark;
+    --dc-kraft:#b7ad92; --dc-print:#503426; --dc-paper:#bfc9b3; --dc-stripe:#aebfa3; --dc-paper-ink:#24352a; color-scheme:dark;
   }
 }
 body[data-vol="dichos"] #view {
@@ -31,7 +31,6 @@ body[data-vol="dichos"] #view {
 body[data-vol="dichos"] .bar { background: var(--dc-machine); color: #e8e5d6; border-bottom: 3px solid #18251e; }
 body[data-vol="dichos"] .bar a { color: #e8e5d6; }
 body[data-vol="dichos"] .bar .nav a.on { color: #f6d69d; box-shadow: inset 0 -2px var(--dc-light); }
-body[data-vol="dichos"] .bar .nav a:hover { background: #ffffff12; }
 body[data-vol="dichos"] .dc { padding: 38px 0 72px; }
 body[data-vol="dichos"] .dc .wrap { max-width: 1000px; }
 body[data-vol="dichos"] .dc * { box-sizing: border-box; }
@@ -46,7 +45,7 @@ body[data-vol="dichos"] .dc :is(button,a,input,summary):focus-visible { outline:
 body[data-vol="dichos"] .dc button { cursor: pointer; }
 body[data-vol="dichos"] .dc button:disabled { cursor: default; opacity: .4; }
 body[data-vol="dichos"] .dc .btn { background: var(--dc-panel); color: #26392e; border: 1px solid #798172; border-radius: 4px; box-shadow: inset 0 2px #ffffff55, 0 4px #202d25; font: 13px var(--mono); padding: 13px 18px; transition: transform 80ms steps(2), box-shadow 80ms; }
-body[data-vol="dichos"] .dc .btn:active { transform: translateY(3px); box-shadow: inset 0 1px #ffffff22, 0 1px #202d25; }
+body[data-vol="dichos"] .dc .btn:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 1px #ffffff22, 0 1px #202d25; }
 body[data-vol="dichos"] .dc .btn.ghost { background: var(--dc-panel); }
 body[data-vol="dichos"] .dc .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
 body[data-vol="dichos"] .dc-note { display: block; font-size: 11px; line-height: 1.8; color: var(--mute); }
@@ -69,7 +68,7 @@ body[data-vol="dichos"] .dc-card { position: relative; width: 100%; filter: drop
 body[data-vol="dichos"] .dc-card svg { display: block; width: 100%; height: auto; overflow: visible; }
 body[data-vol="dichos"] .dc-stock { fill: var(--dc-kraft); }
 body[data-vol="dichos"] .dc-print { fill: var(--dc-print); font: 9px var(--mono); }
-body[data-vol="dichos"] .dc-decoded { fill: #3c493c; font: 21px var(--mono); letter-spacing: 3px; }
+body[data-vol="dichos"] .dc-decoded { fill: #324033; font: 21px var(--mono); letter-spacing: 3px; }
 body[data-vol="dichos"] .dc-gridline { stroke: var(--dc-print); stroke-width: .5; opacity: .35; }
 body[data-vol="dichos"] .dc-current { fill: #b6742230; stroke: #9c672e; stroke-width: 1; }
 body[data-vol="dichos"] .dc-chip { display: none; fill: var(--dc-kraft); }
@@ -81,12 +80,12 @@ body[data-vol="dichos"] .dc-entry-controls .dc-sub { font: 23px var(--serif); ma
 body[data-vol="dichos"] .dc-entry .dc-note { color: #b9c3b4; font-size: 10px; }
 body[data-vol="dichos"] .dc-entry label[for] { display: block; font-size: 12px; margin: 20px 0 8px; }
 body[data-vol="dichos"] .dc-entry .field { width: 100%; color: #2c3a30; background: var(--dc-kraft); border: 1px solid #9a9982; border-radius: 0; font: 14px var(--mono); }
-body[data-vol="dichos"] .dc-entry .field::placeholder { color: #5b6255; opacity: 1; }
+body[data-vol="dichos"] .dc-entry .field::placeholder { color: #324033; opacity: 1; }
 body[data-vol="dichos"] .dc-decks { border: 0; padding: 18px 0; margin: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; min-width: 0; }
 body[data-vol="dichos"] .dc-decks legend { font: 10px var(--mono); letter-spacing: .12em; }
 body[data-vol="dichos"] .dc-deck { position: relative; cursor: pointer; min-width: 0; }
 body[data-vol="dichos"] .dc-deck input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-body[data-vol="dichos"] .dc-deck > span { display: block; padding: 14px 9px; background: var(--dc-kraft); color: #3d4b3b; border: 1px solid #a29c82; box-shadow: 0 var(--depth) #b0a68b, 0 calc(var(--depth) + 2px) #18271e; transition: transform 120ms steps(3); }
+body[data-vol="dichos"] .dc-deck > span { display: block; padding: 14px 9px; background: var(--dc-kraft); color: #324033; border: 1px solid #a29c82; box-shadow: 0 var(--depth) #b0a68b, 0 calc(var(--depth) + 2px) #18271e; transition: transform 120ms steps(3); }
 body[data-vol="dichos"] .dc-deck b { display: block; font: 30px var(--mono); margin: 12px 0 5px; }
 body[data-vol="dichos"] .dc-deck small { display: block; font-size: 10px; }
 body[data-vol="dichos"] .dc-deck input:checked + span { transform: translateY(-7px); outline: 2px solid #dba34a; outline-offset: 3px; }
@@ -112,18 +111,18 @@ body[data-vol="dichos"] .dc-quiz .dc-card-bed { padding: 16px 32px; max-height: 
 body[data-vol="dichos"] .dc-live-card:not(.dc-punched) { max-width: 650px; margin: auto; animation: dc-feed 180ms steps(5); }
 body[data-vol="dichos"] .dc-quiz .dc-card svg { max-height: 216px; }
 body[data-vol="dichos"] .dc-instruction { background: var(--dc-kraft); color: #303e32; padding: 20px 26px; border-top: 5px solid #aca58d; box-shadow: 0 3px 5px #0003; }
-body[data-vol="dichos"] .dc-instruction p { margin: 0; font-size: 10px; color: #786148; letter-spacing: .1em; }
+body[data-vol="dichos"] .dc-instruction p { margin: 0; font-size: 10px; color: #493927; letter-spacing: .1em; }
 body[data-vol="dichos"] .dc h1.dc-question { font: 500 clamp(21px,3.8vw,30px)/1.6 var(--serif); margin: 12px 0 0; min-height: 96px; outline: none; animation: dc-feed 180ms steps(5); }
 body[data-vol="dichos"] .dc-answers { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; padding: 24px 10px 20px; border-bottom: 1px solid #ffffff22; }
-body[data-vol="dichos"] .dc-answers button { display: flex; align-items: center; flex-direction: column; gap: 12px; min-height: 100px; padding: 12px 4px; border: 1px solid #8e9483; border-radius: 6px 6px 9px 9px; background: linear-gradient(#ffffff20,transparent),var(--dc-panel); color: #304032; box-shadow: inset 0 2px #ffffff50, inset 0 -4px #0001, 0 7px #1c2921, 0 9px 2px #0006; font: 13px var(--sans); transition: transform 80ms steps(2), box-shadow 80ms; }
+body[data-vol="dichos"] .dc-answers button { display: flex; align-items: center; flex-direction: column; gap: 12px; min-height: 100px; padding: 12px 4px; border: 1px solid #8e9483; border-radius: 6px 6px 9px 9px; background: linear-gradient(#ffffff20,transparent),var(--dc-panel); color: #203327; box-shadow: inset 0 2px #ffffff50, inset 0 -4px #0001, 0 7px #1c2921, 0 9px 2px #0006; font: 13px var(--sans); transition: transform 80ms steps(2), box-shadow 80ms; }
 body[data-vol="dichos"] .dc-answers button > span { font: 22px var(--mono); border-bottom: 1px solid #969e8a; width: 65%; padding-bottom: 6px; }
-body[data-vol="dichos"] .dc-answers button:is(:active,.sel,[aria-pressed="true"]) { transform: translateY(5px); box-shadow: inset 0 1px 5px #0002, 0 2px #1c2921; background: #d7bc80; }
+body[data-vol="dichos"] .dc-answers button:is(:active,.sel,[aria-pressed="true"]) { transform: translateY(2px); box-shadow: inset 0 1px 5px #0002, 0 2px #1c2921; background: #d7bc80; }
 body[data-vol="dichos"] .dc-qnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; font-size: 12px; }
 body[data-vol="dichos"] .dc-qnav a { color: #d7ddcb; }
 body[data-vol="dichos"] .dc-keyhint { text-align: center; font-size: 10px; color: #b4c0ac; margin: 22px 0 0; }
 
 /* 一整张绿条折页纸承载结果；两侧圆孔透出机房背景色。 */
-body[data-vol="dichos"] .dc-paper { position: relative; padding: 30px clamp(28px,6vw,64px); background: repeating-linear-gradient(0deg,var(--dc-paper) 0 24px,var(--dc-stripe) 24px 48px); color: var(--dc-paper-ink); box-shadow: 0 12px 26px #15251c25; font-family: var(--mono); color-scheme: light; --ink: var(--dc-paper-ink); --ink-2: var(--dc-paper-ink); --mute: #52654e; --rule:#8eaa86; --rule-2:#9db593; --vol:#425f3c; }
+body[data-vol="dichos"] .dc-paper { position: relative; padding: 30px clamp(28px,6vw,64px); background: repeating-linear-gradient(0deg,var(--dc-paper) 0 24px,var(--dc-stripe) 24px 48px); color: var(--dc-paper-ink); box-shadow: 0 12px 26px #15251c25; font-family: var(--mono); color-scheme: light; --ink: var(--dc-paper-ink); --ink-2: var(--dc-paper-ink); --mute: #324033; --rule:#8eaa86; --rule-2:#9db593; --vol:#384936; }
 body[data-vol="dichos"] .dc-paper::before, body[data-vol="dichos"] .dc-paper::after { content: ''; position: absolute; top: 0; bottom: 0; width: 22px; background: radial-gradient(circle at 50% 12px,var(--paper) 3px,#6e80634d 3px 4px,transparent 4px) repeat-y; background-size: 22px 24px; }
 body[data-vol="dichos"] .dc-paper::before { left: 0; border-right: 1px dashed #79916b80; }
 body[data-vol="dichos"] .dc-paper::after { right: 0; border-left: 1px dashed #79916b80; }
@@ -159,7 +158,6 @@ body[data-vol="dichos"] .dc-output-controls .dc-source { color: #bdc5b7; }
 body[data-vol="dichos"] .dc-atlas { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 28px 18px; padding: 36px 22px 26px; background: var(--dc-machine); border: 8px solid #697263; box-shadow: inset 0 4px 8px #0006; margin: 30px 0 48px; }
 body[data-vol="dichos"] .dc-type { position: relative; text-align: left; min-width: 0; padding: 18px 14px; color: #34432f; background: var(--dc-kraft); border: 1px solid #aaa58c; border-radius: 0; box-shadow: 0 4px #b9ae91,0 8px #26382c; transition: transform 120ms steps(3); }
 body[data-vol="dichos"] .dc-type::before { content: ''; position: absolute; width: 42%; height: 9px; left: -1px; top: -10px; background: var(--dc-kraft); border: 1px solid #aaa58c; border-bottom: 0; }
-body[data-vol="dichos"] .dc-type:hover { transform: translateY(-6px); }
 body[data-vol="dichos"] .dc-type b { display: block; font: 30px var(--mono); padding-bottom: 12px; border-bottom: 1px solid #ac8d74; }
 body[data-vol="dichos"] .dc-type span { display: block; margin: 12px 0 6px; font: 19px var(--serif); }
 /* 四格铭牌两侧留出连续进纸孔。 */
@@ -256,7 +254,7 @@ body[data-vol="dichos"] [data-motion="none"] .dc-chip { display: none; }
 
 /* 顶栏的小号文字与图鉴弹窗也采用本册材质，避免夜间继承浅色纸上的灰字。 */
 body[data-vol="dichos"] .bar { --mute: #c4cbbd; --ink: #e8e5d6; --rule: #75816a; }
-body[data-vol="dichos"] .modal .card { background: var(--dc-kraft); color: var(--dc-paper-ink); color-scheme: light; --ink: var(--dc-paper-ink); --ink-2: var(--dc-paper-ink); --mute: #52654e; --rule: #8e927b; }
+body[data-vol="dichos"] .modal .card { background: var(--dc-kraft); color: var(--dc-paper-ink); color-scheme: light; --ink: var(--dc-paper-ink); --ink-2: var(--dc-paper-ink); --mute: #324033; --rule: #8e927b; }
 body[data-vol="dichos"] .modal .dc-tags { gap: 6px; }
 body[data-vol="dichos"] .modal .btn { background: var(--dc-machine); color: #e8e5d6; border-color: #687560; border-radius: 3px; }
 body[data-vol="dichos"] .dc-lamps .dc-lamp:first-child:not(.on) { background: var(--dc-red); }
@@ -271,3 +269,30 @@ body[data-vol="dichos"] .dc-live-card.dc-punched { max-width: 650px; margin: aut
 body[data-vol="dichos"] .dc-output-deck .dc-card { transform: rotate(-1deg); }
 body[data-vol="dichos"] .dc-sorter::before { content: ''; position: absolute; inset: 9px 0 auto; height: 3px; background: #15241b; box-shadow: 0 1px #8b937e; }
 body[data-vol="dichos"] .dc-meanings summary::marker { color: #64734e; }
+
+/* 卡片随容器缩放，手机把卡名和读孔说明另排为等大文字。 */
+body[data-vol="dichos"] .dc-caption { display: none; }
+@media (max-width: 560px) {
+  body[data-vol="dichos"] :is(.dc-note, .dc-source, .dc-machine-label, .dc-intro-head .eyebrow,
+    .dc-identity-title, .dc-entry .dc-note, .dc-decks legend, .dc-deck small, .dc-process, .dc-qhead,
+    .dc-instruction p, .dc-answers button, .dc-qnav, .dc-qnav .btn, .dc-keyhint, .dc-job,
+    .dc-meter-row, .dc-tags span, .dc-relation-grid, .dc-output-deck small, .dc-type small,
+    .dc-console-log, .dc-bins > span, .dc-poles small) { font-size: 12px; }
+  body[data-vol="dichos"] .dc-qnav { flex-wrap: wrap; }
+  body[data-vol="dichos"] .dc-answers button { overflow-wrap: anywhere; }
+  body[data-vol="dichos"] .dc-quiz .dc-card-bed { max-height: none; }
+  body[data-vol="dichos"] .dc-print :is(.dc-decoded,text:last-child) { display: none; }
+  body[data-vol="dichos"] .dc-card-bed .dc-caption,
+  body[data-vol="dichos"] .dc-output-deck .dc-caption { display: block; margin-top: 6px; font: 12px/1.5 var(--mono); color: #e8e5d6; overflow-wrap: anywhere; }
+}
+@media (hover: none) and (pointer: coarse) {
+  body[data-vol="dichos"] .dc-keyhint { display: none; }
+}
+@media (hover: hover) {
+  body[data-vol="dichos"] .bar .nav a:hover { background: #ffffff12; }
+  body[data-vol="dichos"] .dc-type:hover { transform: translateY(-4px); }
+  body[data-vol="dichos"] :is(.dc-answers button, .dc .btn):not(:disabled):hover,
+  body[data-vol="dichos"] .dc-deck:hover > span { border-color: #694313; background-color: #edd39b; }
+}
+body[data-vol="dichos"] .dc-type:active { transform: translateY(2px); box-shadow: 0 2px #b9ae91, 0 4px #26382c; }
+body[data-vol="dichos"] .dc-deck:active > span { transform: translateY(2px); box-shadow: 0 2px #b0a68b; }
