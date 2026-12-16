@@ -187,6 +187,7 @@
     rbti: '<path d="M60 18 98 33v37c0 31-17 53-38 70C39 123 22 101 22 70V33Z"/><path d="M60 30v94M34 59h52M40 89h40" class="t"/><circle cx="60" cy="72" r="10" class="f"/>',
     bird: '<path d="M12 108Q44 117 105 102M51 111l5-13m14 11-2-12M13 120l20-42Q56 74 61 50a18 18 0 0 1 36 4l13 6-15 3Q84 108 48 97Z"/><circle cx="85" cy="49" r="3" class="f"/><path d="M33 87Q78 48 74 74Q68 92 33 87ZM84 106l16-17" class="t"/>',
     acgti: '<path d="M17 29h86v102H17ZM17 52h86M17 110h86M32 36h12m32 0h12"/><circle cx="60" cy="36" r="3" class="f"/><path class="t" d="M32 52v58m56-58v58M17 66h15m-15 15h15m-15 15h15m56-30h15M88 81h15M88 96h15M24 120h72"/><path d="M60 59Q63 78 80 81Q63 84 60 103Q57 84 40 81Q57 78 60 59Z" class="f"/>',
+    city: '<g transform="rotate(-12 60 80)"><rect x="10" y="46" width="100" height="68"/><path d="M56 54v52M64 85h38M64 94h38M64 103h24" class="t"/><path d="M84 53h18v23H84Z" stroke-dasharray="3 2"/><circle cx="33" cy="80" r="18"/><circle cx="33" cy="80" r="14" class="t"/><path d="M21 84l9-10 5 6 4-4 6 8ZM45 74q8-5 16 0t16 0M45 79q8-5 16 0t16 0"/></g>',
     laufey: '<circle cx="55" cy="79" r="44"/><circle cx="55" cy="79" r="15"/><circle cx="55" cy="79" r="4" class="f"/><path class="t" d="M21 79a34 34 0 0 1 34-34M28 79a27 27 0 0 1 27-27M89 79a34 34 0 0 1-34 34M82 79a27 27 0 0 1-27 27"/><path d="M104 38v39l-25 23-5-5 12-10M75 18q1 14 13 15-12 1-13 15-1-14-13-15 12-1 13-15Z" class="f"/>',
     hogwarts: '<path d="M22 118c10-6 24-9 38-9s28 3 38 9c-8 7-22 11-38 11s-30-4-38-11Z"/><path d="M38 110c4-22 8-40 16-56 4-9 10-18 22-24-6 8-8 16-6 26 3 14 8 30 12 54" /><path d="M48 92c6 3 14 3 22-1M46 100c8 2 18 2 28-1" class="t"/><path d="M56 70c3 2 7 2 10 0" class="t"/>' + [[30, 40, 2.2], [92, 52, 1.8], [100, 30, 1.4], [20, 68, 1.4], [84, 140, 1.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" class="f"/>`).join(''),
     // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
@@ -199,7 +200,7 @@
      电脑端（rich）：书立排在书架上，一层最多十本，多了就分几层；鼠标移到哪本，哪本抽出并翻开封面（每层各翻开一本）；
      其他档位：两列封面卡。 */
   // 分层：一层最多十本（书脊收窄到约 44px 仍放得下竖排书名），各层本数尽量平均（十五本分成 8 + 7）
-  function shelves(list) { const n = Math.ceil(list.length / 10), per = Math.ceil(list.length / n), out = []; for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per)); return out; }
+  function shelves(list) { const n = Math.ceil(list.length / 10), base = Math.floor(list.length / n), extra = list.length % n, out = []; /* 余数放到后面几层，前面的层保持原样 */ for (let r = 0, i = 0; r < n; r++) { const k = base + (r >= n - extra ? 1 : 0); out.push(list.slice(i, i + k)); i += k; } return out; }
   function pageShelf(view) {
     setBar('shelf');
     const done = volumes.filter((v) => db.me.results[v.id]).length;
@@ -938,6 +939,7 @@
     ['rbti', L('wandering reader（小红书）', 'wandering reader (Xiaohongshu)'), 'https://www.rbti.com.cn', L('题库、计分、人物代码与人物文案；原站标注 50 位，实际资料列表为 47 位', 'Questions, scoring, character codes and write-ups; the original advertises 50 characters but lists 47')],
     ['bird', L('@什么禽况（公众号）', '@什么禽况 (WeChat)'), 'https://octsanworld.com/', L('测测你是什么鸟的题目、判分、鸟类文案与插画', 'Which Bird Are You questions, scoring, profiles and illustrations')],
     ['acgti', 'tianxingleo/ACGTI · Apache-2.0', 'https://github.com/tianxingleo/ACGTI', L('修改自原项目，非官方。原站角色立绘与插图为 AI 生成或自绘的同人衍生创作。', 'Unofficial adaptation of the original project. Character illustrations are AI-generated or hand-drawn fan art.')],
+    ['city', L('人格档案馆','Persona Archive'), '', L('本馆原创，结果只供自我观察与聊天。','An archive original for self-reflection and conversation only.')],
     ['laufey', 'Melissa · The Final Hour', 'https://laufeyti.pages.dev/', L('非官方粉丝项目。题目、判分与文案来自原站。判分展示唯一差异在于次要时代低于 10% 时，原站随机显示 10%–15%，本册按答卷固定在同一范围。', 'Non-official fan project. Questions, scoring and text by Melissa. The only scoring display change is that secondary matches below 10% use a repeatable 10–15% per answer sheet instead of a random 10–15%.')]
   ];
   function pageAbout(view) {
