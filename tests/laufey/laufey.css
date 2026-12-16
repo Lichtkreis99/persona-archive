@@ -1,0 +1,113 @@
+/* 第十四册 · 午夜唱片柜 */
+body[data-vol="laufey"] {
+  --paper:#f4ead5; --paper-2:#e8d8ba; --card:#fff6e3; --ink:#251c1b; --ink-2:#503c35;
+  --mute:#735c48; --rule:#ac8852; --rule-2:#dac6a4; --vol:#883742;
+  background-color:var(--paper); color:var(--ink); color-scheme:light;
+}
+html[data-theme="dark"] body[data-vol="laufey"] {
+  --paper:#191515; --paper-2:#332525; --card:#241d1c; --ink:#f7e9ca; --ink-2:#e2cfae;
+  --mute:#c4aa8d; --rule:#a78452; --rule-2:#543f34; --vol:#ed9a99; color-scheme:dark;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="laufey"] {
+    --paper:#191515; --paper-2:#332525; --card:#241d1c; --ink:#f7e9ca; --ink-2:#e2cfae;
+    --mute:#c4aa8d; --rule:#a78452; --rule-2:#543f34; --vol:#ed9a99; color-scheme:dark;
+  }
+}
+body[data-vol="laufey"] :is(.bar,.pa-gohint) { backdrop-filter:none; -webkit-backdrop-filter:none }
+body[data-vol="laufey"] .bar { background:var(--paper) }
+.lf { overflow-wrap:anywhere }
+.lf.wrap { max-width:960px; padding-block:clamp(20px,5vw,58px) 72px }
+.lf :is(h1,h2) { font-family:var(--serif); font-weight:500; line-height:1.28; margin:12px 0 }
+.lf h1 { font-size:clamp(32px,5vw,56px); letter-spacing:-.03em }
+.lf h1:focus { outline:none }
+.lf h2 { font-size:clamp(20px,3vw,26px); color:var(--vol) }
+.lf :is(small,kbd,.lf-note,footer) { font:12px/1.6 var(--mono); color:var(--mute); letter-spacing:.06em }
+.lf footer { margin-top:32px; border-top:1px solid var(--rule); padding-top:16px }
+.lf details { margin-top:24px; color:var(--ink-2) }
+.lf summary { cursor:pointer }
+.lf a { text-underline-offset:4px }
+.lf :is(button,input,summary,a):focus-visible { outline:2px solid var(--vol); outline-offset:4px }
+.lf .btn-row { margin-top:22px; align-items:center; gap:14px 20px }
+.lf .btn { border-radius:0; letter-spacing:.04em; padding-inline:16px }
+.lf .btn:not(.ghost) { background:var(--vol); border-color:var(--vol); color:var(--paper) }
+.lf label { display:flex; align-items:center; gap:16px; margin-top:20px }
+.lf label .field { flex:1; min-width:0; border:0; border-bottom:1px solid var(--rule); border-radius:0 }
+.lf-sheet { padding:clamp(22px,5vw,56px); background:var(--card); border:1px solid var(--rule);
+  outline:1px solid var(--rule-2); outline-offset:-9px; box-shadow:0 6px var(--paper-2) }
+.lf-pair { display:grid; grid-template-columns: minmax(0,4fr) minmax(0,5fr); align-items:center; gap:6% }
+.lf-shelf { position:relative; border-bottom:8px double var(--rule); margin-bottom:16px }
+.lf-front { width:80%; position:relative; background:#922f39; color:#ffebcb; aspect-ratio:1; container-type:inline-size;
+  box-shadow:4px 4px #391921; display:grid; text-align:center; align-content:center; overflow:hidden }
+.lf-front svg { width:100%; display:block }
+.lf-front strong { position:absolute; bottom:4%; left:6%; font:italic 22cqw/1 var(--serif) }
+.lf-front small { font-size:5cqw; color:inherit; margin-bottom:3% }
+.lf-disc { position:absolute; width:74%; aspect-ratio:1; border-radius:50%; right:0; top:4%;
+  background:radial-gradient(circle,#f6dfb4 1.8%,#8c3339 2% 12%,#f0b858 12.5% 13%,#8c3339 13.5% 23%,transparent 23.5%),
+  conic-gradient(from 25deg,transparent 12%,#ffffff35 19%,transparent 29% 60%,#ffffff30 69%,transparent 82%),
+  repeating-radial-gradient(circle,#111013 0 2px,#2c292b 3px 4px); border:3px solid #131114 }
+.lf-deck { width:128px; aspect-ratio:1.18; position:relative; background:#743c35; border:4px double #d0a563; border-radius:5px }
+.lf-deck .lf-disc { width:76%; left:5%; top:5% }
+.lf-arm { position:absolute; top:12%; right:9%; width:4%; height:64%; background:#d6b579; transform-origin:50% 0; transform:rotate(5deg) }
+.lf-arm::before,.lf-arm::after { content:""; position:absolute; left:-100%; width:300%; aspect-ratio:1; background:#e9d4ad }
+.lf-arm::before { top:-9%; border-radius:50%; border:2px solid #292023; box-sizing:border-box }
+.lf-arm::after { bottom:0; transform:rotate(30deg); background:#191616 }
+.lf-quiz { max-width:740px; margin:auto }
+.lf-quiz header { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--rule); padding-bottom:14px }
+.lf-quiz h1 { font-size:clamp(21px,3.2vw,29px); line-height:1.55; margin:20px 0 }
+.lf-option,#lf-pass { display:flex; align-items:center; text-align:left; gap:16px; width:100%; padding:14px 16px;
+  min-height:48px; margin:10px 0; background:transparent; border:1px solid var(--rule-2) }
+#lf-pass { border-style:dashed; justify-content:center }
+#lf-pass:disabled { opacity:.55; cursor:default }
+.lf-option kbd { border:1px solid; padding:2px 8px; border-radius:50% }
+.lf-quiz :is(.lf-option,#lf-pass):enabled:is(:hover,[aria-pressed="true"]) { color:var(--vol); background:var(--paper-2); border-color:var(--vol) }
+.lf-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:28px }
+.lf-grid button { padding:0; background:transparent; border:0; border-bottom:5px double var(--rule) }
+.lf-grid span { display:block; padding:12px 0; font:16px var(--serif) }
+.lf-grid button:hover { color:var(--vol) }
+.lf :is(.lf-grid,.lf-pair) svg { box-shadow:3px 4px var(--paper-2); border:1px solid var(--rule) }
+.lf .lf-desc { padding-top:22px; margin:28px 0 20px; font:18px/1.95 var(--serif); border-top:1px solid var(--rule) }
+.lf .lf-tags { margin:6px 0 28px; color:var(--vol) }
+.lf-match { display:grid; grid-template-columns:1fr auto; margin:12px 0; align-items:center }
+.lf-match b { font:14px var(--mono) }
+.lf-match div { grid-column:1/-1; background:var(--rule-2); margin-top:4px }
+.lf-match i { display:block; height:4px; background:var(--vol) }
+.lf-match + h2 { margin-top:32px }
+.lf-track { display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:14px; padding:12px 0; border-top:1px solid var(--rule-2) }
+.lf-track b { font:18px var(--serif) }
+.lf-track a { font-size:12px; color:var(--mute) }
+.modal .lf .btn { margin-top:18px }
+.modal .lf h1 { font-size:28px }
+@media (max-width:680px) {
+  .lf-pair { grid-template-columns:minmax(0,1fr); gap:18px }
+  .lf-shelf,.lf-pair>svg { max-width:235px; width:100%; margin:auto }
+  .lf-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px }
+  .lf-quiz .lf-deck { width:85px }
+  .lf-option { padding:12px; gap:10px }
+  .lf-track { grid-template-columns:1fr auto; gap:4px }
+  .lf-track small { grid-column:1/-1 }
+}
+/* 先翻找，再抽出唱片落盘。揭晓结束后节点随计时器一起清空。 */
+.lf-show { text-align:center; overflow:hidden; padding:8vh 0 }
+.lf-stage { position:relative; margin:0 auto 32px; width:min(92%,660px); aspect-ratio:2; border-bottom:6px double var(--rule) }
+.lf-stack { position:absolute; width:45%; bottom:0; left:2%; perspective:900px; aspect-ratio:1 }
+.lf-stack div { border:1px solid #34231d; position:absolute; inset:0; transform-origin:bottom; animation:lf-turn 310ms ease-in forwards }
+.lf-show.lite .lf-stack div { animation-name:lf-slide }
+.lf-stage .lf-deck { position:absolute; bottom:0; right:1%; width:48% }
+.lf-stage .lf-disc { animation:lf-drop 1450ms 1650ms both }
+.lf-stage .lf-arm { animation:lf-needle 350ms 3100ms both }
+.lf-show h2 { margin:18px 0 32px; font-size:clamp(26px,5vw,44px); animation:lf-title 400ms 3400ms both }
+@keyframes lf-turn { to { transform:rotateX(-86deg) translateY(20%); opacity:0 } }
+@keyframes lf-slide { to { transform:translateX(-70%); opacity:0 } }
+@keyframes lf-drop {
+  0% { transform:translate(-137%,-10%) }
+  65% { transform:translate(0,-18%) rotate(70deg) }
+  100% { transform:translate(0,0) rotate(140deg) }
+}
+@keyframes lf-needle { to { transform:rotate(28deg) } }
+@keyframes lf-title { from { opacity:0; transform:translateY(12px) } }
+@media (prefers-reduced-motion:no-preference) {
+  .lf-play .lf-disc { animation:lf-spin 240ms ease-out }
+  .lf-play .lf-arm { animation:lf-needle 220ms ease-out forwards }
+}
+@keyframes lf-spin { to { transform:rotate(110deg) } }

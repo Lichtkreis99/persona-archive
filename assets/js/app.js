@@ -187,6 +187,7 @@
     rbti: '<path d="M60 18 98 33v37c0 31-17 53-38 70C39 123 22 101 22 70V33Z"/><path d="M60 30v94M34 59h52M40 89h40" class="t"/><circle cx="60" cy="72" r="10" class="f"/>',
     bird: '<path d="M12 108Q44 117 105 102M51 111l5-13m14 11-2-12M13 120l20-42Q56 74 61 50a18 18 0 0 1 36 4l13 6-15 3Q84 108 48 97Z"/><circle cx="85" cy="49" r="3" class="f"/><path d="M33 87Q78 48 74 74Q68 92 33 87ZM84 106l16-17" class="t"/>',
     acgti: '<path d="M17 29h86v102H17ZM17 52h86M17 110h86M32 36h12m32 0h12"/><circle cx="60" cy="36" r="3" class="f"/><path class="t" d="M32 52v58m56-58v58M17 66h15m-15 15h15m-15 15h15m56-30h15M88 81h15M88 96h15M24 120h72"/><path d="M60 59Q63 78 80 81Q63 84 60 103Q57 84 40 81Q57 78 60 59Z" class="f"/>',
+    laufey: '<circle cx="55" cy="79" r="44"/><circle cx="55" cy="79" r="15"/><circle cx="55" cy="79" r="4" class="f"/><path class="t" d="M21 79a34 34 0 0 1 34-34M28 79a27 27 0 0 1 27-27M89 79a34 34 0 0 1-34 34M82 79a27 27 0 0 1-27 27"/><path d="M104 38v39l-25 23-5-5 12-10M75 18q1 14 13 15-12 1-13 15-1-14-13-15 12-1 13-15Z" class="f"/>',
     hogwarts: '<path d="M22 118c10-6 24-9 38-9s28 3 38 9c-8 7-22 11-38 11s-30-4-38-11Z"/><path d="M38 110c4-22 8-40 16-56 4-9 10-18 22-24-6 8-8 16-6 26 3 14 8 30 12 54" /><path d="M48 92c6 3 14 3 22-1M46 100c8 2 18 2 28-1" class="t"/><path d="M56 70c3 2 7 2 10 0" class="t"/>' + [[30, 40, 2.2], [92, 52, 1.8], [100, 30, 1.4], [20, 68, 1.4], [84, 140, 1.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" class="f"/>`).join(''),
     // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
     dichos: '<path d="M20 20h68l12 12v108H20Z"/><path d="M26 40h68" class="t"/>' + [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 0, 2, 4, 6, 1].map((r, i) => `<rect x="${26.4 + i * 4.5}" y="${48 + r * 13}" width="2.6" height="7" rx="0.6" class="f"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${27.7 + i * 4.5} 136v-4" class="t"/>`).join('')
@@ -936,7 +937,8 @@
     ['isme', L('戏姬しきコ（小红书）', 'Shikiko (Xiaohongshu)'), 'https://isme-art-personality.netlify.app', L('题库、计分、流派文案、光谱与配图（作品图版权归各自作者与收藏机构）', 'Questions, scoring, movement write-ups, spectra and artwork images (artworks belong to their artists and collections)')],
     ['rbti', L('wandering reader（小红书）', 'wandering reader (Xiaohongshu)'), 'https://www.rbti.com.cn', L('题库、计分、人物代码与人物文案；原站标注 50 位，实际资料列表为 47 位', 'Questions, scoring, character codes and write-ups; the original advertises 50 characters but lists 47')],
     ['bird', L('@什么禽况（公众号）', '@什么禽况 (WeChat)'), 'https://octsanworld.com/', L('测测你是什么鸟的题目、判分、鸟类文案与插画', 'Which Bird Are You questions, scoring, profiles and illustrations')],
-    ['acgti', 'tianxingleo/ACGTI · Apache-2.0', 'https://github.com/tianxingleo/ACGTI', L('修改自原项目，非官方。原站角色立绘与插图为 AI 生成或自绘的同人衍生创作。', 'Unofficial adaptation of the original project. Character illustrations are AI-generated or hand-drawn fan art.')]
+    ['acgti', 'tianxingleo/ACGTI · Apache-2.0', 'https://github.com/tianxingleo/ACGTI', L('修改自原项目，非官方。原站角色立绘与插图为 AI 生成或自绘的同人衍生创作。', 'Unofficial adaptation of the original project. Character illustrations are AI-generated or hand-drawn fan art.')],
+    ['laufey', 'Melissa · The Final Hour', 'https://laufeyti.pages.dev/', L('非官方粉丝项目。题目、判分与文案来自原站。判分展示唯一差异在于次要时代低于 10% 时，原站随机显示 10%–15%，本册按答卷固定在同一范围。', 'Non-official fan project. Questions, scoring and text by Melissa. The only scoring display change is that secondary matches below 10% use a repeatable 10–15% per answer sheet instead of a random 10–15%.')]
   ];
   function pageAbout(view) {
     setBar('', L('ABOUT · 关于与致谢', 'ABOUT'));

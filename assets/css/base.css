@@ -384,7 +384,7 @@ html[data-fx="none"] .pa-gohint { transition: none; }
 html[data-theme="dark"] .day-sw svg { transform: rotate(180deg); }
 /* 明暗固定的页面藏起昼夜按钮；有夜间配色的几册（15dichos、霍格沃茨、ISME、RBTI、鸟）照常显示 */
 body[data-tone="dark"] .day-sw,
-body[data-vol]:not([data-vol="dichos"]):not([data-vol="hogwarts"]):not([data-vol="isme"]):not([data-vol="rbti"]):not([data-vol="bird"]):not([data-vol="acgti"]) .day-sw { display: none; }
+body[data-vol]:not([data-vol="dichos"]):not([data-vol="hogwarts"]):not([data-vol="isme"]):not([data-vol="rbti"]):not([data-vol="bird"]):not([data-vol="acgti"]):not([data-vol="laufey"]) .day-sw { display: none; }
 
 /* 英文模式：拉丁字母先走西文字体（宋体、苹方里的英文字形偏窄、偏怪），中文字符仍落到原字体 */
 html[data-lang="en"] {
