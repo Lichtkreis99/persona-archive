@@ -1,0 +1,27 @@
+/* 双层线稿。html 提高优先级，覆盖 base.css 中的旧指针。 */
+@media (hover: hover) and (pointer: fine) {
+  html body[data-vol="city"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4L18 9L21 15L15 21L9 18ZM4 4L11 11M11 12.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M14 22L22 14L25 17L17 25Z' stroke='%23302958' stroke-width='3'/%3E%3Cpath d='M4 4L18 9L21 15L15 21L9 18ZM4 4L11 11M11 12.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M14 22L22 14L25 17L17 25Z' stroke='%23fff6df' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 4 4, auto;
+  }
+  html body[data-vol="city"] :is(a, button, summary, label, select, [role="button"], [data-close], #ct-turn):not(:disabled) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4L18 9L21 15L15 21L9 18ZM4 4L11 11M11 12.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M14 22L22 14L25 17L17 25ZM20.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M22.5 7H27.5' stroke='%23302958' stroke-width='3'/%3E%3Cpath d='M4 4L18 9L21 15L15 21L9 18ZM4 4L11 11M11 12.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M14 22L22 14L25 17L17 25ZM20.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0M22.5 7H27.5' stroke='%23fff6df' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 4 4, pointer;
+  }
+  html body[data-vol="love"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4Q6 10 15 15L21 16M4 4Q10 6 15 15L16 21M12.5 24a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M20.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0' stroke='%23412336' stroke-width='3'/%3E%3Cpath d='M4 4Q6 10 15 15L21 16M4 4Q10 6 15 15L16 21M12.5 24a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M20.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0' stroke='%23fff2dd' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 4 4, auto;
+  }
+  html body[data-vol="love"] :is(a, button, summary, label, select, [role="button"], [data-close]):not(:disabled) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4Q5 10 13 16L19 21M4 4L13 16L17 3Q18 9 13 16L10 21M4.5 24a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M18 23a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0' stroke='%23412336' stroke-width='3'/%3E%3Cpath d='M4 4Q5 10 13 16L19 21M4 4L13 16L17 3Q18 9 13 16L10 21M4.5 24a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0M18 23a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0' stroke='%23fff2dd' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 4 4, pointer;
+  }
+  html body[data-vol="laufey"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 4L19 18L18 19ZM17 20L20 17L27 23Q28 28 23 27Z' stroke='%2342242b' stroke-width='3'/%3E%3Cpath d='M4 4L19 18L18 19ZM17 20L20 17L27 23Q28 28 23 27Z' stroke='%23ffefd2' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 4 4, auto;
+  }
+  html body[data-vol="laufey"] :is(a, button, summary, label, select, [role="button"], [data-close], .lf-option, #lf-pass, .lf-grid button):not(:disabled) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M15 22C15 16 4 20 5 25C6 30 16 27 15 22V4C17 8 27 9 22 17Q22 12 15 11' stroke='%2342242b' stroke-width='3'/%3E%3Cpath d='M15 22C15 16 4 20 5 25C6 30 16 27 15 22V4C17 8 27 9 22 17Q22 12 15 11' stroke='%23ffefd2' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 10 23, pointer;
+  }
+  html body[data-vol="bird"] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 27Q11 16 22 8M9 21C7 12 16 5 27 3Q27 10 23 14L18 15L21 16Q17 21 9 21Z' stroke='%23163b32' stroke-width='3'/%3E%3Cpath d='M5 27Q11 16 22 8M9 21C7 12 16 5 27 3Q27 10 23 14L18 15L21 16Q17 21 9 21Z' stroke='%23f6f7dc' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 5 27, auto;
+  }
+  html body[data-vol="bird"] :is(a, button, summary, label, select, [role="button"], [data-close], .bd-switch button, .bd-option, .bd-card):not(:disabled) {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 27Q11 16 22 8M9 21C7 12 16 5 27 3Q27 10 23 14L18 15L21 16Q17 21 9 21ZM3.5 27a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0' stroke='%23163b32' stroke-width='3'/%3E%3Cpath d='M5 27Q11 16 22 8M9 21C7 12 16 5 27 3Q27 10 23 14L18 15L21 16Q17 21 9 21ZM3.5 27a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0' stroke='%23f6f7dc' stroke-width='1.25'/%3E%3C/g%3E%3C/svg%3E") 5 27, pointer;
+  }
+}
