@@ -59,7 +59,7 @@
   }
   function seal(c) {
     const [path,extra=''] = icons[c.name];
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200" role="img" aria-label="${esc(c.name+' · '+c.stamp)}" color="#403783" style="display:block;max-width:100%;height:auto">
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 200 200" role="img" aria-label="${esc(c.name+' · '+c.stamp)}" color="${c.palette.primary}" style="display:block;max-width:100%;height:auto">
       <g fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
       ${circle(100,100,96)}<g stroke-width="1.6">${circle(100,100,90)}${circle(100,100,62)}</g>
       <path d="M37 60Q14 91 33 132M163 60Q186 91 167 132" stroke-dasharray="1 7"/>
@@ -69,24 +69,24 @@
   }
   const prints = new Map(cities.map(c=>[c,seal(c)]));
   const print = c => prints.get(c);
-  const ink = '#403783', paper = '#fff6df', green = '#287369';
+  const ink = '#2b3550', paper = '#faf6ed';
   const creditURL = 'https://www.openstreetmap.org/copyright';
   const credit = `<a class="ct-credit" href="${creditURL}" target="_blank" rel="noopener">${L('街道数据 © OpenStreetMap 贡献者，ODbL 1.0','© OpenStreetMap contributors, ODbL')}</a>`;
   const received = L('TA 寄来一张明信片','A postcard for you');
-  const message = c => c.description.match(/^(?:[^。！？]*[。！？]){2}/u)[0];
   const signature = () => PA.ctx.db.me.name?.trim() || L('无名氏','Anonymous');
   const street = c => window.CITY_STREETS?.[c.name];
-  const hand = 'Kaiti SC, STKaiti, KaiTi, DFKai-SB, serif';
+  const hand = 'LXGW WenKai, Kaiti SC, STKaiti, KaiTi, DFKai-SB, serif';
 
   // 保留完整的正方形街区，左侧留出版铭和街区名，不遮住路网。
   function map(c) {
-    const {roads,water} = street(c);
-    return `<path fill="${paper}" d="M0 0H1000V1000H0Z"/>
-      <path fill="#9dcac0" fill-rule="evenodd" d="${water}"/>
-      <g fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">
-        <path stroke-width="1.8" opacity=".62" d="${roads[2]}"/>
-        <path stroke-width="3.5" d="${roads[1]}"/>
-        <path stroke-width="6.8" d="${roads[0]}"/>
+    const {roads,water,green} = street(c), colors = c.palette;
+    return `<path fill="${colors.ground}" d="M0 0H1000V1000H0Z"/>
+      <path fill="${colors.green}" fill-rule="evenodd" d="${green}"/>
+      <path fill="${colors.water}" fill-rule="evenodd" d="${water}"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="${colors.tertiary}" stroke-width="1.8" d="${roads[2]}"/>
+        <path stroke="${colors.secondary}" stroke-width="3.5" d="${roads[1]}"/>
+        <path stroke="${colors.primary}" stroke-width="6.8" d="${roads[0]}"/>
       </g>`;
   }
   function thumbnail(c) {
@@ -95,19 +95,19 @@
   function front(c) {
     if (!street(c)) return print(c);
     const label = street(c).label;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1000" viewBox="0 0 1480 1000" role="img" aria-label="${esc(c.name+' · '+label)}" fill="${ink}" font-family="serif">
-      <path fill="${paper}" d="M0 0H1480V1000H0Z"/>
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1000" viewBox="0 0 1480 1000" role="img" aria-label="${esc(c.name+' · '+label)}" fill="${c.palette.primary}" font-family="serif">
+      <path fill="${c.palette.ground}" d="M0 0H1480V1000H0Z"/>
       <g transform="translate(528 46) scale(.908)">${map(c)}</g>
-      <path fill="none" stroke="${green}" stroke-width="4" d="M528 46H1436V954H528ZM56 46H474M56 954H474"/>
+      <path fill="none" stroke="${c.palette.primary}" stroke-width="4" d="M528 46H1436V954H528ZM56 46H474M56 954H474"/>
       <g text-anchor="middle" transform="translate(265 0)">
-        <text y="135" fill="${green}" font-family="monospace" font-size="54">№ 15 / ${pad(cities.indexOf(c)+1)}</text>
+        <text y="135" fill="${c.palette.primary}" font-family="monospace" font-size="54">№ 15 / ${pad(cities.indexOf(c)+1)}</text>
         <text y="316" font-size="58" letter-spacing="6">${L('寄 自 ·','From')}</text>
         <text y="482" font-size="136" font-weight="bold">${c.name}</text>
         <text y="574" font-size="76" font-style="italic">${esc(c.en)}</text>
-        <g transform="translate(0 734)" stroke="${green}" stroke-width="3" fill="none">
-          ${circle(0,0,50)}<path d="M-110 0H110M0-76L18 0L0 76L-18 0Z"/><path fill="${green}" d="M0-76L18 0H-18Z"/>
+        <g transform="translate(0 734)" stroke="${c.palette.primary}" stroke-width="3" fill="none">
+          ${circle(0,0,50)}<path d="M-110 0H110M0-76L18 0L0 76L-18 0Z"/><path fill="${c.palette.primary}" d="M0-76L18 0H-18Z"/>
         </g>
-        <text y="910" font-size="54" fill="${green}">${label}</text>
+        <text y="910" font-size="54" fill="${c.palette.primary}">${label}</text>
       </g></svg>`;
   }
 
@@ -141,28 +141,55 @@
     const place = zh ? (province[c.name] === c.name ? c.name : province[c.name]+'·'+c.name) : c.en.toUpperCase();
     const office = zh ? '人格档案馆' : 'PERSONA ARCHIVE';
     const day = String(date).replace(/-/g,'.');
-    return `<g transform="translate(262 146) rotate(-9)" fill="${ink}" stroke="${ink}" opacity=".82" font-family="'PA Noto Serif SC','Songti SC',serif" text-anchor="middle">
+    return `<g transform="translate(262 146) rotate(-9)" fill="${c.palette.mark}" stroke="${c.palette.mark}" opacity=".78" font-family="'PA Noto Serif SC','Songti SC',serif" text-anchor="middle">
         <path fill="none" stroke-width="3.2" stroke-linecap="round" d="${rim(78,c.name)}"/>
         <path fill="none" stroke-width="1.4" d="M-72-15H72M-72 15H72"/>
         <g stroke="none">${curve(place,52,true,zh?18:15,zh?19:12)}${curve(office,54,false,zh?13:10,zh?15:8)}
           <text y="7.5" font-size="20" letter-spacing=".5" font-family="'PA Source Serif',Georgia,serif">${esc(day)}</text></g>
       </g>`;
   }
-  // 邮票沿用圆戳图心，旁边另盖带答卷日期的销戳。页面与分享图共用。
-  function postage(c,date) {
-    const [path,extra=''] = icons[c.name];
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="234" viewBox="0 0 460 234" role="img" aria-label="${esc(c.stamp+' · '+c.name+' '+date)}">
+  const asset = path => PA.ctx.asset?.(path) || window.PA_ASSETS?.[path] || path;
+  const stampURL = (c,small=false) => asset('assets/img/city/stamps/'+c.slug+(small?'-s':'')+'.webp');
+  const stampCache = new Map();
+  async function prefetchStamp(c) {
+    if (stampCache.has(c.slug)) return;
+    try {
+      let uri = stampURL(c,true);
+      if (!uri.startsWith('data:')) {
+        if (!window.fetch) return;
+        const response = await window.fetch(uri);
+        if (!response.ok) return;
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        uri = 'data:image/webp;base64,'+btoa(String.fromCharCode(...bytes));
+      }
+      if (/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(uri)) stampCache.set(c.slug,uri);
+    } catch {
+      // 无网时分享仍可同步生成空票框，下次打开结果页再试。
+    }
+  }
+
+  function postage(c,date,sharing=false) {
+    const src = sharing ? stampCache.get(c.slug) : stampURL(c);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="234" viewBox="0 0 460 234" role="img" aria-label="${esc(c.name+' · '+date)}">
       <g transform="translate(284 12) rotate(4 80 100)">
-        <path fill="#d3e6d7" stroke="${paper}" stroke-dasharray="1 13" stroke-linecap="round" stroke-width="10" d="M0 0H160V196H0Z"/>
-        <g stroke="${ink}" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M11 11H149V185H11Z"/><g transform="translate(22 22) scale(1.16)"><path d="${path}"/>${extra}</g>
-        </g><text x="80" y="169" fill="${ink}" font-size="28" font-family="serif" text-anchor="middle">${c.name}</text>
+        <path fill="#fffefa" stroke="${paper}" stroke-dasharray="1 13" stroke-linecap="round" stroke-width="10" d="M0 0H160V200H0Z"/>
+        ${src?`<image href="${esc(src)}" x="10" y="10" width="140" height="175"/>`:''}
+        <g fill="${c.palette.mark}" stroke="#fffefa" stroke-width="3" paint-order="stroke" font-family="serif" font-size="19" font-weight="bold">
+          <text x="15" y="187">${c.name}</text><text x="143" y="33" text-anchor="end">15</text>
+        </g>
       </g>
       ${postmark(c,date)}
     </svg>`;
   }
+  function verse(c) {
+    const {zh,en,by,title,tr,author,work} = c.poem;
+    return L({text:zh,credit:'—— '+by+(title?'《'+title+'》':'')+(tr?' · '+tr:''),lang:'zh'},
+      {text:en,credit:'—— '+author+(work?', '+work:''),lang:'en'});
+  }
   function back(c,rec) {
-    return `<span class="ct-message">${esc(message(c))}<span>—— 你的城市</span></span>
+    const {text,credit,lang} = verse(c);
+    const columns = lang==='zh' && text.length===12 ? ' ct-short' : '';
+    return `<span class="ct-message" lang="${lang}"><span class="ct-poem${columns}">${esc(text)}</span><span class="ct-author">${esc(credit)}</span></span>
       <span class="ct-address">${postage(c,rec.date)}<span>${esc(signature())}</span><span></span><span></span></span>`;
   }
   function card(c,rec,ctx) {
@@ -177,24 +204,36 @@
     if (!street(c)) return print(c);
     // img 中不能依赖页面样式或 HTML 换行。两张 148:100 纸面之间留一道间隙。
     // 每行 14 字；行首若是标点（避头），把它挂到上一行末尾。
-    const lines = [];
-    for (const ch of message(c)) {
+    const {text,credit:by,lang} = verse(c);
+    function wrapWords(s,limit) {
+      const rows = [''];
+      for (const word of s.split(' ')) {
+        const last = rows.length-1;
+        if (rows[last].length+word.length+1>limit) rows.push(word);
+        else rows[last] += (rows[last]?' ':'')+word;
+      }
+      return rows;
+    }
+    const lines = lang==='en' ? wrapWords(text,25) : [];
+    if (lang==='zh') for (const ch of text) {
       const last = lines[lines.length-1];
       if (last && [...last].length < 14) lines[lines.length-1] += ch;
       else if (last && /[，。、；：！？”’）》」』…—]/u.test(ch)) lines[lines.length-1] += ch;
       else lines.push(ch);
     }
+    const credits = lang==='en' ? wrapWords(by,32) : [by];
+    const y = 510-(lines.length-1)*36-credits.length*24;
     const name = signature().replace(/[^\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'�');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="2024" viewBox="0 0 1480 2024">
       ${front(c)}
       <g transform="translate(0 1024)" fill="${ink}" font-family="${hand}">
         <path fill="${paper}" d="M0 0H1480V1000H0Z"/>
         <path stroke="#998e7b" stroke-width="3" d="M740 74V918M816 568H1400M816 698H1400M816 828H1400"/>
-        <g transform="translate(790 65) scale(1.34)">${postage(c,rec.date)}</g>
-        <g font-size="42">${lines.map((s,i)=>`<text x="72" y="${182+i*82}">${esc(s)}</text>`).join('')}
-        <text x="666" y="814" text-anchor="end">—— 你的城市</text></g>
+        <g transform="translate(790 65) scale(1.34)">${postage(c,rec.date,true)}</g>
+        <g font-size="${lang==='zh'?40:37}">${lines.map((s,i)=>`<text x="66" y="${y+i*72}">${esc(s)}</text>`).join('')}</g>
+        <g font-size="30" text-anchor="end">${credits.map((s,i)=>`<text x="674" y="${y+lines.length*72+36+i*46}">${esc(s)}</text>`).join('')}</g>
         <text x="830" y="543" font-size="${Math.min(54,Math.floor(560/[...name].length))}">${esc(name)}</text>
-        <text x="1400" y="952" text-anchor="end" font-family="sans-serif" font-size="26" fill="${green}">© OpenStreetMap contributors, ODbL · openstreetmap.org/copyright</text>
+        <text x="1400" y="952" text-anchor="end" font-family="sans-serif" font-size="26" fill="${c.palette.primary}">© OpenStreetMap contributors, ODbL · openstreetmap.org/copyright</text>
       </g></svg>`;
   }
   function share(rec) {
@@ -204,7 +243,10 @@
   }
 
   let fresh = false;
-  const shell = html => `<div class="ct wrap">${html}<footer>${credit}</footer></div>`;
+  function shell(html,c) {
+    const attrs = c ? `class="ct wrap ct-result" style="--city:${c.palette.primary}"` : 'class="ct wrap"';
+    return `<div ${attrs}>${html}<footer>${credit}</footer></div>`;
+  }
   const atlasLink = () => `<a href="${home}/atlas">${L('翻翻邮票册','Browse stamps')}</a>`;
   const heading = `<small>№ 15　/　${L('城市邮局','City Post')}</small>`;
   function intro(view,ctx) {
@@ -352,9 +394,14 @@
       <h2>${L('六维刻度','Six dimensions')}</h2>
       ${scores?scales([scores,c.coords],[L('答卷','Answers'),c.name]):scales([c.coords],[c.name])}`;
   }
-  function ticket(c,full=false) {
-    return `<button class="ct-ticket" data-city="${cities.indexOf(c)}" aria-haspopup="dialog">
-      <span class="ct-mini">${thumbnail(c)}${full?`<span>${print(c)}</span>`:''}</span><b>${c.name}</b>${full?`<span>${esc(c.tag)}</span>`:''}</button>`;
+  function ticket(c,full=false,current=false) {
+    const face = full ? `<span class="ct-stamp">
+      <img loading="lazy" src="${esc(stampURL(c))}" width="360" height="450" alt="">
+      <span aria-hidden="true">${c.name}</span><span aria-hidden="true">15</span>
+      ${current?`<span class="ct-current" aria-label="${L('当前结果','Your result')}">${print(c)}</span>`:''}
+      </span>` : `<span class="ct-mini">${thumbnail(c)}</span>`;
+    return `<button class="ct-ticket" data-city="${cities.indexOf(c)}" aria-haspopup="dialog" style="--stamp:${c.palette.mark}">
+      ${face}<b>${c.name}</b>${full?`<span>${esc(c.tag)}</span>`:''}</button>`;
   }
   function bindTickets(view,ctx) {
     let close;
@@ -370,9 +417,11 @@
     ctx.onLeave(()=>close?.());
   }
   function atlas(view,ctx) {
+    const rec = ctx.db.me.results.city;
+    const current = pack(rec) && first(rec);
     view.innerHTML = shell(`${heading}<h1>${L('邮票册','Stamp album')}</h1>
       <a href="${home}">${L('返回扉页','Back to cover')}</a>
-      <div class="ct-grid">${cities.map(c=>ticket(c,true)).join('')}</div>`);
+      <div class="ct-grid">${cities.map(c=>ticket(c,true,c===current)).join('')}</div>`);
     bindTickets(view,ctx);
   }
 
@@ -417,6 +466,7 @@
     if (!pack(rec)) { location.hash = home; return; }
     const r = score(rec), c = r.ranking[0].city, animate = fresh && !friend;
     fresh = false;
+    prefetchStamp(c);
     view.innerHTML = shell(`<div id="ct-reveal"></div><div id="ct-report">
       ${friend?`<h2>${received}</h2>`:''}
       ${card(c,rec,ctx)}
@@ -429,7 +479,7 @@
       <div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('与我对照','Compare with me')}</a>` :
         `<button class="btn" id="ct-share">${L('分享结果图','Share result')}</button>`}
         <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a>${atlasLink()}</div>
-      </article></div>`);
+      </article></div>`,c);
     const turn = view.querySelector('#ct-turn');
     let flipped = false;
     turn?.addEventListener('click',()=>{
@@ -468,10 +518,15 @@
   PA.register({
     id:'city', no:'15', title:'城市人格', sub:L('你是哪座城','Which City Are You'),
     desc:lead.split('？')[0]+'？', meta:L('24 题 · 16 座城市','24 questions · 16 cities'),
-    color:'#403783', ready:true, pack, unpack, stamp, share, compare,
+    color:'#2b3550', ready:true, pack, unpack, stamp, share, compare,
     route(view,parts,ctx) {
       // 外壳只有一个清理槽，弹窗与揭晓可以同时注册清理。
       const tasks = [], local = Object.create(ctx);
+      const wash = asset('assets/img/city/wash.webp');
+      if (wash.startsWith('data:')) {
+        document.body.style.setProperty('--ct-wash',`url("${wash}")`);
+        tasks.push(()=>document.body.style.removeProperty('--ct-wash'));
+      }
       local.onLeave = fn=>tasks.push(fn);
       ctx.onLeave(()=>{
         view.getAnimations?.({subtree:true}).forEach(a=>a.cancel());

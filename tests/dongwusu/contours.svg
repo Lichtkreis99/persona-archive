@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="760" viewBox="0 0 640 760" fill="none" stroke="#887445" stroke-width="1">
+  <defs>
+    <path id="ridge" vector-effect="non-scaling-stroke" d="M-166 20C-168-39-126-31-119-85S-61-158-12-123 10-74 65-48 103 11 151 44 131 129 82 110 36 42-26 72-166 99-166 20Z"/>
+    <g id="hill">
+      <use href="#ridge"/>
+      <use href="#ridge" transform="translate(-6 0) scale(.91 .88)"/>
+      <use href="#ridge" transform="translate(-11 0) scale(.82 .78) rotate(-2)"/>
+      <use href="#ridge" transform="translate(-22 0) scale(.7 .66) rotate(-3)" stroke-width="1.7"/>
+      <use href="#ridge" transform="translate(-28 -6) scale(.61 .56) rotate(2)"/>
+      <use href="#ridge" transform="translate(-40 -8) scale(.5 .45) rotate(8)"/>
+      <use href="#ridge" transform="translate(-51 -9) scale(.4 .34) rotate(12)"/>
+      <use href="#ridge" transform="translate(-66 -16) scale(.27 .21) rotate(20)" stroke-width="1.7"/>
+      <use href="#ridge" transform="translate(-74 -19) scale(.16 .13) rotate(28)"/>
+    </g>
+  </defs>
+  <use href="#hill" transform="translate(296 234) scale(1.7 1.55)"/>
+  <use href="#hill" transform="translate(231 579) rotate(-33) scale(1.32 1.1)"/>
+  <use href="#hill" transform="translate(532 614) rotate(39) scale(.62 .84)"/>
+</svg>

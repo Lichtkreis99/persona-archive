@@ -1,19 +1,19 @@
 /* 第十五册 · 城市邮局 */
 body[data-vol="city"] {
-  --paper:#eee7d7; --paper-2:#e1d8c6; --card:#fffaeb; --ink:#24233b; --ink-2:#454358;
-  --mute:#635d6a; --rule:#988e82; --rule-2:#d8cdba; --vol:#403783; --ct-red:#ac4931;
-  --ct-light:1; isolation:isolate; color-scheme:light;
+  --paper:#f4f0e6; --paper-2:#e9e3d6; --card:#fcfaf3; --ink:#24233b; --ink-2:#454358;
+  --mute:#635d6a; --rule:#988e82; --rule-2:#d8cdba; --vol:#2b3550; --ct-red:#ac4931;
+  --wash-opacity:.55; --ct-tint:0%; isolation:isolate; color-scheme:light;
 }
 html[data-theme="dark"] body[data-vol="city"] {
-  --paper:#111524; --paper-2:#23273a; --card:#1d2336; --ink:#fff1d2; --ink-2:#e0d9ce;
-  --mute:#c2b9c9; --rule:#807991; --rule-2:#414560; --vol:#b8bcff; --ct-red:#ffab89;
-  --ct-light:.55; color-scheme:dark;
+  --paper:#1b1a17; --paper-2:#33312b; --card:#262521; --ink:#fff1d2; --ink-2:#e0d9ce;
+  --mute:#c2b9c9; --rule:#958d80; --rule-2:#504c43; --vol:#c6d1e5; --ct-red:#ffab89;
+  --wash-opacity:.18; --ct-tint:62%; color-scheme:dark;
 }
 @media (prefers-color-scheme:dark) {
   html:not([data-theme="light"]) body[data-vol="city"] {
-    --paper:#111524; --paper-2:#23273a; --card:#1d2336; --ink:#fff1d2; --ink-2:#e0d9ce;
-    --mute:#c2b9c9; --rule:#807991; --rule-2:#414560; --vol:#b8bcff; --ct-red:#ffab89;
-    --ct-light:.55; color-scheme:dark;
+    --paper:#1b1a17; --paper-2:#33312b; --card:#262521; --ink:#fff1d2; --ink-2:#e0d9ce;
+    --mute:#c2b9c9; --rule:#958d80; --rule-2:#504c43; --vol:#c6d1e5; --ct-red:#ffab89;
+    --wash-opacity:.18; --ct-tint:62%; color-scheme:dark;
   }
 }
 /* 关闭外壳顶栏与提示的磨砂效果。 */
@@ -112,14 +112,23 @@ body[data-vol="city"] .nav a { display:inline-flex }
 .ct footer { margin-top:12px; text-align:center }
 .ct-preview { width:100%; max-width:720px; margin:16px auto }
 .ct-incoming { text-align:center }
-.ct-mini { display:block; width:100%; position:relative; border:1px solid #287369 }
-.ct-mini > span {
-  position:absolute; width:47%; right:-4%; bottom:-4%; background:#fff6df; border-radius:50%;
-  color:#403783; transform:rotate(-13deg); box-shadow:0 0 0 2px #fff6df;
+.ct-mini { display:block; width:100%; border:1px solid var(--stamp) }
+.ct-grid .ct-ticket { background:transparent; mask:none; outline-color:transparent; padding:10px }
+.ct-grid .ct-ticket:hover { outline-color:var(--vol) }
+.ct-stamp {
+  display:block; position:relative; width:100%; padding:7%; background:#fffefa; color:var(--stamp);
+  mask:var(--holes) -5px -5px/10px 10px,linear-gradient(#000 0 0) center/calc(100% - 9px) calc(100% - 9px) no-repeat;
 }
-.ct-mini > span svg { color:inherit }
+.ct-stamp img { display:block; width:100%; height:auto }
+.ct-stamp > span {
+  position:absolute; bottom:6%; left:10%; font:bold 15px var(--serif);
+  text-shadow:0 0 3px white,0 0 3px white,0 0 3px white;
+}
+.ct-stamp > span:nth-child(3) { inset:6% 10% auto auto }
+.ct-stamp > .ct-current { left:3%; bottom:3%; width:44%; opacity:.78; transform:rotate(-14deg) }
+.ct-current svg { color:var(--stamp) }
 .ct-face,.ct-preview {
-  background:#fff6df; color:#403783; color-scheme:light;
+  background:#faf6ed; color:#2b3550; color-scheme:light;
   box-shadow:0 1px 2px #392e3640,0 10px 24px #392e3621;
 }
 html[data-theme="dark"] :is(.ct-face,.ct-preview) {
@@ -143,12 +152,18 @@ html[data-theme="dark"] :is(.ct-face,.ct-preview) {
 #ct-turn:focus-visible { outline:3px solid var(--vol); outline-offset:6px }
 .ct-reverse {
   display:grid; grid-template-columns:1fr 1fr; align-items:stretch;
-  padding:5%; font:clamp(16px,2.7vw,21px)/1.8 "Kaiti SC",STKaiti,KaiTi,DFKai-SB,serif;
-  background:repeating-linear-gradient(3deg,transparent 0 4px,#997e5510 5px),#fff6df;
+  padding:5%; font:clamp(16px,2.7vw,21px)/1.8 "LXGW WenKai","Kaiti SC",STKaiti,KaiTi,DFKai-SB,serif;
+  background:repeating-linear-gradient(3deg,transparent 0 4px,#997e5510 5px),#faf6ed;
 }
 .ct-message,.ct-address { display:flex; flex-direction:column; justify-content:center; min-width:0 }
 .ct-message { padding-right:10%; border-right:1px solid #aa9783; line-break:strict }
-.ct-message > span { text-align:right; margin-top:1.2em }
+.ct-message:lang(zh) { align-items:center }
+.ct-message:lang(zh) .ct-poem {
+  writing-mode:vertical-rl; height:8.6em; line-height:1.95; letter-spacing:.05em;
+  font-size:clamp(21px,3.8vw,30px); text-align:start;
+}
+.ct-message:lang(zh) .ct-short { height:6.5em }
+.ct-author { align-self:flex-end; text-align:right; font-size:.8em; margin-top:1.5em; color:var(--city,var(--ink)) }
 .ct-address { padding-left:10%; justify-content:space-between }
 .ct-address svg { width:min(100%,276px); margin:0 0 6% auto; display:block }
 .ct-address > span { border-bottom:1px solid #aa9783; min-height:2em; padding-inline:4%; overflow-wrap:anywhere }
@@ -191,25 +206,24 @@ html[data-theme="dark"] :is(.ct-face,.ct-preview) {
 }
 @keyframes ct-rise { from { opacity:0; transform:translateY(12px) } }
 
-/* 桌面柜台 · 左边的分拣柜与齿孔邮票卷，右边摊开的印台与待寄明信片。 */
-@media (min-width:1100px) {
-  body[data-vol="city"] {
-    background-image:
-      radial-gradient(ellipse at 50% 12%,#ffd4861a,transparent 72%),
-      repeating-linear-gradient(2deg,transparent 0 6px,#82644609 7px 8px),
-      linear-gradient(90deg,#7246201c,transparent 35% 65%,#7246201c);
-  }
-  body[data-vol="city"]::before,body[data-vol="city"]::after {
-    content:""; position:fixed; z-index:-1; pointer-events:none; top:calc(var(--bar-h) + 5vh);
-    width:min(300px,calc(50vw - 380px)); height:82vh; opacity:var(--ct-light);
-    background-size:contain; background-repeat:no-repeat;
-  }
-  body[data-vol="city"]::before {
-    left:0; background-position:left top;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 630'%3E%3Cdefs%3E%3Cg id='bin'%3E%3Crect width='100' height='80' fill='%23855c42' stroke='%23533826' stroke-width='3'/%3E%3Cpath fill='%23432c27' d='M6 6H94V68H6Z'/%3E%3Cpath fill='%23c39b69' d='M6 68L23 45H76L94 68Z'/%3E%3Cpath fill='%23fff2d6' stroke='%23876c58' d='M12 63L20 33H87V63ZM14 59L19 40H89L85 59ZM12 56L21 48H85V56Z'/%3E%3Crect x='30' y='68' width='40' height='11' fill='%23f6dfb0' stroke='%23ae7c3e' stroke-width='3'/%3E%3Cpath stroke='%23583520' d='M39 74H58'/%3E%3C/g%3E%3C/defs%3E%3Cg transform='translate(-19 33) rotate(-8)'%3E%3Crect x='-8' y='-5' width='220' height='260' fill='%233f261b' opacity='.18'/%3E%3Crect x='-8' y='-8' width='216' height='256' fill='%23b9865c'/%3E%3Cuse href='%23bin'/%3E%3Cuse href='%23bin' x='100'/%3E%3Cuse href='%23bin' y='80'/%3E%3Cuse href='%23bin' x='100' y='80'/%3E%3Cuse href='%23bin' y='160'/%3E%3Cuse href='%23bin' x='100' y='160'/%3E%3Cpath fill='%23c69563' stroke='%23593924' d='M105 138L112 110H188L195 138Z'/%3E%3Cpath stroke='%23f6deab' stroke-width='5' d='M123 119H177'/%3E%3C/g%3E%3Cg transform='translate(13 390) rotate(-14)'%3E%3Cellipse cx='66' cy='88' rx='64' ry='34' fill='%23332424' opacity='.23'/%3E%3Cpath fill='%23dbbb8b' d='M0 30H119V90Q60 139 0 90Z'/%3E%3Cpath fill='%23fff2d3' stroke='%239b7659' stroke-dasharray='3 3' d='M0 30Q24 72 169 68V130Q24 134 0 92Z'/%3E%3Cpath fill='%23367176' d='M8 52L50 68V118L8 94ZM59 69L107 75V123L59 119ZM116 75H161V122H116Z'/%3E%3Cpath fill='none' stroke='%23ffedbe' stroke-width='3' d='M14 83L27 70L42 93M64 103L78 86L99 104M122 103L139 86L155 103'/%3E%3Cellipse cx='60' cy='30' rx='60' ry='30' fill='%23fff1cc' stroke='%23bd9567'/%3E%3Cellipse cx='60' cy='30' rx='47' ry='23' fill='none' stroke='%23d8b287'/%3E%3Cellipse cx='60' cy='30' rx='31' ry='15' fill='%23775741'/%3E%3C/g%3E%3C/svg%3E");
-  }
-  body[data-vol="city"]::after {
-    right:0; background-position:right center;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 630'%3E%3Cg transform='translate(99 12) rotate(14)'%3E%3Crect x='4' y='8' width='161' height='215' rx='14' fill='%23332021' opacity='.28'/%3E%3Crect width='161' height='102' rx='12' fill='%23888b95' stroke='%23393947' stroke-width='5'/%3E%3Crect x='9' y='9' width='143' height='84' rx='9' fill='%23cccbc4' stroke='%23dedbd3' stroke-width='4'/%3E%3Ccircle cx='72' cy='48' r='33' opacity='.34' fill='none' stroke='%23333072' stroke-width='4'/%3E%3Crect y='111' width='161' height='102' rx='12' fill='%23b8b8ba' stroke='%23393947' stroke-width='6'/%3E%3Crect x='9' y='120' width='143' height='84' rx='8' fill='%23342d65' stroke='%23271f49' stroke-width='4'/%3E%3Cpath d='M21 105H52M108 105H139' stroke='%23b08b5b' stroke-width='10'/%3E%3C/g%3E%3Cdefs%3E%3Cg id='card'%3E%3Crect x='4' y='6' width='216' height='142' fill='%23492815' opacity='.2'/%3E%3Crect width='216' height='142' fill='%23fff5da' stroke='%23bd9567'/%3E%3Cpath stroke='%23ae4432' stroke-width='4' stroke-dasharray='10 12' d='M3 4H214M3 137H214'/%3E%3Cpath stroke='%23aa937e' d='M106 14V128M120 66H201M120 84H201M120 102H201M120 120H173'/%3E%3Crect x='172' y='14' width='30' height='38' fill='%23bd5c3a' stroke='%23fff5da' stroke-dasharray='2 2' stroke-width='4'/%3E%3Ccircle cx='187' cy='32' r='9' fill='%23f8cd76'/%3E%3Cg stroke='%23413783' fill='none' stroke-width='2'%3E%3Ccircle cx='54' cy='68' r='35'/%3E%3Ccircle cx='54' cy='68' r='27'/%3E%3Cpath d='M32 79L48 55L59 71L66 59L76 79ZM78 51q9 -6 18 0t18 0M78 57q9 -6 18 0t18 0'/%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23card' transform='translate(48 382) rotate(-16)'/%3E%3Cuse href='%23card' transform='translate(80 381) rotate(8)'/%3E%3Cuse href='%23card' transform='translate(47 443) rotate(-6)'/%3E%3C/svg%3E");
-  }
+/* 下沿淡彩只占一层，离线版从 PA_ASSETS 取同一张图。 */
+body[data-vol="city"] {
+  background-image:repeating-linear-gradient(3deg,transparent 0 4px,#75634509 5px),
+    repeating-linear-gradient(97deg,transparent 0 7px,#967e5807 8px);
 }
+body[data-vol="city"]::before {
+  content:""; position:fixed; inset:auto 0 0; height:min(62vh,42vw);
+  pointer-events:none; z-index:-1; opacity:var(--wash-opacity);
+  background:var(--ct-wash,url("../../assets/img/city/wash.webp")) center bottom/100% auto no-repeat;
+  -webkit-mask-image:linear-gradient(transparent,#000 55%);
+  mask-image:linear-gradient(transparent,#000 55%);
+}
+@media (max-width:680px) {
+  body[data-vol="city"]::before { height:min(32vh,66vw); background-size:auto 155% }
+}
+.ct-result {
+  --vol:var(--city);
+  --vol:color-mix(in srgb,var(--city),white var(--ct-tint));
+  --ct-red:var(--vol);
+}
+.ct-reverse { color:#2b3550 }

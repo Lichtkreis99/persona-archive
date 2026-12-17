@@ -5,39 +5,60 @@
   const {quizData:Q, scoreMap, dimensionKeys, maxPerDim, animalArchetypes:animals} = D;
   const { L, ctx: { esc } } = PA;
   const KEY = 'pa.dongwusu.progress', cover = '#/v/dongwusu', home = cover+'/cinema';
+  const W = window.DONGWUSU_WILD;
   const ids = Object.keys(animals);
   const pad = n => String(n).padStart(2,'0');
   const prefix = a => typeof a === 'string' && /^[A-D]{0,60}$/.test(a);
-  function valid(a,date) {
-    if (!prefix(a) || a.length !== Q.length || typeof date !== 'string' ||
-        !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  function validDate(date) {
+    if (typeof date !== 'string' || !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date)) return false;
     const time = Date.parse(date+'T00:00:00Z');
     return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === date;
   }
-  // 外壳按册保存，顶层日期供档案卡和备份合并使用。旧档只有 answers 和 date。
-  function record(answers,date,w=null) {
-    return {date,c:{m:'c',answers,date},w};
+  function slot(m,answers,date) {
+    const ok = m==='c' ? prefix(answers) && answers.length===Q.length :
+      m==='w' && W && W.prefix(answers) && answers.length===W.questions.length;
+    return ok && validDate(date) ? {m,answers,date} : null;
   }
-  function cinema(r) {
+  // 两槽各自带日期，外壳只读顶层最新日期。旧档只有 answers 和 date。
+  function record(c,w) {
+    if (!c && !w) return null;
+    return {date:!w || c?.date>w.date ? c.date : w.date,c,w};
+  }
+  function readSlot(x,m) {
+    return x?.m===m && !Array.isArray(x) ? slot(m,x.answers,x.date) : null;
+  }
+  function read(r) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
-    if (!('c' in r || 'w' in r || 'm' in r)) return valid(r.answers,r.date) ? r : null;
-    const c = r.c;
-    return c?.m==='c' && !Array.isArray(c) && valid(c.answers,c.date) && r.date===c.date ? c : null;
+    if (!('c' in r || 'w' in r || 'm' in r)) return record(slot('c',r.answers,r.date),null);
+    const c = readSlot(r.c,'c'), w = readSlot(r.w,'w');
+    if ((!c && r.c!==null) || (!w && r.w!==null)) return null;
+    const rec = record(c,w);
+    return rec?.date===r.date ? rec : null;
   }
+  const cinema = r=>read(r)?.c;
   function pack(r) {
-    const c = cinema(r);
-    if (!c || (r.c && r.w!==null)) return null;
-    return [2,['c',c.answers,c.date],null];
+    const rec = read(r);
+    const encode = x=>x && [x.m,x.answers,x.date];
+    return rec && [2,encode(rec.c),encode(rec.w)];
   }
   function unpack(a) {
     if (!Array.isArray(a) || a.length!==3) return null;
-    if (a[0]===1 && valid(a[1],a[2])) return record(a[1],a[2]);
-    const c = a[1];
-    if (a[0]!==2 || a[2]!==null || !Array.isArray(c) || c.length!==3 || c[0]!=='c' || !valid(c[1],c[2])) return null;
-    return record(c[1],c[2]);
+    if (a[0]===1) return record(slot('c',a[1],a[2]),null);
+    if (a[0]!==2) return null;
+    const decode = (x,m)=>Array.isArray(x) && x.length===3 && x[0]===m && slot(m,x[1],x[2]);
+    const c = decode(a[1],'c'), w = decode(a[2],'w');
+    if ((!c && a[1]!==null) || (!w && a[2]!==null)) return null;
+    return record(c||null,w||null);
   }
-  function progress(s) {
-    return s?.version === 1 && prefix(s.answers) && Number.isInteger(s.step) && s.step >= 0 && s.step <= s.answers.length;
+  function progress(s,mode) {
+    return s?.version === 1 && (mode ? mode.prefix : prefix)(s.answers) &&
+      Number.isInteger(s.step) && s.step >= 0 && s.step <= s.answers.length;
+  }
+  // 结果页分享跟随当前玩法。档案卡默认显示较新的一枚，同日优先野外。
+  function useWild(rec) {
+    if (!rec?.w || !rec.c) return !!rec?.w;
+    if (location.hash===home+'/result' || location.hash===cover+'/result') return false;
+    return location.hash===W.home+'/result' || rec.date===rec.w.date;
   }
   function initScores() {
     return dimensionKeys.map(()=>0);
@@ -109,12 +130,16 @@
     return url ? `<img src="${esc(PA.ctx.asset?.(url) || url)}" alt="${name}" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover">` : poster(name);
   }
   function stamp(rec) {
-    const c = cinema(rec);
+    const r = read(rec);
+    if (useWild(r)) return W.stamp(r.w);
+    const c = r?.c;
     if (!c) return {name:'—',code:''};
     const [{name}] = showResult(c.answers);
     return {name,code:animals[name].code};
   }
   function share(rec) {
+    const r = read(rec);
+    if (useWild(r)) return W.share(r.w);
     const {name,code} = stamp(rec);
     if (!animals[name]) return {name,code};
     const [tag,line] = animals[name].desc.match(/[^。！？]+[。！？]/g);
@@ -134,15 +159,17 @@
           <small>01 <span aria-hidden="true">→</span></small><h2>${L('放映厅','Cinema')}</h2>
           <span>${L('60 题 · 20 种动物 · 旧版移植','60 questions · 20 animals · Adaptation')}</span>
         </a>
-        <div class="dw-chapter" role="link" aria-disabled="true">
+        ${W ? W.chapter : `<div class="dw-chapter" role="link" aria-disabled="true">
           <small>02</small><h2>${L('野外档案','Field Notes')}</h2>
           <span>${L('原创 · 野外数据 · 筹备中','Original · Field data · Coming soon')}</span>
-        </div>
+        </div>`}
       </div></article>`);
   }
-  function intro(view,ctx) {
-    const st = ctx.kv.get(KEY), resume = progress(st) && st.answers.length, me = ctx.db.me;
-    view.innerHTML = shell(`<article class="dw-card">
+  function intro(view,ctx,mode) {
+    const key = mode?.key || KEY, path = mode?.home || home;
+    const st = ctx.kv.get(key), resume = progress(st,mode) && st.answers.length, me = ctx.db.me;
+    if (mode) view.innerHTML = mode.intro(me,resume,read(me.results.dongwusu)?.w);
+    else view.innerHTML = shell(`<article class="dw-card">
       <a href="${cover}">${L("← 动物塑","← Back to volume")}</a>
       <header class="dw-front"><div>${heading}<h1>动物塑</h1>
       <h2>${L('你的动物塑形象','Which Animal Are You')}</h2></div>
@@ -154,32 +181,34 @@
     const input = view.querySelector('#sname'), start = view.querySelector('#dw-start');
     function begin(s) {
       if (!me.name && input?.value.trim()) { me.name = input.value.trim().slice(0,24); ctx.save(); }
-      ctx.kv.set(KEY,s);
+      ctx.kv.set(key,s);
       fresh = false;
-      location.hash = home+'/quiz';
+      location.hash = path+'/quiz';
     }
     start.addEventListener('click', () => begin({version:1,answers:'',step:0}));
     if (resume) view.querySelector('#dw-resume').addEventListener('click', () => begin(st));
     input?.addEventListener('keydown', e => { if (!e.isComposing && e.key === 'Enter') start.click(); });
   }
 
-  function quiz(view,ctx) {
-    const s = ctx.kv.get(KEY);
-    if (!progress(s)) { location.hash = home; return; }
+  function quiz(view,ctx,mode) {
+    const keyId = mode?.key || KEY, path = mode?.home || home;
+    const questions = mode?.questions || Q, wrap = mode?.shell || shell;
+    const s = ctx.kv.get(keyId);
+    if (!progress(s,mode)) { location.hash = path; return; }
     let timer, stopped = false;
     function move(step) {
       if (stopped || step < 0 || step > s.answers.length) return;
       clearTimeout(timer);
       s.step = step;
-      ctx.kv.set(KEY,s);
+      ctx.kv.set(keyId,s);
       draw();
       window.scrollTo(0,0);
     }
     function choose(i) {
-      if (stopped || !Q[s.step]) return;
+      if (stopped || !questions[s.step]) return;
       clearTimeout(timer);
       s.answers = s.answers.slice(0,s.step)+i+s.answers.slice(s.step+1);
-      ctx.kv.set(KEY,s);
+      ctx.kv.set(keyId,s);
       view.querySelectorAll('[data-answer]').forEach(b=>b.setAttribute('aria-pressed',String(i===b.dataset.answer)));
       view.querySelector('#dw-next').disabled = false;
       timer = setTimeout(()=>move(s.step+1),ctx.ADVANCE_MS);
@@ -187,31 +216,33 @@
     function key(e) {
       if (stopped || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
           e.target?.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)) return;
-      if (/^[1-4a-d]$/i.test(e.key)) { e.preventDefault(); choose('ABCD'[+e.key-1] || e.key.toUpperCase()); }
+      if (/^[1-4a-d]$/i.test(e.key)) { e.preventDefault(); const i = 'ABCD'.indexOf('ABCD'[+e.key-1] || e.key.toUpperCase()); choose(mode ? String(i) : 'ABCD'[i]); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         e.preventDefault(); move(s.step + (e.key === 'ArrowLeft' ? -1 : 1));
       }
     }
     function submit() {
-      const rec = record(s.answers,ctx.today(),ctx.db.me.results.dongwusu?.w);
-      if (stopped || !cinema(rec)) return;
+      const current = slot(mode?'w':'c',s.answers,ctx.today());
+      if (stopped || !current) return;
+      const old = read(ctx.db.me.results.dongwusu);
+      const rec = mode ? record(old?.c || null,current) : record(current,old?.w || null);
       stopped = true;
       ctx.saveResult('dongwusu',rec);
-      ctx.kv.del(KEY);
-      fresh = true;
-      location.hash = home+'/result';
+      ctx.kv.del(keyId);
+      fresh = current.m;
+      location.hash = path+'/result';
     }
     function draw() {
-      const q = Q[s.step], n = pad(Math.min(s.step+1,Q.length));
-      view.innerHTML = shell(`<article class="dw-card dw-quiz">
-        <header>${heading}<small>${L('第 '+n+' / 60 场','Scene '+n+' / 60')}</small></header><progress max="60" value="${s.step}" aria-label="${L('进度','Progress')}"></progress>
-        <h1 tabindex="-1">${q ? esc(q.question) : L('60 场已放映完毕。','All 60 scenes are complete.')}</h1>
-        ${q ? Object.entries(q.options).map(([i,o]) => `<button class="dw-option" data-answer="${i}" aria-pressed="${s.answers[s.step]===i}"><kbd>${i}</kbd>${esc(o)}</button>`).join('') +
+      const q = questions[s.step], n = pad(Math.min(s.step+1,questions.length));
+      view.innerHTML = wrap(`<article class="dw-card dw-quiz">
+        <header>${mode?.heading || heading}<small>${mode ? L('第 '+n+' / 24 题','Question '+n+' / 24') : L('第 '+n+' / 60 场','Scene '+n+' / 60')}</small></header><progress max="${questions.length}" value="${s.step}" aria-label="${L('进度','Progress')}"></progress>
+        <h1 tabindex="-1">${q ? esc(q.question) : mode ? L('24 题已完成。','All 24 questions are complete.') : L('60 场已放映完毕。','All 60 scenes are complete.')}</h1>
+        ${q ? Object.entries(q.options).map(([i,o]) => `<button class="dw-option" data-answer="${i}" aria-pressed="${s.answers[s.step]===i}"><kbd>${mode ? 'ABCD'[i] : i}</kbd>${esc(o)}</button>`).join('') +
         `<small class="dw-hint">${L('1–4 / A–D 选择 · ← → 翻页','1–4 / A–D to choose · ← → to turn pages')}</small>` :
-        `<button id="dw-submit" class="btn">${L('揭晓我的海报','Reveal my poster')}</button>`}
+        `<button id="dw-submit" class="btn">${mode ? L('揭晓野外档案','Reveal field notes') : L('揭晓我的海报','Reveal my poster')}</button>`}
         <div class="btn-row"><button class="btn ghost" id="dw-prev" ${s.step ? '' : 'disabled'}>${L('上一题','Previous')}</button>
         ${q ? `<button class="btn ghost" id="dw-next" ${s.step<s.answers.length ? '' : 'disabled'}>${L('下一题','Next')}</button>` : ''}
-        <a href="${home}">${L('暂存离开','Save and leave')}</a></div></article>`);
+        <a href="${path}">${L('暂存离开','Save and leave')}</a></div></article>`);
       view.querySelector('#dw-prev').addEventListener('click',()=>move(s.step-1));
       if (q) {
         view.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.answer)));
@@ -230,11 +261,14 @@
 
   const note = `<small style="font-size:13px">${L('原站只给出第一名，以下为按同一算法排出的其余名次','The original shows only the winner. Other places follow the same scoring method.')}</small>`;
   function compare(a,b,names) {
-    const pair = [cinema(a),cinema(b)];
-    if (!pair.every(Boolean)) return '';
+    const left = read(a), right = read(b);
+    if (!left || !right) return '';
+    const wild = left.w && right.w ? W.compare(left.w,right.w,names) : '';
+    if (!left.c || !right.c) return wild || L('还没有共同完成的玩法。','No shared quiz yet.');
+    const pair = [left.c,right.c];
     const rows = pair.map(r=>showResult(r.answers).map(x=>x.name));
     const common = rows[0].filter(n=>rows[1].includes(n));
-    return `<div style="overflow-wrap:anywhere;text-align:center">
+    return wild + `<div style="overflow-wrap:anywhere;text-align:center">
       ${rows[0][0]===rows[1][0]?`<h3>${L('同一部片','Same film')}</h3>`:''}
       ${note}<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0">
       ${rows.map((r,i)=>`<div><div style="max-width:160px;margin:auto">${print(r[0])}</div>
@@ -297,7 +331,7 @@
     if (fid && !friend) { location.hash = '#/friends'; return; }
     const owner = friend || ctx.db.me, rec = cinema(owner.results.dongwusu);
     if (!rec) { location.hash = home; return; }
-    const [winner,second,third] = showResult(rec.answers), c = winner.name, animate = fresh && !friend;
+    const [winner,second,third] = showResult(rec.answers), c = winner.name, animate = fresh==='c' && !friend;
     // 外壳的邀请提示只识别 /result。子路径在报告中提供同一入口。
     const invite = !friend && ctx.kv.get('pa.invite');
     const peer = friend || (invite?.v==='dongwusu' && ctx.friend(invite.fid));
@@ -311,7 +345,7 @@
       <div>${esc(owner.name||L('无名氏','Anonymous'))} · ${rec.date}</div></div></header>
       <p>${esc(animals[c].desc)}</p><h2>${L('也有几分像','Other close matches')}</h2>
       ${note}<div class="dw-pair">${ticket(second.name)}${ticket(third.name)}</div>
-      <div class="btn-row">${compareLink}${friend ? '' :
+      <div class="btn-row">${compareLink}${read(owner.results.dongwusu)?.w ? W.resultLink(fid) : ''}${friend ? '' :
         `<button class="btn" id="dw-share">${L('分享结果图','Share result')}</button>`}
         <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a>${atlasLink()}</div>
       </article>`);
@@ -341,8 +375,21 @@
         tasks.forEach(fn=>fn());
       });
       if (['quiz','result','atlas'].includes(parts[0])) {
-        history.replaceState(history.state,'',home+'/'+parts.map(encodeURIComponent).join('/'));
-        parts = ['cinema',...parts];
+        const owner = parts[2] ? ctx.friend(parts[2]) : ctx.db.me;
+        const rec = parts[0]==='result' && read(owner?.results.dongwusu);
+        const wild = rec && rec.w && rec.date===rec.w.date;
+        history.replaceState(history.state,'',(wild ? W.home : home)+'/'+parts.map(encodeURIComponent).join('/'));
+        parts = [wild ? 'wild' : 'cinema',...parts];
+      }
+      if (parts[0]==='wild' && W) {
+        if (parts[1]==='quiz') return quiz(view,local,W);
+        if (parts[1]==='atlas') return W.atlas(view,local);
+        if (parts[1]==='result') {
+          const animate = fresh==='w' && !parts[2];
+          fresh = false;
+          return W.result(view,local,parts[2],read,animate);
+        }
+        return intro(view,local,W);
       }
       if (parts[0]!=='cinema') return titlePage(view);
       if (parts[1]==='quiz') return quiz(view,local);
