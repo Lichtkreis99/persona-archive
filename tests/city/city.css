@@ -73,9 +73,9 @@ body[data-vol="city"] .nav a { display:inline-flex }
   html:not([data-fx="none"]) .ct-option[aria-pressed="true"]::after { animation:ct-press 220ms ease-out }
 }
 @media (hover:none) and (pointer:coarse) { .ct-hint { display:none } }
-.ct-post { display:grid; grid-template-columns:38% minmax(0,1fr); align-items:center; gap:7% }
-.ct svg { color:var(--vol); width:100% }
-.ct-imprint { transform:rotate(-11deg) }
+.ct-post { text-align:center }
+.ct svg { color:var(--vol); width:100%; height:auto }
+
 .ct-by { border-bottom:1px solid var(--rule); padding-bottom:4px; font-size:14px }
 .ct ul { padding:0; list-style:none }
 .ct li { padding:8px 0; border-bottom:1px dotted var(--rule) }
@@ -101,14 +101,75 @@ body[data-vol="city"] .nav a { display:inline-flex }
 }
 @media (max-width:520px) {
   .ct.wrap { padding-inline:12px }
-  .ct-post { display:flex; flex-direction:column; text-align:center; gap:14px }
-  .ct-imprint { width:min(45vw,164px) }
   .ct-card { padding:26px 20px; outline-offset:-9px }
   .ct .btn-row { gap:8px 12px }
   .ct .btn { padding-inline:12px }
   .ct-option { gap:8px; padding-left:8px }
   .ct :is(small,kbd) { font-size:12px }
 }
+/* 街道明信片。固有纸墨颜色也用于不带本册主题的对照和邀请。 */
+.ct-credit { display:inline-block; font:12px/1.6 var(--sans); color:var(--mute); text-underline-offset:3px }
+.ct footer { margin-top:12px; text-align:center }
+.ct-preview { width:100%; max-width:720px; margin:16px auto }
+.ct-incoming { text-align:center }
+.ct-mini { display:block; width:100%; position:relative; border:1px solid #287369 }
+.ct-mini > span {
+  position:absolute; width:47%; right:-4%; bottom:-4%; background:#fff6df; border-radius:50%;
+  color:#403783; transform:rotate(-13deg); box-shadow:0 0 0 2px #fff6df;
+}
+.ct-mini > span svg { color:inherit }
+.ct-face,.ct-preview {
+  background:#fff6df; color:#403783; color-scheme:light;
+  box-shadow:0 1px 2px #392e3640,0 10px 24px #392e3621;
+}
+html[data-theme="dark"] :is(.ct-face,.ct-preview) {
+  outline:2px solid #fff9ec; box-shadow:0 10px 32px #0007;
+}
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) :is(.ct-face,.ct-preview) {
+    outline:2px solid #fff9ec; box-shadow:0 10px 32px #0007;
+  }
+}
+.ct-preview > svg,.ct-obverse > svg { display:block; width:100%; height:auto }
+.ct-face { display:block; width:100%; aspect-ratio:148/100; text-align:left }
+.ct-stack,#ct-turn { display:grid; gap:18px; grid-template-columns:minmax(0,1fr) }
+.ct-stack,.ct-flip { margin-bottom:24px }
+.ct-flip { text-align:center; perspective:1600px }
+.ct-flip > span { display:none; font-size:13px; color:var(--mute); margin-top:12px }
+#ct-turn {
+  appearance:none; padding:0; border:0; width:100%; background:transparent; color:inherit;
+  position:relative; cursor:default; overflow:visible;
+}
+#ct-turn:focus-visible { outline:3px solid var(--vol); outline-offset:6px }
+.ct-reverse {
+  display:grid; grid-template-columns:1fr 1fr; align-items:stretch;
+  padding:5%; font:clamp(16px,2.7vw,21px)/1.8 "Kaiti SC",STKaiti,KaiTi,DFKai-SB,serif;
+  background:repeating-linear-gradient(3deg,transparent 0 4px,#997e5510 5px),#fff6df;
+}
+.ct-message,.ct-address { display:flex; flex-direction:column; justify-content:center; min-width:0 }
+.ct-message { padding-right:10%; border-right:1px solid #aa9783; line-break:strict }
+.ct-message > span { text-align:right; margin-top:1.2em }
+.ct-address { padding-left:10%; justify-content:space-between }
+.ct-address svg { width:min(100%,276px); margin:0 0 6% auto; display:block }
+.ct-address > span { border-bottom:1px solid #aa9783; min-height:2em; padding-inline:4%; overflow-wrap:anywhere }
+@media (max-width:600px) {
+  .ct-reverse { grid-template-columns:minmax(0,1fr); aspect-ratio:auto; padding:7% }
+  .ct-message { border:0; padding:0 0 16px; border-bottom:1px dashed #aa9783 }
+  .ct-address { padding:12px 0 0 }
+  .ct-address svg { width:min(100%,236px); margin-bottom:6px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ct-flip > span { display:block }
+  #ct-turn { cursor:pointer; transform-style:preserve-3d; transition:transform 600ms ease-in-out }
+  #ct-turn .ct-obverse { transform:rotateY(0deg) }
+  #ct-turn[aria-pressed="true"],#ct-turn .ct-reverse { transform:rotateY(180deg) }
+  #ct-turn .ct-face { -webkit-backface-visibility:hidden; backface-visibility:hidden }
+  /* 只有当前面占位，手机上较高的背面随内容自然撑开。 */
+  #ct-turn[aria-pressed="false"] .ct-reverse,#ct-turn[aria-pressed="true"] .ct-obverse {
+    position:absolute; inset:0 0 auto;
+  }
+}
+
 /* 分拣槽的带宽等于一张卡，移动整张卡宽的整数倍，最后一张停在正中。 */
 .ct-show { text-align:center; padding-top:5vh }
 .ct-slot { width:min(100%,440px); margin:28px auto; overflow:hidden; background:#392e36;
