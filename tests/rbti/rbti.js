@@ -1,4 +1,4 @@
-/* 第十一册 · 太虚幻境。资料保持原文，所有结果只由答卷推导。 */
+/* 第十一册 · 红楼一梦。资料保持原文，所有结果只由答卷推导。 */
 (function () {
   'use strict';
   const D = PA.data('RBTI_DATA'), Q = D.questions, C = D.characters, DIM = D.dimensions, M = D.misc;
@@ -37,7 +37,16 @@
   const quote = c => c.description.split('\n')[0].replace(/^[“”"「」『』]|[“”"「」『』]$/g, '');
   const verdict = ev => ev.levels.every(x => x === 2) ? M.result_verdict_balanced : ev.levels.map((x, i) => DIM[i].labels[x]).join(' · ');
   const code = ev => ev.levels.map(x => codes[x]).join(' · ');
-  const seal = name => `<span class="rb-seal" style="display:inline-grid;place-items:center;width:4.2em;height:4.2em;border:3px double currentColor;color:var(--vol,#b0362a);font-family:var(--serif);font-weight:700;line-height:1.3;padding:.3em;text-align:center">${text(name)}</span>`;
+  // 对照页可独立加载，印章保留基础内联样式。四字方印自右向左读。
+  function seal(name) {
+    const letters = [...name];
+    const square = letters.length === 4 && L(true, false);
+    const content = square ? letters.map(ch => `<span>${esc(ch)}</span>`).join('') : text(name);
+    return `<span class="rb-seal${square ? ' rb-square' : ''}" style="display:inline-grid;place-items:center;min-width:3.4em;min-height:3.4em;border:3px double currentColor;color:var(--vol,#b23a2b);font-family:var(--rb-kai,var(--serif));font-weight:700;line-height:1.2;padding:.25em;text-align:center">${content}</span>`;
+  }
+  const numerals = ['一', '二', '三', '四', '五', '六'];
+  const chapterNo = i => L('第' + numerals[i] + '回', 'Chapter ' + (i + 1));
+  const spine = label => `<div class="rb-spine" aria-hidden="true">${L('红楼梦', 'Red Chamber')} · ${text(label)}</div>`;
   // 占位章在图片底下；加载失败移除图片，图鉴及无主题的对照页也不会出现破图。
   function image(c) { return `<span class="rb-image" style="position:relative;display:grid;place-items:center;aspect-ratio:3/4;width:100%;overflow:hidden">${seal(c.name)}<img src="${esc(PA.ctx.asset(path(c)))}" alt="${text(c.name)}" loading="lazy" onload="this.previousElementSibling&&this.previousElementSibling.remove()" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></span>`; }
   const shell = html => `<section class="rb"><div class="wrap">${html}</div></section>`;
@@ -45,7 +54,7 @@
   const source = () => `<footer class="rb-note">${L('题目、算法与人物文案来自', 'Questions, algorithm and character texts from')} <a href="https://www.rbti.com.cn" target="_blank" rel="noopener noreferrer">${L('红楼一梦（rbti.com.cn）', 'Red Chamber Dream (rbti.com.cn)')}</a>${L('，作者 wandering reader（小红书 @wandering reader）。原站标注 50 位，实际人物列表为 47 位。', ', by wandering reader (Xiaohongshu @wandering reader). The original advertises 50 characters; its list contains 47.')}</footer>`;
   const body = c => `<div class="rb-prose">${text(c.description)}</div>`;
   function scales(events, names, details) {
-    const colors = ['#b0362a', '#3d5a6c'];
+    const colors = ['var(--vol,#b23a2b)', 'var(--rb-blue,#3d5a6c)'];
     return (names ? `<p style="display:flex;gap:20px;flex-wrap:wrap">${names.map((n, j) => `<span><i style="display:inline-block;width:10px;height:10px;background:${colors[j]};border-radius:${j ? '0' : '50%'}"></i> ${esc(n)}</span>`).join('')}</p>` : '') + DIM.map((d, i) => `<section style="margin:24px 0"><h3>${text(d.name.split('/').join(' ←→ '))}</h3><div style="position:relative;display:flex;justify-content:space-between;margin:18px 12px 8px;border-top:1px solid var(--rule,#a8874a);padding-top:25px;font:12px var(--mono)">${codes.map(c => `<span style="width:0;display:flex;justify-content:center">${L(c, c)}</span>`).join('')}${events.map((ev, j) => `<i aria-label="${esc((names ? names[j] + '：' : '') + L(d.labels[ev.levels[i]], d.labels[ev.levels[i]]))}" style="position:absolute;left:${ev.levels[i] * 25}%;top:${-6 + j * 13}px;transform:translateX(-50%);width:11px;height:11px;border:1px solid var(--paper,#fff);border-radius:${j ? '0' : '50%'};background:${colors[j]}"></i>`).join('')}</div>${details ? `<b>${text(d.labels[events[0].levels[i]])}</b><p>${text(d.descriptions[events[0].levels[i]])}</p>${events[0].scores ? `<small>${events[0].scores[i]} / 30 · ${L('原站不显示分数，按原站计分算出', 'Scores calculated using the original rules; not shown on the original site')}</small>` : ''}` : ''}</section>`).join('');
   }
   // 同码组沿用原站列表顺序，只在展示时补充其余人物。
@@ -82,15 +91,42 @@
   function intro(view, ctx) {
     const st = ctx.kv.get(KEY);
     const about = Object.entries(M).filter(([k]) => k.startsWith('deep_') && !['deep_page_title', 'deep_back_button'].includes(k)).map(([k, v]) => /title$/.test(k) ? `<h3>${text(v)}</h3>` : `<p>${text(v)}</p>`).join('');
-    view.innerHTML = shell(`<header class="rb-cover rb-paper"><div class="rb-title"><small>${L('第十一册 · 太虚幻境', 'VOLUME XI · THE LAND OF ILLUSION')}</small><h1>${L('红楼一梦', 'A Red Chamber Dream')}</h1>${seal(L('开卷有梦', 'Dream'))}</div><div class="rb-entry"><h2>${L('五分钟测试你的红楼人格', 'Find your Red Chamber personality in five minutes')}</h2>${[1, 2, 3].map(i => `<p>${text(M['index_intro_line' + i])}</p>`).join('')}<p class="rb-meta">${L('24 道题｜47 位人物', '24 questions | 47 characters')}</p>${ctx.db.me.name ? '' : `<label for="sname">${L('卷主人签名', 'Your signature')}<input class="field" id="sname" maxlength="24" autocomplete="given-name" placeholder="${L('请在此落款', 'Sign here')}"></label>`}<div class="btn-row"><button class="btn" id="rb-start">${L('开卷', 'Open the book')}</button>${validProgress(st) ? `<a id="rb-resume" href="#/v/rbti/quiz">${L('继续上次进度', 'Resume')}</a>` : ''}</div>${atlasLink()}</div></header><details class="rb-paper"><summary>${L('关于这份测试', 'About this test')}</summary>${about}</details>${source()}`);
+    view.innerHTML = shell(`<header class="rb-cover rb-paper">
+      <div class="rb-title">
+        <h1>${L('红楼一梦', 'A Red Chamber Dream')}</h1>
+        <svg class="rb-bookplate" viewBox="0 0 38 38" role="img" aria-label="${L('石头记', 'The Story of the Stone')}">
+          <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"
+            d="M1.6 1.8L12 1.4 21 1.8 36.3 1.5 36 13 36.6 23 36.2 36.1 24 36.5 16 36.1 1.5 36.4 1.8 25 1.4 18Z"/>
+          <text x="26.5" y="16.5">石<tspan x="26.5" y="32" opacity=".86">头</tspan></text>
+          <text x="11.5" y="18" transform="scale(1 1.45)" opacity=".94">记</text>
+        </svg>
+        <small>${L('人格档案馆藏 · 第十一册', 'Personality Archives · Vol. XI')}</small>
+      </div>
+      <div class="rb-entry"><h2>${L('五分钟测试你的红楼人格', 'Find your Red Chamber personality in five minutes')}</h2>${[1, 2, 3].map(i => `<p>${text(M['index_intro_line' + i])}</p>`).join('')}<p class="rb-meta">${L('24 道题｜47 位人物', '24 questions | 47 characters')}</p>${ctx.db.me.name ? '' : `<label for="sname">${L('卷主人签名', 'Your signature')}<input class="field" id="sname" maxlength="24" autocomplete="given-name" placeholder="${L('请在此落款', 'Sign here')}"></label>`}<div class="btn-row"><button class="btn" id="rb-start">${L('开卷', 'Open the book')}</button>${validProgress(st) ? `<a id="rb-resume" href="#/v/rbti/quiz">${L('继续上次进度', 'Resume')}</a>` : ''}</div>${atlasLink()}</div></header><details class="rb-paper"><summary>${L('关于这份测试', 'About this test')}</summary>${about}</details>${source()}`);
     const takeName = () => { const n = view.querySelector('#sname'); if (!ctx.db.me.name && n && n.value.trim()) { ctx.db.me.name = n.value.trim().slice(0, 24); ctx.save(); } };
     view.querySelector('#rb-start').addEventListener('click', () => { takeName(); ctx.kv.set(KEY, newProgress(String(ctx.db.me.id) + ':' + Date.now())); fresh = false; location.hash = '#/v/rbti/quiz'; });
     const resume = view.querySelector('#rb-resume'); if (resume) resume.addEventListener('click', takeName);
     const input = view.querySelector('#sname'); if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') view.querySelector('#rb-start').click(); });
   }
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const chapter = i => L('第' + ['一', '二', '三', '四'][i] + '回 · ' + DIM[i].quizName.replace('/', '／'), 'Chapter ' + (i + 1) + ' · ' + DIM[i].quizName);
-  function progress(st) { return `<div class="rb-progress" aria-label="${L('答题进度', 'Progress')}">${DIM.map((d, j) => `<div><div>${Array.from({ length: 6 }, (_, k) => { const i = j * 6 + k; return `<i class="${st.answers[i] !== null ? 'done' : ''} ${st.step === i ? 'current' : ''}" aria-label="${L('第' + (i + 1) + '题', 'Question ' + (i + 1))}"></i>`; }).join('')}</div><small>${text(d.quizName)}</small></div>`).join('')}</div>`; }
+  const chapter = i => chapterNo(i) + ' · ' + DIM[i].quizName.replace('/', L('／', '/'));
+  function progress(st) {
+    return `<div class="rb-progress" aria-label="${L('答题进度', 'Progress')}">${DIM.map((d, j) => {
+      const circles = Array.from({ length: 6 }, (_, k) => {
+        const i = j * 6 + k, done = st.answers[i] !== null;
+        return `<i class="${done ? 'done' : ''}" ${st.step === i ? 'aria-current="step"' : ''} aria-label="${L('第' + (i + 1) + '题', 'Question ' + (i + 1))}"></i>`;
+      }).join('');
+      return `<div class="rb-act${Math.floor(st.step / 6) === j ? ' current' : ''}"><small>${text(d.quizName.replace('/', L('／', '/')))}</small><div>${circles}</div></div>`;
+    }).join('')}</div>`;
+  }
+  function option(o, i, selected) {
+    return `<button class="rb-option${selected ? ' sel' : ''}" data-answer="${i}" aria-pressed="${selected}">
+      <span class="rb-number">${L(numerals[i], String(i + 1))}
+        <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M25 4C14 0 3 8 3 19S14 35 24 31S36 14 29 7Q25 3 17 5"/></svg>
+      </span>
+      <span class="rb-answer">${text(o)}</span><i class="rb-pick" aria-hidden="true">${L('已定', '✓')}</i>
+    </button>`;
+  }
   function quiz(view, ctx) {
     const st = ctx.kv.get(KEY); if (!validProgress(st)) { location.hash = '#/v/rbti'; return; }
     let timer = null, stopped = false, interlude = false;
@@ -100,10 +136,12 @@
     function choose(n) {
       if (stopped || interlude || st.step >= 24) return;
       cancel(); st.answers[st.step] = n; persist();
-      view.querySelectorAll('[data-answer]').forEach((b, i) => { b.classList.remove('sel'); if (i === n) b.classList.add('sel'); b.setAttribute('aria-pressed', String(i === n)); });
+      view.querySelectorAll('[data-answer]').forEach((b, i) => { b.classList.toggle('sel', i === n); b.classList.toggle('rb-mark', i === n); b.setAttribute('aria-pressed', String(i === n)); });
       view.querySelector('#rb-next').disabled = false;
       view.querySelector('#rb-progress').innerHTML = progress(st);
-      timer = setTimeout(() => move(st.step + 1), ctx.ADVANCE_MS);
+      // 留出 400ms 显示朱圈，手动翻页仍可随时打断。
+      const delay = ctx.fx === 'none' || reduced() ? ctx.ADVANCE_MS : Math.max(450, ctx.ADVANCE_MS);
+      timer = setTimeout(() => move(st.step + 1), delay);
     }
     function onKey(e) {
       if (stopped || interlude || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -115,7 +153,26 @@
     function drawQuestion() {
       interlude = false;
       const finish = st.step === 24, q = Q[st.step];
-      view.innerHTML = shell(`<div id="rb-progress">${progress(st)}</div><div class="rb-paper rb-question" data-fx="${ctx.fx}"><p class="rb-meta">${finish ? L('终回 · 合卷', 'Final chapter') : chapter(Math.floor(st.step / 6)) + ' · ' + (st.step + 1) + ' / 24'}</p><h1 tabindex="-1">${finish ? L('二十四笺，已成一卷。', 'Twenty-four choices, one story.') : text(q.q)}</h1>${finish ? `<button class="btn" id="rb-submit">${L('合卷', 'Reveal my character')}</button>` : `<div class="rb-options">${q.options.map((o, i) => `<button class="rb-option ${st.answers[st.step] === i ? 'sel' : ''}" data-answer="${i}" aria-pressed="${st.answers[st.step] === i}"><span class="rb-number">${L(['一', '二', '三', '四', '五'][i], String(i + 1))}</span><span>${text(o)}</span><i class="rb-pick">${L('定', '✓')}</i></button>`).join('')}</div><p class="rb-note">${L('1–5 选择 · ← → 翻页', '1–5 to choose · ← → to turn pages')}</p>`}<div class="btn-row"><button class="btn ghost" id="rb-prev" ${st.step === 0 ? 'disabled' : ''}>${L('上一题', 'Previous')}</button>${finish ? '' : `<button class="btn ghost" id="rb-next" ${st.answers[st.step] === null ? 'disabled' : ''}>${L('下一题', 'Next')}</button>`}<a href="#/v/rbti">${L('暂存离开', 'Save and leave')}</a></div></div>`);
+      const act = finish ? L('终回', 'Final') : chapterNo(Math.floor(st.step / 6));
+      const leaf = finish ? L('合卷', 'End') : L('第' + numerals[st.step % 6] + '笺', 'Leaf ' + (st.step % 6 + 1));
+      view.innerHTML = shell(`<div id="rb-progress">${progress(st)}</div>
+        <div class="rb-paper rb-bound rb-question" data-fx="${ctx.fx}">
+          ${spine(act)}
+          <header class="rb-heading">
+            <div><span class="rb-meta">${finish ? 24 : st.step + 1} / 24</span>
+              <h1 tabindex="-1">${finish ? L('二十四笺，已成一卷。', 'Twenty-four choices, one story.') : text(q.q)}</h1>
+            </div>
+            <span class="rb-leaf">${act} · ${leaf}</span>
+          </header>
+          ${finish ? `<button class="btn" id="rb-submit">${L('合卷', 'Reveal my character')}</button>` :
+            `<div class="rb-options">${q.options.map((o, i) => option(o, i, st.answers[st.step] === i)).join('')}</div>
+             <p class="rb-note">${L('1–5 选择 · ← → 翻页', '1–5 to choose · ← → to turn pages')}</p>`}
+          <div class="btn-row">
+            <button class="btn ghost" id="rb-prev" ${st.step === 0 ? 'disabled' : ''}>${L('上一题', 'Previous')}</button>
+            ${finish ? '' : `<button class="btn ghost" id="rb-next" ${st.answers[st.step] === null ? 'disabled' : ''}>${L('下一题', 'Next')}</button>`}
+            <a href="#/v/rbti">${L('暂存离开', 'Save and leave')}</a>
+          </div>
+        </div>`);
       view.querySelector('#rb-prev').addEventListener('click', () => move(st.step - 1));
       if (finish) view.querySelector('#rb-submit').addEventListener('click', submit);
       else { view.querySelectorAll('[data-answer]').forEach((b, i) => b.addEventListener('click', () => choose(i))); view.querySelector('#rb-next').addEventListener('click', () => { if (st.answers[st.step] !== null) move(st.step + 1); }); }
@@ -124,7 +181,7 @@
     function draw() {
       if (st.step < 24 && st.step % 6 === 0 && st.answers[st.step] === null && ctx.fx === 'rich' && !reduced()) {
         interlude = true;
-        view.innerHTML = shell(`<div class="rb-paper rb-chapter"><h1>${chapter(st.step / 6)}</h1><button class="btn ghost" id="rb-skip-chapter">${L('跳过回目', 'Skip chapter title')}</button></div>`);
+        view.innerHTML = shell(`<div class="rb-paper rb-bound rb-chapter">${spine(chapterNo(st.step / 6))}<h1>${chapter(st.step / 6)}</h1><button class="btn ghost" id="rb-skip-chapter">${L('跳过回目', 'Skip chapter title')}</button></div>`);
         const open = () => { cancel(); if (!stopped) drawQuestion(); };
         view.querySelector('#rb-skip-chapter').addEventListener('click', open); timer = setTimeout(open, ctx.ADVANCE_MS);
       } else drawQuestion();
@@ -133,7 +190,7 @@
     ctx.onLeave(() => { stopped = true; cancel(); document.removeEventListener('keydown', onKey); view.innerHTML = ''; }); draw();
   }
   function atlas(view, ctx) {
-    view.innerHTML = shell(`<header class="rb-atlas-heading"><p>${L('金陵群芳 · 绣像本', 'The illustrated register')}</p><h1>${L('千红一窟，万艳同杯', 'Many lives, one dream')}</h1><a href="#/v/rbti">${L('返回扉页', 'Back to the cover')}</a></header><div class="rb-atlas">${C.map(c => `<button class="rb-card" data-character="${c.id}">${image(c)}<strong>${text(c.name)}</strong><small class="mono">${text(c.code.join(' · '))}</small><span>${text(quote(c))}</span>${atlasNote(c)}</button>`).join('')}</div>${source()}`);
+    view.innerHTML = shell(`<section class="rb-paper rb-bound rb-register">${spine(L('群芳谱', 'Register'))}<header class="rb-atlas-heading"><p>${L('金陵群芳 · 绣像本', 'The illustrated register')}</p><h1>${L('千红一窟，万艳同杯', 'Many lives, one dream')}</h1><a href="#/v/rbti">${L('返回扉页', 'Back to the cover')}</a></header><div class="rb-atlas">${C.map(c => `<button class="rb-card" data-character="${c.id}">${image(c)}<strong>${text(c.name)}</strong><small class="mono">${text(c.code.join(' · '))}</small><span>${text(quote(c))}</span>${atlasNote(c)}</button>`).join('')}</div></section>${source()}`);
     bindProfiles(view, ctx);
   }
   function reveal(view, ctx, ev) {
@@ -162,7 +219,9 @@
     if (!rec || !unpack(pack(rec))) { location.hash = '#/v/rbti'; return; }
     const ev = evaluate(rec.answers), c = character(ev), animate = !friend && fresh; fresh = false;
     const near = C.map((x, i) => ({ c: x, i, d: distance(ev.levels, characterLevels[i]) })).filter(x => x.c.id !== c.id).sort((a, b) => a.d - b.d || a.i - b.i).slice(0, 3);
-    view.innerHTML = shell(`<div id="rb-reveal"></div><article id="rb-report"><header class="rb-paper"><div class="rb-portrait">${image(c)}<div class="rb-inscription"><h1 tabindex="-1">${text(c.name)}</h1><p>${text(quote(c))}</p>${seal(c.name)}</div></div>${duplicateNote(c)}<p>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date)}</p><h2>${text(verdict(ev))}</h2><small class="mono">${text(code(ev))}</small></header><section class="rb-paper"><h2>${L('壹 · 人物小传', 'I · Your character')}</h2>${body(c)}</section><section class="rb-paper"><h2>${L('贰 · 四维', 'II · Four dimensions')}</h2>${scales([ev], null, true)}</section><section class="rb-paper"><h2>${L('叁 · 与你最近的几位', 'III · Nearby characters')}</h2><div class="rb-near">${near.map(x => `<a class="rb-card" href="#/v/rbti/atlas">${image(x.c)}<strong>${text(x.c.name)}</strong><small>${L('距离', 'Distance')} ${x.d}</small></a>`).join('')}</div></section><p class="rb-note">${L('趣味测试，仅供娱乐，不代表专业心理评估。', 'For entertainment only; not a professional psychological assessment.')}</p><div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(friend.id)}">${L('与我对照', 'Compare with me')}</a>` : `<button class="btn" id="rb-share">${L('分享结果图', 'Share result image')}</button><a class="btn ghost" href="#/me">${L('我的档案', 'My archive')}</a><a href="#/v/rbti">${L('重新开卷', 'Start again')}</a>`}${atlasLink()}</div>${source()}</article>`);
+    view.innerHTML = shell(`<div id="rb-reveal"></div><article id="rb-report"><header class="rb-paper rb-bound">${spine(L('命册', 'Fate'))}<div class="rb-portrait">${image(c)}
+      <div class="rb-inscription"><div class="rb-name"><h1 tabindex="-1">${text(c.name)}</h1>${seal(c.name)}</div>
+        <p aria-label="${L('判词', 'Verse')}">${text(quote(c))}</p></div></div>${duplicateNote(c)}<p>${esc(owner.name || L('无名氏', 'Anonymous'))} · ${esc(rec.date)}</p><h2>${text(verdict(ev))}</h2><small class="mono">${text(code(ev))}</small></header><section class="rb-paper"><h2>${L('壹 · 人物小传', 'I · Your character')}</h2>${body(c)}</section><section class="rb-paper"><h2>${L('贰 · 四维', 'II · Four dimensions')}</h2>${scales([ev], null, true)}</section><section class="rb-paper"><h2>${L('叁 · 与你最近的几位', 'III · Nearby characters')}</h2><div class="rb-near">${near.map(x => `<a class="rb-card" href="#/v/rbti/atlas">${image(x.c)}<strong>${text(x.c.name)}</strong><small>${L('距离', 'Distance')} ${x.d}</small></a>`).join('')}</div></section><p class="rb-note">${L('趣味测试，仅供娱乐，不代表专业心理评估。', 'For entertainment only; not a professional psychological assessment.')}</p><div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(friend.id)}">${L('与我对照', 'Compare with me')}</a>` : `<button class="btn" id="rb-share">${L('分享结果图', 'Share result image')}</button><a class="btn ghost" href="#/me">${L('我的档案', 'My archive')}</a><a href="#/v/rbti">${L('重新开卷', 'Start again')}</a>`}${atlasLink()}</div>${source()}</article>`);
     bindProfiles(view, ctx);
     const share = view.querySelector('#rb-share'); if (share) share.addEventListener('click', ctx.openShare);
     if (animate) reveal(view, ctx, ev);

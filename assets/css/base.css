@@ -384,7 +384,7 @@ html[data-fx="none"] .pa-gohint { transition: none; }
 html[data-theme="dark"] .day-sw svg { transform: rotate(180deg); }
 /* 明暗固定的页面藏起昼夜按钮；有夜间配色的几册（15dichos、霍格沃茨、ISME、RBTI、鸟）照常显示 */
 body[data-tone="dark"] .day-sw,
-body[data-vol]:not([data-vol="dichos"]):not([data-vol="hogwarts"]):not([data-vol="isme"]):not([data-vol="rbti"]):not([data-vol="bird"]):not([data-vol="acgti"]):not([data-vol="laufey"]):not([data-vol="city"]):not([data-vol="love"]) .day-sw { display: none; }
+body[data-vol]:not([data-vol="dichos"]):not([data-vol="hogwarts"]):not([data-vol="isme"]):not([data-vol="rbti"]):not([data-vol="bird"]):not([data-vol="acgti"]):not([data-vol="laufey"]):not([data-vol="city"]):not([data-vol="love"]):not([data-vol="dongwusu"]) .day-sw { display: none; }
 
 /* 英文模式：拉丁字母先走西文字体（宋体、苹方里的英文字形偏窄、偏怪），中文字符仍落到原字体 */
 html[data-lang="en"] {
@@ -526,7 +526,7 @@ html[data-theme="dark"] body:not([data-vol]) {
 
 /* 下排共用的操作区。正文中的行内链接保持随文排版。 */
 body:is([data-vol="dichos"], [data-vol="hogwarts"], [data-vol="isme"], [data-vol="rbti"],
-        [data-vol="bird"], [data-vol="acgti"], [data-vol="laufey"], [data-vol="city"], [data-vol="love"]) {
+        [data-vol="bird"], [data-vol="acgti"], [data-vol="laufey"], [data-vol="city"], [data-vol="love"], [data-vol="dongwusu"]) {
   & :where(button, a, summary, input, select):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   & .btn { transition: transform 140ms, background-color 140ms, color 140ms, box-shadow 140ms, border-color 140ms; }
   & button:disabled { cursor: not-allowed; }
