@@ -492,7 +492,15 @@
     $('#share-btn').addEventListener('click', openShare);
     $('#bk-key').addEventListener('click', openArchiveKey);
     $('#bk-export').addEventListener('click', exportBackup);
-    $('#bk-import').addEventListener('click', openRestore);
+    const desktop = matchMedia('(pointer: fine)').matches;
+    let closeRestore;
+    const showRestore = file => { closeRestore = openRestore(desktop, file); };
+    $('#bk-import').addEventListener('click', () => showRestore());
+    const removeDrop = desktop && bindArchiveDrop(showRestore);
+    view._cleanup = () => {
+      if (removeDrop) removeDrop();
+      if (closeRestore) closeRestore();
+    };
   }
 
   /* ---------- 备份：导出 / 恢复 ---------- */
@@ -571,9 +579,49 @@
     save();
     return { added, updated };
   }
-  function openRestore() {
-    modal(`
+  function bindArchiveDrop(showRestore) {
+    const overlay = document.createElement('div');
+    overlay.className = 'rs-overlay';
+    overlay.innerHTML = `<div class="card">${L("松开以恢复档案", "Drop to restore your archive")}</div>`;
+    let depth = 0;
+    const reset = () => { depth = 0; overlay.remove(); };
+    const drag = e => {
+      const dt = e.dataTransfer;
+      if (!dt || (!dt.types.includes('Files') && !dt.files.length)) return;
+      e.preventDefault();
+      if (e.type === 'drop') {
+        reset();
+        if (!$('.modal') && dt.files[0]) showRestore(dt.files[0]);
+        return;
+      }
+      if (e.type === 'dragenter') depth++;
+      if (!$('.modal') && !overlay.isConnected) document.body.appendChild(overlay);
+    };
+    // 跨子元素时会先 enter 再 leave，最后一次离开才撤掉遮罩。
+    const leave = () => { if (--depth <= 0) reset(); };
+    const handlers = { dragenter: drag, dragover: drag, dragleave: leave, drop: drag, dragend: reset, blur: reset };
+    for (const [type, fn] of Object.entries(handlers)) window.addEventListener(type, fn);
+    return () => {
+      reset();
+      for (const [type, fn] of Object.entries(handlers)) window.removeEventListener(type, fn);
+    };
+  }
+
+  function openRestore(desktop, initialFile) {
+    const prompt = L("把恢复图或备份文件拖到这里", "Drag a restore image or backup file here");
+    const dropHTML = desktop ? `
+      <button type="button" class="rs-drop" id="rs-drop">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 26H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h19a3 3 0 0 1 3 3v5M3 22l8-8 7 7 4-4"/>
+          <circle cx="19" cy="11" r="2"/><path d="M28 18v13m-6-6 6 6 6-6"/>
+        </svg>
+        <strong>${prompt}</strong>
+        <small>${L("也可以点击选择 · 支持 PNG / JPG 恢复图和 .json 备份文件", "Or click to choose · PNG / JPG restore images and .json backups")}</small>
+      </button>
+      <input type="file" id="rs-pick" accept="image/*,.json,application/json" hidden>` : '';
+    return modal(`
       <div class="eyebrow">${L("Restore · 恢复档案", "Restore")}</div>
+      ${dropHTML}
       <h4>${L("用恢复图", "From a restore image")}</h4>
       <p>${L("选相册里存的恢复图，图只在本机识别，不上传。", "Pick the restore image from your photos. It’s read on this device and never uploaded.")}</p>
       <div class="btn-row"><button class="btn small" id="rs-photo">${L("从相册选恢复图", "Choose Restore Image")}</button><input type="file" accept="image/*" id="rs-pic" hidden></div>
@@ -605,18 +653,72 @@
       };
       // 恢复图（或朋友发来的分享图）：读出里面的二维码，走和扫码一样的入口
       $('#rs-photo', m).addEventListener('click', () => $('#rs-pic', m).click());
-      $('#rs-pic', m).addEventListener('change', async (e) => {
-        const f = e.target.files[0]; e.target.value = ''; if (!f) return; info.textContent = L("正在识别图里的二维码…", "Reading the QR code…");
+      let revision = 0;
+      const readImage = async (f, id) => {
+        info.textContent = L("正在识别图里的二维码…", "Reading the QR code…");
         let s2 = null; try { s2 = await QRRead.fromFile(f); } catch (err) { /* 不是能打开的图片 */ }
+        if (!m.isConnected || id !== revision) return;
         const hit = s2 && s2.match(/#(?:restore|import|invite)=.+$/);
         if (hit) { close(); location.hash = hit[0]; } else info.textContent = s2 ? L("这个二维码里没有档案", "This QR code doesn’t contain an archive.") : L("没认出二维码，请选存下来的原图", "No QR code found. Choose the original saved picture.");
-      });
-      $('#rs-text', m).addEventListener('input', (e) => check(e.target.value));
-      $('#rs-file', m).addEventListener('change', (e) => {
-        const f = e.target.files[0]; if (!f) return;
+      };
+      const readBackup = async (f, id) => {
         if (f.size > 2 * 1024 * 1024) { info.textContent = L("文件太大，不像是档案备份", "This file is too large to be an archive backup."); return; }
-        f.text().then((t) => { $('#rs-text', m).value = ''; check(t); });
+        let text;
+        try { text = await f.text(); }
+        catch (err) {
+          if (id === revision) info.textContent = L("无法读取备份文件", "Could not read the backup file.");
+          return;
+        }
+        if (!m.isConnected || id !== revision) return;
+        $('#rs-text', m).value = '';
+        check(text);
+      };
+      // 新选择或粘贴优先，避免较慢的读取覆盖后来的结果。
+      const readFile = (file, reader) => {
+        if (!file) return;
+        if (!reader) {
+          if (/\.json$/i.test(file.name)) reader = readBackup;
+          else if (file.type.startsWith('image/') || /\.(png|jpe?g)$/i.test(file.name)) reader = readImage;
+          else return toast(L("只认恢复图（图片）或备份文件（.json）", "Choose a restore image or a backup file (.json)."));
+        }
+        parsed = null;
+        info.textContent = '';
+        $('#rs-merge', m).disabled = $('#rs-replace', m).disabled = true;
+        reader(file, ++revision);
+      };
+      $('#rs-pic', m).addEventListener('change', e => {
+        readFile(e.target.files[0], readImage);
+        e.target.value = '';
       });
+      $('#rs-file', m).addEventListener('change', e => readFile(e.target.files[0], readBackup));
+      $('#rs-text', m).addEventListener('input', e => { revision++; check(e.target.value); });
+      if (desktop) {
+        const zone = $('#rs-drop', m);
+        const label = $('strong', zone);
+        const highlight = active => {
+          zone.classList.toggle('is-dragging', active);
+          label.textContent = active ? L("松开就开始恢复", "Drop to start restoring") : prompt;
+        };
+        $('#rs-pick', m).addEventListener('change', e => {
+          readFile(e.target.files[0]);
+          e.target.value = '';
+        });
+        zone.addEventListener('click', () => $('#rs-pick', m).click());
+        const over = e => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          if (!zone.classList.contains('is-dragging')) highlight(true);
+        };
+        zone.addEventListener('dragenter', over);
+        zone.addEventListener('dragover', over);
+        zone.addEventListener('dragleave', () => highlight(false));
+        zone.addEventListener('drop', e => {
+          e.preventDefault();
+          highlight(false);
+          if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+        });
+        if (initialFile) readFile(initialFile);
+      }
       $('#rs-merge', m).addEventListener('click', () => {
         const r = mergeBackup(parsed.data); close(); toast(L(`已合并：新增 ${r.added} 位朋友，更新 ${r.updated} 位`, `Merged. Friends added: ${r.added}; updated: ${r.updated}.`)); render();
       });

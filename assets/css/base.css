@@ -630,3 +630,28 @@ body:is([data-vol="dichos"], [data-vol="hogwarts"], [data-vol="isme"], [data-vol
     & .shelf-label { border-color: #514638; }
   }
 }
+
+/* 我的档案 · 拖放恢复 */
+.rs-drop {
+  display: grid; justify-items: center; gap: 6px; width: 100%; margin: 0 0 20px; padding: 18px 12px;
+  border: 1.5px dashed var(--mute); border-radius: 14px; background: var(--paper); color: var(--ink);
+  text-align: center; font-size: 15px; line-height: 1.5;
+}
+.rs-drop > * { pointer-events: none; }
+.rs-drop small { font-size: 12px; color: var(--ink-2); }
+.rs-drop:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.rs-drop.is-dragging { border-style: solid; border-color: var(--ink); background: #e4ddcd; }
+.rs-overlay {
+  position: fixed; inset: 0; z-index: 160; pointer-events: none; display: grid; place-items: center;
+  background: rgba(36, 31, 23, .42);
+}
+.rs-overlay .card { padding: 28px 36px; font: 600 22px/1.5 var(--serif); color: var(--ink); }
+html[data-theme="dark"] .rs-drop.is-dragging { background: #342d24; }
+html[data-theme="dark"] .rs-overlay { background: rgba(0, 0, 0, .62); }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) .rs-drop.is-dragging { background: #342d24; }
+  html:not([data-theme="light"]) .rs-overlay { background: rgba(0, 0, 0, .62); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rs-drop { transition: background-color .15s, border-color .15s; }
+}
