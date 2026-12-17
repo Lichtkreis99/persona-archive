@@ -29,63 +29,94 @@
     return {name,code};
   }
 
-  // 图心的线刻与实印分开，复印一层略有偏移的浅色线，模拟印泥不匀。
-  const motifs = {
-    '0000':['M10 73Q50 25 90 73H75Q50 46 25 73ZM15 68V57M85 68V57M50 53V44',
-      'M16 40q5-13 12-6q4 5-7 11ZM12 44l5 5q-10 6-5-5ZM31 27q9-12 13-4q2 6-10 10ZM26 30l4 6q-10 4-4-6ZM84 40q-5-13-12-6q-4 5 7 11ZM88 44l-5 5q10 6 5-5ZM69 27q-9-12-13-4q-2 6 10 10ZM74 30l-4 6q10 4 4-6Z'],
-    '0001':['M48 20a28 28 0 1 0 .1 0ZM48 28a20 20 0 1 0 .1 0M40 43Q66 9 88 26Q84 47 57 54M81 29l-4 4M40 43Q2 19 14 57',
-      'M36 43a4 4 0 1 0 8 0a4 4 0 1 0-8 0M52 54a4 4 0 1 0 8 0a4 4 0 1 0-8 0'],
-    '0010':['M15 31V73M15 58H31V73M85 31V73M85 58H69V73M32 73V43H68V73M46 41L44 31H56L54 41',
-      'M25 42H75V49H25ZM11 52H31V59H11ZM69 52H89V59H69Z'],
-    '0011':['M71 30H18V75H80V42M18 42H76M31 22V34M48 22V34M68 28Q57 8 54 20Q54 28 68 28Q81 6 86 21Q85 31 68 28L59 38M68 28L84 41',
-      'M28 50h10v7H28ZM45 50h10v7H45ZM62 50h9v7h-9ZM28 62h10v7H28ZM45 62h10v7H45Z'],
-    '0100':['M18 50H82L78 74H22ZM14 50V43H86V50M48 37C18 18 42 8 50 21C62 6 81 20 48 37ZM30 36L27 30M70 36L74 28',
-      'M40 50H60V62H40Z'],
-    '0101':['M12 48H47Q30 84 12 48ZM53 48H88Q70 84 53 48ZM27 40C13 19 83 48 69 22C63 12 36 17 51 27',
-      'M21 65H38V71H21ZM62 65H79V71H62Z'],
-    '0110':['M26 30L42 55L65 75M33 75L60 51M22 30H56L64 43H30ZM43 19L37 12M57 18V10M71 23L80 15',
-      'M34 48H76V56H34Z'],
-    '0111':['M23 23H78V45M55 74H23V23M33 40H65M33 51H49M33 61H46',
-      'M37 17H62V28H37ZM70 76C36 53 61 43 70 56C82 40 102 55 70 76Z'],
-    '1000':['M20 20H80V70H20ZM21 56H79M50 71V78M36 78H64M50 33V27M30 43L25 38M70 43L75 38',
-      'M33 56A17 17 0 0 1 67 56Z'],
-    '1001':['M24 15H76V77H24ZM30 22H70V63H30ZM45 70H55',
-      'M50 27A15 15 0 0 0 50 57ZM60 32L62 38L67 40L62 42L60 48L58 42L53 40L58 38Z'],
-    '1010':['M47 72L26 53L13 54L18 43C7 17 36 12 47 29ZM53 29C66 10 92 20 82 43L87 54L74 53L53 72Z',
-      'M24 34H40V40H24ZM60 34H76V40H60ZM60 45H68V50H60Z'],
-    '1011':['M50 35Q32 24 12 30V67Q32 61 50 74Q68 61 88 67V30L79 29M50 35V74M59 16H76V55L68 48L59 55ZM64 26Q68 18 72 26Q72 29 68 31V33M68 39V40M23 42L39 46M23 52L39 56',
-      'M11 70Q32 64 50 75Q68 64 89 70V75Q66 71 50 80Q34 71 11 75Z'],
-    '1100':['M50 12V19M50 34V45M34 26H41M59 26H66M39 15L44 20M56 32L62 38M39 38L44 33M56 20L61 15M13 36L20 42M32 36L26 42M14 54L20 48M32 54L26 48M68 36L74 42M86 36L80 42M68 54L74 48M86 54L80 48',
-      'M46 26L50 21L54 26L50 31ZM19 45L23 40L27 45L23 50ZM73 45L77 40L81 45L77 50Z','M14 66C36 38 63 94 87 61'],
-    '1101':['M34 20H84V52H34ZM34 21L59 40L84 21M15 74C18 46 46 74 47 53M30 78C31 65 61 87 63 53M13 65L33 73M25 56L41 76M43 58L54 72',
-      'M53 37H65L59 45Z'],
-    '1110':['M18 55L12 31L70 16L74 32M24 37H85V47Q75 53 85 59V71H24V59Q34 53 24 47ZM68 39V43M68 50V57M68 64V68',
-      'M48 40L52 49L62 50L54 57L57 66L48 61L39 66L42 57L34 50L44 49ZM38 21L41 26L48 26L43 31L44 35H32L33 31L28 28L35 26Z'],
-    '1111':['M68 16A18 18 0 1 0 68 52A18 18 0 1 0 68 16ZM68 53V75M56 75H80M60 34H76',
-      'M28 56C-6 34 19 22 28 36C40 20 60 36 28 56Z','M13 65Q29 84 49 62L59 55']
+  // 两组剪样各有四种姿态，按冷暖、去留选取。末两项是留住小纸片的落针点。
+  const angular = [
+    ['M10 28 34 22 58 16 60 49 53 84 54 110 33 104 13 99 16 62Z',
+     'M71 44 90 81 111 120 86 127 69 132 72 87Z'],
+    ['M12 19 36 22 59 25 57 70 41 70 42 110 10 103 13 61Z',
+     'M72 40 95 50 110 67 113 86 109 106 94 122 73 128 75 84Z',32,50],
+    ['M12 110 22 65 34 14 48 52 62 100 37 105Z',
+     'M70 52 109 43 107 69 111 117 87 124 72 126 73 93Z'],
+    ['M59 16 57 58 61 113 38 107 20 94 10 74 9 54 17 36 36 22Z',
+     'M69 58 92 50 111 42 103 82 96 128 82 96Z',32,65]
+  ];
+  const botanical = [
+    ['M38 116Q35 91 19 83C2 73 8 56 21 66L30 76Q29 61 16 49C3 36 15 24 24 39L32 54C36 41 19 12 35 12Q47 11 42 49C57 15 70 34 53 54L41 71C66 47 67 70 51 84Q39 94 45 113Z',
+     'M73 130Q67 105 74 81L81 98Q79 70 108 45Q114 72 95 89L109 82Q107 111 73 130Z'],
+    ['M14 110C32 86 5 78 9 51L25 68C8 32 19 21 32 16L35 44Q39 19 56 11Q66 39 44 58L60 49Q60 78 32 89L21 113Z',
+     'M86 132Q90 106 73 94C60 76 77 75 84 89C81 62 62 61 71 48Q84 39 91 77C105 28 120 54 104 74L96 92C116 67 119 92 103 102L93 111 92 130Z',31,56],
+    ['M31 114Q45 79 30 65L10 81 20 56 5 48 23 43 12 18 32 34 41 9 44 37 62 24 51 48 64 58 44 61Q60 80 38 116Z',
+     'M75 132Q80 114 70 98L89 106Q64 79 76 52L91 77Q91 57 111 37Q116 76 97 91L111 86Q104 112 75 132Z'],
+    ['M12 107Q32 92 18 69C-2 42 17 37 26 54C17 16 31 7 36 27L39 49C60 1 72 27 52 50L43 62C70 39 64 71 44 79Q41 101 19 114Z',
+     'M88 128Q72 109 81 88L66 91 78 77 67 60 84 66 86 39 94 62 111 49 103 72 115 83 97 84 107 101 91 92Q81 106 96 126Z',32,69]
+  ];
+
+  // 左下角的剪影，内部镂空和外沿用同一把剪刀。
+  const corners = {
+    '0000':'M8 138Q20 118 34 137L29 138Q21 129 14 139ZM12 126L10 121 14 120 16 124ZM26 124L28 119 32 121 30 126Z',
+    '0001':'M10 130C9 117 29 116 30 128C31 143 11 143 10 130ZM14 128L18 127 18 131 15 132ZM22 127L26 126 26 130 23 131ZM19 125Q28 114 36 120L22 126Z',
+    '0010':'M8 124L11 124 12 131 16 131 16 139 8 139ZM15 126L29 126 29 130 24 130 24 139 20 139 20 130 15 130ZM28 132L32 132 32 123 35 123 35 139 28 139Z',
+    '0011':'M10 124L24 123 20 117 27 119 34 115 32 122 29 124 31 138 11 140ZM14 128L26 127 26 131 14 132Z',
+    '0100':'M10 129L33 128 31 139 12 139ZM21 126C5 116 19 112 21 118C27 110 35 118 21 126Z',
+    '0101':'M7 130L20 130Q14 147 7 130ZM22 130L35 129Q30 146 22 130ZM15 127C7 116 28 127 23 115C38 129 16 121 15 127Z',
+    '0110':'M9 123L15 122 19 128 31 127 31 131 25 132 30 139 25 139 21 134 16 140 11 139 17 132ZM20 124L17 117 23 121 25 114 27 121 34 119 29 125Z',
+    '0111':'M9 120L28 118 29 127 20 128 19 137 11 138ZM28 141C12 130 25 126 28 131C33 123 42 132 28 141Z',
+    '1000':'M9 121L32 120 33 135 23 135 28 139 14 139 19 135 9 135ZM12 124L13 132Q20 120 28 132L29 124Z',
+    '1001':'M9 121L29 117 33 138 13 141ZM23 121C11 125 17 139 28 133Q18 131 23 121Z',
+    '1010':'M20 140L12 133 7 134 9 128Q8 116 20 123ZM23 123Q35 115 34 128L36 132 31 133 23 139Z',
+    '1011':'M8 123L19 126 20 140 8 136ZM22 126L25 125 25 134 29 130 32 133 32 122 35 121 35 136 23 140ZM27 118L30 117 30 127 27 129Z',
+    '1100':'M21 114L23 122 31 124 23 126 21 134 19 126 12 124 19 122ZM10 128L12 133 16 135 11 136 9 141 8 136 4 134 8 133ZM31 127L33 132 38 133 33 136 31 140 29 136 25 134 29 132Z',
+    '1101':'M9 122L21 128 32 118ZM9 125L21 132 33 121 34 135 10 139Z',
+    '1110':'M7 121L28 115 30 119 9 125ZM11 127L34 121Q30 128 36 132L13 140Q17 132 11 127ZM22 126L24 129 29 129 25 132 26 135 22 133 19 135 20 131 17 129 21 129Z',
+    '1111':'M18 139C-1 127 13 120 18 127C24 118 35 129 18 139ZM29 127C17 121 28 111 34 118Q38 124 32 127L33 139 29 139Z'
   };
-  function seal(t) {
-    const [line,solid,dash] = motifs[t.code];
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 120 120" role="img" aria-label="${esc(t.name+' · '+t.stamp)}" color="#963668" style="display:block;max-width:100%;height:auto">
-      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
-      <rect x="5" y="5" width="110" height="110" rx="32" stroke-dasharray="82 5 38 1 14 2"/>
-      <rect x="10" y="10" width="100" height="100" rx="27" stroke-width="1.5"/>
-      <g transform="translate(10 5)"><path d="${line}"/><path d="${line}" transform="translate(1.3 1)" opacity=".26" stroke-dasharray="12 3 6 2"/>
-      <path d="${solid}" fill="currentColor" stroke="none"/>${dash?`<path d="${dash}" stroke-dasharray="3 7"/>`:''}</g>
-      <path d="M25 95H31M89 95H95"/></g>
-      <text x="60" y="101" font-family="var(--mono,monospace)" font-weight="bold" font-size="18" letter-spacing="2" fill="currentColor" text-anchor="middle">${t.code}</text></svg>`;
+
+  function collage(t) {
+    const [organic,warm,close,hold] = [...t.code].map(Number);
+    const index = parseInt(t.code,2);
+    const main = warm ? (hold ? '#e0708a' : '#d8483a') : '#1f3f8f';
+    const accent = ['#e2a73b','#2f6b4f','#1d1a1a'][(index+close)%3];
+    const [left,right,x,y] = (organic ? botanical : angular)[2*warm+hold];
+    const shift = close ? 11 : 0;
+    let seed = index+1;
+    // 剪样只用绝对坐标对，连曲线控制点一起轻移，精度保留到 0.1。
+    function cut(path,fill,dx=0,dy=0) {
+      let i = 0;
+      const d = path.replace(/-?\d+/g,n=>{
+        seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+        return +n + (i++%2 ? dy : dx) + (seed%13-6)/10;
+      });
+      return `<path d="${d}" fill="#1d1a1a" opacity=".12" transform="translate(1 1.4)"/><path d="${d}" fill="${fill}"/>`;
+    }
+    const pair = cut(left,main,shift) + cut(right,accent,close ? -20 : 0);
+    const scrap = hold ? cut('M-10 -4 5 -9 11 4 -6 7Z',accent,x+shift,y)
+        + cut('M-3 0Q-2 -5 2 -2Q5 2 0 3L-2 2Z','#f4ecdf',x+shift,y)
+      : cut('M103 22 119 8 126 18 114 26Z',accent);
+    const icon = cut(corners[t.code],'#1d1a1a');
+    const paper = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 120 150" role="img" aria-label="${esc(t.name+' · '+t.stamp)}" fill-rule="evenodd"`;
+    const base = `<rect width="120" height="150" fill="#f4ecdf"/>${pair}`;
+    // 分享图是一张 120×120 的方形卡：上部缩放放入竖幅剪纸，下方印出类型码。
+    const standalone = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 120 120" role="img" aria-label="${esc(t.name+' · '+t.stamp)}" fill-rule="evenodd"><rect width="120" height="120" fill="#f4ecdf"/>`
+      + `<svg x="28" y="5" width="64" height="80" viewBox="0 0 120 150" overflow="hidden">${base}${scrap}${icon}</svg>`
+      + `<rect x="40" y="94.7" width="40" height=".6" fill="#963668"/>`
+      + `<text x="60" y="109" font-family="ui-monospace,Menlo,monospace" font-weight="bold" font-size="11" letter-spacing="2" fill="#963668" text-anchor="middle">${t.code}</text></svg>`;
+    return {standalone, page:`${paper} style="display:block;width:100%;height:auto;overflow:hidden">${base}${scrap}${icon}`};
   }
-  const prints = new Map(types.map(t=>[t,seal(t)]));
-  const print = t=>prints.get(t);
+  const prints = new Map(types.map(t=>[t,collage(t)]));
+  // 同一页可能同时出现图鉴、弹窗和两张相同的对照图。按位置隔离滤镜引用。
+  function print(t,slot) {
+    const id = 'lv-grain-'+slot+'-'+t.code;
+    return prints.get(t).page+`<filter id="${id}"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3"/></filter><rect width="120" height="150" opacity=".09" filter="url(#${id})"/></svg>`;
+  }
   function share(rec) {
     const t = score(rec).type;
     return {name:t.name,code:t.code,tag:t.tag,line:t.description.match(/^.*?[。！？]/u)[0],
-      img:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(print(t))};
+      img:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(prints.get(t).standalone)};
   }
 
   let fresh = false;
   const shell = html => `<div class="lv-diary wrap">${html}</div>`;
-  const atlasLink = () => `<a href="${home}/atlas">${L('翻翻印章本','Browse stamps')}</a>`;
+  const atlasLink = () => `<a href="${home}/atlas">${L('翻翻剪贴本','Open Scrapbook')}</a>`;
   const heading = `<small>№ 16　/　${L('双人手账 · 交换日记','Shared diary')}</small>`;
   function intro(view,ctx) {
     const st = ctx.kv.get(KEY), resume = progress(st) && st.answers.length, me = ctx.db.me;
@@ -181,10 +212,10 @@
     const gaps = dims.map((_,i)=>Math.abs(rows[0].indices[i]-rows[1].indices[i]));
     const list = n=>dims.filter((_,i)=>gaps[i]===n).map(d=>d.name).join(L('、',', '));
     return `<div style="overflow-wrap:anywhere">
-      ${pair[0]===pair[1]?`<h3>${L('同一枚印章','The same stamp')}</h3>`:''}
+      ${pair[0]===pair[1]?`<h3>${L('同一张剪贴画，档案卡上同一枚印章','Same collage, same stamp on your archive cards')}</h3>`:''}
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:center">
       ${pair.map((t,i)=>`<div style="padding:10px;border:1px dashed var(--rule);background:var(--card)">
-        <div style="max-width:138px;margin:auto;background:#fff7e6">${print(t)}</div>
+        <div style="max-width:138px;margin:auto;background:#f4ecdf;outline:1px solid #f4ecdf">${print(t,i)}</div>
         <b>${t.name}</b><div>${i?'◆':'●'} ${labels[i]}</div>
         ${t.match.code===pair[1-i].code?`<small>${labels[i]}，${L('TA 正是你的最合拍','they are your top match')}</small>`:''}</div>`).join('')}</div>
       <p>${L('最接近','Closest')} · ${list(Math.min(...gaps))}<br>${L('相差最远','Furthest apart')} · ${list(Math.max(...gaps))}</p>
@@ -197,7 +228,7 @@
   }
 
   function profile(t,owner,rec) {
-    return `<header class="lv-post"><div class="lv-imprint">${print(t)}</div><div>
+    return `<header class="lv-post"><div class="lv-imprint">${print(t,owner?'profile':'dialog')}</div><div>
       <small>№ 16　/　${t.code}</small><h1 tabindex="-1">${t.name}<span>${esc(t.en)}</span></h1>
       <h2>${esc(t.tag)}</h2>
       ${owner?`<div class="lv-by">${esc(owner.name||L('无名氏','Anonymous'))} · ${rec.date}</div>`:''}</div></header>`;
@@ -212,7 +243,7 @@
     }).join('');
   }
   function ticket(t) {
-    return `<button class="lv-ticket" data-love="${t.code}" aria-haspopup="dialog">${print(t)}<b>${t.name}</b></button>`;
+    return `<button class="lv-ticket" data-love="${t.code}" aria-haspopup="dialog">${print(t,'ticket')}<b>${t.name}</b></button>`;
   }
   function notes(t,dialog=false) {
     const m = byCode.get(t.match.code);
@@ -221,7 +252,7 @@
       <ul>${t.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       <h2>${L('需要留意','Something to keep in mind')}</h2><p>${esc(t.watch)}</p>
       <h2>${L('最合拍','Top match')}</h2>
-      <div class="lv-match">${dialog?`<div>${print(m)}<b>${m.name}</b></div>`:ticket(m)}<p>${esc(t.match.reason)}</p></div>
+      <div class="lv-match">${dialog?`<div>${print(m,'match')}<b>${m.name}</b></div>`:ticket(m)}<p>${esc(t.match.reason)}</p></div>
       <h2>${L('和你谈恋爱的人会说','What your partner might say')}</h2>
       <blockquote>${esc(t.quote)}</blockquote>`;
   }
@@ -240,8 +271,9 @@
     const bits = ['00','01','10','11'];
     const label = bits=>[...bits].map(b=>b==='1'?L('高','H'):L('低','L')).join(' · ');
     view.innerHTML = shell(`<article class="lv-card lv-album">${heading}
-      <h1>${L('印章本','Stamp album')}</h1>
+      <h1>${L('剪贴本','Scrapbook')}</h1>
       <p>${L('行 ↓ 恋爱观 × 恋爱脑','Rows ↓ Outlook × Infatuation')}<br>${L('列 → 占有欲 × 执念','Columns → Possessiveness × Attachment')}</p>
+      <p>${L('看剪纸也能读懂四项指数。直边代表务实，曲线代表浪漫。冷色是清醒，暖色是上头。两片纸留出空隙是松弛，叠在一起是独占。小纸片飘出页边是放得下，钉在原处是放不下。','Straight edges suggest a practical outlook, curves a romantic one. Cool paper means a clear head, warm paper a crush. Space between the pieces suggests ease, overlap suggests possessiveness. A drifting scrap means letting go, a pinned one means holding on.')}</p>
       <div class="lv-grid"><span></span>${bits.map(c=>`<small>${label(c)}</small>`).join('')}
       ${bits.map(r=>`<small>${label(r)}</small>`+bits.map(c=>ticket(byCode.get(r+c))).join('')).join('')}</div>
       <a href="${home}">${L('返回扉页','Back to cover')}</a></article>`);
@@ -256,7 +288,7 @@
     const count = ctx.fx==='lite' ? 4 : 8;
     host.innerHTML = `<div class="lv-show ${ctx.fx}">${heading}
       <div class="lv-book" aria-hidden="true">
-        <div class="lv-imprint">${print(r.type)}</div>
+        <div class="lv-imprint">${print(r.type,'reveal')}</div>
         ${dims.map((d,i)=>`<div class="lv-track"><i style="width:${r.indices[i]}%;animation-delay:${2300+i*300}ms"></i></div>`).join('')}
         ${Array.from({length:count},(_,i)=>`<div class="lv-leaf" style="animation-delay:${1500*i/count}ms;z-index:${count-i}"><small>№ ${pad(24*i/count+1)}</small></div>`).join('')}
       </div><h2 role="status">${r.type.name}</h2>

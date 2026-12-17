@@ -7,13 +7,13 @@ body[data-vol="love"] {
 html[data-theme="dark"] body[data-vol="love"] {
   --paper:#201a20; --paper-2:#473238; --card:#32262a; --ink:#fff2dc; --ink-2:#ebdccc;
   --mute:#d8bfb5; --rule:#987774; --rule-2:#574044; --vol:#f6a8ce; --lv-gold:#ffcc85;
-  --lv-light:.55; color-scheme:dark;
+  --lv-edge:1px solid #f4ecdf; --lv-light:.55; color-scheme:dark;
 }
 @media (prefers-color-scheme:dark) {
   html:not([data-theme="light"]) body[data-vol="love"] {
     --paper:#201a20; --paper-2:#473238; --card:#32262a; --ink:#fff2dc; --ink-2:#ebdccc;
     --mute:#d8bfb5; --rule:#987774; --rule-2:#574044; --vol:#f6a8ce; --lv-gold:#ffcc85;
-    --lv-light:.55; color-scheme:dark;
+    --lv-edge:1px solid #f4ecdf; --lv-light:.55; color-scheme:dark;
   }
 }
 /* 关闭外壳顶栏与提示的磨砂效果。 */
@@ -50,8 +50,8 @@ body[data-vol="love"] .nav a { display:inline-flex }
   background:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--rule-2) calc(2em - 1px) 2em) }
 .lv-quiz h1 { font-size:clamp(20px,3.2vw,27px); line-height:1.55; margin:24px 0; letter-spacing:0 }
 .lv-post { display:grid; grid-template-columns:38% minmax(0,1fr); align-items:center; gap:7% }
-.lv-diary svg { color:var(--vol); width:100% }
-.lv-imprint { transform:rotate(-8deg) }
+.lv-diary svg { outline:var(--lv-edge,none); box-shadow:1px 2px 4px #38273520 }
+.lv-imprint { transform:rotate(-3deg) }
 .lv-by { border-bottom:1px solid var(--rule); padding-bottom:4px; font-size:14px }
 .lv-diary ul { padding:0; list-style:none }
 .lv-diary li { padding:8px 0; border-bottom:1px dotted var(--rule) }
@@ -157,7 +157,7 @@ body[data-vol="love"] .nav a { display:inline-flex }
   .lv-grid small { white-space:nowrap }
   .lv-note { font-size:14px; padding:12px }
 }
-/* 纸页从右侧掀起，最后一张翻过后落印，再依次拉出四条胶带。 */
+/* 纸页从右侧掀起，最后一张翻过后贴上剪纸，再依次拉出四条胶带。 */
 .lv-show { text-align:center }
 body[data-vol="love"]:has(.lv-show) .key-nudge { visibility:hidden }
 .lv-book { width:min(94%,340px); margin:24px auto; padding:20px min(8%,36px); perspective:900px }
@@ -176,9 +176,9 @@ body[data-vol="love"]:has(.lv-show) .key-nudge { visibility:hidden }
 @keyframes lv-flip { to { transform:rotateY(-91deg); opacity:0 } }
 @keyframes lv-lite { to { transform:scaleX(0); opacity:0 } }
 @keyframes lv-press {
-  0% { opacity:0; transform:translateY(-10px) rotate(-8deg) scale(1.25) }
-  55% { opacity:.76; transform:translateY(3px) rotate(-8deg) scale(.95) }
-  100% { opacity:1; transform:rotate(-8deg) }
+  0% { opacity:0; transform:translateY(-10px) rotate(-8deg) scale(1.12) }
+  55% { opacity:.76; transform:translateY(2px) rotate(-3deg) scale(.98) }
+  100% { opacity:1; transform:rotate(-3deg) }
 }
 @keyframes lv-pull { from { transform:scaleX(0) } }
 @keyframes lv-rise { from { opacity:0; transform:translateY(8px) } }
