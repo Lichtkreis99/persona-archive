@@ -198,73 +198,225 @@
   const coverSVG = (id, cls = '') => `<svg class="cv ${cls}" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${COVER[id] || ''}</svg>`;
   const BOOK_H = [338, 320, 350, 328, 344, 324, 334, 342, 330, 346];
 
-  /* ---------- 页面：书架 ----------
-     电脑端（rich）：书立排在书架上，一层最多十本，多了就分几层；鼠标移到哪本，哪本抽出并翻开封面（每层各翻开一本）；
-     其他档位：两列封面卡。 */
-  // 分层：一层最多十本（书脊收窄到约 44px 仍放得下竖排书名），各层本数尽量平均（十五本分成 8 + 7）
-  function shelves(list) { /* 上排固定是最早的七册；其余每层最多十本，余数放到后面的层 */ const top = list.slice(0, 7), rest = list.slice(7), out = [top]; if (!rest.length) return out; const n = Math.ceil(rest.length / 10), base = Math.floor(rest.length / n), extra = rest.length % n; for (let r = 0, i = 0; r < n; r++) { const k = base + (r >= n - extra ? 1 : 0); out.push(rest.slice(i, i + k)); i += k; } return out; }
+  /* ---------- 页面：书架 ---------- */
+  const SHELF_BY_ID = {
+    ppti: 'A', lsti: 'A', soulmap: 'A', sbti: 'A', dichos: 'A',
+    aiti: 'B', phitype: 'B', city: 'B',
+    cpti: 'C', love: 'C',
+    hogwarts: 'D', isme: 'D', rbti: 'D', acgti: 'D', laufey: 'D',
+    bird: 'E', dongwusu: 'E'
+  };
+  const SHELF_NAMES = {
+    A: L('心性 · 人格', 'Mind & Type'),
+    B: L('观念 · 世界', 'Ideas & World'),
+    C: L('关系 · 情感', 'Love & Ties'),
+    D: L('文艺 · 作品', 'Arts & Fiction'),
+    E: L('自然 · 动物', 'Nature & Animals'),
+    F: L('新到 · 待分类', 'New Arrivals')
+  };
+
+  function shelves(list) {
+    const groups = Object.keys(SHELF_NAMES).map(code => ({ code, books: [] }));
+    for (const v of list) {
+      const group = groups.find(g => g.code === SHELF_BY_ID[v.id]) || groups[groups.length - 1];
+      group.books.push(v);
+    }
+    for (const group of groups) group.books.sort((a, b) => Number(a.no) - Number(b.no));
+    return groups.filter(g => g.books.length);
+  }
+
+  function shelfBook(v) {
+    const rec = db.me.results[v.id];
+    const el = v.ready ? 'a' : 'div';
+    const status = !v.ready ? L('筹备中', 'Coming soon') : rec
+      ? L('已盖章', 'Stamped') + ' · ' + esc(v.stamp(rec).name) : L('未测', 'Not taken');
+    return `<${el} class="book${v.ready ? '' : ' soon'}${rec ? ' done' : ''}" ${v.ready ? `href="#/v/${v.id}"` : ''} aria-label="No.${v.no} ${esc(v.title)} · ${esc(v.sub)} · ${status}" data-book="${v.id}" style="--bg:${v.color};--h:${BOOK_H[volumes.indexOf(v) % BOOK_H.length]}px">
+      <span class="spine" aria-hidden="true">
+        <span class="sp-no mono">${v.no}</span>
+        <b class="sp-tt">${esc(v.title)}</b>
+        <i class="sp-sub">${esc(v.sub)}</i>
+        ${coverSVG(v.id, 'sp-art')}
+        ${rec ? `<span class="sp-seal">${L('印', '✓')}</span>` : ''}
+      </span>
+      <span class="face">
+        ${coverSVG(v.id, 'fc-art')}
+        ${rec ? stampHTML(v, rec, { small: true }) : ''}
+        <span class="fc-t">
+          <span class="fc-no mono">No.${v.no}</span>
+          <b class="fc-tt">${esc(v.title)}</b>
+          <i class="fc-sub">${esc(v.sub)}</i>
+          <span class="fc-desc">${esc(v.desc)}</span>
+          <span class="fc-meta mono"><span>${esc(v.meta)}</span><span class="fc-st">${status}</span></span>
+        </span>
+      </span>
+    </${el}>`;
+  }
+
+  function fitSpine(row) {
+    const css = getComputedStyle(row);
+    const count = row.childElementCount - 1;
+    const available = row.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+    const width = (available - parseFloat(css.getPropertyValue('--face'))) / Math.max(1, count);
+    row.style.setProperty('--spine', Math.max(44, Math.min(70, Math.floor(width - parseFloat(css.columnGap)))) + 'px');
+    shelfFade(row);
+  }
+
+  function shelfFade(row) {
+    row.classList.toggle('has-more', row.scrollLeft + row.clientWidth < row.scrollWidth - 1);
+  }
+
+  function openBook(book, reveal) {
+    const row = book.parentElement;
+    const previous = $('.open', row);
+    if (previous !== book) {
+      if (previous) previous.classList.remove('open');
+      book.classList.add('open');
+    }
+    if (reveal) {
+      // 只挪本层，避免聚焦时把页面拉到另一层。
+      const left = book.offsetLeft - row.scrollLeft;
+      const right = left + book.offsetWidth - row.clientWidth;
+      if (left < 4) row.scrollLeft += left - 4;
+      else if (right > -4) row.scrollLeft += right + 4;
+    }
+    shelfFade(row);
+  }
+
+  function bindShelfRow(row) {
+    const books = [...row.children];
+    row.addEventListener('scroll', () => shelfFade(row), { passive: true });
+    for (const book of books) {
+      let tapToOpen = false;
+      book.addEventListener('pointerenter', e => {
+        if (e.pointerType === 'mouse' && !row.closest('.drawing')) openBook(book, false);
+      });
+      // 在触屏的默认 focus 之前记下本次点的是书脊还是封面，滑动不展开。
+      book.addEventListener('pointerdown', e => {
+        tapToOpen = e.pointerType !== 'mouse' && !book.classList.contains('open');
+      });
+      book.addEventListener('focus', () => openBook(book, true));
+      book.addEventListener('click', e => {
+        if (tapToOpen && e.detail) {
+          e.preventDefault();
+          openBook(book, true);
+        }
+        tapToOpen = false;
+      });
+    }
+    fitSpine(row);
+    openBook(books.find(b => !b.matches('.done, .soon')) || books[0], true);
+  }
+
   function pageShelf(view) {
     setBar('shelf');
-    const done = volumes.filter((v) => db.me.results[v.id]).length;
-    const ready = volumes.filter((v) => v.ready).length;
+    const groups = shelves(volumes);
+    const done = volumes.filter(v => db.me.results[v.id]).length;
+    const latest = volumes.filter(v => v.ready).reduce((a, b) => !a || +b.no > +a.no ? b : a, null);
+    const pad = n => String(n).padStart(2, '0');
+    const all = L('全部', 'All');
+    const states = { all, new: L('未测', 'Untaken'), done: L('已盖章', 'Stamped') };
+    const storageKey = 'pa.shelf';
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(storageKey)); } catch (e) {}
+    const filters = {
+      category: groups.some(g => g.code === saved?.category) ? saved.category : 'all',
+      state: Object.keys(states).includes(saved?.state) ? saved.state : 'all'
+    };
     view.innerHTML = `
       <section class="wrap hero">
-        <div class="eyebrow">Persona Archive · Vol. I–${String(volumes.length).padStart(2, '0')}</div>
-        <h1>${L("人格档案馆", "Persona Archive")}</h1>
-        <p>${L("几册不同脾气的测试，归进同一张档案卡。做完一册，盖一枚印章；把链接发给朋友，测完就能对照着看。", "Different tests, different sides of you—all on one file card. Finish a volume, earn a stamp, then send a friend the link and compare once they’ve taken it.")}</p>
-        <div class="stats">
-          <div><b>${String(volumes.length).padStart(2, '0')}</b><span>VOLUMES</span></div>
-          <div><b>${String(done).padStart(2, '0')}</b><span>STAMPED</span></div>
-          <div><b>${String(db.friends.length).padStart(2, '0')}</b><span>FRIENDS</span></div>
+        <div>
+          <h1>${L('人格档案馆', 'Persona Archive')}</h1>
+          <p>${L('做完一册，盖一枚印章。把档案分享给朋友，对照着看。', 'Collect a stamp for each test. Share your file and compare with friends.')}</p>
+          <div class="stats">
+            <span><b>${pad(volumes.length)}</b>${L('册', 'Volumes')}</span>
+            <span><b>${pad(done)}</b>${L('已盖章', 'Stamped')}</span>
+            <span><b>${pad(db.friends.length)}</b>${L('朋友', 'Friends')}</span>
+          </div>
         </div>
+        ${latest ? `<a class="arrival" style="--bg:${latest.color}" href="#/v/${latest.id}">
+          ${coverSVG(latest.id, 'arrival-art')}
+          <span><span class="arrival-tag">${L('新上架', 'New')} <span class="mono">No.${latest.no}</span></span>
+            <b>${esc(latest.title)}</b>${esc(latest.sub)}</span>
+        </a>` : ''}
       </section>
-      <section class="wrap">
-        <div class="shelf">
-          <div class="shelf-head"><span class="eyebrow">${L("目录 · Contents", "Contents")}</span><span class="eyebrow">${ready} / ${volumes.length} ${L("可读", "available")}</span></div>
-          <div class="shelves">${shelves(volumes).map((row) => `<div class="books">${row.map((v) => { const i = volumes.indexOf(v);
-            const rec = db.me.results[v.id];
-            const el = v.ready ? 'a' : 'div';
-            const status = !v.ready ? L("筹备中", "Coming soon") : rec ? L(`已盖章 · ${esc(v.stamp(rec).name)}`, `Stamped · ${esc(v.stamp(rec).name)}`) : L("未测", "Not taken");
-            return `<${el} class="book${v.ready ? '' : ' soon'}${rec ? ' done' : ''}" ${v.ready ? `href="#/v/${v.id}"` : ''} data-book="${v.id}" style="--bg:${v.color};--h:${BOOK_H[i % BOOK_H.length]}px">
-              <span class="spine" aria-hidden="true">
-                <span class="sp-no mono">${v.no}</span>
-                <b class="sp-tt">${esc(v.title)}</b>
-                <i class="sp-sub">${esc(v.sub)}</i>
-                ${coverSVG(v.id, 'sp-art')}
-                ${rec ? `<span class="sp-seal">${L('印', '✓')}</span>` : ''}
-              </span>
-              <span class="face">
-                ${coverSVG(v.id, 'fc-art')}
-                ${rec ? stampHTML(v, rec, { small: true }) : ''}
-                <span class="fc-t">
-                  <span class="fc-no mono">No.${v.no}</span>
-                  <b class="fc-tt">${esc(v.title)}</b>
-                  <i class="fc-sub">${esc(v.sub)}</i>
-                  <span class="fc-desc">${esc(v.desc)}</span>
-                  <span class="fc-meta mono">${esc(v.meta)}<span class="fc-st">${status}</span></span>
-                </span>
-              </span>
-            </${el}>`;
-          }).join('')}</div>
-          <div class="board" aria-hidden="true"></div>`).join('')}</div>
+      <section class="wrap shelf">
+        <div class="shelf-tools">
+          <div role="group" aria-label="${L('类别', 'Category')}" data-filter="category">
+            <button type="button" value="all">${all}</button>
+            ${groups.map(({ code }) => `<button type="button" value="${code}" aria-label="${code} · ${SHELF_NAMES[code]}" title="${SHELF_NAMES[code]}">${code}</button>`).join('')}
+          </div>
+          <div role="group" aria-label="${L('状态', 'Status')}" data-filter="state">
+            ${Object.entries(states).map(([key, label]) => `<button type="button" value="${key}">${label}</button>`).join('')}
+          </div>
+          <button type="button" class="shelf-pick">${L('随手抽一本', 'Pick a book')}</button>
         </div>
+        <div class="shelves"></div>
+        <p class="shelf-empty" role="status">${L('没有符合条件的书，换个筛选试试。', 'No books match. Try a different filter.')}</p>
       </section>
       <footer class="wrap site-foot"><a href="#/about">${L('关于与致谢', 'About & Credits')}</a><button type="button" class="theme-sw">${themeLabel()}</button><span>${L('非商业 · 仅供朋友间娱乐', 'Non-commercial · Just for fun among friends')}</span></footer>`;
     $('.theme-sw', view).addEventListener('click', (e) => { nextTheme(); e.target.textContent = themeLabel(); });
-    // 电脑端书架：每层同一时刻翻开一本；默认翻开这一层第一本还没盖章的
-    const all = [...view.querySelectorAll('.book')];
-    // 卡片布局（两列 / 三列）里最后一本落单时横跨整行
-    const cols = matchMedia('(min-width: 700px)').matches ? 3 : 2;
-    if (all.length % cols === 1) all[all.length - 1].classList.add('last-solo');
-    view.querySelectorAll('.books').forEach((row) => {
-      const books = [...row.querySelectorAll('.book')];
-      // 书脊宽度按这一层的实际宽度算：原设计 70px 刚好排下 7 本（翻开的一本 372px），本数多了就收窄书脊
-      const fitSpine = () => { const n = books.length, w = row.clientWidth - 12 - 372 - (n - 1) * 6; row.style.setProperty('--spine', `${Math.max(40, Math.min(70, Math.floor(w / Math.max(1, n - 1))))}px`); };
-      if (document.documentElement.dataset.fx === 'rich') fitSpine();
-      const open = (b) => books.forEach((x) => x.classList.toggle('open', x === b));
-      open(books.find((b) => !b.classList.contains('done') && !b.classList.contains('soon')) || books[0]);
-      books.forEach((b) => { b.addEventListener('pointerenter', () => open(b)); b.addEventListener('focus', () => open(b)); });
+
+    const container = $('.shelves', view);
+    const pick = $('.shelf-pick', view);
+    const buttons = [...view.querySelectorAll('[data-filter] button')];
+    const observer = new ResizeObserver(entries => entries.forEach(entry => fitSpine(entry.target)));
+    view._cleanup = () => observer.disconnect();
+    function showResults() {
+      observer.disconnect();
+      container.classList.remove('drawing');
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', filters[button.parentElement.dataset.filter] === button.value);
+      }
+      container.innerHTML = groups.map(({ code, books }) => {
+        if (filters.category !== 'all' && filters.category !== code) return '';
+        const shown = books.filter(v => filters.state === 'all' ||
+          (v.ready && !!db.me.results[v.id] === (filters.state === 'done')));
+        if (!shown.length) return '';
+        return `<section class="shelf-row">
+          <h2 class="shelf-label"><span class="mono">${code}</span>${SHELF_NAMES[code]}
+            <small>${pad(shown.length)} ${L('册', shown.length === 1 ? 'vol.' : 'vols.')}</small></h2>
+          <div class="books">${shown.map(shelfBook).join('')}</div>
+        </section>`;
+      }).join('');
+      $('.shelf-empty', view).hidden = !!container.childElementCount;
+      pick.disabled = !$('.book:not(.soon)', container);
+      container.querySelectorAll('.books').forEach(row => {
+        bindShelfRow(row);
+        observer.observe(row);
+      });
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      filters[button.parentElement.dataset.filter] = button.value;
+      try { sessionStorage.setItem(storageKey, JSON.stringify(filters)); } catch (e) {}
+      showResults();
+    }));
+
+    // 页面滚到抽中的层时，静止的鼠标也可能触发 pointerenter。
+    container.addEventListener('pointermove', e => {
+      if (container.classList.contains('drawing') && (e.movementX || e.movementY)) {
+        container.classList.remove('drawing');
+        const book = e.target.closest('.book');
+        if (book && e.pointerType === 'mouse') openBook(book, false);
+      }
     });
+    let lastPick;
+    pick.addEventListener('click', () => {
+      const books = [...container.querySelectorAll('.book:not(.soon)')];
+      const others = books.filter(b => b.dataset.book !== lastPick);
+      const pool = others.length ? others : books;
+      const untaken = pool.filter(b => !b.classList.contains('done'));
+      const choices = untaken.length ? untaken : pool;
+      const book = choices[Math.floor(Math.random() * choices.length)];
+      lastPick = book.dataset.book;
+      container.classList.add('drawing');
+      openBook(book, true);
+      book.focus({ preventScroll: true });
+      book.closest('.shelf-row').scrollIntoView({ block: 'center' });
+      book.classList.remove('picked');
+      void book.offsetWidth;
+      book.classList.add('picked');
+    });
+    showResults();
   }
 
   /* ---------- 页面：我的档案 ---------- */
