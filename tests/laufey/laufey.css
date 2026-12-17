@@ -36,12 +36,10 @@ body[data-vol="laufey"] .bar { background:var(--paper) }
 .lf-sheet { padding:clamp(22px,5vw,56px); background:var(--card); border:1px solid var(--rule);
   outline:1px solid var(--rule-2); outline-offset:-9px; box-shadow:0 6px var(--paper-2) }
 .lf-pair { display:grid; grid-template-columns: minmax(0,4fr) minmax(0,5fr); align-items:center; gap:6% }
-.lf-shelf { position:relative; border-bottom:8px double var(--rule); margin-bottom:16px }
-.lf-front { width:80%; position:relative; background:#922f39; color:#ffebcb; aspect-ratio:1; container-type:inline-size;
-  box-shadow:4px 4px #391921; display:grid; text-align:center; align-content:center; overflow:hidden }
-.lf-front svg { width:100%; display:block }
-.lf-front strong { position:absolute; bottom:4%; left:6%; font:italic 22cqw/1 var(--serif) }
-.lf-front small { font-size:5cqw; color:inherit; margin-bottom:3% }
+.lf-shelf { position:relative; isolation:isolate; border-bottom:8px double var(--rule); margin-bottom:16px }
+.lf-shelf .lf-disc { z-index:-1 }
+.lf-front { width:80%; position:relative; box-shadow:4px 4px #391921; margin-bottom:12px }
+.lf-shelf small { display:block; text-align:center; margin-bottom:6px }
 .lf-disc { position:absolute; width:74%; aspect-ratio:1; border-radius:50%; right:0; top:4%;
   background:radial-gradient(circle,#f6dfb4 1.8%,#8c3339 2% 12%,#f0b858 12.5% 13%,#8c3339 13.5% 23%,transparent 23.5%),
   conic-gradient(from 25deg,transparent 12%,#ffffff35 19%,transparent 29% 60%,#ffffff30 69%,transparent 82%),
@@ -62,14 +60,29 @@ body[data-vol="laufey"] .bar { background:var(--paper) }
 .lf-option kbd { border:1px solid; padding:2px 8px; border-radius:50% }
 .lf-quiz :is(.lf-option,#lf-pass):enabled[aria-pressed="true"] { color:var(--vol); background:var(--paper-2); border-color:var(--vol) }
 .lf-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:28px }
-.lf-grid button { padding:0; background:transparent; border:0; border-bottom:5px double var(--rule) }
-.lf-grid span { display:block; padding:12px 0; font:16px var(--serif) }
-.lf :is(.lf-grid,.lf-pair) svg { box-shadow:3px 4px var(--paper-2); border:1px solid var(--rule) }
+.lf-record { position:relative; display:flex; flex-direction:column; border-bottom:5px double var(--rule) }
+.lf-record button { flex:1; padding:6px 0 12px; background:transparent; border:0; font:16px/1.45 var(--serif) }
+/* 封面所在区域也能打开详情，收听链接单独接收点击。 */
+.lf-record button::after { content:""; position:absolute; inset:0 }
+.lf-record small,.lf-record span { display:block; margin-top:4px }
+.lf-record small { letter-spacing:0 }
+.lf :is(.lf-record,.lf-album,.lf-match) > :is(img,svg) {
+  display:block; width:100%; height:auto; aspect-ratio:1; background:var(--paper-2);
+  box-shadow:3px 4px var(--paper-2); border:1px solid var(--rule)
+}
+.lf-listen {
+  display:flex; align-items:center; justify-content:center; min-height:44px; margin-top:4px; padding:6px 0;
+  position:relative; z-index:1; text-align:center; font:12px/1.6 var(--sans); color:var(--ink-2)
+}
+.lf-listen:is(:hover,:focus-visible) { color:var(--vol); background:var(--paper-2) }
 .lf .lf-desc { padding-top:22px; margin:28px 0 20px; font:18px/1.95 var(--serif); border-top:1px solid var(--rule) }
 .lf .lf-tags { margin:6px 0 28px; color:var(--vol) }
-.lf-match { display:grid; grid-template-columns:1fr auto; margin:12px 0; align-items:center }
+.lf-match { display:grid; grid-template-columns:clamp(84px,15vw,112px) minmax(0,1fr); column-gap:18px; align-items:center;
+  padding-top:16px; border-top:1px solid var(--rule-2) }
+.lf-match .lf-listen { grid-column:1/-1; justify-self:start; text-align:left }
+.lf-meter { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px }
 .lf-match b { font:14px var(--mono) }
-.lf-match div { grid-column:1/-1; background:var(--rule-2); margin-top:4px }
+.lf-meter div { grid-column:1/-1; background:var(--rule-2); margin-top:4px }
 .lf-match i { display:block; height:4px; background:var(--vol) }
 .lf-match + h2 { margin-top:32px }
 .lf-track { display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:14px; padding:12px 0; border-top:1px solid var(--rule-2) }
@@ -79,12 +92,15 @@ body[data-vol="laufey"] .bar { background:var(--paper) }
 .modal .lf h1 { font-size:28px }
 @media (max-width:680px) {
   .lf-pair { grid-template-columns:minmax(0,1fr); gap:18px }
-  .lf-shelf,.lf-pair>svg { max-width:235px; width:100%; margin:auto }
+  .lf-shelf,.lf-album { max-width:300px; width:100%; margin:auto }
   .lf-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px }
   .lf-quiz .lf-deck { width:85px }
   .lf-option { padding:12px; gap:10px }
-  .lf-track { grid-template-columns:1fr auto; gap:4px }
+  .lf-track { grid-template-columns:1fr auto; gap:4px; align-items:center }
   .lf-track small { grid-column:1/-1 }
+  .lf a:not(.lf-listen) { display:inline-flex; align-items:center; min-height:44px; min-width:44px }
+  .lf summary { line-height:44px }
+  .lf-match { column-gap:12px }
 }
 /* 先翻找，再抽出唱片落盘。揭晓结束后节点随计时器一起清空。 */
 .lf-show { text-align:center; overflow:hidden; padding:8vh 0 }
@@ -111,16 +127,6 @@ body[data-vol="laufey"] .bar { background:var(--paper) }
 }
 @keyframes lf-spin { to { transform:rotate(110deg) } }
 
-/* 手机封套上的唱片名和专辑名改由下方文字呈现，详情页已有同样的题签。 */
-.lf-caption { display:none }
-@media (max-width: 560px) {
-  .lf :is(.lf-grid,.lf-pair) svg text { display:none }
-  .lf-grid svg { clip-path:inset(0 0 25%); margin-bottom:-25% }
-  .lf-caption { display:block; padding:6px; background:var(--card); overflow-wrap:anywhere }
-  .lf-caption b { color:var(--ink); font:600 15px var(--serif) }
-  .lf-pair > svg { width:min(235px,100%); clip-path:inset(0 0 25%); margin-bottom:-58px }
-  .lf-front small { font-size:max(12px,5cqw) }
-}
 @media (hover: none) and (pointer: coarse) {
   #lf-pass + .lf-note { display:none }
 }
@@ -129,10 +135,11 @@ body[data-vol="laufey"] .bar { background:var(--paper) }
 }
 @media (hover: hover) {
   .lf-quiz :is(.lf-option,#lf-pass):enabled:hover { background-color:var(--paper-2); box-shadow:inset 3px 0 var(--vol) }
-  .lf-grid button:hover { color:var(--vol); border-color:var(--vol); transform:translateY(-4px) }
+  .lf-grid button:hover { color:var(--vol); background:var(--paper-2) }
   .lf .btn:not(:disabled):hover { box-shadow:0 3px var(--rule) }
 }
-.lf :is(.lf-option,#lf-pass,.lf-grid button,.btn):not(:disabled):active {
+.lf-grid button:active { background:var(--paper-2) }
+.lf :is(.lf-option,#lf-pass,.btn):not(:disabled):active {
   transform:translateY(1px); box-shadow:inset 0 0 0 2px var(--rule);
 }
 
@@ -177,7 +184,7 @@ body[data-vol="laufey"] :is(.lf footer,#lf-report > .btn-row) {
   }
   body[data-vol="laufey"] .lf.wrap { --lf-head:70px; max-width:760px; padding-top:86px }
   body[data-vol="laufey"] .lf-pair h1 { font-size:46px }
-  /* 两排唱片沿用十二张封套的底色，左右交换上下排。 */
+  /* 两排唱片保留原来的底色，左右交换上下排。 */
   body[data-vol="laufey"]::before {
     content:""; pointer-events:none; position:fixed; inset:var(--bar-h) 0 0; z-index:-2;
     --lf-gap:calc(50% - 396px);

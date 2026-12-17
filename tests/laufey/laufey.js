@@ -46,68 +46,109 @@
     return s?.version === 1 && prefix(s.answers) && Number.isInteger(s.step) && s.step>=0 && s.step<=s.answers.length;
   }
 
-  // 封套用独立的套色版画，不依赖外部图片、样式或共享的图形编号。
-  const cream='#f9ebce', ink='#211d21', red='#a02f3e', gold='#e6ac50', jade='#316563', rose='#e4978b';
-  const path = (d,c) => '<path d="'+d+'" fill="'+c+'"/>';
-  const line = (d,c,w=3) => '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
-  const dot = (x,y,r,c) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
-  const star = (x,y,r,c=cream) => '<g transform="translate('+x+' '+y+') scale('+r/10+')">'+
-    path('M0-14Q1-1 10 0Q1 1 0 14Q-1 1-10 0Q-1-1 0-14',c)+'</g>';
-  const repeat = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
-  const art = {
-    fromthestart: [jade, dot(112,134,91,gold)+path('M0 208L360 146V270H0',ink)+
-      repeat(2,i=>'<g transform="translate('+(49+i*143)+' '+(132-i*38)+')">'+
-        line('M79 9C139-4 108 49 75 37M30-8C70-27 9-41 56-62',cream,5)+
-        path('M0 0H93Q90 62 47 62T0 0',i?rose:cream)+line('M-8 66H104',gold)+'</g>')+star(289,47,19)],
-    valentine: [rose, repeat(6,i=>dot(50+i*49,145+75*Math.sin(i*2),19+i*3,i%2?cream:gold))+
-      path('M67 82L286 104L265 236L55 206',cream)+line('M67 82L163 172L286 104',ink)+
-      path('M167 196C56 112 149 96 167 141C198 95 267 137 167 196',red)+star(91,44,21)],
-    falling: ['#303950',dot(256,80,54,rose)+repeat(4,i=>line('M0 '+(226+i*12)+'L360 '+(69+i*21),gold,2))+
-      path('M101 127L360 42V118L101 177',jade)+repeat(5,i=>path('M'+(120+50*i)+' '+(130-16*i)+'l26-8v22l-26 7',cream))+
-      star(56,188,30)+star(155,57,9)],
-    promise: [red, path('M0 0H166L226 270H0',rose)+repeat(5,i=>line('M0 '+(69+i*9)+'C175 11 158 235 262 212S299 32 196 104S45 284 47 154S220 147 360 '+(172+i*9),i%2?ink:cream,4))+dot(177,134,14,gold)],
-    goddess: [ink, dot(175,117,91,gold)+path('M66 270L159 32L202 44L273 270',cream)+
-      path('M82 270L200 0L163 119L222 90L136 270',ink)+path('M195 230L257 138L286 209',red)+star(280,54,28)+star(57,169,17)],
-    lovergirl: [gold, path('M0 0H360L0 270',rose)+line('M150 140L206 270',ink,6)+
-      path('M188 236Q107 230 83 165Q165 167 188 236M192 241Q279 230 291 158Q208 168 192 241',jade)+
-      dot(163,102,77,red)+line('M97 67Q135 195 223 73Q198 25 144 62T191 129Q225 95 163 87',cream,5)+star(281,70,23)],
-    snowwhite: ['#86abae',path('M32 130Q180-38 328 130Q180 298 32 130',cream)+dot(180,130,72,jade)+dot(180,130,40,ink)+star(165,114,21)+
-      path('M241 0L202 101L242 89L156 270L261 70L222 85',red)+star(67,49,11)+star(294,211,15)],
-    cautionary: [ink, path('M125 270Q54 186 203 18Q174 107 254 166Q284 222 212 270',red)+
-      path('M145 270Q103 218 185 144L214 270',gold)+path('M171 148Q34 177 47 53Q167 61 171 148Q230 13 310 57Q296 155 171 148',cream)+
-      line('M178 169L159 92M167 122L193 84',ink,6)+dot(100,96,16,jade)+dot(258,93,22,jade)],
-    silverlining: ['#414351',dot(184,141,100,rose)+path('M0 92L68 120V208L121 176L150 270H0M360 51L278 125V204L241 160L194 270H360',ink)+
-      line('M0 92L68 120V208L121 176L150 270M360 51L278 125V204L241 160L194 270',cream,5)+star(152,118,28)+star(212,154,21)],
-    dreamer: ['#203f52',dot(147,114,86,cream)+dot(182,85,80,'#203f52')+star(219,79,31,gold)+star(285,147,11)+star(45,76,15)+
-      repeat(3,i=>path('M'+(i*78-34)+' '+(243-i*18)+'q12-43 50-39q38-78 93 0q41-6 55 39', [jade,rose,cream][i]))],
-    iwait: [jade,dot(180,133,109,cream)+repeat(12,i=>'<g transform="rotate('+i*30+' 180 133)">'+line('M180 36V52',ink,4)+'</g>')+
-      line('M171 58L180 133L135 96',red,8)+dot(180,133,9,ink)+repeat(6,i=>path('M'+(i%2?317:40)+' '+(30+Math.floor(i/2)*79)+'q-28 43-6 42t6-42',gold))],
-    madwoman: [red, path('M0 0H76L159 133L87 270H0M360 0H300L221 182L300 270H360',ink)+
-      repeat(5,i=>line('M'+(87+i*21)+' 0l111 270',gold,2))+
-      line('M246 61C145-22 235 274 116 205M135 141L222 118',cream,10)+dot(243,59,16,cream)+dot(119,204,16,cream)+star(57,89,22)]
+  // 地址来自素材/Laufey封面/封面说明.json。单文件版不需要读取外部清单。
+  const records = {
+    'Bewitched': {
+      apple: 'https://music.apple.com/us/album/bewitched/1690607869',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/1f/de/6c/1fde6cb4-9703-c214-cdc6-8ecf7d0f0aa0/197189040030.jpg/600x600bb.jpg',
+      no:'01', paper:'#dcab8e', ink:'#3a1102',
+      print:`
+        <path fill="#9b5431" d="M0 50H360V231H0Z"/>
+        <path fill="#3a1102" d="M20 50H23V231H20ZM38 50H46V231H38ZM64 50H82V231H64ZM101 50H136V231H101ZM156 50H215V231H156ZM235 50H340V231H235Z"/>
+        <path fill="#c9ccd2" d="M230 61L248 119L309 119L260 155L279 213L230 177L181 213L200 155L151 119L212 119Z"/>
+        <text x="15" y="299" font-size="70" letter-spacing="-4">Bewitched</text>`
+    },
+    'Everything I Know About Love': {
+      apple: 'https://music.apple.com/us/album/everything-i-know-about-love/1641539616',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/a4/e7/5e/a4e75e8c-2875-4576-12d8-ac8d2f865815/5056167175841_1.jpg/600x600bb.jpg',
+      no:'02', paper:'#f2f0ea', ink:'#243425',
+      print:`
+        <text x="17" y="91" font-size="56" letter-spacing="-3">Everything</text>
+        <text x="20" y="127" font-size="30" font-weight="400" letter-spacing="2">I Know About</text>
+        <text x="14" y="202" font-size="97" letter-spacing="-6">Love</text>
+        <path fill="#525f34" d="M0 273Q94 157 218 263L360 233V313H0Z"/>
+        <path d="M0 301C153 313 190 185 360 184V313H0Z"/>
+        <path fill="#f2f0ea" d="M262 178H276Q272 276 332 295Q240 325 133 294Q251 265 262 178Z"/>
+        <path fill="#525f34" d="M269 209Q262 263 211 289Q267 269 269 209Z"/>`
+    },
+    'A Matter of Time': {
+      apple: 'https://music.apple.com/us/album/a-matter-of-time/1812589421',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/de/5b/8e/de5b8ece-134b-1dcb-e785-52005810f134/199350548420.jpg/600x600bb.jpg',
+      no:'03', paper:'#333339', ink:'#bdc9cb',
+      print:`
+        <circle cx="248" cy="12" r="159" fill="#40556a"/>
+        <circle cx="248" cy="12" r="151" fill="none" stroke="#99adb5"/>
+        <g font-size="36" font-weight="400" text-anchor="middle">
+          <text x="123" y="25">9</text><text x="140" y="87">8</text>
+          <text x="185" y="133">7</text><text x="248" y="150">6</text><text x="311" y="133">5</text>
+        </g>
+        <path stroke="#bdc9cb" stroke-width="6" fill="none" d="M172 43L248 12L301 94"/>
+        <path stroke="#bdc9cb" d="M258 0L113 166"/>
+        <circle cx="248" cy="12" r="9"/>
+        <text x="20" y="201" font-size="25" letter-spacing="4" font-weight="400">A MATTER OF</text>
+        <text x="14" y="304" font-size="135" letter-spacing="-7">TIME</text>`
+    },
+    'A Matter of Time: The Final Hour': {
+      apple: 'https://music.apple.com/us/album/a-matter-of-time-the-final-hour/1890301251',
+      art: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ef/14/a0/ef14a03b-47a9-4bf0-f7c8-907b33ca430d/820200874818.jpg/600x600bb.jpg',
+      no:'04', paper:'#927d5d', ink:'#1e1209',
+      print:`
+        <text x="20" y="70" font-size="20" font-weight="400" letter-spacing="1">A Matter of Time:</text>
+        <text x="18" y="102" font-size="30">THE</text>
+        <g font-size="68" letter-spacing="-4">
+          <text x="15" y="158">FINAL</text><text x="15" y="213">HOUR</text>
+        </g>
+        <path fill="#5d6b3a" d="M206 313V119C206 15 360 15 360 119V313Z"/>
+        <path d="M247 313V127C247 75 319 75 319 127V313Z"/>
+        <circle cx="58" cy="271" r="42" fill="#5d6b3a"/>
+        <circle cx="141" cy="285" r="28"/>
+        <path transform="translate(248 72) skewX(-19)" fill="none" stroke="#1e1209" stroke-width="5" d="M0 0V241M33 0V241M0 16H33M0 44H33M0 72H33M0 100H33M0 128H33M0 156H33M0 184H33M0 212H33"/>`
+    }
   };
+  records['Bewitched: The Goddess Edition'] = records.Bewitched;
+
+  // 分享画布、揭晓和离线页只使用自包含的 SVG。曲名留在无障碍标签里。
   function sleeve(id) {
-    const {title,album} = P[id], [ground,print] = art[id];
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 360 360" role="img" aria-label="${esc(title)}" style="display:block;max-width:100%;height:auto">
-      <rect width="360" height="360" fill="${ground}"/>${print}
-      <rect y="270" width="360" height="90" fill="${cream}"/>
-      <path d="M17 282H343" stroke="${red}"/>
-      <text x="17" y="316" font-family="serif" font-size="29" fill="${ink}">${esc(title)}</text>
-      <text x="18" y="342" font-family="monospace" font-size="13" fill="${red}">From: ${esc(album)}</text>
-      <text x="342" y="260" text-anchor="end" font-family="monospace" font-size="12" fill="${cream}">LP · ${pad(ids.indexOf(id)+1)}</text>
+    const {title,album} = P[id], {no,paper,ink,print} = records[album];
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 360 360" role="img" aria-label="${esc(title)} · From: ${esc(album)} · 致敬封面 · 非官方" style="display:block;max-width:100%;height:auto">
+      <rect width="360" height="360" fill="${paper}"/>
+      <g font-family="Helvetica, Arial, sans-serif" fill="${ink}" font-weight="700">
+        <text x="20" y="31" font-size="15" letter-spacing="2">LAUFEY</text>${print}
+        <path d="M20 321H340" stroke="${ink}"/>
+        <text x="20" y="346" font-weight="400" font-size="17">致敬封面 · 非官方</text>
+        <text x="340" y="346" text-anchor="end" font-size="17">LP ${no}</text>
+      </g>
     </svg>`;
+  }
+  function cover(id,small=false) {
+    if (location.protocol==='file:') return sleeve(id);
+    const album = P[id].album, {art} = records[album], size = small ? 300 : 600;
+    return `<img data-cover="${id}" src="${small ? art.replace('600x600bb','300x300bb') : art}"
+      width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer"
+      alt="${L('专辑《'+esc(album)+'》封面','Album cover for '+esc(album))}">`;
+  }
+  function listen(id) {
+    const album = P[id].album;
+    return `<a class="lf-listen" href="${records[album].apple}" target="_blank" rel="noopener">${L('在 Apple Music 听《'+esc(album)+'》','Listen to '+esc(album)+' on Apple Music')}</a>`;
+  }
+  function bindCovers(root) {
+    root.querySelectorAll('[data-cover]').forEach(img=>{
+      const fallback = () => { img.outerHTML = sleeve(img.dataset.cover); };
+      img.addEventListener('error',fallback,{once:true});
+      if (img.complete && !img.naturalWidth) fallback();
+    });
   }
   D.engine = {evaluate,rank,sleeve,validProgress};
   const shell = html => `<div class="lf wrap">${html}</div>`;
   const atlasLink = () => `<a href="#/v/laufey/atlas">${L('翻翻唱片柜','Browse the records')}</a>`;
-  const source = () => `<footer>${L('题目、判分与文案来自','Questions, scoring and text from ')}<a target="_blank" rel="noopener" href="https://laufeyti.pages.dev/">laufeyti.pages.dev</a>${L('（The Final Hour，作者 Melissa），非官方粉丝项目',' (The Final Hour by Melissa), NON-OFFICIAL FAN PROJECT')}</footer>`;
+  const source = () => `<footer>${L('题目、判分与文案来自','Questions, scoring and text from ')}<a target="_blank" rel="noopener" href="https://laufeyti.pages.dev/">laufeyti.pages.dev</a>${L('（The Final Hour，作者 Melissa），非官方粉丝项目',' (The Final Hour by Melissa), NON-OFFICIAL FAN PROJECT')}<br>${L('专辑封面由 Apple Music 提供，版权归原权利人','Album covers provided by Apple Music. Copyright belongs to the respective rights holders.')}</footer>`;
   const vinyl = '<i class="lf-disc" aria-hidden="true"></i>';
   const deck = `<div class="lf-deck" aria-hidden="true">${vinyl}<i class="lf-arm"></i></div>`;
   function intro(view,ctx) {
     const st = ctx.kv.get(KEY), resume = validProgress(st) && st.answers.length>0, me = ctx.db.me;
     view.innerHTML = shell(`<header class="lf-sheet lf-pair">
-      <div class="lf-shelf" aria-hidden="true">${vinyl}<div class="lf-front"><small>THE FINAL HOUR　✦　33⅓</small>
-        <svg viewBox="0 0 360 270">${art.madwoman[1]}</svg><strong>Laufey</strong></div></div>
+      <div class="lf-shelf" aria-hidden="true">${vinyl}<div class="lf-front">${sleeve('madwoman')}</div>
+        <small>THE FINAL HOUR　✦　33⅓</small></div>
       <div><small>№ 14　/　${L('午夜唱片柜','MIDNIGHT RECORDS')}</small>
       <h1>Laufey Type Indicator</h1><h2>${L('你是 Laufey 的哪个时代',U.title)}</h2>
       <p>${esc(U.desc)}</p><small>${L('非官方粉丝项目',U.badge)}</small>
@@ -198,7 +239,7 @@
 
   function notes(id,owner='',bars='') {
     const p = P[id];
-    return `<header class="lf-pair">${sleeve(id)}<div>
+    return `<header class="lf-pair"><div class="lf-album">${cover(id)}${listen(id)}</div><div>
       <small>№ 14–${pad(ids.indexOf(id)+1)}　/　${L('唱片背面 · 曲目说明','LINER NOTES')}</small>
       <h1 tabindex="-1">${esc(p.title)}</h1><h2>${esc(p.subtitle)}</h2>
       <p>From: ${esc(p.album)}</p>${owner}</div></header>
@@ -212,12 +253,15 @@
     let close;
     view.innerHTML = shell(`<small>THE FINAL HOUR　/　12 LPs</small><h1>${L('唱片柜','Record cabinet')}</h1>
       <a href="#/v/laufey">${L('返回扉页','Back to cover')}</a>
-      <div class="lf-grid">${ids.map(id=>`<button data-era="${id}" aria-haspopup="dialog">${sleeve(id)}
-        <small class="lf-caption"><b>${esc(P[id].title)}</b><br>From: ${esc(P[id].album)}</small>
-        <span>${esc(P[id].subtitle)}</span></button>`).join('')}</div>${source()}`);
+      <div class="lf-grid">${ids.map(id=>`<div class="lf-record">
+        ${cover(id,true)}${listen(id)}
+        <button data-era="${id}" aria-haspopup="dialog"><b>${esc(P[id].title)}</b>
+        <small>From: ${esc(P[id].album)}</small>
+        <span>${esc(P[id].subtitle)}</span></button></div>`).join('')}</div>${source()}`);
+    bindCovers(view);
     view.querySelectorAll('[data-era]').forEach((b,i)=>b.addEventListener('click',()=>{
       close?.();
-      close = ctx.modal(`<div class="lf">${notes(ids[i])}<button class="btn" data-close>${L('合上唱片柜','Close')}</button></div>`);
+      close = ctx.modal(`<div class="lf">${notes(ids[i])}<button class="btn" data-close>${L('合上唱片柜','Close')}</button></div>`,bindCovers);
     }));
     ctx.onLeave(()=>close?.());
   }
@@ -257,13 +301,15 @@
     const {top,secondary} = evaluate(rec.answers), animate = !friend && fresh;
     fresh = false;
     const bars = `<h2>${L('次要时代',U.secondaryTitle)}</h2>` +
-      secondary.map(({trait,percentage})=>`<div class="lf-match"><span>${esc(P[trait].title)}</span><b>${percentage}%</b>
-        <div><i style="width:${percentage}%"></i></div></div>`).join('');
+      secondary.map(({trait,percentage})=>`<div class="lf-match">
+        ${cover(trait,true)}<div class="lf-meter"><span>${esc(P[trait].title)}</span><b>${percentage}%</b>
+        <div><i style="width:${percentage}%"></i></div></div>${listen(trait)}</div>`).join('');
     const by = `<p>${esc(owner.name || L('无名氏','Anonymous'))} · ${esc(rec.date)}</p>`;
     view.innerHTML = shell(`<div id="lf-reveal"></div><article id="lf-report">
       <section class="lf-sheet">${notes(top,by,bars)}</section>
       <div class="btn-row">${friend ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('与我对照','Compare with me')}</a>` : `<button class="btn" id="lf-share">${L('分享结果图','Share result')}</button>`}
       <a href="#/me">${L('我的档案','My file')}</a><a href="#/v/laufey">${L('再听一次','Play again')}</a>${atlasLink()}</div>${source()}</article>`);
+    bindCovers(view);
     if (!friend) view.querySelector('#lf-share').addEventListener('click',ctx.openShare);
     if (animate) reveal(view,ctx,top);
   }
