@@ -78,6 +78,7 @@ a { color: inherit; }
 .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .18em; color: var(--mute); text-transform: uppercase; }
 .rule { height: 1px; background: var(--rule); border: 0; margin: 0; }
 
+[hidden] { display: none !important; } /* 带 display 的组件（如 .btn）也要能用 hidden 藏起来 */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 44px; padding: 0 22px;

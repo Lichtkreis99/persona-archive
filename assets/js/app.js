@@ -956,6 +956,9 @@
     const done = volumes.filter((v) => db.me.results[v.id]);
     if (!done.length) { toast(L("还没有任何印章，先做一册测试吧", "No stamps yet. Take a test first.")); return; }
     const link = restoreLink();
+    // 手机上「存到相册」走系统分享面板（iPhone 选「存储图像」，安卓选相册或保存到设备）；
+    // 直接下载在 iPhone 上只会进「文件」App。微信内置浏览器两样都不支持，只能长按图片。
+    const touch = matchMedia('(pointer: coarse)').matches;
     if (!link || typeof qrcode !== 'function') { toast(L("本地文件没有网址，生成不了可扫码的恢复图；请用备份文件", "This local copy has no web address, so it can’t make a scannable key. Use a backup file instead.")); return; }
     modal(`
       <div class="eyebrow">${L("Restore Image · 恢复图", "Restore Image")}</div>
@@ -963,10 +966,12 @@
       <div class="sh-img"><span class="sh-load mono">${L("生成中…", "Generating…")}</span></div>
       <p class="sh-hint">${L(`档案只存在这个浏览器里。换手机、换浏览器，或档案被浏览器清理后，用相机或微信扫图下方的码，就能找回这 ${done.length} 枚印章。朋友列表不在图里，需要的话再导出一份备份文件。`, `Your archive lives only in this browser. If you switch phones or browsers, or the browser clears its data, scan the code in the corner with your camera to get ${done.length === 1 ? 'your stamp' : `these ${done.length} stamps`} back. Friends aren’t included; export a backup file if you need them too.`)}${isWeChat ? L("长按图片，选「保存图片」。", " Press and hold the image to save it.") : ''}</p>
       <div class="btn-row">
-        ${isWeChat ? '' : `<button class="btn small" id="ak-save">${L("保存图片", "Save Image")}</button>`}
+        <button class="btn small" id="ak-photo" hidden>${L("存到相册", "Save to Photos")}</button>
+        ${isWeChat ? '' : `<button class="btn small${touch ? ' ghost' : ''}" id="ak-save">${touch ? L("存为文件", "Save as File") : L("保存图片", "Save Image")}</button>`}
         <button class="btn small ghost" id="ak-native" hidden>${L("分享到…", "Share…")}</button>
         <button class="btn small ghost" data-close>${L("关闭", "Close")}</button>
       </div>
+      <p class="sh-hint" id="ak-tip">${isWeChat ? L("长按上方图片，选「保存图片」，就存进相册了。", "Press and hold the image above, then choose Save Image.") : ''}</p>
       <details class="sh-more"><summary>${L("恢复链接（备用）", "Restore link (backup)")}</summary><p class="sh-hint">${L("扫不了码时，在新设备上打开这个链接也能恢复；从主屏幕打开的网站，可以把它粘贴到「我的档案 → 恢复档案」。", "If scanning doesn’t work, open this link on the new device. For the Home Screen version, paste it into My File → Restore.")}</p>
         <textarea class="field" readonly id="ak-link">${esc(link)}</textarea>
         <div class="btn-row" style="margin-top:10px"><button class="btn small ghost" id="ak-copy">${L("复制链接", "Copy Link")}</button></div></details>
@@ -987,8 +992,20 @@
         toast(L("图片已开始下载；如果没有反应，可以长按或右键图片另存", "Your image is downloading. If nothing happens, press and hold or right-click the image to save it."));
       });
       const file = new File([blob], fname, { type: 'image/png' });
-      try { nat.hidden = !(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { nat.hidden = true; }
-      nat.addEventListener('click', async () => { try { await navigator.share({ files: [file], title: L("人格档案馆", "Persona Archive") }); } catch (e) { /* 用户取消 */ } });
+      let canFiles = false;
+      try { canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { canFiles = false; }
+      const shareFile = async () => { try { await navigator.share({ files: [file], title: L("人格档案馆", "Persona Archive") }); } catch (e) { /* 用户取消 */ } };
+      const photo = $('#ak-photo', m), tip = $('#ak-tip', m);
+      if (touch && canFiles && !isWeChat) {
+        photo.hidden = false;
+        photo.addEventListener('click', shareFile);
+        tip.textContent = L("点「存到相册」后，在弹出的菜单里选「存储图像」（iPhone）或相册、保存到设备（安卓）。「存为文件」会存进「文件」或下载文件夹。", "Tap Save to Photos, then choose Save Image (iPhone) or your gallery / Save to device (Android). Save as File puts it in Files or Downloads.");
+      } else if (touch && !isWeChat) {
+        tip.textContent = L("长按上方图片，选「存储图像」或「保存图片」，就存进相册了；「存为文件」会存进「文件」或下载文件夹。", "Press and hold the image above, then choose Save Image to put it in your photos. Save as File puts it in Files or Downloads.");
+      }
+      tip.hidden = !tip.textContent;
+      nat.hidden = touch || !canFiles;
+      nat.addEventListener('click', shareFile);
       const mo = new MutationObserver(() => { if (!m.isConnected) { URL.revokeObjectURL(url); mo.disconnect(); } });
       mo.observe(document.body, { childList: true });
     });

@@ -111,6 +111,43 @@
       </g></svg>`;
   }
 
+  // 销戳仿中国邮政日戳：单圈外环（带几处断墨）、上弧省市名、中间日期横格、下弧局名。
+  // 压在邮票左下角，墨色半透明，和纸面叠在一起。
+  const province = { 北京:'北京', 上海:'上海', 广州:'广东', 深圳:'广东', 成都:'四川', 重庆:'重庆', 西安:'陕西', 杭州:'浙江',
+    长沙:'湖南', 武汉:'湖北', 哈尔滨:'黑龙江', 青岛:'山东', 厦门:'福建', 苏州:'江苏', 大理:'云南', 拉萨:'西藏' };
+  function rim(r,seed) {
+    // 外环分成若干段，段间留 2–5° 的断墨；同一座城每次一样。
+    let h = 0; for (const ch of seed) h = (h*31 + ch.codePointAt(0)) >>> 0;
+    const rnd = () => (h = (h*1103515245 + 12345) >>> 0) / 4294967296;
+    const pt = a => `${(r*Math.sin(a*Math.PI/180)).toFixed(1)} ${(-r*Math.cos(a*Math.PI/180)).toFixed(1)}`;
+    let d = '', a = rnd()*40;
+    const end = a + 360;
+    while (a < end - 4) {
+      const b = Math.min(end - 3, a + 38 + rnd()*70);
+      d += `M${pt(a)}A${r} ${r} 0 0 1 ${pt(b)}`;
+      a = b + 2 + rnd()*3;
+    }
+    return d;
+  }
+  function curve(text,r,top,size,step) {
+    const chars = Array.from(text);
+    return chars.map((ch,i) => {
+      const angle = ((i-(chars.length-1)/2)*step*(top?1:-1)).toFixed(1);
+      return `<text y="${top ? -r : r+size*.8}" font-size="${size}" transform="rotate(${angle})">${esc(ch)}</text>`;
+    }).join('');
+  }
+  function postmark(c,date) {
+    const zh = L('zh','en') === 'zh';
+    const place = zh ? (province[c.name] === c.name ? c.name : province[c.name]+'·'+c.name) : c.en.toUpperCase();
+    const office = zh ? '人格档案馆' : 'PERSONA ARCHIVE';
+    const day = String(date).replace(/-/g,'.');
+    return `<g transform="translate(262 146) rotate(-9)" fill="${ink}" stroke="${ink}" opacity=".82" font-family="'PA Noto Serif SC','Songti SC',serif" text-anchor="middle">
+        <path fill="none" stroke-width="3.2" stroke-linecap="round" d="${rim(78,c.name)}"/>
+        <path fill="none" stroke-width="1.4" d="M-72-15H72M-72 15H72"/>
+        <g stroke="none">${curve(place,52,true,zh?18:15,zh?19:12)}${curve(office,54,false,zh?13:10,zh?15:8)}
+          <text y="7.5" font-size="20" letter-spacing=".5" font-family="'PA Source Serif',Georgia,serif">${esc(day)}</text></g>
+      </g>`;
+  }
   // 邮票沿用圆戳图心，旁边另盖带答卷日期的销戳。页面与分享图共用。
   function postage(c,date) {
     const [path,extra=''] = icons[c.name];
@@ -121,14 +158,8 @@
           <path d="M11 11H149V185H11Z"/><g transform="translate(22 22) scale(1.16)"><path d="${path}"/>${extra}</g>
         </g><text x="80" y="169" fill="${ink}" font-size="28" font-family="serif" text-anchor="middle">${c.name}</text>
       </g>
-      <g transform="translate(184 128) rotate(-12)" stroke="${green}" fill="none" stroke-width="3">
-        ${circle(0,0,98)}${circle(0,0,90)}<path d="M-85-26H85M-85 26H85M-180-20q20-10 42 0t42 0M-180 0q20-10 42 0t42 0M-180 20q20-10 42 0t42 0"/>
-        <g text-anchor="middle" stroke="none" fill="${green}" font-weight="bold">
-          <text y="-39" font-family="serif" font-size="30">${c.name}</text>
-          <text y="9" font-family="monospace" font-size="24">${date}</text>
-          <text y="62" font-family="monospace" font-size="25">★ 15 ★</text>
-        </g>
-      </g></svg>`;
+      ${postmark(c,date)}
+    </svg>`;
   }
   function back(c,rec) {
     return `<span class="ct-message">${esc(message(c))}<span>—— 你的城市</span></span>
