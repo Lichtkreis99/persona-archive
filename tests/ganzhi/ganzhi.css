@@ -9,7 +9,7 @@ html[data-theme="dark"] body[data-vol="ganzhi"] {
 }
 html[data-theme="dark"] :is(.gz,.gz-compare) {
   --gz-0:#85c89c; --gz-1:#f38d77; --gz-2:#e1ba6d; --gz-3:#c0c6ce; --gz-4:#91b5df;
-  --gz-on:#151813;
+  --gz-on:#151813; --vol:#acd7c0;
 }
 .gz.wrap { max-width:790px; padding-block:clamp(16px,5vw,56px) 72px; overflow-wrap:anywhere }
 .gz-paper {
@@ -72,7 +72,7 @@ html[data-theme="dark"] :is(.gz,.gz-compare) {
   .gz.wrap { padding-inline:10px }
   .gz-paper { padding:16px 16px 26px 30px }
   .gz-front { display:block; text-align:center; margin:20px 0 }
-  .gz-front .gz-dial { max-width:224px; margin-bottom:16px }
+  .gz-front .gz-dial { max-width:284px; margin-bottom:16px }
   .gz-front h1 { font-size:36px }
   .gz-options button { padding:12px; gap:10px; font-size:16px }
   .gz .btn-row { gap:8px; margin-top:22px }
@@ -84,4 +84,24 @@ html[data-theme="dark"] :is(.gz,.gz-compare) {
   body[data-vol="ganzhi"] .bar { height:auto }
   body[data-vol="ganzhi"] .bar .wrap { flex-direction:column; gap:0; padding:4px 6px }
   body[data-vol="ganzhi"] .nav { gap:0; flex-wrap:wrap; justify-content:center; align-items:center }
+}
+
+/* 日柱卡 */
+.gz .gz-part { color:var(--vol); font-size:clamp(21px,4vw,26px); letter-spacing:.04em }
+.gz-cover img {
+  display:block; width:min(60%,280px); height:auto; margin:0 auto 16px;
+  mix-blend-mode:multiply;
+}
+.gz-cover h2:first-child,.gz-cover img+h2 { text-align:center; letter-spacing:.05em }
+html[data-theme="dark"] .gz-cover img {
+  mix-blend-mode:normal; background:#fcfaf2; padding:6px; border:1px solid var(--rule); border-radius:4px;
+}
+.gz-hidden { margin-top:24px; padding:0 clamp(12px,3vw,24px); background:var(--paper-2); border-block:1px solid var(--rule) }
+.gz-hidden summary { cursor:pointer; padding:14px 0; color:var(--vol); font:600 19px/1.6 var(--serif) }
+.gz-hidden[open] { padding-bottom:14px }
+.gz-hidden .gz-bar div { background:var(--card) }
+.gz-hidden .gz-bar { margin-top:12px }
+@media (max-width:620px) {
+  .gz-compare { grid-template-columns:1fr; gap:24px }
+  .gz-compare .gz-dial { max-width:256px }
 }
