@@ -188,6 +188,8 @@
     bird: '<path d="M12 108Q44 117 105 102M51 111l5-13m14 11-2-12M13 120l20-42Q56 74 61 50a18 18 0 0 1 36 4l13 6-15 3Q84 108 48 97Z"/><circle cx="85" cy="49" r="3" class="f"/><path d="M33 87Q78 48 74 74Q68 92 33 87ZM84 106l16-17" class="t"/>',
     acgti: '<path d="M17 29h86v102H17ZM17 52h86M17 110h86M32 36h12m32 0h12"/><circle cx="60" cy="36" r="3" class="f"/><path class="t" d="M32 52v58m56-58v58M17 66h15m-15 15h15m-15 15h15m56-30h15M88 81h15M88 96h15M24 120h72"/><path d="M60 59Q63 78 80 81Q63 84 60 103Q57 84 40 81Q57 78 60 59Z" class="f"/>',
     city: '<g transform="rotate(-12 60 80)"><rect x="10" y="46" width="100" height="68"/><path d="M56 54v52M64 85h38M64 94h38M64 103h24" class="t"/><path d="M84 53h18v23H84Z" stroke-dasharray="3 2"/><circle cx="33" cy="80" r="18"/><circle cx="33" cy="80" r="14" class="t"/><path d="M21 84l9-10 5 6 4-4 6 8ZM45 74q8-5 16 0t16 0M45 79q8-5 16 0t16 0"/></g>',
+    ganzhi: '<g transform="translate(60 80)"><circle r="53"/><circle r="49" class="t"/><circle r="31"/><circle r="13"/><circle r="4" class="f"/>' +
+      Array.from({ length: 10 }, (_, i) => `<g transform="rotate(${i * 36})"><path class="t" d="M0 -49V-${i % 2 ? 31 : 13}"/><circle cx="12" cy="-38" r="2" class="f"/></g>`).join('') + '</g>',
     dongwusu: '<circle cx="60" cy="80" r="52" class="t"/><path d="M17 43L49 61H71L103 43L90 82L96 89L60 121L24 89L30 82Z"/><path class="f" d="M34 76L53 82L46 85ZM86 76L67 82L74 85ZM54 101H66L60 108Z"/><path class="t" d="M30 82L45 91L60 108L75 91L90 82"/>',
     love: '<g transform="rotate(-9 60 80)"><rect x="22" y="28" width="79" height="105" rx="6"/><path d="M34 28v105M16 45h12m-12 17h12m-12 17h12m-12 17h12m-12 17h12"/><path class="f" d="M67 93C24 63 58 51 67 66C78 51 109 64 67 93Z"/><path d="M51 108h32M75 41V22a5 5 0 0 1 10 0v23a3 3 0 0 1-6 0V32"/></g>',
     laufey: '<circle cx="55" cy="79" r="44"/><circle cx="55" cy="79" r="15"/><circle cx="55" cy="79" r="4" class="f"/><path class="t" d="M21 79a34 34 0 0 1 34-34M28 79a27 27 0 0 1 27-27M89 79a34 34 0 0 1-34 34M82 79a27 27 0 0 1-27 27"/><path d="M104 38v39l-25 23-5-5 12-10M75 18q1 14 13 15-12 1-13 15-1-14-13-15 12-1 13-15Z" class="f"/>',
@@ -200,7 +202,7 @@
 
   /* ---------- 页面：书架 ---------- */
   const SHELF_BY_ID = {
-    ppti: 'A', lsti: 'A', soulmap: 'A', sbti: 'A', dichos: 'A',
+    ppti: 'A', lsti: 'A', soulmap: 'A', sbti: 'A', dichos: 'A', ganzhi: 'A',
     aiti: 'B', phitype: 'B', city: 'B',
     cpti: 'C', love: 'C',
     hogwarts: 'D', isme: 'D', rbti: 'D', acgti: 'D', laufey: 'D',
@@ -1213,6 +1215,7 @@
     ['bird', L('@什么禽况（公众号）', '@什么禽况 (WeChat)'), 'https://octsanworld.com/', L('测测你是什么鸟的题目、判分、鸟类文案与插画', 'Which Bird Are You questions, scoring, profiles and illustrations')],
     ['acgti', 'tianxingleo/ACGTI · Apache-2.0', 'https://github.com/tianxingleo/ACGTI', L('修改自原项目，非官方。原站角色立绘与插图为 AI 生成或自绘的同人衍生创作。', 'Unofficial adaptation of the original project. Character illustrations are AI-generated or hand-drawn fan art.')],
     ['city', L('人格档案馆','Persona Archive'), '', L('本馆原创，结果只供自我观察与聊天。','An archive original for self-reflection and conversation only.')],
+    ['ganzhi', L('人格档案馆','Persona Archive'), '', L('天干区的取象、性格与喜忌据传统命理说法整理改写，只取性格面，不作命运断语。','Heavenly Stem imagery, traits and affinities are adapted from traditional Chinese metaphysics, kept to personality only, with no predictions.')],
     ['dongwusu', '茉灵智库', 'https://jasnode.github.io/Animal-sculpture/', L('放映厅的题目与判分来自动物塑测试旧版（茉灵智库，题目来源 @珊瑚鲤鱼），原站标注公益、禁止商用；本馆非官方移植，非商业', 'Cinema questions and scoring from the original Animal Sculpture quiz by 茉灵智库, questions by @珊瑚鲤鱼. The original is for public benefit and prohibits commercial use. Unofficial, noncommercial adaptation.')],
     ['love', L('人格档案馆','Persona Archive'), '', L('本馆原创，结果只供自我观察与聊天。','An archive original for self-reflection and conversation only.')],
     ['laufey', 'Melissa · The Final Hour', 'https://laufeyti.pages.dev/', L('非官方粉丝项目。题目、判分与文案来自原站。判分展示唯一差异在于次要时代低于 10% 时，原站随机显示 10%–15%，本册按答卷固定在同一范围。', 'Non-official fan project. Questions, scoring and text by Melissa. The only scoring display change is that secondary matches below 10% use a repeatable 10–15% per answer sheet instead of a random 10–15%.')]

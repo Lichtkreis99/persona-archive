@@ -1,0 +1,87 @@
+/* 第十八册 · 干支 */
+body[data-vol="ganzhi"] {
+  --paper:#eeeae0; --paper-2:#e7e4d7; --card:#fcfaf2; --ink:#232e28; --ink-2:#3e4942;
+  --mute:#60665e; --rule:#bbb9a9; --rule-2:#dfddd0; --vol:#315c4d; color-scheme:light;
+}
+html[data-theme="dark"] body[data-vol="ganzhi"] {
+  --paper:#161e1c; --paper-2:#303c36; --card:#202b27; --ink:#f4f0e2; --ink-2:#dddcd0;
+  --mute:#b8c2ba; --rule:#647268; --rule-2:#414e47; --vol:#acd7c0; color-scheme:dark;
+}
+html[data-theme="dark"] :is(.gz,.gz-compare) {
+  --gz-0:#85c89c; --gz-1:#f38d77; --gz-2:#e1ba6d; --gz-3:#c0c6ce; --gz-4:#91b5df;
+  --gz-on:#151813;
+}
+.gz.wrap { max-width:790px; padding-block:clamp(16px,5vw,56px) 72px; overflow-wrap:anywhere }
+.gz-paper {
+  position:relative; padding:24px clamp(22px,6vw,64px) 44px clamp(34px,8vw,82px);
+  background:var(--card); border:1px solid var(--rule-2);
+  box-shadow:0 3px var(--card),0 4px var(--rule),0 16px 36px #161e1c0c;
+}
+.gz-paper::before {
+  content:""; position:absolute; inset:0 auto 0 0; width:clamp(15px,3vw,30px);
+  background:radial-gradient(circle at center,var(--vol) 2px,transparent 2.5px) center top / 100% 25%,
+    linear-gradient(var(--vol),var(--vol)) center / 1px 75% no-repeat;
+  border-right:1px solid var(--rule-2);
+}
+.gz-folio { display:flex; justify-content:space-between; gap:8px; border-bottom:3px double var(--rule); padding-bottom:12px }
+.gz-folio,.gz small,.gz-count,.gz-later { color:var(--mute); font:14px/1.7 var(--sans); letter-spacing:.04em }
+.gz small { display:block }
+.gz :is(h1,h2,p),.gz-options { font-family:var(--serif) }
+.gz h1 { font-size:clamp(40px,7vw,60px); line-height:1.35; letter-spacing:.12em; margin:10px 0; color:var(--vol) }
+.gz h1 span { display:block; font-size:19px; letter-spacing:.04em; color:var(--ink); margin-bottom:8px }
+.gz h2 { font-size:21px; line-height:1.5; margin:24px 0 10px }
+.gz p { margin:8px 0; font-size:17px; line-height:1.95 }
+.gz b { color:var(--vol) }
+.gz-front { display:grid; grid-template-columns:48% 1fr; gap:6%; align-items:center; margin:32px 0 }
+.gz-front h2,.gz section h2:first-child { margin-top:0 }
+.gz-dial { display:block; width:100%; height:auto; margin:auto }
+.gz section:not(.gz-quiz),.gz fieldset { border:0; border-top:1px solid var(--rule); padding:24px 0 0; margin:26px 0 0 }
+.gz legend { padding:0 16px 0 0; font-weight:600 }
+.gz label { display:inline-block; position:relative; cursor:pointer }
+.gz label input { position:absolute; opacity:0 }
+.gz label span { display:block; border:1px solid var(--rule); padding:10px 18px }
+.gz label input:checked + span,.gz .btn:not(.ghost),.gz-options button.sel {
+  background:var(--vol); color:var(--card); border-color:var(--vol);
+}
+.gz label input:focus-visible + span { outline:2px solid var(--ink); outline-offset:3px }
+.gz .btn-row { margin:30px 0 14px; align-items:center; gap:10px 16px }
+.gz .btn { padding-inline:16px; letter-spacing:.05em }
+.gz a { display:inline-flex; min-height:44px; align-items:center; text-underline-offset:5px }
+.gz-count { margin-top:24px; font-family:var(--mono) }
+.gz progress { display:block; width:100%; height:4px; accent-color:var(--vol); margin:8px 0 26px }
+.gz-quiz h1 { font-size:clamp(20px,4vw,27px); letter-spacing:.025em; margin:14px 0 24px; line-height:1.6; outline:none }
+.gz-options { display:grid; gap:10px }
+.gz-options button {
+  display:flex; gap:14px; align-items:center; text-align:left; font-size:17px;
+  min-height:56px; padding:12px 18px; border:1px solid var(--rule); background:transparent;
+}
+.gz-options button span { font:14px var(--mono) }
+.gz-two { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.gz-two button { flex-direction:column; align-items:flex-start; min-height:150px }
+@media (hover:hover) {
+  .gz-options button:not(.sel):hover { background:var(--paper-2); border-color:var(--vol) }
+}
+.gz-bar { display:grid; grid-template-columns:auto 1fr 5ch; align-items:center; gap:12px; text-align:right; font:14px/2.2 var(--mono) }
+.gz-bar div { background:var(--rule-2) }
+.gz-bar i { display:block; height:7px }
+.gz-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5%; text-align:center; overflow-wrap:anywhere }
+.gz-compare .gz-dial { max-width:212px; margin:12px auto }
+.gz-compare strong { font:600 24px var(--serif) }
+.gz-compare .gz-bar { gap:5px; font-size:13px }
+@media (max-width:620px) {
+  .gz.wrap { padding-inline:10px }
+  .gz-paper { padding:16px 16px 26px 30px }
+  .gz-front { display:block; text-align:center; margin:20px 0 }
+  .gz-front .gz-dial { max-width:224px; margin-bottom:16px }
+  .gz-front h1 { font-size:36px }
+  .gz-options button { padding:12px; gap:10px; font-size:16px }
+  .gz .btn-row { gap:8px; margin-top:22px }
+  .gz .btn,.gz label span { padding-inline:12px }
+  .gz p { font-size:16px }
+}
+
+@media (max-width:480px) {
+  body[data-vol="ganzhi"] .bar { height:auto }
+  body[data-vol="ganzhi"] .bar .wrap { flex-direction:column; gap:0; padding:4px 6px }
+  body[data-vol="ganzhi"] .nav { gap:0; flex-wrap:wrap; justify-content:center; align-items:center }
+}
