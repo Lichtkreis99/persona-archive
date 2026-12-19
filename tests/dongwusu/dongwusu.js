@@ -125,9 +125,74 @@
       <g fill="#fff3cf" text-anchor="middle"><text x="75" y="158" font-family="serif" font-size="31" font-weight="bold">${name}</text>
       <text x="75" y="181" font-family="monospace" font-size="13" letter-spacing="2">${animals[name].code.toUpperCase()}</text></g></svg>`;
   }
-  function print(name) {
-    const url = animals[name].poster;
-    return url ? `<img src="${esc(PA.ctx.asset?.(url) || url)}" alt="${name}" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover">` : poster(name);
+  // 场景按文件名列出，第一幕供海报墙和小票使用。章的文件名与动物名相同。
+  const redraw = (zh,en)=>L('画面据'+zh+'重绘','Redrawn from '+en);
+  const films = {
+    狗:{scenes:['狗'],brand:'京东',credit:redraw('德鲁比系列动画','the Droopy cartoons')},
+    猫:{scenes:['猫-就这','猫-急了'],brand:'猫眼电影',credit:redraw('《猫和老鼠》','Tom and Jerry')},
+    狼:{scenes:['狼'],brand:'七匹狼',credit:redraw('《喜羊羊与灰太狼》','Pleasant Goat and Big Big Wolf')},
+    狐:{scenes:['狐'],brand:'火狐浏览器',credit:redraw('绘本《阿狸·尾巴》封面','the cover of the picture book Ali’s Tail')},
+    狮:{scenes:['狮'],brand:'标致',credit:redraw('《雄狮少年》(2021) 海报','the I Am What I Am (2021) poster')},
+    熊:{scenes:['熊'],brand:'百度',credit:redraw('《熊出没》','Boonie Bears')},
+    兔:{scenes:['兔'],brand:'大白兔',credit:redraw('《疯狂动物城》','Zootopia')},
+    仓鼠:{scenes:['仓鼠'],brand:'三只松鼠',credit:redraw('《冰河世纪》(2002) 预告海报','the Ice Age (2002) teaser poster')},
+    天鹅:{scenes:['天鹅'],brand:'施华洛世奇',credit:redraw('芭蕾舞剧《天鹅湖》','the ballet Swan Lake')},
+    鹿:{scenes:['鹿'],brand:'瑞幸咖啡',credit:redraw('《九色鹿》(1981)','A Deer of Nine Colors (1981)')},
+    鹰:{scenes:['鹰'],brand:'神盾局',credit:redraw('《智取威虎山》(2014)','The Taking of Tiger Mountain (2014)')},
+    乌鸦:{scenes:['乌鸦'],brand:'金沙太阳神鸟',credit:redraw('《火影忍者》','Naruto')},
+    水豚:{scenes:['水豚'],brand:null,credit:L('写实速写','Realistic sketch')},
+    鲸:{scenes:['鲸'],brand:'DeepSeek',credit:redraw('《阿凡达：水之道》(2022)','Avatar: The Way of Water (2022)')},
+    鹦鹉:{scenes:['鹦鹉'],brand:'有道翻译官',credit:redraw('《宝可梦》聒噪鸟','Chatot from Pokémon')},
+    章鱼:{scenes:['章鱼'],brand:'九头蛇',credit:L('原创构图，取自克拉肯传说','Original composition inspired by the legend of the Kraken')},
+    鲨鱼:{scenes:['鲨鱼'],brand:'斗鱼',credit:redraw('《巨齿鲨》(2018) 海报','the poster for The Meg (2018)')},
+    海豚:{scenes:['海豚'],brand:'携程',credit:redraw('游戏《我的世界》','the game Minecraft')},
+    浣熊:{scenes:[],brand:'商汤小浣熊',credit:L('原创场景，角色出自漫威','Original scene featuring a Marvel character')},
+    猫鼬:{scenes:['猫鼬'],brand:null,credit:L('写实速写','Realistic sketch')}
+  };
+  function ticketNumber(answers) {
+    let n = 0;
+    for (const c of answers) n = (Math.imul(n,31)+c.charCodeAt(0))>>>0;
+    return n;
+  }
+  const assetUrl = path=>esc(PA.ctx.asset?.(path) || path);
+  function print(name,number=0) {
+    const {scenes,credit} = films[name];
+    const scene = scenes.length && scenes[number % scenes.length];
+    const url = animals[name].poster || (scene && `assets/img/cinema/scene/${scene}.webp`);
+    return url ? `<img src="${assetUrl(url)}" class="dw-scene" loading="lazy" width="600" height="800" alt="${esc(name+' · '+credit)}">` : poster(name);
+  }
+  function collab(name) {
+    const {brand} = films[name];
+    if (!brand) return '';
+    const label = L('本场联名','Featuring')+' · '+brand;
+    return `<div class="dw-collab" role="img" aria-label="${label}">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="dw-arc" d="M60 102a42 42 0 1 1 0-84a42 42 0 1 1 0 84"/></defs>
+        <g fill="none" stroke="currentColor">
+          <circle cx="60" cy="60" r="57" stroke-width="2.5" stroke-dasharray="81 1 39 2 152 1 83"/>
+          <circle cx="60" cy="60" r="54.5" opacity=".65"/>
+          <circle cx="60" cy="60" r="37" stroke-width="1.5"/>
+        </g>
+        <text fill="currentColor" text-anchor="middle" font-size="13" font-weight="bold" letter-spacing="2"><textPath href="#dw-arc" startOffset="50%">${label}</textPath></text>
+        <path fill="currentColor" d="M60 100l5 6-5 6-5-6zM40 101l10 3-10-1zM80 101l-10 3 10-1z"/>
+      </svg>
+      <img src="${assetUrl('assets/img/cinema/stamp/'+name+'.webp')}" alt="">
+    </div>`;
+  }
+  function ticketHead(winner,owner,rec) {
+    const c = winner.name, number = ticketNumber(rec.answers);
+    const seat = String.fromCharCode(65+(number>>>8)%12)+pad(1+(number>>>16)%24);
+    return `<header class="dw-result">
+      <div class="dw-print">${print(c,number)}${collab(c)}</div>
+      <div class="dw-face">
+        ${heading}
+        <h1 tabindex="-1">${c}</h1>
+        <b>${L('相似度','Similarity')} · ${Math.round(winner.dot*100)}%</b>
+        <div class="dw-admit">${esc(owner.name||L('无名氏','Anonymous'))}<time>${rec.date}</time></div>
+        <div class="dw-seat">${L('座位','Seat')} ${seat}</div>
+        <small class="dw-credit">${esc(films[c].credit)}</small>
+      </div>
+    </header>`;
   }
   function stamp(rec) {
     const r = read(rec);
@@ -145,7 +210,7 @@
     const [tag,line] = animals[name].desc.match(/[^。！？]+[。！？]/g);
     return {name,code,tag,line,img:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(poster(name))};
   }
-  D.engine = {showResult,poster};
+  D.engine = {showResult,poster,films};
   let fresh = false;
   const shell = html => `<div class="dw wrap">${html}</div>`;
   const atlasLink = () => `<a href="${home}/atlas">${L('看看海报墙','Poster wall')}</a>`;
@@ -296,7 +361,7 @@
       <div class="dw-grid">${ids.map(ticket).join('')}</div>`);
     bindTickets(view,ctx);
   }
-  function reveal(view,ctx,c) {
+  function reveal(view,ctx,c,answers) {
     const media = typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)');
     if (ctx.fx==='none' || media.matches) return;
     const host = view.querySelector('#dw-reveal'), report = view.querySelector('#dw-report');
@@ -304,7 +369,7 @@
     const frames = ids.filter(n=>n!==c).slice(0,ctx.fx==='lite'?4:9);
     host.innerHTML = `<div class="dw-show">
       <div class="dw-slot" aria-hidden="true"><div class="dw-strip" style="--count:${frames.length}">
-        ${frames.map(n=>poster(n)).join('')}${print(c)}</div></div>
+        ${frames.map(n=>poster(n)).join('')}${print(c,ticketNumber(answers))}</div></div>
       <button class="btn ghost" id="dw-skip">${L('跳过动效，查看结果','Skip to result')}</button></div>`;
     let done = false;
     const changed = e=>{ if (e.matches) open(); };
@@ -339,16 +404,15 @@
     const compareLink = canCompare ? `<a class="btn" href="#/friend/${encodeURIComponent(fid || invite.fid)}">${friend ? L('与我对照','Compare with me') : L('去看对照','View comparison')}</a>` : '';
     fresh = false;
     view.innerHTML = shell(`<div id="dw-reveal"></div><article id="dw-report" class="dw-card">
-      ${heading}<header class="dw-result"><div class="dw-print">${print(c)}</div>
-      <div><h1 tabindex="-1">${c}</h1>
-      <b>${L('相似度','Similarity')} · ${Math.round(winner.dot*100)}%</b>
-      <div>${esc(owner.name||L('无名氏','Anonymous'))} · ${rec.date}</div></div></header>
+      ${ticketHead(winner,owner,rec)}
       <p>${esc(animals[c].desc)}</p><h2>${L('也有几分像','Other close matches')}</h2>
       ${note}<div class="dw-pair">${ticket(second.name)}${ticket(third.name)}</div>
       <div class="btn-row">${compareLink}${read(owner.results.dongwusu)?.w ? W.resultLink(fid) : ''}${friend ? '' :
         `<button class="btn" id="dw-share">${L('分享结果图','Share result')}</button>`}
         <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a>${atlasLink()}</div>
-      </article>`);
+      </article>
+      <footer class="dw-disclaimer">${L('联名章为本馆的致敬玩法，标志归各自权利人所有，非官方合作；场景为据原作重绘的钢笔速写。',
+        'The stamps are a tribute from the archive. Logos belong to their respective owners. There is no official partnership. The scenes are pen sketches redrawn from the original works.')}</footer>`);
     bindTickets(view,ctx);
     if (!friend) view.querySelector('#dw-share').addEventListener('click',()=>{
       // 外壳同步按旧路径识别单册分享。临时替换当前项，不触发 hashchange 或新增历史。
@@ -358,7 +422,7 @@
       try { ctx.openShare(); }
       finally { if (location.hash===cover+'/result') history.replaceState(history.state,'',hash); }
     });
-    if (animate) reveal(view,ctx,c);
+    if (animate) reveal(view,ctx,c,rec.answers);
   }
 
   PA.register({
