@@ -105,3 +105,4 @@ html[data-theme="dark"] .gz-cover img {
   .gz-compare { grid-template-columns:1fr; gap:24px }
   .gz-compare .gz-dial { max-width:256px }
 }
+.gz-family { grid-template-columns:2em 1fr 5ch }
