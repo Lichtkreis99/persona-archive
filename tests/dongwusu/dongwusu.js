@@ -161,21 +161,12 @@
     const url = animals[name].poster || (scene && `assets/img/cinema/scene/${scene}.webp`);
     return url ? `<img src="${assetUrl(url)}" class="dw-scene" loading="lazy" width="600" height="800" alt="${esc(name+' · '+credit)}">` : poster(name);
   }
+  // 联名章是一整张图（朱红圆底、单色标志、英文环字都画在图里，由 tools/生成联名章.py 生成），倾斜交给样式表。
   function collab(name) {
     const {brand} = films[name];
     if (!brand) return '';
     const label = L('本场联名','Featuring')+' · '+brand;
     return `<div class="dw-collab" role="img" aria-label="${label}">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs><path id="dw-arc" d="M60 102a42 42 0 1 1 0-84a42 42 0 1 1 0 84"/></defs>
-        <g fill="none" stroke="currentColor">
-          <circle cx="60" cy="60" r="57" stroke-width="2.5" stroke-dasharray="81 1 39 2 152 1 83"/>
-          <circle cx="60" cy="60" r="54.5" opacity=".65"/>
-          <circle cx="60" cy="60" r="37" stroke-width="1.5"/>
-        </g>
-        <text fill="currentColor" text-anchor="middle" font-size="13" font-weight="bold" letter-spacing="2"><textPath href="#dw-arc" startOffset="50%">${label}</textPath></text>
-        <path fill="currentColor" d="M60 100l5 6-5 6-5-6zM40 101l10 3-10-1zM80 101l-10 3 10-1z"/>
-      </svg>
       <img src="${assetUrl('assets/img/cinema/stamp/'+name+'.webp')}" alt="">
     </div>`;
   }
