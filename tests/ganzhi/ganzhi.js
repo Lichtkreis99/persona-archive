@@ -7,7 +7,8 @@
   const title = L('干支','Ganzhi'), area = L('天干区','Heavenly Stems');
   const zKey='pa.ganzhi.zhi.progress', zArea=L('日支区','Day Branch');
   const lKey='pa.ganzhi.ling.progress', lArea=L('月令区','Month Order');
-  const meta = L('天干 18～19 题＋日支 10～14 题＋月令 12～15 题','Stems 18–19 + Branches 10–14 + Month Order 12–15 questions');
+  const hKey='pa.ganzhi.shi.progress', hArea=L('时辰区','Hour');
+  const meta = L('天干 18～19 题＋日支 10～14 题＋月令 12～15 题＋时辰 10～12 题','Stems 18–19 + Branches 10–14 + Month Order 12–15 + Hour 10–12 questions');
   const perspective = ideal => ideal ? L('理想的我','Ideal self') : L('真实的我','Real self');
   const runner = L('次像','Second match');
   const palette = ['#3d7a57','#c0432f','#b4862d','#8c8f94','#1f3a5a'];
@@ -77,7 +78,7 @@
         <button class="btn${resume?' ghost':''}" id="gz-start">${resume?L('重新开始','Restart'):L('开始测试','Start')}</button>
         ${ctx.db.me.results.ganzhi?`<a href="${home}/result">${L('回顾结果','View result')}</a>`:''}
       </div>
-      <small>${L('意识流作答、时辰等区域之后开放','Free association and Hour will open later.')}</small>`);
+      <small>${L('意识流作答之后开放','Free association will open later.')}</small>`);
     view.querySelector('#gz-start').onclick = ()=>{
       const ideal = view.querySelector('input:checked').value==='1';
       ctx.kv.set(key,{version:1,ideal,seed:Math.random().toString(36),answers:'',step:0});
@@ -85,21 +86,26 @@
     };
   }
 
-  function sectionProgress(ctx,rec,ling=false) {
-    const s=ctx.kv.get(ling?lKey:zKey), day=S.evaluate(rec?.answers)?.day;
-    if (ling && (!read(rec)?.zhi || s?.zhi!==rec.zhi)) return null;
-    const score=ling?window.LingScore:window.ZhiScore;
+  function sectionInfo(section) {
+    if (section==='shi') return {store:hKey,score:window.ShiScore,data:window.GANZHI_SHI_DATA,heading:hArea};
+    if (section==='ling') return {store:lKey,score:window.LingScore,data:window.GANZHI_LING_DATA,heading:lArea};
+    if (section==='zhi') return {store:zKey,score:window.ZhiScore,data:window.GANZHI_ZHI_DATA,heading:zArea};
+    return {store:key,heading:area};
+  }
+  function sectionProgress(ctx,rec,section='zhi') {
+    const {store,score}=sectionInfo(section), s=ctx.kv.get(store);
+    const day=S.evaluate(rec?.answers)?.day;
+    if (section!=='zhi' && (!read(rec)?.zhi || s?.zhi!==rec.zhi)) return null;
+    if (section==='shi' && (!rec.ling || s.ling!==rec.ling)) return null;
     return day && s?.version===1 && s.base===rec.answers && s.date===rec.date && s.ideal===rec.ideal &&
       typeof s.seed==='string' && s.seed && score.valid(day,s.answers) &&
       Number.isInteger(s.step) && s.step>=0 && s.step<=s.answers.length ? s : null;
   }
 
   function quiz(view,ctx,section) {
-    const rec=ctx.db.me.results.ganzhi, ling=section==='ling';
-    const score=ling?window.LingScore:window.ZhiScore;
-    const data=ling?window.GANZHI_LING_DATA:window.GANZHI_ZHI_DATA;
-    const store=ling?lKey:section?zKey:key;
-    const s=section?sectionProgress(ctx,rec,ling):ctx.kv.get(key);
+    const rec=ctx.db.me.results.ganzhi, ling=section==='ling', shi=section==='shi';
+    const {store,score,data,heading}=sectionInfo(section);
+    const s=section?sectionProgress(ctx,rec,section):ctx.kv.get(key);
     if (section ? !s : !progress(s)) { location.hash=home; return; }
     const day=section?S.evaluate(rec.answers).day:null;
     let timer;
@@ -132,14 +138,17 @@
     function submit() {
       if (section) {
         if (!score.valid(day,s.answers,true) || ctx.db.me.results.ganzhi!==rec) return;
-        ctx.saveResult('ganzhi',{...rec,[section]:s.answers});
+        const next={...rec,[section]:s.answers};
+        if (!shi && rec[section]!==s.answers) delete next.shi;
+        ctx.saveResult('ganzhi',next);
       } else {
         if (!S.valid(s.answers,true)) return;
         ctx.saveResult('ganzhi',{answers:s.answers,ideal:s.ideal,date:ctx.today()});
         ctx.kv.del(key);
       }
-      if (!ling) ctx.kv.del(zKey);
-      ctx.kv.del(lKey);
+      if (!shi && !ling) ctx.kv.del(zKey);
+      if (!shi) ctx.kv.del(lKey);
+      ctx.kv.del(hKey);
       location.hash=home+'/result';
     }
     function draw() {
@@ -147,19 +156,19 @@
         :S.questions(D,s.answers,s.seed,ctx.optOrder);
       const split=ling?8:section?score.plan(day,s.answers).n:12;
       const i=s.step, q=questions[i], total=Math.max(split+(section?4:6),questions.length);
-      const stage=ling?(q || questions[i-1]).stage
+      const stage=ling || shi?(q || questions[i-1]).stage
         :section?(i<split?'三类':'对照'):(i<12?L('五行','Five Elements'):L('阴阳','Yin and Yang'));
       view.innerHTML = page(`<section class="gz-quiz">
         <div class="gz-count">${stage}　${Math.min(i+1,total)} / ${total}</div>
         <progress value="${i}" max="${total}" aria-label="${L('进度','Progress')}"></progress>
         ${q && s.ideal?`<small>${L('以你理想中的样子作答','Answer as your ideal self')}</small>`:''}
         <h1 tabindex="-1">${q ? q.text : L('作答完毕','All questions answered')}</h1>
-        ${q?`<div data-answers class="gz-options ${i>=split?'gz-two':''}">
+        ${q?`<div data-answers class="gz-options ${!shi && i>=split?'gz-two':''}">
           ${q.options.map((o,j)=>`<button data-choice="${o.key}" class="${s.answers[i]===o.key?'sel':''}" aria-pressed="${s.answers[i]===o.key}"><span>${'ABCDE'[j]}</span>${o.text}</button>`).join('')}
-        </div>`:`<button class="btn" id="gz-submit">${ling?L('查看月令','Reveal Month Order'):section?L('查看日柱','Reveal Day Pillar'):L('查看日干','Reveal Day Stem')}</button>`}
+        </div>`:`<button class="btn" id="gz-submit">${shi?L('查看时辰','Reveal Hour'):ling?L('查看月令','Reveal Month Order'):section?L('查看日柱','Reveal Day Pillar'):L('查看日干','Reveal Day Stem')}</button>`}
         <div class="btn-row"><button class="btn ghost" id="gz-prev" ${i?'':'disabled'}>${L('上一题','Previous')}</button>
         ${q?`<button class="btn ghost" id="gz-next" ${i<s.answers.length?'':'disabled'}>${L('下一题','Next')}</button>`:''}
-        <a href="${section?home+'/result':home}">${L('暂存离开','Save and leave')}</a></div></section>`,ling?lArea:section?zArea:area);
+        <a href="${section?home+'/result':home}">${L('暂存离开','Save and leave')}</a></div></section>`,heading);
       view.querySelector('#gz-prev').onclick=()=>move(i-1);
       if (q) {
         view.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>choose(b.dataset.choice));
@@ -174,36 +183,42 @@
     if (typeof rec?.ideal!=='boolean' || typeof rec.date!=='string' || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(rec.date)) return null;
     const d = new Date(rec.date);
     if (!Number.isFinite(+d) || d.toISOString().slice(0,10)!==rec.date) return null;
+    if (rec.shi!==undefined && rec.ling===undefined) return null;
     const r=S.evaluate(rec.answers);
     if (!r || rec.zhi===undefined) return rec.ling===undefined?r:null;
     const zhi=window.ZhiScore.evaluate(window.GANZHI_ZHI_DATA,r.day,rec.zhi);
     if (!zhi || rec.ling===undefined) return zhi?{...r,zhi}:null;
     const ling=window.LingScore.evaluate(window.GANZHI_LING_DATA,r.day,rec.ling);
-    return ling?{...r,zhi,ling}:null;
+    if (!ling || rec.shi===undefined) return ling?{...r,zhi,ling}:null;
+    const shi=window.ShiScore.evaluate(window.GANZHI_SHI_DATA,r.day,rec.shi);
+    return shi?{...r,zhi,ling,shi}:null;
   }
   function pack(rec) {
     if (!read(rec)) return null;
     const base=[rec.ideal,rec.answers,rec.date,rec.zhi??null];
+    if (rec.shi!==undefined) return [4,...base,rec.ling,rec.shi];
     return rec.ling===undefined?[2,...base]:[3,...base,rec.ling];
   }
   function unpack(a) {
     if (!Array.isArray(a) || !(a[0]===1 && a.length===4 || a[0]===2 && a.length===5 &&
         (a[4]===null || typeof a[4]==='string') ||
-        a[0]===3 && a.length===6 && typeof a[4]==='string' && typeof a[5]==='string')) return null;
+        (a[0]===3 && a.length===6 || a[0]===4 && a.length===7 && typeof a[6]==='string') && typeof a[4]==='string' && typeof a[5]==='string')) return null;
     const rec = {ideal:a[1],answers:a[2],date:a[3]};
     if (a[0]>=2 && a[4]!==null) rec.zhi=a[4];
-    if (a[0]===3) rec.ling=a[5];
+    if (a[0]>=3) rec.ling=a[5];
+    if (a[0]===4) rec.shi=a[6];
     return read(rec) && rec;
   }
+  const suffix=r=>r.ling?' · '+r.ling.name+(r.shi?' · '+r.shi.name+'时':''):'';
   function stamp(rec) {
     const r=read(rec);
-    return r ? {name:(r.zhi?.name || D.cards[r.day].name)+(r.ling?' · '+r.ling.name:''),code:perspective(rec.ideal)} : {name:'—',code:''};
+    return r ? {name:(r.zhi?.name || D.cards[r.day].name)+suffix(r),code:perspective(rec.ideal)} : {name:'—',code:''};
   }
   function share(rec) {
     const r=read(rec);
     if (!r) return stamp(rec);
     const c=D.cards[r.day];
-    return {...stamp(rec),tag:(r.ling?r.ling.name+' · ':'')+(r.zhi?r.zhi.nayin+' · '+r.zhi.relation.name+' · ':'')+c.image+' · '+runner+' '+D.cards[r.second].name,line:c.line,
+    return {...stamp(rec),tag:(r.ling?suffix(r).slice(3)+' · ':'')+(r.zhi?r.zhi.nayin+' · '+r.zhi.relation.name+' · ':'')+c.image+' · '+runner+' '+D.cards[r.second].name,line:c.line,
       img:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(dial(r))};
   }
   function bars(r) {
@@ -214,16 +229,16 @@
     if (!rows.every(Boolean)) return '';
     return `<div class="gz-compare">${rows.map((r,i)=>`<div><b>${esc(i?names.them:names.me)}</b>
       <div>${perspective((i?b:a).ideal)}</div>${dial(r)}
-      <strong>${r.zhi?r.zhi.name+' · '+r.zhi.nayin+(r.ling?' · '+r.ling.name:''):D.cards[r.day].name}</strong>
+      <strong>${r.zhi?r.zhi.name+' · '+r.zhi.nayin+suffix(r):D.cards[r.day].name}</strong>
       ${r.zhi?`<p>${r.zhi.relation.name}</p>`:''}<p>${runner} · ${D.cards[r.second].name}</p>${bars(r)}</div>`).join('')}</div>`;
   }
-  function cover(z) {
+  function cover(z,hour=false) {
     const data=window.GANZHI_ZHI_DATA, caption=[z.name,z.nayin,z.image].join(' · ');
     return `<section class="gz-cover"><h2>合音</h2>
       <img loading="lazy" src="${PA.ctx.asset('assets/img/ganzhi/nayin/'+z.file+'.webp')}" width="640" height="640" alt="${caption}">
-      <h2>${caption}</h2><small>${data.caption}</small>
+      <h2>${caption}</h2>${hour?'':`<small>${data.caption}</small>`}
       <h2>为什么是它</h2><p>${data.why[z.nayin].text.replace(/（[^）]*）/g,'')}</p>
-      <h2>这一柱的样子</h2><p>${z.line}</p></section>`;
+      ${hour?'':`<h2>这一柱的样子</h2><p>${z.line}</p>`}</section>`;
   }
   function branchCard(z) {
     const c=z.card, data=window.GANZHI_ZHI_DATA;
@@ -265,12 +280,32 @@
       <h2>调候</h2>${climateText(l)}${l.note?`<p>${l.note}</p>`:''}</section>`;
   }
 
+  function hourCard(h,z,ideal) {
+    const data=window.GANZHI_SHI_DATA, c=h.card;
+    const energy=(votes,total)=>Object.entries(votes).map(([k,v],i)=>
+      `<div class="gz-bar gz-hour-bar"><span>${k}</span><div><i style="background:${color(i)};width:${100*v/total}%"></i></div>${v}/${total}</div>`).join('');
+    const sound=h.name===z.name?`<p>${data.same}</p>`
+      :cover(window.ZhiScore.pillar(window.GANZHI_ZHI_DATA,h.stem,h.branch),true);
+    return `<section><h2 class="gz-part">时辰 · 归宿</h2><small>${perspective(ideal)}</small>
+      <h2>${h.title}</h2><h2>${h.branch} · ${c.name}　${c.time}</h2>
+      ${['景象','状态','你想抵达的'].map(k=>`<p><b>${k}</b>　${c[k]}</p>`).join('')}
+      <h2>同刻对照</h2><p>${data.contrast[h.moment]}</p>
+      <h2>时柱 · ${h.name}</h2><h2>最后别人看到的你</h2>
+      <p><b>${h.god}</b>　${data.gods[h.god]}</p><small>${data.note}</small>
+      ${sound}
+      ${h.lu?`<h2>归禄</h2><p>${data.luNote}</p><p>${h.lu}</p>`:''}
+      <p><b>${runner}</b>　${h.match}</p>
+      <h2>四时能量</h2>${energy(h.four.votes,h.n)}
+      <h2>三刻能量</h2>${energy(h.three.votes,h.m)}</section>`;
+  }
+
   function result(view,ctx,fid) {
     const owner=fid?ctx.friend(fid):ctx.db.me, rec=owner?.results.ganzhi, r=read(rec);
     if (!r) { location.hash=home; return; }
     const c=D.cards[r.day], second=D.cards[r.second];
     const z=r.zhi, l=r.ling, resume=!fid && sectionProgress(ctx,rec);
-    const resumeLing=!fid && z && sectionProgress(ctx,rec,true);
+    const resumeLing=!fid && z && sectionProgress(ctx,rec,'ling');
+    const resumeShi=!fid && l && sectionProgress(ctx,rec,'shi');
     const label=z?(rec.ideal?L('你理想中的日柱','Your ideal Day Pillar'):L('你的日柱','Your Day Pillar'))
       :rec.ideal?L('你理想中的日干','Your ideal Day Stem'):L('你的日干','Your Day Stem');
     view.innerHTML=page(`<div class="gz-front">${dial(r)}
@@ -294,12 +329,19 @@
         <button class="btn" id="gz-zhi">${z&&!resume?'重答日支区':'继续答日支区'}</button></section>`}
       ${l?monthCard(l):''}
       ${z&&!fid?`<section><button class="btn" id="gz-ling">${l&&!resumeLing?L('重答月令区','Retake Month Order'):L('继续答月令区','Continue to Month Order')}</button></section>`:''}
+      ${r.shi?hourCard(r.shi,z,rec.ideal):''}
+      ${l&&!fid?`<section><button class="btn" id="gz-shi">${r.shi&&!resumeShi?L('重答时辰区','Retake Hour'):L('继续答时辰区','Continue to Hour')}</button></section>`:''}
       ${l?'':`<section class="gz-later">${L('调候','Seasonal balance')}　${L('做完月令区后显示你在哪个季节','Complete Month Order to see your season.')}</section>`}
       <div class="btn-row">${fid ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('好友对照','Compare')}</a>` :
         `<button class="btn" id="gz-share">${L('分享结果图','Share result')}</button>`}
       <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a></div>`,z?L('日柱','Day Pillar'):area);
     if (!fid) {
       view.querySelector('#gz-share').onclick=()=>ctx.openShare();
+      if (l) view.querySelector('#gz-shi').onclick=()=>{
+        if (!resumeShi) ctx.kv.set(hKey,{version:1,base:rec.answers,zhi:rec.zhi,ling:rec.ling,date:rec.date,ideal:rec.ideal,
+          seed:Math.random().toString(36),answers:'',step:0});
+        location.hash=home+'/shi';
+      };
       if (z) view.querySelector('#gz-ling').onclick=()=>{
         if (!resumeLing) ctx.kv.set(lKey,{version:1,base:rec.answers,zhi:rec.zhi,date:rec.date,ideal:rec.ideal,
           seed:Math.random().toString(36),answers:'',step:0});
@@ -314,11 +356,11 @@
   }
 
   PA.register({
-    id:'ganzhi', no:'18', title, sub:L('天干区 · 日支区 · 月令区','Heavenly Stems · Day Branches · Month Order'), meta, color:'#365e50', ready:true,
+    id:'ganzhi', no:'18', title, sub:L('天干区 · 日支区 · 月令区 · 时辰区','Heavenly Stems · Day Branches · Month Order · Hour'), meta, color:'#365e50', ready:true,
     desc:L('十天干里，哪一个日干最像你？','Which of the ten Heavenly Stems fits you best?'),
     pack, unpack, stamp, share, compare,
     route(view,parts,ctx) {
-      if (parts[0]==='zhi' || parts[0]==='ling') return quiz(view,ctx,parts[0]);
+      if (parts[0]==='zhi' || parts[0]==='ling' || parts[0]==='shi') return quiz(view,ctx,parts[0]);
       if (parts[0]==='quiz') return quiz(view,ctx);
       if (parts[0]==='result') return result(view,ctx,parts[1]);
       intro(view,ctx);
