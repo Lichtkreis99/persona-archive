@@ -146,7 +146,7 @@
     章鱼:{scenes:['章鱼'],brand:'九头蛇',credit:L('原创构图，取自克拉肯传说','Original composition inspired by the legend of the Kraken')},
     鲨鱼:{scenes:['鲨鱼'],brand:'斗鱼',credit:redraw('《巨齿鲨》(2018) 海报','the poster for The Meg (2018)')},
     海豚:{scenes:['海豚'],brand:'携程',credit:redraw('游戏《我的世界》','the game Minecraft')},
-    浣熊:{scenes:[],brand:'商汤小浣熊',credit:L('原创场景，角色出自漫威','Original scene featuring a Marvel character')},
+    浣熊:{scenes:['浣熊'],brand:'商汤小浣熊',credit:L('原创场景，角色出自漫威','Original scene featuring a Marvel character')},
     猫鼬:{scenes:['猫鼬'],brand:null,credit:L('写实速写','Realistic sketch')}
   };
   function ticketNumber(answers) {
