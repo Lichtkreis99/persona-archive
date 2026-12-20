@@ -396,6 +396,26 @@
       ${note?`<p>${note}</p>`:''}</section>`;
   }
 
+  function gejuCard(j,r,ideal) {
+    const data=window.GANZHI_GEJU_DATA;
+    const labels=['年干','月干','时干','年支','月令','日支','时支'];
+    const branches=[r.nian.branch,r.ling.month,r.zhi.branch,r.shi.branch];
+    return `<section><h2 class="gz-part">格局 · 合起来的你</h2><small>${perspective(ideal)}</small>
+      <h2 class="gz-verdict">${j.title}</h2>
+      ${j.special?`<h2 class="gz-sub">${j.main}</h2>`:''}
+      <p class="gz-lead">${j.sentence}</p>
+      ${j.special?`<p>${data.special[j.name]}</p>`:''}
+      ${Object.entries(j.card).map(([k,v])=>`<h2>${k}</h2><p>${v}</p>`).join('')}
+      <h2 class="gz-sub">${j.subTitle}</h2><p>${j.subLine}</p>
+      <p>${j.visibility}</p>${j.clarity.map(line=>`<p>${line}</p>`).join('')}
+      ${j.kuigang?`<h2>魁罡</h2><p>${data.special.魁罡}</p>`:''}
+      <table class="gz-positions"><tbody>
+        ${j.positions.map((p,i)=>`<tr><th scope="row">${labels[i]}</th><td>${i<3?'':branches[i-3]}${p.stem}</td><td>${p.god}</td></tr>`).join('')}
+      </tbody></table>
+      <p>全盘印比 ${j.yb}/8（${j.strength}）</p>
+      <small>天干区本五行 ${j.element} ${r.votes[j.element]}/12</small></section>`;
+  }
+
   function overview(c,z,l,h,pillar,n) {
     function cell(id,label,value,note) {
       if (!value) return `<div><small>${label}</small><strong>${L('未答','Unanswered')}</strong></div>`;
@@ -428,6 +448,10 @@
     const resumeLing=!fid && z && sectionProgress(ctx,rec,'ling');
     const resumeShi=!fid && l && sectionProgress(ctx,rec,'shi');
     const n=r.nian, g=r.gan3;
+    const j=g && window.GejuScore.evaluate(window.GANZHI_GEJU_DATA,{
+      d:r.day,gs:l.stem,ling:l.month,zhi:z.branch,nb:n.branch,sb:h.branch,
+      ng:g[0].stem,yg:g[1].stem,sg:g[2].stem
+    });
     const resumeNian=!fid && h && sectionProgress(ctx,rec,'nian');
     const resumeGan3=!fid && n && sectionProgress(ctx,rec,'gan3');
     const label=z?(rec.ideal?L('你理想中的日柱','Your ideal Day Pillar'):L('你的日柱','Your Day Pillar'))
@@ -443,6 +467,7 @@
       <h1><span>${label}</span>${z?z.name:c.name}</h1>
       ${z?`<p>${z.relation.name}</p>`:`<h2>${c.image}</h2><p>${c.line}</p>`}</div></div>
       ${g?pillars(g,z):overview(c,z,l,h,pillar,n)}
+      ${j?`<button type="button" id="gz-geju-link">格局：${j.title}</button>`:''}
       ${z?cover(z):''}
       <div class="gz-zone" id="gz-zone-gan">
       <section><h2 class="gz-part">${L('日干 · 外面的你','Day Stem · Your outward self')}</h2>
@@ -469,10 +494,14 @@
         ${fid?'':`<div class="btn-row">${nButton}${g?'':gButton}</div>`}</div>`:''}
       ${g?`<div class="gz-zone" id="gz-zone-gan3">${threeCard(g,rec.ideal)}
         ${fid?'':`<div class="btn-row">${gButton}</div>`}</div>`:''}
+      ${j?`<div class="gz-zone" id="gz-zone-geju">${gejuCard(j,r,rec.ideal)}</div>`:
+        '<section><small>做完三干区后显示</small></section>'}
       ${l?'':`<section class="gz-later">${L('调候','Seasonal balance')}　${L('做完月令区后显示你在哪个季节','Complete Month Order to see your season.')}</section>`}
       <div class="btn-row">${fid ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('好友对照','Compare')}</a>` :
         `<button class="btn" id="gz-share">${L('分享结果图','Share result')}</button>`}
       <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a></div></div>`,z?L('日柱','Day Pillar'):area);
+    const gejuLink=j && view.querySelector('#gz-geju-link');
+    if (gejuLink) gejuLink.onclick=()=>scrollZone(view,'geju');
     const focus=landing;
     landing=null;
     view.querySelectorAll('[data-zone]').forEach(button=>{
