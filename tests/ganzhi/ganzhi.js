@@ -14,14 +14,30 @@
   const perspective = ideal => ideal ? L('理想的我','Ideal self') : L('真实的我','Real self');
   const runner = L('次像','Second match');
   let landing=null;
-  const palette = ['#3d7a57','#c0432f','#b4862d','#8c8f94','#1f3a5a'];
+  const palette = ['#3E7A55','#A6352D','#7A6A55','#8F6A1C','#3F63B8'];
   const color = i => `var(--gz-${i},${palette[i]})`;
+  const elements = ['甲乙寅卯','丙丁巳午','戊己辰戌丑未','庚辛申酉','壬癸亥子'];
+  // HTML/SVG 由 CSS 跟随主题。canvas 绘制时传入根元素的计算样式。
+  function charColor(ch, styles) {
+    const i=elements.findIndex(group=>ch?.length===1 && group.includes(ch));
+    if (i<0) return null;
+    return styles ? styles.getPropertyValue(`--gz-${i}`).trim() || palette[i] : color(i);
+  }
+  function colored(text) {
+    return [...text].map(ch=>{
+      const tint=charColor(ch);
+      return tint ? `<span class="gz-char" style="color:${tint}">${ch}</span>` : esc(ch);
+    }).join('');
+  }
+  function subheading(text) {
+    return `<h2 class="gz-sub" aria-label="${esc(text)}">${colored(text)}</h2>`;
+  }
   const page = (body,heading=area) => `<div class="wrap gz"><article class="gz-paper">
     <header class="gz-folio"><span>№ 18　${title}</span><span>${heading}</span></header>${body}</article></div>`;
 
   // 子置于十二点，顺时针读支序，六对恰好隔盘相望。连线沿两圈之间的留白走短弧。
   function dial(r) {
-    const z=r?.zhi, ink='var(--ink,#222d28)', accent='var(--vol,#315c4d)';
+    const z=r?.zhi, ink='var(--ink,#1F1D1A)', accent='var(--vol,#866A33)';
     const branches=[...'子丑寅卯辰巳午未申酉戌亥'];
     const point=(angle,radius)=>[Math.sin(angle*Math.PI/180)*radius,-Math.cos(angle*Math.PI/180)*radius]
       .map(x=>x.toFixed(2)).join(' ');
@@ -38,18 +54,17 @@
       const branch=step===30, element=step===72;
       return keys.map((k,i)=>{
         const angle=i*step+(branch?0:step/2);
-        const index=element?i:Math.floor(i/2);
-        const tint=branch?accent:color(index);
-        const onTint=!branch && (index===2 || index===3)?'#151813':'var(--gz-on,white)';
+        const tint=element?color(i):charColor(k);
+        const onTint='var(--gz-on,#FFFFFF)';
         const main=k===(branch?z?.branch:r?.day), second=k===(branch?z?.second:r?.second);
         const [inner,outer]=branch?[164,208]:element?[46,96]:[100,144];
         const arc=d=>`${point(-step/2,d)} A${d} ${d} 0 0 1 ${point(step/2,d)}`;
         return `<g transform="rotate(${angle})">
-          ${main || second ? `<path d="M${arc(radius)}" stroke="${tint}" stroke-width="${outer-inner}" fill="none" opacity="${main?1:.2}"/>` : ''}
+          ${main || second ? `<path d="M${arc(main?radius:outer-2)}" stroke="${tint}" stroke-width="${main?outer-inner:3}" fill="none"/>` : ''}
           <path transform="rotate(${-step/2})" d="M0 -${outer}V-${inner}" stroke="${ink}" opacity=".36"/>
           ${element ? `<path d="M-24 -89Q0 -95 24 -89" stroke="${tint}" stroke-width="4" fill="none"/>` : ''}
           <text transform="translate(0 -${radius}) rotate(${-angle})" y=".34em" font-size="${size}"
-            fill="${main ? onTint : ink}">${k}</text>
+            fill="${main ? onTint : tint}">${k}</text>
         </g>`;
       }).join('');
     }
@@ -61,7 +76,7 @@
         ${Array.from({length:60},(_,i)=>`<path transform="rotate(${i*6})" d="M0 -217v${i%5?3:8}" opacity=".5"/>`).join('')}
         <rect x="-25" y="-25" width="50" height="50" opacity=".55"/>
       </g>${link()}
-      <text fill="${ink}" font-size="${r?32:19}" y=".34em">${r?.day || '干支'}</text></svg>`;
+      <text fill="${charColor(r?.day)||ink}" font-size="${r?32:19}" y=".34em">${r?.day || '干支'}</text></svg>`;
   }
 
   function progress(s) {
@@ -78,7 +93,7 @@
     ['geju',L('格局','Pattern'),L('合起来的你','The whole picture'),['gan',...sections],[],L('前六册答完后，四柱自动合成你的格局。','Complete six books to reveal your pattern automatically.')]
   ].map(([zone,title,sub,needs,cells,desc],i)=>({
     id:'ganzhi-'+zone,no:'18-'+(i+1),dataId:'ganzhi',zone,title,sub,needs,cells,desc,ready:true,
-    color:['#365e50','#41695b','#31594b','#476f61','#3b6355','#305648','#294f41'][i],
+    color:['#1C1B19','#201F1C','#191816','#1E1D1B','#1A1917','#1F1E1C','#161616'][i],
     meta:['18–19','10–14','12–15','12–14','11–13','15–18',L('自动推算','Auto')][i]+(i===6?'':L(' 题',' Q')),
     done:rec=>!!summary(rec)?.names[zone],
     missing:rec=>needs.map(book).find(b=>!b.done(rec)),
@@ -91,7 +106,7 @@
   function book(zone) { return books.find(b=>b.zone===zone); }
   function status(b,rec) {
     const need=b.missing(rec);
-    return need?L('先做'+need.title,'First take '+need.title):b.done(rec)?L('已盖章','Stamped')+' · '+b.stamp(rec).name:L('去做','Take test');
+    return need?L('先做'+need.title,'First take '+need.title):b.done(rec)?L('已盖章','Stamped')+' · '+colored(b.stamp(rec).name):L('去做','Take test');
   }
   function start(ctx,id,ideal) {
     const rec=ctx.db.me.results.ganzhi, {store,score}=sectionInfo(id);
@@ -336,30 +351,34 @@
   function bars(r) {
     return S.elements.map((e,i)=>`<div class="gz-bar"><span>${e}</span><div><i style="background:${color(i)};width:${100*r.votes[e]/12}%"></i></div>${r.votes[e]}/12</div>`).join('');
   }
+  function compareName(r) {
+    const text=r.zhi?r.zhi.name+' · '+r.zhi.nayin+suffix(r):D.cards[r.day].name;
+    return `<strong aria-label="${esc(text)}">${colored(text)}</strong>`;
+  }
   function compare(a,b,names) {
     const rows=[read(a),read(b)];
     if (!rows.every(Boolean)) return '';
-    if (rows.some(r=>!r.day)) return books.map(x=>`<p>${x.title}　${x.stamp(a).name} / ${x.stamp(b).name}</p>`).join('');
+    if (rows.some(r=>!r.day)) return books.map(x=>`<p>${x.title}　${colored(x.stamp(a).name)} / ${colored(x.stamp(b).name)}</p>`).join('');
     return `<div class="gz-compare">${rows.map((r,i)=>`<div><b>${esc(i?names.them:names.me)}</b>
       <div>${perspective((i?b:a).ideal)}</div>${dial(r)}
-      <strong>${r.zhi?r.zhi.name+' · '+r.zhi.nayin+suffix(r):D.cards[r.day].name}</strong>
-      ${r.zhi?`<p>${r.zhi.relation.name}</p>`:''}<p>${runner} · ${D.cards[r.second].name}</p>${bars(r)}</div>`).join('')}</div>`;
+      ${compareName(r)}
+      ${r.zhi?`<p>${r.zhi.relation.name}</p>`:''}<p>${runner} · ${colored(D.cards[r.second].name)}</p>${bars(r)}</div>`).join('')}</div>`;
   }
   function cover(z,compact=false) {
     const data=window.GANZHI_ZHI_DATA, caption=[z.name,z.nayin,z.image].join(' · ');
     return `<section class="gz-cover"><h2>合音</h2>
       <img loading="lazy" src="${PA.ctx.asset('assets/img/ganzhi/nayin/'+z.file+'.webp')}" width="640" height="640" alt="${caption}">
-      <h2 class="gz-sub">${caption}</h2>${compact?'':`<small>${data.caption}</small>`}
+      <h2 class="gz-sub">${colored(z.name)} · ${z.nayin} · ${z.image}</h2>${compact?'':`<small>${data.caption}</small>`}
       <h2>为什么是它</h2><p>${data.why[z.nayin].text.replace(/（[^）]*）/g,'')}</p>
       ${compact?'':`<h2>这一柱的样子</h2><p>${z.line}</p>`}</section>`;
   }
   function calendar(stem,withNote=true) {
     const d=window.GANZHI_GAN3_DATA, c=d.calendar[stem];
-    return `<h2>十月历里的你</h2><p><b>${stem}（${c.date}）</b>：${c.line}</p>${withNote?`<small>${d.calendarNote}</small>`:''}`;
+    return `<h2>十月历里的你</h2><p><b>${colored(stem)}（${c.date}）</b>：${c.line}</p>${withNote?`<small>${d.calendarNote}</small>`:''}`;
   }
   function changes(branch) {
     const d=window.GANZHI_GAN3_DATA;
-    return `<h2>阴阳消长</h2><p>${d.changes[branch]}</p><small>${d.changeNote}</small>`;
+    return `<h2>阴阳消长</h2><p class="gz-ref">${d.changes[branch]}</p><small>${d.changeNote}</small>`;
   }
   function energy(votes,total,label=k=>k,note='') {
     return Object.entries(votes).map(([k,v],i)=>
@@ -372,10 +391,10 @@
       :year.name===h.name?'<p>你的年柱和时柱是同一柱：从哪里出发，最后回到哪里。</p>':cover(year,true);
     return `<section><h2 class="gz-part">年支 · 来处</h2><small>${perspective(ideal)}</small>
       <h2 class="gz-verdict">${year?year.nayin+'命的':''}${n.animal}</h2>
-      <h2 class="gz-sub">年支 · ${n.branch}　${n.group}局 · ${c.position}</h2>
+      ${subheading('年支 · '+n.branch+'　'+n.group+'局 · '+c.position)}
       <p><b>出发点</b>　${c.start}</p><h2>身上改不掉的</h2>${c.traits.map(t=>`<p>${t}</p>`).join('')}
       <h2>同伴</h2><p>${window.GANZHI_NIAN_DATA.peers[n.group+'局']}</p>${changes(n.branch)}
-      ${year?`<h2 class="gz-sub">年柱 · ${year.name}</h2>${sound}`:''}
+      ${year?`${subheading('年柱 · '+year.name)}${sound}`:''}
       <p><b>${runner}</b>　${n.match}</p>
       <h2>三合能量</h2>${energy(n.four.votes,n.n,k=>k+'局',n.groupNote)}
       <h2>生肖能量</h2>${energy(n.three.votes,n.m,k=>k,n.animalNote)}
@@ -385,7 +404,7 @@
     const d=window.GANZHI_GAN3_DATA;
     return `<section><h2 class="gz-part">三干 · 外面看得见的你</h2><small>${perspective(ideal)}</small>
       <p>${d.intro}</p></section>${g.map((p,i)=>`<section>
-      <h2 class="gz-sub">${'年月时'[i]}干 · ${p.stem}　${p.god}</h2>
+      ${subheading('年月时'[i]+'干 · '+p.stem+'　'+p.god)}
       <p><b>${['你的底色','你怎么想问题','最后别人看到的你'][i]}</b>　${p.line}</p>
       ${calendar(p.stem,i===0)}
       <p><b>${p.root}</b>　${d.roots[p.root]}</p>
@@ -398,7 +417,7 @@
       <div class="gz-overview gz-pillars">
       <div><span></span><span>天干</span><span>地支</span><span>十神</span><span>纳音</span></div>
       ${columns.map((p,i)=>`<button type="button" data-zone="${['nian','ling','gan','shi'][i]}">
-        <span>${'年月日时'[i]}柱</span><strong>${p.stem}</strong><strong>${p.branch}</strong>
+        <span>${'年月日时'[i]}柱</span><strong style="color:${charColor(p.stem)}">${p.stem}</strong><strong style="color:${charColor(p.branch)}">${p.branch}</strong>
         <span>${p.god}</span><span>${p.pillar.nayin}</span></button>`).join('')}</div>
       <small>这副八字是测出来的，不一定对得上真实历法里的某一天。</small>`;
   }
@@ -407,17 +426,17 @@
     const bar=(label,value,total,tint,text)=>`<div class="gz-bar"><span>${label}</span>
       <div><i style="background:${tint};width:${100*value/total}%"></i></div>${text}</div>`;
     return `<section><h2 class="gz-part">日支 · 关起门以后的你</h2>
-      <h2 class="gz-verdict">${z.branch} · ${c.image}</h2>
+      <h2 class="gz-verdict">${colored(z.branch)} · ${c.image}</h2>
       <h2>三类能量</h2>
       ${window.ZhiScore.types.map((k,i)=>bar(k,z.votes[k],z.n,color(i),z.votes[k]+'/'+z.n)).join('')}
-      <p><b>${runner}</b>　${z.match}</p>
+      <p><b>${runner}</b>　<span class="gz-ref">${z.match}</span></p>
       <h2>时令</h2><p>${c.season}</p><h2>状态／性情</h2><p>${c.state}</p>
       <h2>取象</h2><p>${c.symbol}</p><h2>私下的你</h2>
       ${c.traits.map(t=>`<p>${t}</p>`).join('')}
       <h2>同类对照</h2><p>${c.contrast}</p>${changes(z.branch)}</section>
       <details class="gz-hidden"><summary>拆开看</summary>
-      ${z.layers.map(({stem,percent,text},i)=>bar('本中余'[i]+'气',percent,100,color(Math.floor(S.stems.indexOf(stem)/2)),percent+'%')+
-        `<p><b>${stem} ${percent}%</b>${text}</p>`).join('')}
+      ${z.layers.map(({stem,percent,text},i)=>bar('本中余'[i]+'气',percent,100,charColor(stem),percent+'%')+
+        `<p><b>${colored(stem)} ${percent}%</b>${text}</p>`).join('')}
       <h2>心里藏着的十神</h2>
       ${z.layers.map(({god},i)=>`<p><b>${'主次微'[i]} · ${god}</b>　${data.gods[god][i]}</p>`).join('')}
       </details>
@@ -434,13 +453,13 @@
     const image=window.GANZHI_ZHI_DATA.cards[l.month].image;
     return `<section><h2 class="gz-part">月令 · 外面的舞台</h2>
       <h2 class="gz-verdict">${l.name}</h2>
-      <p class="gz-lead">你的月令是${l.month}，${image}。你是${l.name}：${l.card.一句话}</p>
+      <p class="gz-lead gz-ref">你的月令是${l.month}，${image}。你是${l.name}：${l.card.一句话}</p>
       ${['你擅长的','适合的位置','容易卡住的','同类对照'].map(k=>`<h2>${k}</h2><p>${l.card[k]}</p>`).join('')}
       <p><b>${runner}</b>　${l.match}</p>
       <h2>五类能量</h2>
       ${window.LingScore.types.map((k,i)=>`<div class="gz-bar gz-family"><span>${k}</span>
         <div><i style="background:${color(i)};width:${100*l.votes[k]/8}%"></i></div>${l.votes[k]}/8</div>`).join('')}
-      <h2>调候</h2>${climateText(l)}${l.note?`<p>${l.note}</p>`:''}</section>`;
+      <h2>调候</h2>${climateText(l)}${l.note?`<p class="gz-ref">${l.note}</p>`:''}</section>`;
   }
 
   function hourCard(h,z,ideal,pillar,measured) {
@@ -449,15 +468,15 @@
     const sound=h.name && h.name===z?.name?`<p>${data.same}</p>`
       :pillar?.nayin?cover(pillar,true):'';
     return `<section><h2 class="gz-part">时辰 · 归宿</h2><small>${perspective(ideal)}</small>
-      <h2 class="gz-verdict">${h.title}</h2><h2 class="gz-sub">${h.branch} · ${c.name}　${c.time}</h2>
+      <h2 class="gz-verdict">${h.title}</h2>${subheading(h.branch+' · '+c.name+'　'+c.time)}
       ${['景象','状态','你想抵达的'].map(k=>`<p><b>${k}</b>　${c[k]}</p>`).join('')}
       <h2>同刻对照</h2><p>${data.contrast[h.moment]}</p>
       ${changes(h.branch)}
-      <h2 class="gz-sub">时柱 · ${h.name || L('做完日干后显示','Complete Day Stem to reveal')}</h2>${measured || !h.name?'':`<h2>最后别人看到的你</h2>
+      ${subheading('时柱 · '+(h.name || L('做完日干后显示','Complete Day Stem to reveal')))}${measured || !h.name?'':`<h2>最后别人看到的你</h2>
       <p><b>${h.god}</b>　${data.gods[h.god]}</p><small>${data.note}</small>`}
       ${sound}
       ${h.lu?`<h2>归禄</h2><p>${data.luNote}</p><p>${h.lu}</p>`:''}
-      <p><b>${runner}</b>　${h.match}</p>
+      <p><b>${runner}</b>　<span class="gz-ref">${h.match}</span></p>
       <h2>四时能量</h2>${energy(h.four.votes,h.n)}
       <h2>三刻能量</h2>${energy(h.three.votes,h.m)}
       ${note?`<p>${note}</p>`:''}</section>`;
@@ -468,7 +487,7 @@
     const labels=['年干','月干','时干','年支','月令','日支','时支'];
     const branches=[r.nian.branch,r.ling.month,r.zhi.branch,r.shi.branch];
     return `<section><h2 class="gz-part">格局 · 合起来的你</h2><small>${perspective(ideal)}</small>
-      <h2 class="gz-verdict">${j.title}</h2>
+      <h2 class="gz-verdict">${colored(j.title)}</h2>
       ${j.special?`<h2 class="gz-sub">${j.main}</h2>`:''}
       <p class="gz-lead">${j.sentence}</p>
       ${j.special?`<p>${data.special[j.name]}</p>`:''}
@@ -477,7 +496,7 @@
       <p>${j.visibility}</p>${j.clarity.map(line=>`<p>${line}</p>`).join('')}
       ${j.kuigang?`<h2>魁罡</h2><p>${data.special.魁罡}</p>`:''}
       <table class="gz-positions"><tbody>
-        ${j.positions.map((p,i)=>`<tr><th scope="row">${labels[i]}</th><td>${i<3?'':branches[i-3]}${p.stem}</td><td>${p.god}</td></tr>`).join('')}
+        ${j.positions.map((p,i)=>`<tr style="--stem:${charColor(p.stem)}${i<3?'':';--branch:'+charColor(branches[i-3])}"><th scope="row">${labels[i]}</th><td>${i<3?'':branches[i-3]}${p.stem}</td><td>${p.god}</td></tr>`).join('')}
       </tbody></table>
       <p>全盘印比 ${j.yb}/8（${j.strength}）</p>
       <small>天干区本五行 ${j.element} ${r.votes[j.element]}/12</small></section>`;
@@ -487,7 +506,7 @@
     function cell(id,label,value,note) {
       if (!value) return `<div><small>${label}</small><strong>${L('未答','Unanswered')}</strong></div>`;
       return `<button type="button" data-zone="${id}"><small>${label}</small>
-        <strong>${value}</strong><small>${note}</small></button>`;
+        <strong>${colored(value)}</strong><small>${colored(note)}</small></button>`;
     }
     return `<div class="gz-overview">
       ${cell('gan',L('日干','Day Stem'),c?.name,c?.image)}
@@ -528,16 +547,16 @@
     const hButton=action('shi',h&&!resumeShi,L('重答时辰区','Retake Hour'),L('继续答时辰区','Continue to Hour'));
     view.innerHTML=page(`<div class="gz-result"><div class="gz-front">${dial(r)}
       <div><small>${esc(owner.name||L('无名氏','Anonymous'))} · ${rec.date}</small>
-      <h1><span>${label}</span>${z?z.name:c?.name || [h && h.branch+'时',n?.animal].filter(Boolean).join(' · ')}</h1>
+      <h1><span>${label}</span>${colored(z?z.name:c?.name || [h && h.branch+'时',n?.animal].filter(Boolean).join(' · '))}</h1>
       ${z?`<p>${z.relation.name}</p>`:!c?'':`<h2>${c.image}</h2><p>${c.line}</p>`}</div></div>
       ${g?pillars(g,z):overview(c,z,l,h,pillar,n)}
-      ${j?`<button type="button" id="gz-geju-link">格局：${j.title}</button>`:''}
+      ${j?`<button type="button" id="gz-geju-link">格局：${colored(j.title)}</button>`:''}
       ${z?cover(z):''}
       ${c?`<div class="gz-zone" id="gz-zone-gan">
       <section><h2 class="gz-part">${L('日干 · 外面的你','Day Stem · Your outward self')}</h2>
-        <h2 class="gz-verdict">${c.name} · ${c.image}</h2>${z?`<p>${c.line}</p>`:''}${calendar(r.day)}</section>
+        <h2 class="gz-verdict">${colored(c.name)} · ${c.image}</h2>${z?`<p>${c.line}</p>`:''}${calendar(r.day)}</section>
       <section><h2>${L('五行能量','Five Elements')}</h2>${bars(r)}
-      <p>${runner}　<b>${second.name}</b> · ${second.image}</p></section>
+      <p>${runner}　<b>${colored(second.name)}</b> · ${second.image}</p></section>
       <section><h2>${L('取象','Imagery')}</h2><p>${c.symbol}</p>
       <h2>${L('性格','Traits')}</h2>
       ${c.traits.map(t=>`<p><b>${t.slice(0,t.indexOf('：')+1)}</b>${t.slice(t.indexOf('：')+1)}</p>`).join('')}</section>
@@ -564,6 +583,11 @@
       <div class="btn-row">${fid ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('好友对照','Compare')}</a>` :
         `<button class="btn" id="gz-share">${L('分享结果图','Share result')}</button>`}
       <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a></div></div>`,z?L('日柱','Day Pillar'):area);
+    // 只标出原句中明确指代地支的位置，避开“身子”“未来”等普通用字。
+    view.querySelectorAll('.gz-ref').forEach(node=>{
+      const match=node.textContent?.match(/^(.*?(?:月令是|也有一点|于))([^，：（」]+)(.*)$/);
+      if (match) node.innerHTML=esc(match[1])+colored(match[2])+esc(match[3]);
+    });
     const gejuLink=j && view.querySelector('#gz-geju-link');
     if (gejuLink) gejuLink.onclick=()=>scrollZone(view,'geju');
     const focus=landing || target, fresh=!!landing;
@@ -592,9 +616,9 @@
   }
 
   PA.register({
-    id:'ganzhi', no:'18', title, sub:L('天干区 · 日支区 · 月令区 · 时辰区 · 生肖区 · 三干区','Heavenly Stems · Day Branches · Month Order · Hour · Zodiac · Three Stems'), meta, color:'#365e50', ready:true,
+    id:'ganzhi', no:'18', title, sub:L('天干区 · 日支区 · 月令区 · 时辰区 · 生肖区 · 三干区','Heavenly Stems · Day Branches · Month Order · Hour · Zodiac · Three Stems'), meta, color:'#1C1B19', ready:true,
     desc:L('十天干里，哪一个日干最像你？','Which of the ten Heavenly Stems fits you best?'),
-    books, summary, pack, unpack, stamp, share, compare,
+    books, summary, charColor, colored, pack, unpack, stamp, share, compare,
     route(view,parts,ctx) {
       if (sections.includes(parts[0])) return quiz(view,ctx,parts[0]);
       if (parts[0]==='quiz') return quiz(view,ctx);

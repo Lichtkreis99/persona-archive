@@ -171,8 +171,10 @@
     const size = opts.small ? ' small' : '';
     if (!rec) return `<div class="stamp empty${size}"><span class="s-vol">No.${v.no}</span><span class="s-name">${esc(v.title)}</span><span class="s-code">${v.ready ? L("未测", "Not taken") : L("筹备中", "Coming soon")}</span></div>`;
     const s = v.stamp(rec);
+    const gz = v.dataId === 'ganzhi' && vol('ganzhi');
+    const name = gz ? gz.colored(s.name) : esc(s.name);
     const r = (seeded(v.id + s.name)() * 14 - 9).toFixed(1);
-    return `<${tag} class="stamp${size}"${href} style="--c:${v.color};--r:${r}deg" title="${esc(v.title)} · ${esc(s.name)}"><span class="s-vol${v.title.length >= 8 ? ' long' : ''}"><span class="s-no">No.${v.no} </span>${esc(v.title)}</span><span class="s-name${[...s.name].length >= 6 ? ' long xl' : [...s.name].length >= 5 ? ' long' : ''}">${esc(s.name)}</span><span class="s-code">${esc(s.code)}</span></${tag}>`;
+    return `<${tag} class="stamp${size}"${href} ${gz ? 'data-gz-stamp ' : ''}style="--c:${v.color};--r:${r}deg" title="${esc(v.title)} · ${esc(s.name)}"><span class="s-vol${v.title.length >= 8 ? ' long' : ''}"><span class="s-no">No.${v.no} </span>${esc(v.title)}</span><span class="s-name${[...s.name].length >= 6 ? ' long xl' : [...s.name].length >= 5 ? ' long' : ''}">${name}</span><span class="s-code">${esc(s.code)}</span></${tag}>`;
   }
 
   /* ---------- 顶栏 ---------- */
@@ -251,6 +253,7 @@
     const el = v.ready ? 'a' : 'div';
     const status = need ? firstTake(need) : !v.ready ? L('筹备中', 'Coming soon') : rec
       ? L('已盖章', 'Stamped') + ' · ' + esc(v.stamp(rec).name) : L('未测', 'Not taken');
+    const displayStatus = rec && v.dataId === 'ganzhi' && !need ? vol('ganzhi').colored(status) : status;
     return `<${el} class="book${need ? ' locked' : ''}${v.ready ? '' : ' soon'}${rec ? ' done' : ''}" ${v.ready ? `href="#/v/${v.id}"` : ''} aria-label="No.${v.no} ${esc(v.title)} · ${esc(v.sub)} · ${status}" data-book="${v.id}" style="--bg:${v.color};--h:${BOOK_H[displayBooks().indexOf(v) % BOOK_H.length]}px">
       <span class="spine" aria-hidden="true">
         <span class="sp-no mono">${v.no}</span>
@@ -267,7 +270,7 @@
           <b class="fc-tt">${esc(v.title)}</b>
           <i class="fc-sub">${esc(v.sub)}</i>
           <span class="fc-desc">${esc(v.desc)}</span>
-          <span class="fc-meta mono"><span>${esc(v.meta)}</span><span class="fc-st">${status}</span></span>
+          <span class="fc-meta mono"><span>${esc(v.meta)}</span><span class="fc-st">${displayStatus}</span></span>
         </span>
       </span>
     </${el}>`;
@@ -465,7 +468,7 @@
     const cell = ({b, value, text}, i) => {
       const k = fresh.indexOf(b.id);
       return `<a class="pillar-cell${value ? ' got' : ''}${k >= 0 ? ' slam' : ''}${i === 8 ? ' pattern' : ''}"
-        style="--bg:${b.color};--d:${250 + k * step}ms" href="#/v/${b.id}${value ? '/result' : ''}" title="${b.title}">
+        style="--bg:${i===8?'var(--vol)':vol('ganzhi').charColor(value)||'var(--mute)'};--d:${250 + k * step}ms" href="#/v/${b.id}${value ? '/result' : ''}" title="${b.title}">
         ${i === 8 ? b.title + ' · ' : ''}${esc(text)}</a>`;
     };
     return `<section class="pillar-block"><h3>${SHELF_NAMES.G}</h3>
@@ -894,7 +897,7 @@
     // 色带
     const BAND = 600;
     c.fillStyle = v.color; c.fillRect(0, 0, SW, BAND);
-    const [motif, pic] = await Promise.all([coverImg(v.id, '#ffffff'), d.img ? loadImg(ctx.asset(d.img)) : null]);
+    const [motif, pic] = await Promise.all([coverImg(v.id, v.id === 'ganzhi' ? '#E8C98F' : '#ffffff'), d.img ? loadImg(ctx.asset(d.img)) : null]);
     if (motif) {
       c.save(); c.beginPath(); c.rect(0, 0, SW, BAND); c.clip();
       if (pic) { c.globalAlpha = .28; c.drawImage(motif, 40, 270, 270, 360); }
@@ -953,11 +956,18 @@
     const col = i => 390 + i % 4 * 169;
     pillarLabels.forEach((label,i) => c.fillText(label, col(i), 870));
     pillarRows.forEach((label,i) => c.fillText(label, 185, 927 + i * 70));
+    const styles = getComputedStyle(document.documentElement);
+    const dark = document.documentElement.dataset.theme === 'dark';
     grid.forEach(({b,value,text},i) => {
       const x = i === 8 ? SW / 2 : col(i), y = i === 8 ? 1066 : 927 + Math.floor(i / 4) * 70;
       const w = i === 8 ? 350 : value ? 58 : 156;
       c.lineWidth = value ? 4 : 2;
-      c.strokeStyle = c.fillStyle = value ? b.color : MUTE;
+      if (value) {
+        c.fillStyle = dark ? '#1C1B19' : '#FFFFFF';
+        c.fillRect?.(x-w/2,y-29,w,58);
+      }
+      const seal = i === 8 ? (dark ? '#E8C98F' : '#866A33') : vol('ganzhi').charColor(value, styles);
+      c.strokeStyle = c.fillStyle = value ? seal : MUTE;
       c.strokeRect(x-w/2,y-29,w,58);
       if (value) c.strokeRect(x-w/2+5,y-24,w-10,48);
       const label = (i === 8 ? b.title + ' · ' : '') + text;
@@ -1261,8 +1271,8 @@
     if (!data?.books) return '';
     const side = (b, owner, suffix) => {
       const rec = record(b, owner.results);
-      if (rec) return stampHTML(b, rec, {small:true, href:`#/v/${b.id}/result${suffix}`});
-      return suffix ? '—' : `<a href="#/v/${b.id}">${L('去做','Start')} →</a>`;
+      if (rec) return `<div>${stampHTML(b, rec, {small:true, href:`#/v/${b.id}/result${suffix}`})}</div>`;
+      return suffix ? '<span>—</span>' : `<a href="#/v/${b.id}">${L('去做','Start')} →</a>`;
     };
     return `<div class="section-h"><h3>No.18 ${data.title}</h3></div>
       <div class="pillar-compare"><span></span><b>${esc(me)}</b><b>${esc(displayName(f.name))}</b>
