@@ -39,13 +39,14 @@
     const start=2*(stems.indexOf(day)%5);
     return stems[(start+Z.branches.indexOf(branch))%10];
   }
-  function momentNote({votes,order:[first,second,third]}) {
+  function momentNote({votes,order},all='三刻',label=k=>k) {
+    const [first,second]=order;
     const gap=votes[first]-votes[second];
     if (gap>=2) return '';
-    if (!gap) return first+'和'+second+'票数一样，这次按第一题落在'+first+'。';
-    const intro=votes[third]?'三刻你都沾一点：':'';
-    const close=votes[second]===votes[third]?second+'、'+third+'都':second;
-    return intro+'这次落在'+first+'，'+close+'只差一票。';
+    if (!gap) return label(first)+'和'+label(second)+'票数一样，这次按第一题落在'+label(first)+'。';
+    const intro=order.every(k=>votes[k])?all+'你都沾一点：':'';
+    const close=order.filter(k=>votes[k]===votes[second]).map(label);
+    return intro+'这次落在'+label(first)+'，'+close.join('、')+(close.length>1?'都':'')+'只差一票。';
   }
   function evaluate(data,day,s,version=currentVersion) {
     if (!valid(day,s,true,version)) return null;
