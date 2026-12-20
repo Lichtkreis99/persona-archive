@@ -8,7 +8,7 @@
   const zKey='pa.ganzhi.zhi.progress', zArea=L('日支区','Day Branch');
   const lKey='pa.ganzhi.ling.progress', lArea=L('月令区','Month Order');
   const hKey='pa.ganzhi.shi.progress', hArea=L('时辰区','Hour');
-  const meta = L('天干 18～19 题＋日支 10～14 题＋月令 12～15 题＋时辰 10～12 题','Stems 18–19 + Branches 10–14 + Month Order 12–15 + Hour 10–12 questions');
+  const meta = L('天干 18～19 题＋日支 10～14 题＋月令 12～15 题＋时辰 12～14 题','Stems 18–19 + Branches 10–14 + Month Order 12–15 + Hour 12–14 questions');
   const perspective = ideal => ideal ? L('理想的我','Ideal self') : L('真实的我','Real self');
   const runner = L('次像','Second match');
   let landing=null;
@@ -98,8 +98,8 @@
     const day=S.evaluate(rec?.answers)?.day;
     if (section!=='zhi' && (!read(rec)?.zhi || s?.zhi!==rec.zhi)) return null;
     if (section==='shi' && (!rec.ling || s.ling!==rec.ling)) return null;
-    return day && s?.version===1 && s.base===rec.answers && s.date===rec.date && s.ideal===rec.ideal &&
-      typeof s.seed==='string' && s.seed && score.valid(day,s.answers) &&
+    return day && s?.version===(section==='shi'?score.currentVersion:1) && s.base===rec.answers && s.date===rec.date && s.ideal===rec.ideal &&
+      typeof s.seed==='string' && s.seed && score.valid(day,s.answers,false,s.version) &&
       Number.isInteger(s.step) && s.step>=0 && s.step<=s.answers.length ? s : null;
   }
 
@@ -122,7 +122,7 @@
     function choose(k) {
       if (timer) return;
       const i = s.step;
-      if (section) s.answers=score.choose(day,s.answers,i,k);
+      if (section) s.answers=score.choose(day,s.answers,i,k,s.version);
       else {
         // 改答只保留仍适用于新题序的答案。换行或改为 5+1 时重答阴阳段。
         const before = S.plan(s.answers);
@@ -138,9 +138,13 @@
     }
     function submit() {
       if (section) {
-        if (!score.valid(day,s.answers,true) || ctx.db.me.results.ganzhi!==rec) return;
+        if (!score.valid(day,s.answers,true,s.version) || ctx.db.me.results.ganzhi!==rec) return;
         const next={...rec,[section]:s.answers};
-        if (!shi && rec[section]!==s.answers) delete next.shi;
+        if (shi && s.version===2) next.shiVersion=s.version;
+        else if (!shi && rec[section]!==s.answers) {
+          delete next.shi;
+          delete next.shiVersion;
+        }
         ctx.saveResult('ganzhi',next);
       } else {
         if (!S.valid(s.answers,true)) return;
@@ -154,10 +158,10 @@
       location.hash=home+'/result';
     }
     function draw() {
-      const questions=section?score.questions(data,day,s.answers,s.seed,ctx.optOrder)
+      const questions=section?score.questions(data,day,s.answers,s.seed,ctx.optOrder,s.version)
         :S.questions(D,s.answers,s.seed,ctx.optOrder);
-      const split=ling?8:section?score.plan(day,s.answers).n:12;
-      const i=s.step, q=questions[i], total=Math.max(split+(section?4:6),questions.length);
+      const split=ling?8:section?score.plan(day,s.answers,s.version).n:12;
+      const i=s.step, q=questions[i], total=shi?questions.length:Math.max(split+(section?4:6),questions.length);
       const stage=ling || shi?(q || questions[i-1]).stage
         :section?(i<split?'三类':'对照'):(i<12?L('五行','Five Elements'):L('阴阳','Yin and Yang'));
       view.innerHTML = page(`<section class="gz-quiz">
@@ -185,6 +189,7 @@
     if (typeof rec?.ideal!=='boolean' || typeof rec.date!=='string' || !/^(?!0000)\d{4}-\d\d-\d\d$/.test(rec.date)) return null;
     const d = new Date(rec.date);
     if (!Number.isFinite(+d) || d.toISOString().slice(0,10)!==rec.date) return null;
+    if (rec.shiVersion!==undefined && (rec.shi===undefined || ![1,2].includes(rec.shiVersion))) return null;
     if (rec.shi!==undefined && rec.ling===undefined) return null;
     const r=S.evaluate(rec.answers);
     if (!r || rec.zhi===undefined) return rec.ling===undefined?r:null;
@@ -192,23 +197,29 @@
     if (!zhi || rec.ling===undefined) return zhi?{...r,zhi}:null;
     const ling=window.LingScore.evaluate(window.GANZHI_LING_DATA,r.day,rec.ling);
     if (!ling || rec.shi===undefined) return ling?{...r,zhi,ling}:null;
-    const shi=window.ShiScore.evaluate(window.GANZHI_SHI_DATA,r.day,rec.shi);
+    const shi=window.ShiScore.evaluate(window.GANZHI_SHI_DATA,r.day,rec.shi,rec.shiVersion??1);
     return shi?{...r,zhi,ling,shi}:null;
   }
   function pack(rec) {
     if (!read(rec)) return null;
     const base=[rec.ideal,rec.answers,rec.date,rec.zhi??null];
+    if (rec.shiVersion===2) return [5,...base,rec.ling,rec.shi,rec.shiVersion];
     if (rec.shi!==undefined) return [4,...base,rec.ling,rec.shi];
     return rec.ling===undefined?[2,...base]:[3,...base,rec.ling];
   }
   function unpack(a) {
-    if (!Array.isArray(a) || !(a[0]===1 && a.length===4 || a[0]===2 && a.length===5 &&
-        (a[4]===null || typeof a[4]==='string') ||
-        (a[0]===3 && a.length===6 || a[0]===4 && a.length===7 && typeof a[6]==='string') && typeof a[4]==='string' && typeof a[5]==='string')) return null;
+    if (!Array.isArray(a)) return null;
+    const version=a[0];
+    if (![1,2,3,4,5].includes(version) || a.length!==version+3) return null;
+    if (version>=2 && typeof a[4]!=='string' && !(version===2 && a[4]===null)) return null;
+    if (version>=3 && typeof a[5]!=='string') return null;
+    if (version>=4 && typeof a[6]!=='string') return null;
+    if (version===5 && a[7]!==2) return null;
     const rec = {ideal:a[1],answers:a[2],date:a[3]};
-    if (a[0]>=2 && a[4]!==null) rec.zhi=a[4];
-    if (a[0]>=3) rec.ling=a[5];
-    if (a[0]===4) rec.shi=a[6];
+    if (version>=2 && a[4]!==null) rec.zhi=a[4];
+    if (version>=3) rec.ling=a[5];
+    if (version>=4) rec.shi=a[6];
+    if (version===5) rec.shiVersion=a[7];
     return read(rec) && rec;
   }
   const suffix=r=>r.ling?' · '+r.ling.name+(r.shi?' · '+r.shi.name+'时':''):'';
@@ -285,6 +296,7 @@
 
   function hourCard(h,z,ideal,pillar) {
     const data=window.GANZHI_SHI_DATA, c=h.card;
+    const note=window.ShiScore.momentNote(h.three);
     const energy=(votes,total)=>Object.entries(votes).map(([k,v],i)=>
       `<div class="gz-bar gz-hour-bar"><span>${k}</span><div><i style="background:${color(i)};width:${100*v/total}%"></i></div>${v}/${total}</div>`).join('');
     const sound=h.name===z.name?`<p>${data.same}</p>`
@@ -299,7 +311,8 @@
       ${h.lu?`<h2>归禄</h2><p>${data.luNote}</p><p>${h.lu}</p>`:''}
       <p><b>${runner}</b>　${h.match}</p>
       <h2>四时能量</h2>${energy(h.four.votes,h.n)}
-      <h2>三刻能量</h2>${energy(h.three.votes,h.m)}</section>`;
+      <h2>三刻能量</h2>${energy(h.three.votes,h.m)}
+      ${note?`<p>${note}</p>`:''}</section>`;
   }
 
   function overview(c,z,l,h,pillar) {
@@ -384,7 +397,7 @@
       }
       view.querySelector('#gz-share').onclick=()=>ctx.openShare();
       if (l) view.querySelector('#gz-shi').onclick=()=>{
-        if (!resumeShi) ctx.kv.set(hKey,{version:1,base:rec.answers,zhi:rec.zhi,ling:rec.ling,date:rec.date,ideal:rec.ideal,
+        if (!resumeShi) ctx.kv.set(hKey,{version:window.ShiScore.currentVersion,base:rec.answers,zhi:rec.zhi,ling:rec.ling,date:rec.date,ideal:rec.ideal,
           seed:Math.random().toString(36),answers:'',step:0});
         location.hash=home+'/shi';
       };
