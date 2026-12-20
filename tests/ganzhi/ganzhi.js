@@ -107,7 +107,7 @@
   }
   function intro(view,ctx,b) {
     const rec=ctx.db.me.results.ganzhi, id=b?.zone || 'gan', need=b?.missing(rec);
-    const auto=id==='geju', done=b?.done(rec), choose=!need && (!rec || id==='gan');
+    const auto=id==='geju', done=b?.done(rec), started=!b && books[0].done(rec), choose=!need && (!rec || id==='gan');
     const s=id==='gan'?ctx.kv.get(key):!auto && sectionProgress(ctx,rec,id);
     const resume=id==='gan'?progress(s):!!s;
     const list=books.map(x=>`<a class="gz-book${x.missing(rec)?' locked':''}" href="#/v/${x.id}"><b>${x.no}　${x.title}</b><span>${x.sub}</span><small>${status(x,rec)} →</small></a>`).join('');
@@ -124,7 +124,7 @@
         ${need?`<a class="btn" href="#/v/${need.id}">${status(b,rec)} →</a>`:auto?
           `<a class="btn ghost" href="${home}-gan3">${L('重做三干','Retake Three Stems')}</a>`:`
           ${resume?`<a class="btn" href="${home}/${id==='gan'?'quiz':id}">${L('继续','Resume')} · ${s.answers.length}</a>`:''}
-          <button class="btn${resume||done?' ghost':''}" id="gz-start">${!b?L('从日干开始','Start with Day Stem'):done?L('重做','Retake'):resume?L('重新开始','Restart'):L('开始','Start')}</button>`}
+          <button class="btn${resume||done||started?' ghost':''}" id="gz-start">${started?L('重做日干','Retake Day Stem'):!b?L('从日干开始','Start with Day Stem'):done?L('重做','Retake'):resume?L('重新开始','Restart'):L('开始','Start')}</button>`}
         ${b?`<a href="${home}">${L('干支七册','All seven books')}</a>`:''}</div>`,b?b.no:title);
     if (!need && !auto) view.querySelector('#gz-start').onclick=()=>start(ctx,id,choose?view.querySelector('input:checked').value==='1':rec.ideal);
   }
