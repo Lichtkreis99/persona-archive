@@ -17,7 +17,7 @@
     return {n,m};
   }
   function valid(day,s,complete=false,version=currentVersion) {
-    if (!stems.includes(day) || typeof s!=='string' || ![1,2].includes(version) || s.length>(version===1?12:14)) return false;
+    if ((day!==null && !stems.includes(day)) || typeof s!=='string' || ![1,2].includes(version) || s.length>(version===1?12:14)) return false;
     const {n,m}=plan(day,s,version);
     return (complete?s.length===n+m:s.length<=n+m) &&
       !/[^晨昼暮夜]/.test(s.slice(0,n)) && !/[^将正余]/.test(s.slice(n));
@@ -53,11 +53,11 @@
     const {n,m}=plan(day,s,version), four=rank(s.slice(0,n),periods), three=rank(s.slice(n),moments);
     const moment=three.order[0], column=moments.indexOf(moment);
     const [branch,second]=four.order.slice(0,2).map(k=>data.grid[k][column]);
-    const stem=hourStem(day,branch), god=Z.hidden(day,stem).god;
-    return {n,m,four,three,moment,branch,second,stem,name:stem+branch,god,card:data.cards[branch],
-      title:'此刻的你：'+data.hours[branch]+data.days[day],
+    const stem=day && hourStem(day,branch), god=day && Z.hidden(day,stem).god;
+    return {n,m,four,three,moment,branch,second,stem,name:day && stem+branch,god,card:data.cards[branch],
+      title:'此刻的你：'+(day?data.hours[branch]+data.days[day]:data.cards[branch].name),
       match:'你也有一点'+second+'（'+data.cards[second].name+'）的样子',
-      lu:data.lu[day].branch===branch?data.lu[day].text:null};
+      lu:day && data.lu[day].branch===branch?data.lu[day].text:null};
   }
   const api={currentVersion,momentNote,periods,moments,rank,plan,valid,choose,questions,hourStem,evaluate};
   if (typeof window!=='undefined') window.ShiScore=api;

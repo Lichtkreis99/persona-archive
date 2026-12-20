@@ -126,6 +126,16 @@
   /* ---------- 卷册注册 ---------- */
   const volumes = [];
   function register(v) { volumes.push(v); volumes.sort((a, b) => a.no.localeCompare(b.no)); }
+  // volumes 只注册数据册。展示册共用来源记录，绝不写回 results。
+  const displayBooks = () => volumes.flatMap(v => v.books || [v]);
+  const ordinaryBooks = () => volumes.filter(v => !v.books);
+  const displayBook = id => displayBooks().find(b => b.id === id);
+  function record(b, results = db.me.results) {
+    const rec = results[b.dataId || b.id];
+    return rec && (!b.done || b.done(rec)) ? rec : null;
+  }
+  const stampedBooks = results => displayBooks().filter(b => record(b, results));
+  const firstTake = b => L('先做' + b.title, 'First take ' + b.title);
   const vol = (id) => volumes.find((v) => v.id === id);
 
   /* ---------- 提示 ---------- */
@@ -197,12 +207,20 @@
     // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
     dichos: '<path d="M20 20h68l12 12v108H20Z"/><path d="M26 40h68" class="t"/>' + [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 0, 2, 4, 6, 1].map((r, i) => `<rect x="${26.4 + i * 4.5}" y="${48 + r * 13}" width="2.6" height="7" rx="0.6" class="f"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${27.7 + i * 4.5} 136v-4" class="t"/>`).join('')
   };
-  const coverSVG = (id, cls = '') => `<svg class="cv ${cls}" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${COVER[id] || ''}</svg>`;
+  function motif(id) {
+    if (COVER[id]) return COVER[id];
+    const b = displayBook(id);
+    if (b?.dataId !== 'ganzhi') return '';
+    const cells = Array.from({length: 8}, (_, i) =>
+      `<rect x="${29 + i % 4 * 16}" y="${121 + Math.floor(i / 4) * 16}" width="13" height="13" class="${b.cells.includes(i) ? 'f' : 't'}"/>`);
+    return `<g transform="translate(9 -10) scale(.85)">${COVER.ganzhi}</g>${cells.join('')}${b.zone === 'geju' ? '<circle cx="60" cy="135" r="10" class="f"/>' : ''}`;
+  }
+  const coverSVG = (id, cls = '') => `<svg class="cv ${cls}" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${motif(id)}</svg>`;
   const BOOK_H = [338, 320, 350, 328, 344, 324, 334, 342, 330, 346];
 
   /* ---------- 页面：书架 ---------- */
   const SHELF_BY_ID = {
-    ppti: 'A', lsti: 'A', soulmap: 'A', sbti: 'A', dichos: 'A', ganzhi: 'A',
+    ppti: 'A', lsti: 'A', soulmap: 'A', sbti: 'A', dichos: 'A',
     aiti: 'B', phitype: 'B', city: 'B',
     cpti: 'C', love: 'C',
     hogwarts: 'D', isme: 'D', rbti: 'D', acgti: 'D', laufey: 'D',
@@ -210,6 +228,7 @@
   };
   const SHELF_NAMES = {
     A: L('心性 · 人格', 'Mind & Type'),
+    G: L('干支 · 八字', 'Stems & Branches'),
     B: L('观念 · 世界', 'Ideas & World'),
     C: L('关系 · 情感', 'Love & Ties'),
     D: L('文艺 · 作品', 'Arts & Fiction'),
@@ -219,25 +238,25 @@
 
   function shelves(list) {
     const groups = Object.keys(SHELF_NAMES).map(code => ({ code, books: [] }));
-    for (const v of list) {
-      const group = groups.find(g => g.code === SHELF_BY_ID[v.id]) || groups[groups.length - 1];
+    for (const v of list.flatMap(x => x.books || [x])) {
+      const group = groups.find(g => g.code === (v.dataId === 'ganzhi' ? 'G' : SHELF_BY_ID[v.id])) || groups[groups.length - 1];
       group.books.push(v);
     }
-    for (const group of groups) group.books.sort((a, b) => Number(a.no) - Number(b.no));
+    for (const group of groups) group.books.sort((a, b) => a.no.localeCompare(b.no, 'en', { numeric: true }));
     return groups.filter(g => g.books.length);
   }
 
   function shelfBook(v) {
-    const rec = db.me.results[v.id];
+    const rec = record(v), need = v.missing?.(db.me.results[v.dataId]);
     const el = v.ready ? 'a' : 'div';
-    const status = !v.ready ? L('筹备中', 'Coming soon') : rec
+    const status = need ? firstTake(need) : !v.ready ? L('筹备中', 'Coming soon') : rec
       ? L('已盖章', 'Stamped') + ' · ' + esc(v.stamp(rec).name) : L('未测', 'Not taken');
-    return `<${el} class="book${v.ready ? '' : ' soon'}${rec ? ' done' : ''}" ${v.ready ? `href="#/v/${v.id}"` : ''} aria-label="No.${v.no} ${esc(v.title)} · ${esc(v.sub)} · ${status}" data-book="${v.id}" style="--bg:${v.color};--h:${BOOK_H[volumes.indexOf(v) % BOOK_H.length]}px">
+    return `<${el} class="book${need ? ' locked' : ''}${v.ready ? '' : ' soon'}${rec ? ' done' : ''}" ${v.ready ? `href="#/v/${v.id}"` : ''} aria-label="No.${v.no} ${esc(v.title)} · ${esc(v.sub)} · ${status}" data-book="${v.id}" style="--bg:${v.color};--h:${BOOK_H[displayBooks().indexOf(v) % BOOK_H.length]}px">
       <span class="spine" aria-hidden="true">
         <span class="sp-no mono">${v.no}</span>
         <b class="sp-tt">${esc(v.title)}</b>
         <i class="sp-sub">${esc(v.sub)}</i>
-        ${coverSVG(v.id, 'sp-art')}
+        ${need ? `<small class="sp-need">${firstTake(need)}</small>` : coverSVG(v.id, 'sp-art')}
         ${rec ? `<span class="sp-seal">${L('印', '✓')}</span>` : ''}
       </span>
       <span class="face">
@@ -312,8 +331,8 @@
   function pageShelf(view) {
     setBar('shelf');
     const groups = shelves(volumes);
-    const done = volumes.filter(v => db.me.results[v.id]).length;
-    const latest = volumes.filter(v => v.ready).reduce((a, b) => !a || +b.no > +a.no ? b : a, null);
+    const done = stampedBooks().length;
+    const latest = displayBooks().filter(v => v.ready).reduce((a,b) => !a || parseInt(b.no,10) > parseInt(a.no,10) ? b : a, null);
     const pad = n => String(n).padStart(2, '0');
     const all = L('全部', 'All');
     const states = { all, new: L('未测', 'Untaken'), done: L('已盖章', 'Stamped') };
@@ -330,7 +349,7 @@
           <h1>${L('人格档案馆', 'Persona Archive')}</h1>
           <p>${L('做完一册，盖一枚印章。把档案分享给朋友，对照着看。', 'Collect a stamp for each test. Share your file and compare with friends.')}</p>
           <div class="stats">
-            <span><b>${pad(volumes.length)}</b>${L('册', 'Volumes')}</span>
+            <span><b>${pad(displayBooks().length)}</b>${L('册', 'Volumes')}</span>
             <span><b>${pad(done)}</b>${L('已盖章', 'Stamped')}</span>
             <span><b>${pad(db.friends.length)}</b>${L('朋友', 'Friends')}</span>
           </div>
@@ -372,7 +391,7 @@
       container.innerHTML = groups.map(({ code, books }) => {
         if (filters.category !== 'all' && filters.category !== code) return '';
         const shown = books.filter(v => filters.state === 'all' ||
-          (v.ready && !!db.me.results[v.id] === (filters.state === 'done')));
+          (v.ready && !!record(v) === (filters.state === 'done')));
         if (!shown.length) return '';
         return `<section class="shelf-row">
           <h2 class="shelf-label"><span class="mono">${code}</span>${SHELF_NAMES[code]}
@@ -423,18 +442,45 @@
 
   /* ---------- 页面：我的档案 ---------- */
   function keyMeta() {
-    const k = kv.get(KEY_SAVED), n = volumes.filter((v) => db.me.results[v.id]).length;
+    const k = kv.get(KEY_SAVED), n = stampedBooks().length;
     if (!k) return n ? L(' · 恢复图：还没存过', ' · Archive key: never saved') : '';
     return L(` · 恢复图：${k.date}（${k.n} 枚）`, ` · Archive key: ${k.date} (${k.n})`) + (k.n < n ? L('，有新印章，建议重新保存', ' — new stamps since, save again') : '');
   }
+  const pillarLabels = L(['年柱','月柱','日柱','时柱'], ['Year','Month','Day','Hour']);
+  const pillarRows = L(['天干','地支'], ['Stem','Branch']);
+  function pillarGrid() {
+    const data = vol('ganzhi'), rec = db.me.results.ganzhi;
+    if (!data?.books) return [];
+    const result = data.summary(rec);
+    return Array.from({length: 9}, (_, i) => {
+      const b = data.books.find(x => i === 8 ? x.zone === 'geju' : x.cells.includes(i));
+      const need = b.missing(rec);
+      const value = i === 8 ? result?.names.geju : result?.cells[i];
+      return { b, value, text: value || (need ? firstTake(need) : b.no + L(' 去盖章', ' Start')) };
+    });
+  }
+  function pillarHTML(fresh, step) {
+    const grid = pillarGrid();
+    if (!grid.length) return '';
+    const cell = ({b, value, text}, i) => {
+      const k = fresh.indexOf(b.id);
+      return `<a class="pillar-cell${value ? ' got' : ''}${k >= 0 ? ' slam' : ''}${i === 8 ? ' pattern' : ''}"
+        style="--bg:${b.color};--d:${250 + k * step}ms" href="#/v/${b.id}${value ? '/result' : ''}" title="${b.title}">
+        ${i === 8 ? b.title + ' · ' : ''}${esc(text)}</a>`;
+    };
+    return `<section class="pillar-block"><h3>${SHELF_NAMES.G}</h3>
+      <div class="pillar-grid"><span></span>${pillarLabels.map(t => `<span>${t}</span>`).join('')}
+        ${grid.map((x,i) => (i === 0 || i === 4 ? `<span>${pillarRows[i/4]}</span>` : '') + cell(x,i)).join('')}
+      </div></section>`;
+  }
   function pageMe(view) {
     setBar('me', L("MY FILE · 我的档案", "MY FILE"));
-    const n = volumes.filter((v) => db.me.results[v.id]).length;
-    // 落章：上次打开档案卡之后新盖的章，这次落下一次；集齐七枚时最后再盖骑缝章
-    const stamped = volumes.filter((v) => db.me.results[v.id]).map((v) => v.id);
+    const stamped = stampedBooks().map(v => v.id), n = stamped.length;
+    const ordinary = ordinaryBooks();
+    // 落章按展示册计，三干共享一个延时。
     const seen = kv.get('pa.seenStamps') || [];
     const fresh = stamped.filter((id) => !seen.includes(id));
-    const all = n === volumes.length;
+    const all = n === displayBooks().length;
     const sealFresh = all && !kv.get('pa.sealSeen');
     const step = 380;
     view.innerHTML = `
@@ -449,15 +495,15 @@
           <div class="idcard-body">
             <div><label class="eyebrow" for="me-name">${L("姓名 / Name", "Name")}</label><input id="me-name" class="name-input" maxlength="24" placeholder="${L("写下你的名字", "Enter your name")}" value="${esc(db.me.name)}"></div>
             <div><span class="eyebrow">${L("建档 / Since", "Since")}</span><div class="v mono" style="font-size:16px">${esc(db.me.created)}</div></div>
-            <div><span class="eyebrow">${L("印章 / Stamps", "Stamps")}</span><div class="v">${n} <span style="color:var(--mute);font-size:14px">/ ${volumes.length}</span></div></div>
+            <div><span class="eyebrow">${L("印章 / Stamps", "Stamps")}</span><div class="v">${n} <span style="color:var(--mute);font-size:14px">/ ${displayBooks().length}</span></div></div>
           </div>
-          <div class="passport" style="--cols:${volumes.length <= 8 ? volumes.length : Math.ceil(volumes.length / Math.ceil(volumes.length / 8))}">
+          <div class="passport" style="--cols:${ordinary.length <= 8 ? ordinary.length : Math.ceil(ordinary.length / Math.ceil(ordinary.length / 8))}">
             ${all ? `<div class="seal${sealFresh ? ' slam' : ''}" style="--d:${fresh.length * step + 300}ms" aria-label="${L("全册集齐", "All volumes complete")}">
               <svg viewBox="-80 -80 160 160" aria-hidden="true"><defs><path id="seal-arc" d="M-58 0a58 58 0 1 1 116 0a58 58 0 1 1 -116 0"/></defs>
                 <circle r="74" class="o"/><circle r="66" class="i"/><circle r="40" class="i"/>
                 <text><textPath href="#seal-arc" startOffset="0" textLength="358" lengthAdjust="spacing">${L("人格档案馆 · 全册集齐 · ARCHIVE COMPLETE ·", "PERSONA ARCHIVE · ALL VOLUMES · ARCHIVE COMPLETE ·")}</textPath></text>
                 <text class="c" y="9"${LANG === 'en' ? ' style="font-size:21px"' : ''}>${L("集齐", "FILED")}</text></svg></div>` : ''}
-            ${volumes.map((v) => {
+            ${ordinary.map((v) => {
               const rec = db.me.results[v.id];
               const k = fresh.indexOf(v.id);
               return `<div class="pp-slot${rec ? ' got' : ''}${k >= 0 ? ' slam' : ''}" style="--bg:${v.color};--d:${Math.max(0, k) * step + 250}ms">
@@ -465,6 +511,7 @@
                 <span class="cap">${rec ? (rec.date ? `<span class="y">${esc(rec.date.slice(0, 5))}</span>${esc(rec.date.slice(5))}` : '—') : v.ready ? `<a href="#/v/${v.id}">${L("去盖章 →", "Earn a stamp →")}</a>` : '—'}</span></div>`;
             }).join('')}
           </div>
+          ${pillarHTML(fresh, step)}
           <div class="idcard-foot">
             <span class="eyebrow">${L("把邀请链接发给朋友，对方测完即可对照", "Send friends an invite link — once they take the test, you can compare.")}</span>
             <span class="btn-row"><button class="btn small" id="share-btn">${L("邀请朋友对照", "Invite a Friend")}</button></span>
@@ -534,7 +581,15 @@
     const out = {};
     for (const v of volumes) {
       if (!v.ready || !results || !results[v.id]) continue;
-      try { const r = v.unpack(v.pack(results[v.id])); if (r) out[v.id] = r; } catch (e) { /* 跳过 */ }
+      try {
+        const raw = results[v.id], r = v.unpack(v.pack(raw));
+        if (!r) continue;
+        // 只采纳校验后的字段，同时保留原备份中干支各区的写入顺序。
+        out[v.id] = v.id === 'ganzhi'
+          ? Object.fromEntries([...new Set([...Object.keys(raw), ...Object.keys(r)])]
+            .filter(k => Object.hasOwn(r, k)).map(k => [k, r[k]]))
+          : r;
+      } catch (e) { /* 跳过 */ }
     }
     return out;
   }
@@ -643,12 +698,12 @@
             // 恢复图里的恢复链接 / 档案码：只有自己的结果，没有朋友
             const f = parseCode(text);
             parsed = { data: { me: { id: f.id, name: f.name === '无名氏' ? '' : f.name, created: today(), results: f.results }, friends: [], private: {} }, exported: '' };
-            info.textContent = L(`识别成功：恢复链接 · ${displayName(f.name)} · ${Object.keys(f.results).length} 枚印章（不含朋友）`, `Found an archive key link: ${displayName(f.name)} · Stamps: ${Object.keys(f.results).length} (no friends)`);
+            info.textContent = L(`识别成功：恢复链接 · ${displayName(f.name)} · ${stampedBooks(f.results).length} 枚印章（不含朋友）`, `Found an archive key link: ${displayName(f.name)} · Stamps: ${stampedBooks(f.results).length} (no friends)`);
             $('#rs-merge', m).disabled = $('#rs-replace', m).disabled = false;
             return;
           }
           parsed = parseBackup(text);
-          const n = Object.keys(parsed.data.me.results).length;
+          const n = stampedBooks(parsed.data.me.results).length;
           info.textContent = L(`识别成功：${displayName(parsed.data.me.name)} · ${n} 枚印章 · ${parsed.data.friends.length} 位朋友 · 导出于 ${parsed.exported || L("未知", "Unknown")}`, `Backup found: ${displayName(parsed.data.me.name)} · Stamps: ${n} · Friends: ${parsed.data.friends.length} · Exported: ${parsed.exported || L("未知", "Unknown")}`);
         } catch (e) { info.textContent = text.trim() ? e.message : ' '; }
         $('#rs-merge', m).disabled = $('#rs-replace', m).disabled = !parsed;
@@ -743,7 +798,7 @@
   const plain = (t) => String(t || '').replace(/\s*<br\s*\/?>\s*/gi, L('', ' ')).replace(/<[^>]+>/g, '').replace(/^[“"「『]+|[”"」』]+$/g, '').trim();
   const loadImg = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
   function coverImg(id, color) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 120 160"><style>*{fill:none;stroke:${color};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.f{fill:${color};stroke:none}.h{fill:${color};fill-opacity:.4}.t{stroke-width:1;opacity:.7}.w{opacity:.3}</style>${COVER[id] || ''}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="640" viewBox="0 0 120 160"><style>*{fill:none;stroke:${color};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.f{fill:${color};stroke:none}.h{fill:${color};fill-opacity:.4}.t{stroke-width:1;opacity:.7}.w{opacity:.3}</style>${motif(id)}</svg>`;
     return loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
   }
   // 中文按字折行（没有空格），英文按词折行；超出行数时末行以省略号收尾
@@ -885,14 +940,37 @@
       c.fillStyle = v.color; c.fillRect(72, y + 6, 6, ls.length * lineH - 6); // 竖条高度跟实际行数走
     }
     const st = v.stamp(rec);
-    drawFooter(c, { stamp: { color: v.color, top: `No.${v.no} ${v.title}`, name: st.name, code: st.code, rot: -8 }, url: owner === db.me ? inviteLink(v.id) : null, note: L(`测于 ${rec.date || today()} · 第 ${Number(v.no)} 册，共 ${volumes.length} 册`, `Taken ${rec.date || today()} · Volume ${Number(v.no)} of ${volumes.length}`) });
+    drawFooter(c, { stamp: { color: v.color, top: `No.${v.no} ${v.title}`, name: st.name, code: st.code, rot: -8 }, url: owner === db.me ? inviteLink(v.id) : null, note: L(`测于 ${rec.date || today()} · 第 ${Number(v.no)} 册，共 ${displayBooks().length} 册`, `Taken ${rec.date || today()} · Volume ${Number(v.no)} of ${displayBooks().length}`) });
     return cv;
+  }
+  function drawPillars(c) {
+    const grid = pillarGrid();
+    if (!grid.length) return;
+    c.save();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = INK; c.font = `600 24px ${F_SERIF}`;
+    c.fillText(SHELF_NAMES.G, 185, 870);
+    const col = i => 390 + i % 4 * 169;
+    pillarLabels.forEach((label,i) => c.fillText(label, col(i), 870));
+    pillarRows.forEach((label,i) => c.fillText(label, 185, 927 + i * 70));
+    grid.forEach(({b,value,text},i) => {
+      const x = i === 8 ? SW / 2 : col(i), y = i === 8 ? 1066 : 927 + Math.floor(i / 4) * 70;
+      const w = i === 8 ? 350 : value ? 58 : 156;
+      c.lineWidth = value ? 4 : 2;
+      c.strokeStyle = c.fillStyle = value ? b.color : MUTE;
+      c.strokeRect(x-w/2,y-29,w,58);
+      if (value) c.strokeRect(x-w/2+5,y-24,w-10,48);
+      const label = (i === 8 ? b.title + ' · ' : '') + text;
+      fitFont(c,label,w-16,value ? 34 : 19,F_SERIF,'600');
+      c.fillText(label,x,y,w-16);
+    });
+    c.restore();
   }
   async function shareCardImage(o = {}) { // o.key：恢复图，下面换成大号恢复二维码，色带换成金褐色以便和分享图分开
     await (document.fonts && document.fonts.ready);
     const cv = document.createElement('canvas'); cv.width = SW; cv.height = o.key ? 1700 : SH;
     const c = cv.getContext('2d');
-    const n = volumes.filter((v) => db.me.results[v.id]).length, all = n === volumes.length;
+    const n = stampedBooks().length, all = n === displayBooks().length;
     c.fillStyle = PAPER; c.fillRect(0, 0, SW, cv.height);
     const BAND = 380;
     c.fillStyle = o.key ? '#4a3a22' : INK; c.fillRect(0, 0, SW, BAND);
@@ -904,13 +982,14 @@
     fitFont(c, `PA-${db.me.id}`, 330 - 3 * [...`PA-${db.me.id}`].length, 24, F_MONO, '500');
     spaced(c, `PA-${db.me.id}`, SW - 72, 100, 3, 'right');
     c.fillStyle = '#fff'; fitFont(c, db.me.name || L('无名氏', 'Anonymous'), all ? SW - 390 : SW - 144, 96, F_SERIF, '600'); c.fillText(db.me.name || L('无名氏', 'Anonymous'), 68, 236);
-    c.fillStyle = 'rgba(255,255,255,.86)'; c.font = `400 ${LANG === 'en' && all ? 23 : 30}px ${F_SANS}`; c.fillText(L(`建档 ${db.me.created} · 印章 ${n} / ${volumes.length}`, `Since ${db.me.created} · Stamps ${n} / ${volumes.length}`), 72, 300);
+    c.fillStyle = 'rgba(255,255,255,.86)'; c.font = `400 ${LANG === 'en' && all ? 23 : 30}px ${F_SANS}`; c.fillText(L(`建档 ${db.me.created} · 印章 ${n} / ${displayBooks().length}`, `Since ${db.me.created} · Stamps ${n} / ${displayBooks().length}`), 72, 300);
     // 每册一格：七册以内照旧排成上 4 下 3；更多时每行 5 或 6 格，印章跟着缩小，最后一行居中
-    const motifs = await Promise.all(volumes.map((v) => (db.me.results[v.id] ? null : coverImg(v.id, v.color))));
-    const N = volumes.length, per = N <= 8 ? 4 : N <= 15 ? 5 : 6, rows = Math.ceil(N / per), gx = N <= 8 ? 252 : (SW - 120) / per, gy = Math.min(276, 660 / rows), R = Math.min(104, gx * 0.4, gy * 0.33), k = R / 104;
-    volumes.forEach((v, i) => {
+    const ordinary = ordinaryBooks();
+    const motifs = await Promise.all(ordinary.map((v) => (db.me.results[v.id] ? null : coverImg(v.id, v.color))));
+    const N = ordinary.length, per = N <= 8 ? 4 : N <= 15 ? 5 : 6, rows = Math.ceil(N / per), gx = N <= 8 ? 252 : (SW - 120) / per, gy = Math.min(276, 435 / rows), R = Math.min(104, gx * 0.4, gy * 0.33), k = R / 104;
+    ordinary.forEach((v, i) => {
       const row = Math.floor(i / per), col = i % per, inRow = Math.min(per, N - row * per);
-      const x = SW / 2 + (col - (inRow - 1) / 2) * gx, y = 560 * (rows > 2 ? 0.88 : 1) + row * gy;
+      const x = SW / 2 + (col - (inRow - 1) / 2) * gx, y = 393 + (row + .5) * gy;
       const rec = db.me.results[v.id];
       if (rec) {
         const st = v.stamp(rec);
@@ -926,7 +1005,8 @@
       }
     });
     c.textAlign = 'center'; c.fillStyle = '#47433C'; c.font = `400 32px ${F_SERIF}`;
-    if (!o.key) c.fillText(all ? L("全册集齐。一张完整的档案卡。", "Every volume. One complete file card.") : L("几册不同脾气的测试，归进同一张档案卡。", "Different tests. One file card."), SW / 2, 1122);
+    drawPillars(c);
+    if (!o.key) c.fillText(all ? L("全册集齐。一张完整的档案卡。", "Every volume. One complete file card.") : L("几册不同脾气的测试，归进同一张档案卡。", "Different tests. One file card."), SW / 2, 1160);
     // 集齐：金边 + 骑缝章跨在色带下沿
     if (all) {
       c.strokeStyle = '#C9A75E'; c.lineWidth = 6; c.strokeRect(22, 22, SW - 44, SH - 44);
@@ -962,7 +1042,7 @@
     const code = makeCode();
     const link = shareLink(code);
     // 在某一册自己的结果页点开时，默认给这一册的结果图
-    const curId = (location.hash.match(/^#\/v\/([a-z]+)\/(?:[a-z]+\/)?result\/?$/) || [])[1];
+    const curId = displayBook(location.hash.split('/')[2])?.dataId || (location.hash.match(/^#\/v\/([a-z]+)\/(?:[a-z]+\/)?result\/?$/) || [])[1];
     const curV = curId ? volumes.find((v) => v.id === curId && db.me.results[v.id]) : null;
     const inv = inviteLink(curV ? curV.id : null);
     const curName = curV ? curV.stamp(db.me.results[curV.id]).name : '';
@@ -1057,7 +1137,7 @@
   }
   const archiveKeyImage = (link) => shareCardImage({ key: true, url: link });
   function openArchiveKey() {
-    const done = volumes.filter((v) => db.me.results[v.id]);
+    const done = stampedBooks();
     if (!done.length) { toast(L("还没有任何印章，先做一册测试吧", "No stamps yet. Take a test first.")); return; }
     const link = restoreLink();
     // 手机上「存到相册」走系统分享面板（iPhone 选「存储图像」，安卓选相册或保存到设备）；
@@ -1117,9 +1197,9 @@
   // 扫恢复图打开的 #restore= 链接：把图里的结果收回本机档案
   function restoreSelf(code) {
     const f = parseCode(code);
-    const n = Object.keys(f.results).length;
+    const n = stampedBooks(f.results).length;
     if (!n) throw new Error(L("这张恢复图里没有可恢复的结果", "This archive key has no results to restore."));
-    const mine = Object.keys(db.me.results).length;
+    const mine = stampedBooks().length;
     if (mine && f.id !== db.me.id && !confirm(L(`这台设备上已经有一份档案（${mine} 枚印章）。把恢复图里的 ${n} 枚印章合并进来吗？同一册保留日期较新的那份。`, `This device already has an archive with ${mine} stamps. Merge the ${n} stamps from this key into it? For each volume, the newer result is kept.`))) return null;
     mergeBackup({ me: { id: f.id, name: f.name === '无名氏' ? '' : f.name, created: today(), results: f.results }, friends: [], private: {} });
     return n;
@@ -1156,7 +1236,7 @@
         ${db.friends.length ? `<div class="friends">${db.friends.map((f) => `
           <div class="card friend">
             <div class="fh"><b>${esc(displayName(f.name))}</b><span class="mono" style="font-size:11px;color:var(--mute)">${esc(f.updated || f.imported)}</span></div>
-            <div class="fs">${volumes.filter((v) => f.results[v.id]).map((v) => stampHTML(v, f.results[v.id], { small: true, href: `#/v/${v.id}/result/${encodeURIComponent(f.id)}` })).join('') || `<span class="empty-note">${L("这份档案里还没有印章", "No stamps in this file yet.")}</span>`}</div>
+            <div class="fs">${stampedBooks(f.results).map((v) => stampHTML(v, record(v, f.results), { small: true, href: `#/v/${v.id}/result/${encodeURIComponent(f.id)}` })).join('') || `<span class="empty-note">${L("这份档案里还没有印章", "No stamps in this file yet.")}</span>`}</div>
             <div class="ff"><a class="btn small ghost" href="#/friend/${encodeURIComponent(f.id)}">${L("与我对照", "Compare with Me")}</a><button class="linkbtn" data-del="${esc(f.id)}">${L("移出档案", "Remove File")}</button></div>
           </div>`).join('')}</div>` : `<p class="empty-note" style="margin-bottom:80px">${L("还没有朋友的档案。先把你的档案码发给朋友，请他们做完测试后回传。", "No friend files yet. Send friends your archive code and ask them to share theirs after taking the tests.")}</p>`}
       </section>`;
@@ -1176,12 +1256,24 @@
   }
 
   /* ---------- 页面：与某位朋友对照 ---------- */
+  function comparePillars(f, me) {
+    const data = vol('ganzhi');
+    if (!data?.books) return '';
+    const side = (b, owner, suffix) => {
+      const rec = record(b, owner.results);
+      if (rec) return stampHTML(b, rec, {small:true, href:`#/v/${b.id}/result${suffix}`});
+      return suffix ? '—' : `<a href="#/v/${b.id}">${L('去做','Start')} →</a>`;
+    };
+    return `<div class="section-h"><h3>No.18 ${data.title}</h3></div>
+      <div class="pillar-compare"><span></span><b>${esc(me)}</b><b>${esc(displayName(f.name))}</b>
+      ${data.books.map(b => `<span>${b.no}<br>${b.title}</span>${side(b,db.me,'')}${side(b,f,'/'+encodeURIComponent(f.id))}`).join('')}</div>`;
+  }
   function pageFriend(view, fid) {
     const f = db.friends.find((x) => x.id === fid);
     if (!f) { location.hash = '#/friends'; return; }
     setBar('friends', L("COMPARE · 对照", "COMPARE"));
     const me = db.me.name || L("我", "You");
-    const both = volumes.filter((v) => v.ready && db.me.results[v.id] && f.results[v.id]);
+    const both = stampedBooks().filter(v => v.ready && record(v, f.results));
     view.innerHTML = `
       <section class="wrap page-title">
         <div class="eyebrow">${L("Compare · 对照", "Compare")}</div>
@@ -1190,9 +1282,10 @@
         ${volumes.some((v) => db.me.results[v.id]) ? `<div class="btn-row" style="margin-top:14px"><button class="btn small" id="send-back">${L(`把我的结果发给 ${esc(displayName(f.name))}`, `Send my results to ${esc(displayName(f.name))}`)}</button></div><p class="sh-hint" style="margin-top:6px">${L('对方打开后，在 TA 那边也能看到这份对照。', 'Once they open it, they’ll see this comparison on their side too.')}</p>` : ''}
       </section>
       <section class="wrap" style="margin-bottom:80px">
-        ${both.map((v) => `<div class="section-h" style="--vol:${v.color}"><h3>No.${v.no} ${esc(v.title)} <span style="font-size:14px;color:var(--mute)">${esc(v.sub)}</span></h3><a class="linkbtn" href="#/v/${v.id}/result/${encodeURIComponent(f.id)}">${L(`看 ${esc(displayName(f.name))} 的完整结果`, `View ${esc(displayName(f.name))}’s full results`)}</a></div>
+        ${both.filter(v => !v.dataId).map((v) => `<div class="section-h" style="--vol:${v.color}"><h3>No.${v.no} ${esc(v.title)} <span style="font-size:14px;color:var(--mute)">${esc(v.sub)}</span></h3><a class="linkbtn" href="#/v/${v.id}/result/${encodeURIComponent(f.id)}">${L(`看 ${esc(displayName(f.name))} 的完整结果`, `View ${esc(displayName(f.name))}’s full results`)}</a></div>
           <div style="--vol:${v.color}">${v.compare(db.me.results[v.id], f.results[v.id], { me, them: displayName(f.name) })}</div>`).join('')}
-        ${volumes.filter((v) => v.ready && !both.includes(v)).map((v) => `<p class="empty-note">No.${v.no} ${esc(v.title)}${L('：', ': ')}${db.me.results[v.id] ? L(`${esc(displayName(f.name))} 还没做`, `${esc(displayName(f.name))} has not taken this test yet`) : L(`你还没做，<a href="#/v/${v.id}">去测试 →</a>`, `You have not taken this test yet. <a href="#/v/${v.id}">Take the test →</a>`)}</p>`).join('')}
+        ${comparePillars(f, me)}
+        ${ordinaryBooks().filter((v) => v.ready && !both.includes(v)).map((v) => `<p class="empty-note">No.${v.no} ${esc(v.title)}${L('：', ': ')}${db.me.results[v.id] ? L(`${esc(displayName(f.name))} 还没做`, `${esc(displayName(f.name))} has not taken this test yet`) : L(`你还没做，<a href="#/v/${v.id}">去测试 →</a>`, `You have not taken this test yet. <a href="#/v/${v.id}">Take the test →</a>`)}</p>`).join('')}
       </section>`;
     const sb = $('#send-back'); if (sb) sb.addEventListener('click', () => openShare({ back: displayName(f.name) }));
     const inv = kv.get(INVITE_KEY); if (inv && inv.fid === f.id) kv.del(INVITE_KEY);
@@ -1240,25 +1333,32 @@
     const f = db.friends.find((x) => x.id === fid);
     if (!f) { location.hash = '#/friends'; return; }
     const who = esc(displayName(f.name));
-    const theirs = volumes.filter((v) => v.ready && f.results[v.id]);
-    const v = vol(vid) && f.results[vid] ? vol(vid) : theirs.find((x) => !db.me.results[x.id]) || theirs[0];
+    const theirs = stampedBooks(f.results).filter(v => v.ready);
+    const requested = theirs.filter(b => b.id === vid || b.dataId === vid);
+    const options = requested.length ? requested : theirs;
+    const v = options.find(b => !record(b)) || options[0];
     if (!v) { location.hash = '#/friend/' + encodeURIComponent(fid); return; }
-    const mine = !!db.me.results[v.id];
+    const mine = !!record(v);
     if (!mine) kv.set(INVITE_KEY, { fid, v: v.id });
     setBar('friends', L('INVITATION · 邀请', 'INVITATION'));
-    const s = v.stamp(f.results[v.id]);
+    const s = v.stamp(record(v, f.results));
+    const featured = v.dataId ? theirs.filter(b => b.dataId === v.dataId) : [v];
+    const others = theirs.filter(b => !featured.includes(b));
+    const smallStamp = b => stampHTML(b, record(b, f.results), {
+      small: true, href: record(b) ? `#/friend/${encodeURIComponent(fid)}` : `#/v/${b.id}`
+    });
     view.innerHTML = `
       <section class="wrap page-title invite" style="--vol:${v.color}">
         <div class="eyebrow">${L('Invitation · 邀请', 'Invitation')}</div>
         <h2>${L(`${who} 邀你来对照`, `${who} wants to compare with you`)}</h2>
         <p>${L(`TA 在 No.${v.no} ${esc(v.title)} 里测出了「${esc(s.name)}」。你也测一测，看看你们俩合不合。`, `They took No.${v.no} ${esc(v.title)} and got “${esc(s.name)}”. Take it too and see how you two line up.`)}</p>
-        <div class="invite-stamp">${stampHTML(v, f.results[v.id])}</div>
+        <div class="invite-stamp fs">${v.dataId ? featured.map(smallStamp).join('') : stampHTML(v, record(v, f.results))}</div>
         <div class="btn-row invite-cta">
           ${mine ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('看我们俩的对照 →', 'See Our Comparison →')}</a>`
                  : `<a class="btn" href="#/v/${v.id}">${L(`我也测一下 · ${esc(v.title)}`, `Take ${esc(v.title)} Too`)}</a>`}
         </div>
-        ${theirs.length > 1 ? `<div class="section-h" style="margin-top:44px"><h3>${L(`${who} 的其他印章`, `${who}’s other stamps`)}</h3></div>
-        <div class="fs">${theirs.filter((x) => x !== v).map((x) => stampHTML(x, f.results[x.id], { small: true, href: db.me.results[x.id] ? `#/friend/${encodeURIComponent(fid)}` : `#/v/${x.id}` })).join('')}</div>` : ''}
+        ${others.length ? `<div class="section-h" style="margin-top:44px"><h3>${L(`${who} 的其他印章`, `${who}’s other stamps`)}</h3></div>
+        <div class="fs">${others.map(smallStamp).join('')}</div>` : ''}
         <p class="empty-note" style="margin-top:36px">${L('已把 TA 的档案收进你的「朋友」页；结果只存在你这台设备上。', 'Their file is now saved on your Friends page. Results are stored only on this device.')}</p>
       </section>`;
   }
@@ -1267,9 +1367,10 @@
   function inviteBar(parts) {
     const old = $('#invite-bar'); if (old) old.remove();
     const inv = kv.get(INVITE_KEY);
-    if (!inv || parts[0] !== 'v' || parts[1] !== inv.v || parts[2] !== 'result' || parts[3]) return;
+    if (!inv || parts[0] !== 'v' || (parts[1] !== inv.v && parts[1] !== displayBook(inv.v)?.dataId) || parts[2] !== 'result' || parts[3]) return;
     const f = db.friends.find((x) => x.id === inv.fid);
-    if (!f || !db.me.results[inv.v] || !f.results[inv.v]) return;
+    const b = displayBook(inv.v) || vol(inv.v);
+    if (!f || !b || !record(b) || !record(b, f.results)) return;
     const a = document.createElement('a');
     a.id = 'invite-bar'; a.className = 'invite-bar'; a.href = '#/friend/' + encodeURIComponent(f.id);
     a.innerHTML = `<span>${L(`和 ${esc(displayName(f.name))} 的对照出来了`, `Your comparison with ${esc(displayName(f.name))} is ready`)}</span><b>${L('去看 →', 'View →')}</b>`;
@@ -1312,9 +1413,9 @@
       if (parts[0] === 'friend' && parts[1]) return pageFriend(view, parts[1]);
       if (parts[0] === 'invite' && parts[1]) return pageInvite(view, parts[1], parts[2]);
       if (parts[0] === 'about') return pageAbout(view);
-      if (parts[0] === 'v' && vol(parts[1]) && vol(parts[1]).ready) {
-        const v = vol(parts[1]);
-        document.body.dataset.vol = v.id;
+      const v = displayBook(parts[1]) || vol(parts[1]);
+      if (parts[0] === 'v' && v?.ready) {
+        document.body.dataset.vol = v.dataId || v.id;
         setBar('', `No.${v.no} · ${v.title}`);
         return v.route(view, parts.slice(2), ctx);
       }

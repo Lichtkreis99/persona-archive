@@ -13,7 +13,7 @@
     return {n,m,group,animals,four};
   }
   function valid(day,s,complete=false,version=currentVersion) {
-    if (version!==currentVersion || !stems.includes(day) || typeof s!=='string' || s.length>13) return false;
+    if (version!==currentVersion || (day!==null && !stems.includes(day)) || typeof s!=='string' || s.length>13) return false;
     const {n,m,animals}=plan(day,s);
     return (complete?s.length===n+m:s.length<=n+m) && !/[^水木火金]/.test(s.slice(0,n)) &&
       [...s.slice(n)].every(k=>animals.includes(k));
