@@ -703,7 +703,7 @@ html[data-theme="dark"] .stamp[data-gz-stamp], .book .stamp[data-gz-stamp] { --k
 .opening-seal i { display: grid; place-items: center; font: 600 13px/1 var(--serif); font-style: normal; }
 .opening-hint { margin: 0; font-size: 12px; letter-spacing: .1em; color: var(--mute); }
 .opening.leaving { opacity: 0; transform: translateY(-100%); pointer-events: none; }
-.opening.still.leaving { transform: none; }
+.opening.still.leaving { transform: none; transition: opacity .6s ease !important; }
 @media (prefers-reduced-motion: no-preference) {
   .opening:not(.still) .opening-letter { animation: pageIn .5s ease both; }
   .opening:not(.still) .opening-head span { animation: op-fade .35s calc(.4s + var(--i) * 70ms) ease both; }

@@ -15,6 +15,38 @@ body[data-vol="ppti"] {
   --rule-2: #E3E1DB;
   --vol: #A3261D;
 }
+/* 夜读。朋友对照页没有 data-vol，组件配色也要跟随 html。 */
+html[data-theme="dark"] body[data-vol="ppti"] {
+  --paper:#111917; --paper-2:#26332f; --card:#1b2522;
+  --ink:#e8f0ea; --ink-2:#cddbd4; --mute:#aabfb5;
+  --rule:#4c6158; --rule-2:#35463f; --vol:#ff9182; color-scheme:dark;
+}
+html[data-theme="dark"] body[data-vol="ppti"] input::placeholder { color:var(--mute); opacity:1; }
+html[data-theme="dark"] body[data-vol="ppti"][data-tone="dark"]:has(.pp-term) {
+  --paper:#0B0B0A; --paper-2:#1A1A18; --card:#121211;
+  --ink:#E4E1DA; --ink-2:#BAB6AD; --mute:#8E8A81;
+  --rule:#2C2B28; --rule-2:#222120; --vol:#A3261D;
+}
+html[data-theme="dark"] .pp img { background:#e6e3d9; border-radius:10px; filter:brightness(.94) saturate(.92) contrast(1.02); }
+html[data-theme="dark"] .pp-seal { mix-blend-mode:normal; }
+html[data-theme="dark"] .pp-lens .ring { border-color:color-mix(in srgb, var(--ink) 26%, transparent); }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) body[data-vol="ppti"] {
+    --paper:#111917; --paper-2:#26332f; --card:#1b2522;
+    --ink:#e8f0ea; --ink-2:#cddbd4; --mute:#aabfb5;
+    --rule:#4c6158; --rule-2:#35463f; --vol:#ff9182; color-scheme:dark;
+  }
+  html:not([data-theme="light"]) body[data-vol="ppti"] input::placeholder { color:var(--mute); opacity:1; }
+  html:not([data-theme="light"]) body[data-vol="ppti"][data-tone="dark"]:has(.pp-term) {
+    --paper:#0B0B0A; --paper-2:#1A1A18; --card:#121211;
+    --ink:#E4E1DA; --ink-2:#BAB6AD; --mute:#8E8A81;
+    --rule:#2C2B28; --rule-2:#222120; --vol:#A3261D;
+  }
+  html:not([data-theme="light"]) .pp img { background:#e6e3d9; border-radius:10px; filter:brightness(.94) saturate(.92) contrast(1.02); }
+  html:not([data-theme="light"]) .pp-seal { mix-blend-mode:normal; }
+  html:not([data-theme="light"]) .pp-lens .ring { border-color:color-mix(in srgb, var(--ink) 26%, transparent); }
+}
+
 body[data-vol="ppti"][data-tone="dark"] {
   --paper: #0B0B0A;
   --paper-2: #1A1A18;
@@ -95,7 +127,7 @@ html[data-fx="rich"] .pp-slide.back { animation-name: pp-focus-b; }
 .pp-lens .ring::before, .pp-lens .ring::after { content: ""; position: absolute; background: rgba(163, 38, 29, .55); }
 .pp-lens .ring::before { left: 50%; top: -1px; width: 1px; height: 14px; box-shadow: 0 465px 0 rgba(163, 38, 29, .55); }
 .pp-lens .ring::after { top: 50%; left: -1px; height: 1px; width: 14px; box-shadow: 465px 0 0 rgba(163, 38, 29, .55); }
-.pp-lens .mag { position: absolute; left: var(--mx); top: var(--my); transform: translate(150px, 178px); font-size: 10px; letter-spacing: .2em; color: #6B6862; }
+.pp-lens .mag { position: absolute; left: var(--mx); top: var(--my); transform: translate(150px, 178px); font-size: 10px; letter-spacing: .2em; color: var(--mute); }
 .pp-q { font-family: var(--serif); font-size: clamp(19px, 3.4vw, 23px); line-height: 1.75; margin: 0 0 30px; font-weight: 500; }
 .pp-opts { display: flex; flex-direction: column; gap: 10px; }
 /* 选项：选中不再整块反黑，而是「染色 + 红笔圈注」——H&E 的粉紫从点击处晕开，红笔圈住选项字母 */

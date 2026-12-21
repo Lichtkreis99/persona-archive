@@ -204,7 +204,7 @@
       st.answers[st.step] = v; persist(); ctx.markPick(view, 'v', (x) => +x === v);
       justIdx = st.step;
       const btn = view.querySelector(`.ai-dot[data-v="${v}"]`);
-      if (btn && ctx.fx !== 'none') ping(btn, v < 0 ? '#384350' : DIMS.find((d) => d.id === Q[st.step].axis).color, ctx.fx === 'rich');
+      if (btn && ctx.fx !== 'none') ping(btn, v < 0 ? 'var(--ink-2)' : DIMS.find((d) => d.id === Q[st.step].axis).color, ctx.fx === 'rich');
       const lab = view.querySelector('.ai-sel'); if (lab) lab.textContent = D.scale.find((s) => s[0] === v)[1];
       clearTimeout(timer); timer = setTimeout(next, ctx.ADVANCE_MS);
     }

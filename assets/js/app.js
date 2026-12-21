@@ -336,12 +336,12 @@
      只在本机第一次打开首页时自动出现一次；深链接、分享链接进来的不出。书架上的题记可以重放。 */
   const OPENING_KEY = 'pa.opening';
   const BOOT_HASH = typeof location === 'undefined' ? '' : location.hash;
-  function openingSeen() { try { return localStorage.getItem(OPENING_KEY) === '1'; } catch (e) { return false; } }
+  let seenThisVisit = false;
+  function openingSeen() { if (seenThisVisit) return true; try { return localStorage.getItem(OPENING_KEY) === '1'; } catch (e) { return false; } }
   function playOpening(remember) {
     if (typeof document === 'undefined' || !document.body || !document.createElement) return null;
     if (document.querySelector?.('.opening')) return null;
-    if (remember) { try { localStorage.setItem(OPENING_KEY, '1'); } catch (e) {} }
-    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = fxQuery.none.matches;
     const head = L('致一生爱做题的人，', 'To the lifelong test-takers,');
     const chars = LANG === 'en' ? head.split(/(?<= )/) : [...head];
     const el = document.createElement('div');
@@ -359,9 +359,13 @@
       <p class="opening-hint">${L('点任意处进入', 'Tap anywhere to enter')}</p>`;
     const root = document.documentElement, overflow = root.style.overflow;
     let done = false, timer = 0;
-    const events = ['pointerdown', 'wheel', 'touchstart'];
+    const events = ['click', 'pointerdown', 'wheel', 'touchstart'];
     function close() {
       if (done) return; done = true;
+      if (remember) {
+        seenThisVisit = true;
+        try { localStorage.setItem(OPENING_KEY, '1'); } catch (e) {}
+      }
       clearTimeout(timer);
       events.forEach(t => el.removeEventListener(t, close));
       document.removeEventListener('keydown', close, true);
@@ -398,8 +402,8 @@
     view.innerHTML = `
       <section class="wrap hero">
         <div>
-          <h1>${L('人格档案馆', 'Persona Archive')}</h1>
-          <button type="button" class="epigraph" aria-label="${L('重放扉页题词：致一生爱做题的人，做被标签定义的自己。', 'Replay the epigraph: To the lifelong test-takers, be the self your labels describe.')}">${L('致一生爱做题的人，做被标签定义的自己。', 'To the lifelong test-takers: be the self your labels describe.')}</button>
+          <h1 tabindex="-1">${L('人格档案馆', 'Persona Archive')}</h1>
+          <button type="button" class="epigraph" aria-label="${L('重放扉页题词', 'Replay the epigraph')}">${L('致一生爱做题的人，做被标签定义的自己。', 'To the lifelong test-takers, be the self your labels describe.')}</button>
           <p>${L('做完一册，盖一枚印章。把档案分享给朋友，对照着看。', 'Collect a stamp for each test. Share your file and compare with friends.')}</p>
           <div class="stats">
             <span><b>${pad(displayBooks().length)}</b>${L('册', 'Volumes')}</span>
@@ -1498,7 +1502,9 @@
 
   /* ---------- 夜间模式 ----------
      pa.theme：'light' / 'dark'，没有就跟随系统；写在 <html data-theme>，只影响共用页面（见 base.css）。 */
-  const THEME_KEY = 'pa.theme', sysDark = matchMedia('(prefers-color-scheme: dark)');
+  // 开屏和动效分级共用媒体查询，精简 DOM 环境可能没有 matchMedia。
+  const mediaQuery = query => typeof matchMedia === 'function' ? matchMedia(query) : { matches: false };
+  const THEME_KEY = 'pa.theme', sysDark = mediaQuery('(prefers-color-scheme: dark)');
   const themePref = () => { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } };
   const themeLabel = () => ({ auto: L('外观：跟随系统', 'Theme: System'), light: L('外观：浅色', 'Theme: Light'), dark: L('外观：深色', 'Theme: Dark') })[themePref()];
   function applyTheme() { const p = themePref(); document.documentElement.dataset.theme = p === 'auto' ? (sysDark.matches ? 'dark' : 'light') : p; tintBar(); }
@@ -1516,8 +1522,8 @@
      rich：大屏 + 鼠标（电脑），各册的完整效果；lite：手机/平板，只留每册一两个记忆点；
      none：系统开了「减少动态效果」。写在 <html data-fx>，CSS 与各册脚本都按它分支。 */
   const fxQuery = {
-    rich: matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)'),
-    none: matchMedia('(prefers-reduced-motion: reduce)')
+    rich: mediaQuery('(min-width: 1024px) and (hover: hover) and (pointer: fine)'),
+    none: mediaQuery('(prefers-reduced-motion: reduce)')
   };
   const fxLevel = () => (fxQuery.none.matches ? 'none' : fxQuery.rich.matches ? 'rich' : 'lite');
   const applyFx = () => { document.documentElement.dataset.fx = fxLevel(); };
