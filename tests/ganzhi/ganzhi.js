@@ -104,9 +104,12 @@
     }
   }));
   function book(zone) { return books.find(b=>b.zone===zone); }
-  function status(b,rec) {
+  function takeLabel(b,rec) {
     const need=b.missing(rec);
-    return need?L('先做'+need.title,'First take '+need.title):b.done(rec)?L('已盖章','Stamped')+' · '+colored(b.stamp(rec).name):L('去做','Take test');
+    return need?L('先做'+need.title,'First take '+need.title):L('去做','Take test');
+  }
+  function status(b,rec) {
+    return b.done(rec)?L('已盖章','Stamped')+' · '+colored(b.stamp(rec).name):takeLabel(b,rec);
   }
   function start(ctx,id,ideal) {
     const rec=ctx.db.me.results.ganzhi, {store,score}=sectionInfo(id);
@@ -219,8 +222,8 @@
         ctx.kv.del(key);
       }
       for (const k of sections.slice(section?sections.indexOf(section):0)) ctx.kv.del(sectionInfo(k).store);
-      landing=section || null;
-      location.hash=home+'/result';
+      landing=section || 'gan';
+      location.hash=home+'-'+landing+'/result';
     }
     function draw() {
       const questions=section?score.questions(data,day,s.answers,s.seed,ctx.optOrder,s.version)
@@ -411,16 +414,6 @@
       ${p.through?'<p>格神透出：你擅长的，正是你脑子里先转的。</p>':''}
       <h2>五类能量</h2>${energy(p.votes,p.n,k=>p.labels[k],p.note)}</section>`).join('')}`;
   }
-  function pillars(g,z) {
-    const columns=[g[0],g[1],{stem:z.name[0],branch:z.branch,god:'日主',pillar:z},g[2]];
-    return `<p>八字是一幅画。日干是画中央的你；其余七个字是你身边的季节、天气和风景——它们也是从你的答案里测出来的，是你习惯待在、也会自己营造的环境。</p>
-      <div class="gz-overview gz-pillars">
-      <div><span></span><span>天干</span><span>地支</span><span>十神</span><span>纳音</span></div>
-      ${columns.map((p,i)=>`<button type="button" data-zone="${['nian','ling','gan','shi'][i]}">
-        <span>${'年月日时'[i]}柱</span><strong style="color:${charColor(p.stem)}">${p.stem}</strong><strong style="color:${charColor(p.branch)}">${p.branch}</strong>
-        <span>${p.god}</span><span>${p.pillar.nayin}</span></button>`).join('')}</div>
-      <small>这副八字是测出来的，不一定对得上真实历法里的某一天。</small>`;
-  }
   function branchCard(z) {
     const c=z.card, data=window.GANZHI_ZHI_DATA;
     const bar=(label,value,total,tint,text)=>`<div class="gz-bar"><span>${label}</span>
@@ -502,19 +495,89 @@
       <small>天干区本五行 ${j.element} ${r.votes[j.element]}/12</small></section>`;
   }
 
-  function overview(c,z,l,h,pillar,n) {
-    function cell(id,label,value,note) {
-      if (!value) return `<div><small>${label}</small><strong>${L('未答','Unanswered')}</strong></div>`;
-      return `<button type="button" data-zone="${id}"><small>${label}</small>
-        <strong>${colored(value)}</strong><small>${colored(note)}</small></button>`;
+  const cardHint=L('点盘面上任一字，看它从哪来','Select a character to see where it comes from');
+  const friendPath=fid=>fid?'/'+encodeURIComponent(fid):'';
+  function overview(rec,r,hour,j,fid) {
+    const {day,zhi:z,ling:l,shi:h,nian:n,gan3:g}=r;
+    const c=D.cards[day], cards=new Map();
+    function card(zone,heading,body,god='',image='') {
+      const b=book(zone), label=b.no+' '+b.title;
+      return `${image}<h3>${heading}</h3><p>${body}</p>${god?`<p class="gz-god">${god}</p>`:''}
+        <a href="#/v/${b.id}/result${friendPath(fid)}">${L('看 '+label+'完整结果 →','View full '+label+' result →')}</a>`;
     }
-    return `<div class="gz-overview">
-      ${cell('gan',L('日干','Day Stem'),c?.name,c?.image)}
-      ${cell('zhi',L('日支','Day Branch'),z?.branch,z?.card.image)}
-      ${cell('ling',L('月令','Month Order'),l?.name,l && L('月令 '+l.month,'Month '+l.month))}
-      ${cell('shi',L('时辰','Hour'),h && L(h.branch+'时',h.branch+' hour'),[h?.name,pillar?.nayin].filter(Boolean).join(' · '))}
-      ${cell('nian',L('生肖','Zodiac'),n?.animal,n && '年支 '+n.branch)}
-    </div>`;
+    function summaryCard(zone,value,body,god) {
+      const b=book(zone);
+      return card(zone,[b.title,value,b.sub].join(' · '),body,god);
+    }
+    const mainGod=i=>j && L('本气十神：','Main qi: ')+j.positions[i+3].god;
+    const branchCards=[
+      n && summaryCard('nian',n.branch,n.animal+L(' · 出发点：',' · Starting point: ')+n.card.start,mainGod(0)),
+      l && summaryCard('ling',l.month,l.name+' · '+l.card.一句话,mainGod(1)),
+      z && summaryCard('zhi',z.branch,z.card.image+' · '+z.relation.name,
+        L('自坐十神：','Seated god: ')+z.god+' · '+window.GANZHI_ZHI_DATA.gods[z.god][0]),
+      h && summaryCard('shi',h.branch,h.title,mainGod(3))
+    ];
+    const names=L(['年柱','月柱','日柱','时柱'],['Year','Month','Day','Hour']);
+    const rows=L(['天干','地支','十神','纳音'],['Stem','Branch','Ten Gods','Nayin']);
+    function column(key,i) {
+      const name=names[i], branchZone=['nian','ling','zhi','shi'][i];
+      const p=[g?.[0],g?.[1],null,g?.[2]][i], inferred=i===3 && !g && !!h?.stem;
+      const stemZone=i===2?'gan':inferred?'shi':'gan3';
+      const stem=i===2?day:inferred?h.stem:p?.stem;
+      const branch=[n?.branch,l?.month,z?.branch,h?.branch][i];
+      const god=i===2?day && L('日主','Day Master'):p?.god || (inferred && h.god);
+      const sound=i===2?z:i===3?hour:p?.pillar;
+      let stemCard;
+      if (i===2 && day) {
+        stemCard=summaryCard('gan',day,c.image+' · '+c.line,L('日主：其他七个字都按和你的关系起名','Day Master: the other seven characters are named by their relationship to you'));
+      } else if (p || inferred) {
+        const label=L(['年干','月干','','时干'],['Year Stem','Month Stem','','Hour Stem'])[i];
+        const sub=L(['你的底色','你怎么想问题','','最后别人看到的你'],['Your foundation','How you think','','How others see you in the end'])[i];
+        stemCard=card(stemZone,[label,stem,sub].join(' · '),p?p.line:window.GANZHI_SHI_DATA.note.split('（')[0],god);
+      }
+      const soundCard=sound && card(i===1?'gan3':branchZone,[name,sound.name,sound.nayin].join(' · '),
+        sound.nayin+' · '+sound.image,'',`<img width="80" height="80" alt="${sound.nayin}" src="${PA.ctx.asset('assets/img/ganzhi/nayin/'+sound.file+'.webp')}">`);
+      function cell(row,zone,value,content) {
+        const b=book(zone), label=name+' '+rows[row];
+        if (!value) {
+          const text=takeLabel(b,rec);
+          return `<a href="#/v/${b.id}" aria-label="${label}，${b.title}，${text}">${text}</a>`;
+        }
+        const id=key+'-'+['stem','branch','god','nayin'][row];
+        cards.set(id,content);
+        const mark=row===0 && inferred?L('推','Est.'):'';
+        const text=row<2?`<strong style="color:${charColor(value)}">${value}</strong>`:value;
+        return `<button type="button" data-zone="${zone}" data-cell="${id}" aria-pressed="false" aria-label="${label} ${value} ${mark}，${b.title}${L('册：',': ')}${b.sub}"${mark?' class="gz-inferred"':''}>${text}${mark?`<small>${mark}</small>`:''}</button>`;
+      }
+      return `<div class="gz-col" role="group" aria-label="${name}"><span>${name}</span>
+        ${cell(0,stemZone,stem,stemCard)}${cell(1,branchZone,branch,branchCards[i])}
+        ${cell(2,stemZone,god,stemCard)}${cell(3,branch && !stem?stemZone:branchZone,sound?.nayin,soundCard)}</div>`;
+    }
+    if (j) cards.set('geju',summaryCard('geju',j.title,j.sentence));
+    const html=`${g?'<p>八字是一幅画。日干是画中央的你；其余七个字是你身边的季节、天气和风景——它们也是从你的答案里测出来的，是你习惯待在、也会自己营造的环境。</p>':''}
+      <div class="gz-overview gz-pillars">
+        <div><span></span>${rows.map(row=>`<span>${row}</span>`).join('')}</div>
+        ${['year','month','day','hour'].map(column).join('')}</div>
+      ${j?`<button type="button" id="gz-geju-link">格局：${colored(j.title)}</button>`:''}
+      ${g?'<small>这副八字是测出来的，不一定对得上真实历法里的某一天。</small>':''}
+      <div id="gz-card" aria-live="polite">${cardHint}</div>`;
+    function bind(view) {
+      const panel=view.querySelector?.('#gz-card');
+      let active;
+      function wire(button,id) {
+        if (!button || !panel) return;
+        button.setAttribute?.('aria-pressed','false');
+        button.onclick=()=>{
+          active?.setAttribute?.('aria-pressed','false');
+          active=active===button?null:button;
+          active?.setAttribute?.('aria-pressed','true');
+          panel.innerHTML=active?cards.get(id):cardHint;
+        };
+      }
+      view.querySelectorAll?.('[data-zone]').forEach(b=>wire(b,b.dataset.cell));
+      if (j) wire(view.querySelector?.('#gz-geju-link'),'geju');
+    }
+    return {html,bind};
   }
 
   function scrollZone(view,id) {
@@ -545,16 +608,10 @@
     const zButton=action('zhi',z&&!resume,L('重答日支区','Retake Day Branch'),L('继续答日支区','Continue to Day Branch'));
     const lButton=action('ling',l&&!resumeLing,L('重答月令区','Retake Month Order'),L('继续答月令区','Continue to Month Order'));
     const hButton=action('shi',h&&!resumeShi,L('重答时辰区','Retake Hour'),L('继续答时辰区','Continue to Hour'));
-    view.innerHTML=page(`<div class="gz-result"><div class="gz-front">${dial(r)}
-      <div><small>${esc(owner.name||L('无名氏','Anonymous'))} · ${rec.date}</small>
-      <h1><span>${label}</span>${colored(z?z.name:c?.name || [h && h.branch+'时',n?.animal].filter(Boolean).join(' · '))}</h1>
-      ${z?`<p>${z.relation.name}</p>`:!c?'':`<h2>${c.image}</h2><p>${c.line}</p>`}</div></div>
-      ${g?pillars(g,z):overview(c,z,l,h,pillar,n)}
-      ${j?`<button type="button" id="gz-geju-link">格局：${colored(j.title)}</button>`:''}
-      ${z?cover(z):''}
-      ${c?`<div class="gz-zone" id="gz-zone-gan">
+    const bodies={
+      gan:()=>`
       <section><h2 class="gz-part">${L('日干 · 外面的你','Day Stem · Your outward self')}</h2>
-        <h2 class="gz-verdict">${colored(c.name)} · ${c.image}</h2>${z?`<p>${c.line}</p>`:''}${calendar(r.day)}</section>
+        <h2 class="gz-verdict">${colored(c.name)} · ${c.image}</h2>${z||target?`<p>${c.line}</p>`:''}${calendar(r.day)}</section>
       <section><h2>${L('五行能量','Five Elements')}</h2>${bars(r)}
       <p>${runner}　<b>${colored(second.name)}</b> · ${second.image}</p></section>
       <section><h2>${L('取象','Imagery')}</h2><p>${c.symbol}</p>
@@ -563,47 +620,67 @@
       <section><h2>${L('让你舒展的','What helps you thrive')}</h2><p>${c.ease}</p>
       <h2>${L('让你受困的','What holds you back')}</h2><p>${c.trap}</p>
       <h2>${L('同行对照','Same element')}</h2><p>${c.contrast}</p></section>
-      ${l?`<section><h2>${L('调候','Seasonal balance')}</h2>${climateText(l,true)}</section>`:''}
+      ${l?`<section><h2>${L('调候','Seasonal balance')}</h2>${climateText(l,true)}</section>`:''}`,
+      zhi:()=>branchCard(z), ling:()=>monthCard(l), shi:()=>hourCard(h,z,rec.ideal,pillar,g),
+      nian:()=>yearCard(n,z,h,g,rec.ideal), gan3:()=>threeCard(g,rec.ideal), geju:()=>gejuCard(j,r,rec.ideal)
+    };
+    const buttons={
+      gan:action('gan',!progress(ctx.kv.get(key)),L('重答日干区','Retake Day Stem'),L('继续答日干区','Continue to Day Stem'))+(z?'':zButton),
+      zhi:zButton+(l?'':lButton), ling:lButton+(h?'':hButton), shi:hButton+(n?'':nButton),
+      nian:nButton+(g || !z || !l || !h?'':gButton), gan3:gButton,
+      geju:action('gan3',true,L('重做三干','Retake Three Stems'))
+    };
+    const row=id=>fid?'':`<div class="btn-row">${buttons[id]}</div>`;
+    if (target) {
+      const b=book(target);
+      if (!b.done(rec)) { location.hash=fid?home+'/result'+friendPath(fid):home+'-'+target; return; }
+      const mode=['gan','zhi','ling'].includes(target)?`<small>${perspective(rec.ideal)}</small>`:'';
+      view.innerHTML=`<div class="gz-zone" id="gz-zone-${target}">${page(`<div class="gz-result">
+        <h1><span>${b.title} · ${b.sub}</span>${colored(b.stamp(rec).name)}</h1>${mode}
+        <a href="${home}/result${friendPath(fid)}">${L('看干支总览 →','View Ganzhi overview →')}</a>
+        ${target==='zhi'?cover(z):''}${bodies[target]()}${row(target)}</div>`,b.no)}</div>`;
+    } else {
+      const board=overview(rec,r,pillar,j,fid);
+      const zone=id=>`<div class="gz-zone" id="gz-zone-${id}">${bodies[id]()}${row(id)}</div>`;
+      view.innerHTML=page(`<div class="gz-result"><div class="gz-front">${dial(r)}
+      <div><small>${esc(owner.name||L('无名氏','Anonymous'))} · ${rec.date}</small>
+      <h1><span>${label}</span>${colored(z?z.name:c?.name || [h && h.branch+'时',n?.animal].filter(Boolean).join(' · '))}</h1>
+      ${z?`<p>${z.relation.name}</p>`:!c?'':`<h2>${c.image}</h2><p>${c.line}</p>`}</div></div>
+      ${board.html}
+      ${z?cover(z):''}
+      ${c?`<div class="gz-zone" id="gz-zone-gan">${bodies.gan()}
       ${!z&&!fid?`<section><h2>日支区 · 关起门以后的你</h2>
         <p>日柱＝日干＋日支</p>${zButton}</section>`:''}
       </div>`:`<a class="btn" href="${home}-gan">${L('做完日干后显示','Complete Day Stem to reveal')}</a>`}
-      ${z?`<div class="gz-zone" id="gz-zone-zhi">${branchCard(z)}
-        ${fid?'':`<div class="btn-row">${zButton}${l?'':lButton}</div>`}</div>`:''}
-      ${l?`<div class="gz-zone" id="gz-zone-ling">${monthCard(l)}
-        ${fid?'':`<div class="btn-row">${lButton}${h?'':hButton}</div>`}</div>`:''}
-      ${h?`<div class="gz-zone" id="gz-zone-shi">${hourCard(h,z,rec.ideal,pillar,g)}
-        ${fid?'':`<div class="btn-row">${hButton}${n?'':nButton}</div>`}</div>`:''}
-      ${n?`<div class="gz-zone" id="gz-zone-nian">${yearCard(n,z,h,g,rec.ideal)}
-        ${fid?'':`<div class="btn-row">${nButton}${g || !z || !l || !h?'':gButton}</div>`}</div>`:''}
-      ${g?`<div class="gz-zone" id="gz-zone-gan3">${threeCard(g,rec.ideal)}
-        ${fid?'':`<div class="btn-row">${gButton}</div>`}</div>`:''}
-      ${j?`<div class="gz-zone" id="gz-zone-geju">${gejuCard(j,r,rec.ideal)}</div>`:
+      ${z?zone('zhi'):''}${l?zone('ling'):''}${h?zone('shi'):''}${n?zone('nian'):''}${g?zone('gan3'):''}
+      ${j?`<div class="gz-zone" id="gz-zone-geju">${bodies.geju()}</div>`:
         '<section><small>做完三干区后显示</small></section>'}
       ${l?'':`<section class="gz-later">${L('调候','Seasonal balance')}　${L('做完月令区后显示你在哪个季节','Complete Month Order to see your season.')}</section>`}
       <div class="btn-row">${fid ? `<a class="btn" href="#/friend/${encodeURIComponent(fid)}">${L('好友对照','Compare')}</a>` :
         `<button class="btn" id="gz-share">${L('分享结果图','Share result')}</button>`}
       <a href="#/me">${L('我的档案','My file')}</a><a href="${home}">${L('重新测试','Retake')}</a></div></div>`,z?L('日柱','Day Pillar'):area);
+      board.bind(view);
+    }
     // 只标出原句中明确指代地支的位置，避开“身子”“未来”等普通用字。
     view.querySelectorAll('.gz-ref').forEach(node=>{
       const match=node.textContent?.match(/^(.*?(?:月令是|也有一点|于))([^，：（」]+)(.*)$/);
       if (match) node.innerHTML=esc(match[1])+colored(match[2])+esc(match[3]);
     });
-    const gejuLink=j && view.querySelector('#gz-geju-link');
-    if (gejuLink) gejuLink.onclick=()=>scrollZone(view,'geju');
-    const focus=landing || target, fresh=!!landing;
+    const focus=target || (!fid && landing), fresh=!fid && focus===landing;
     landing=null;
-    view.querySelectorAll('[data-zone]').forEach(button=>{
-      button.onclick=()=>scrollZone(view,button.dataset.zone);
-    });
     if (focus) {
-        const part=view.querySelector?.('#gz-zone-'+focus+' .gz-part');
-        if (fresh) part?.insertAdjacentHTML?.('beforeend',`<span class="gz-fresh">${L('刚答完','Just completed')}</span>`);
-        // 等 app.js 的 finish 同步回顶后再定位。
-        const timer=setTimeout(()=>scrollZone(view,focus),0);
-        ctx.onLeave(()=>clearTimeout(timer));
-      }
+      const part=view.querySelector?.('#gz-zone-'+focus+' .gz-part');
+      if (fresh) part?.insertAdjacentHTML?.('beforeend',`<span class="gz-fresh">${L('刚答完','Just completed')}</span>`);
+      // 等 app.js 的 finish 同步回顶后再定位。
+      const timer=setTimeout(()=>scrollZone(view,focus),0);
+      ctx.onLeave(()=>clearTimeout(timer));
+    }
     if (!fid) {
-      view.querySelector('#gz-share').onclick=()=>ctx.openShare();
+      if (!target) view.querySelector('#gz-share').onclick=()=>ctx.openShare();
+      if (target==='gan') view.querySelector('#gz-gan').onclick=()=>{
+        if (progress(ctx.kv.get(key))) location.hash=home+'/quiz';
+        else start(ctx,'gan',rec.ideal);
+      };
       sections.forEach(id=>{
         const button=view.querySelector('#gz-'+id);
         if (!button || book(id).missing(rec)) return;

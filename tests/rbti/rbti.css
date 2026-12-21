@@ -82,8 +82,8 @@ body[data-vol="rbti"] .bar { background:var(--paper); }
 .rb-bookplate text { fill:currentColor; font:15px var(--song); text-anchor:middle; }
 .rb-title p { margin:14px 0 7px; text-wrap:pretty; }
 .rb-title .rb-meta { font-size:12px; }
-.rb-cover-art { height:clamp(200px,57vw,268px); overflow:hidden; margin:4px calc(-1 * var(--pad)) 0 22px; }
-.rb-cover-art .rb-image { max-width:380px; margin:-8px auto 0; }
+.rb-cover-art { height:clamp(280px,86vw,360px); overflow:hidden; margin:10px 0 0 22px; } /* 整幅人物都露出来，不再裁到腰；左边让出竖排馆藏题签 */
+.rb-cover-art .rb-image { max-width:380px; height:100%; margin:0 auto; }
 .rb-entry { padding-top:14px; }
 .rb-entry label { display:flex; gap:16px; align-items:center; font:14px var(--song); white-space:nowrap; }
 .rb-entry .field {
@@ -103,9 +103,8 @@ body[data-vol="rbti"] .bar { background:var(--paper); }
   .rb-title { margin:0; }
   .rb-title h1 { font-size:clamp(50px,7.5vw,58px); }
   .rb-title p { margin-top:24px; }
-  .rb-cover-art { position:absolute; inset:0 -10% 0 57%; height:auto; margin:0; } /* 正文止于 54%，留 3% 空隙，夜读时插图纸面不压住按钮 */
-  .rb-cover-art .rb-image { max-width:none; margin:0; height:118%; }
-  .rb-cover-art img { object-position:center top; }
+  .rb-cover-art { position:absolute; inset:24px 3% 20px 57%; height:auto; margin:0; } /* 正文止于 54%，留 3% 空隙，夜读时插图纸面不压住按钮；四边留白，整幅人物不被裁 */
+  .rb-cover-art .rb-image { max-width:none; margin:0; height:100%; }
   .rb-entry { margin-top:24px; }
 }
 @media (max-width:359px) {
