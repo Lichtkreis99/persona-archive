@@ -331,6 +331,55 @@
     openBook(books.find(b => !b.matches('.done, .soon')) || books[0], true);
   }
 
+  /* ---------- 开屏题词（素材/开屏题词与暗色补齐设计稿.md 第一节） ----------
+     信件格式：左上抬头，右下落款，中间留白给读者自己填。
+     只在本机第一次打开首页时自动出现一次；深链接、分享链接进来的不出。书架上的题记可以重放。 */
+  const OPENING_KEY = 'pa.opening';
+  const BOOT_HASH = typeof location === 'undefined' ? '' : location.hash;
+  function openingSeen() { try { return localStorage.getItem(OPENING_KEY) === '1'; } catch (e) { return false; } }
+  function playOpening(remember) {
+    if (typeof document === 'undefined' || !document.body || !document.createElement) return null;
+    if (document.querySelector?.('.opening')) return null;
+    if (remember) { try { localStorage.setItem(OPENING_KEY, '1'); } catch (e) {} }
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const head = L('致一生爱做题的人，', 'To the lifelong test-takers,');
+    const chars = LANG === 'en' ? head.split(/(?<= )/) : [...head];
+    const el = document.createElement('div');
+    el.className = 'opening' + (still ? ' still' : '');
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', L('扉页题词', 'Epigraph'));
+    el.tabIndex = -1;
+    el.innerHTML = `<div class="opening-letter">
+        <p class="opening-head" aria-label="${esc(head)}">${chars.map((ch, i) => `<span style="--i:${i}" aria-hidden="true">${esc(ch)}</span>`).join('')}</p>
+        <div class="opening-sign">
+          <p>${L('做被标签定义的自己。', 'Be the self your labels describe.')}</p>
+          <p class="opening-by"><span>${L('人格档案馆', 'Persona Archive')}</span><span class="opening-seal" aria-hidden="true"><i>档</i><i>人</i><i>案</i><i>格</i></span></p>
+        </div>
+      </div>
+      <p class="opening-hint">${L('点任意处进入', 'Tap anywhere to enter')}</p>`;
+    const root = document.documentElement, overflow = root.style.overflow;
+    let done = false, timer = 0;
+    const events = ['pointerdown', 'wheel', 'touchstart'];
+    function close() {
+      if (done) return; done = true;
+      clearTimeout(timer);
+      events.forEach(t => el.removeEventListener(t, close));
+      document.removeEventListener('keydown', close, true);
+      el.classList.add('leaving');
+      setTimeout(() => {
+        el.remove(); root.style.overflow = overflow;
+        document.querySelector('#view h1')?.focus?.({ preventScroll: true });
+      }, 620);
+    }
+    events.forEach(t => el.addEventListener(t, close, { passive: true }));
+    document.addEventListener('keydown', close, true);
+    root.style.overflow = 'hidden';
+    document.body.appendChild(el);
+    el.focus?.({ preventScroll: true });
+    timer = setTimeout(close, 3200);
+    return { el, close };
+  }
+
   function pageShelf(view) {
     setBar('shelf');
     const groups = shelves(volumes);
@@ -350,6 +399,7 @@
       <section class="wrap hero">
         <div>
           <h1>${L('人格档案馆', 'Persona Archive')}</h1>
+          <button type="button" class="epigraph" aria-label="${L('重放扉页题词：致一生爱做题的人，做被标签定义的自己。', 'Replay the epigraph: To the lifelong test-takers, be the self your labels describe.')}">${L('致一生爱做题的人，做被标签定义的自己。', 'To the lifelong test-takers: be the self your labels describe.')}</button>
           <p>${L('做完一册，盖一枚印章。把档案分享给朋友，对照着看。', 'Collect a stamp for each test. Share your file and compare with friends.')}</p>
           <div class="stats">
             <span><b>${pad(displayBooks().length)}</b>${L('册', 'Volumes')}</span>
@@ -379,6 +429,8 @@
       </section>
       <footer class="wrap site-foot"><a href="#/about">${L('关于与致谢', 'About & Credits')}</a><button type="button" class="theme-sw">${themeLabel()}</button><span>${L('非商业 · 仅供朋友间娱乐', 'Non-commercial · Just for fun among friends')}</span></footer>`;
     $('.theme-sw', view).addEventListener('click', (e) => { nextTheme(); e.target.textContent = themeLabel(); });
+    $('.epigraph', view)?.addEventListener('click', () => playOpening(false));
+    if (['', '#', '#/'].includes(BOOT_HASH) && !openingSeen()) playOpening(true);
 
     const container = $('.shelves', view);
     const pick = $('.shelf-pick', view);
