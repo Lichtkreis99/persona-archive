@@ -50,7 +50,7 @@
       { id: 'wl4', no: '4', t: '空间站避让「星链」', type: 'single', pts: 20, a: 0, fig: 'orbit',
         q: p(`天宫空间站变轨避让“星链”卫星。质量为 <var>m</var> 的物体从距地心 <var>r</var> 处移至无穷远，克服引力做功 <span class="nb"><var>G</var>${fr('<var>Mm</var>', '<var>r</var>')}</span>。空间站质量为 <var>m</var>₀，变轨前后轨道半径为 <var>r</var>₁、<var>r</var>₂，发动机至少做功 <span class="nb"><var>k</var>·<var>GMm</var>₀(${fr(1, '<var>r</var>₁')} − ${fr(1, '<var>r</var>₂')})</span>，<var>k</var> 为（　　）`),
         o: [fr(1, 2), '1', fr(3, 2), '2'] },
-      { id: 'wl13', no: '13（3）', t: '武大靖过弯', type: 'single', pts: 30, a: 1, fig: 'skate', drag: [22, 27, 32, 37],
+      { id: 'wl13', no: '13（3）', t: '武大靖过弯', type: 'single', pts: 30, a: 1, fig: 'skate',
         head: ['三、非选择题：共 60 分，其中 9、10 为填空题，11、12 为实验题，13~15 为计算题．'],
         q: p('武大靖质量 73 kg，以速度 <var>v</var> = 14 m/s 沿半径 10 m 的圆弧匀速过弯，侧身使冰面对他的作用力指向重心。<var>g</var> 取 10 m/s²，身体与水平冰面的夹角 <var>θ</var> 约为（　　）'),
         o: ['22°（tan 22° = 0.40）', '27°（tan 27° = 0.51）', '32°（tan 32° = 0.62）', '37°（tan 37° = 0.75）'] }

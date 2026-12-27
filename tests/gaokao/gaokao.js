@@ -8,7 +8,7 @@
   const KEY = 'pa.gaokao.progress', BELL = 'pa.gaokao.bell', FORM = 'pa.gaokao.form', PAST = 'pa.gaokao.past';
   // 草稿期间不上书架，也不给分享入口；上架时改成 false
   const DRAFT = false;
-  const F = window.GAOKAO_PAPERS, R = window.GAOKAO_RECORD;
+  const LAB = window.GAOKAO_LAB, F = window.GAOKAO_PAPERS, R = window.GAOKAO_RECORD;
   const name = x=>L(x.name,x.en);
   const time = m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0');
   const date = x=>L(`6 月 ${x.date[1]} 日`,`June ${x.date[1]}`);
@@ -174,11 +174,11 @@
     const text = tie(q.q);
     const stem = q.type!=='blank'?text:text.replace(/(“?)_{8}([，”。]*)/g,(_,l,r)=>`<span class="nb">${l}<input aria-label="第 ${++n} 空" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${r}</span>`);
     const size = q.o && Math.max(...q.o.map(t=>[...t.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<')].reduce((n,c)=>n+(c>'\u2fff'?1:.5),0)));
-    const drag=q.drag?`<svg class="skate" viewBox="0 0 250 180" role="img" aria-label="左右拖动运动员，改变身体与冰面的夹角"></svg>
-      <p>${L('左右拖动，摆出角度','Drag sideways to set the angle')}</p>`:'';
+    // 自绘的棱锥由可拖图代替，其余原卷图照放
+    const lab=LAB.html(q.id,L), fig=q.fig!=='pyramid' && q.fig;
     return `<section class="question">${head}${q.material?`<div class="material">${q.material}</div>`:''}
       <div class="stem"><b class="number">${q.no}${q.no.endsWith('）')?'':'.'}</b>${stem}</div>
-      ${window.GAOKAO_FIGURE(q.fig,ctx,drag)}
+      ${fig?window.GAOKAO_FIGURE(fig,ctx):''}${lab?`<div class="figure">${lab}</div>`:''}
       ${q.o?`<div class="choices ${size<=7.5?'short':size<=12?'medium':''}">${q.o.map((t,i)=>`<button data-id="${q.id}" data-v="${i}"><span>${letters[i]}．</span><span>${tie(t)}</span></button>`).join('')}</div>`:''}
       <div class="prayer"><button hidden></button></div></section>`;
   }
@@ -313,48 +313,6 @@
     return ()=>{ stop(); hide(); };
   }
 
-  function draw(svg,angle=55,marked=false) {
-    const r=angle*Math.PI/180, c=Math.cos(r), d=Math.sin(r);
-    const point = (x,y=0)=>[70+x*c-y*d,150-x*d-y*c];
-    // 脚、髋、肩随轴转动，内臂单独折向冰面。手套半径为 3.5。
-    const [x,y]=point(92), hand=x+25;
-    svg.innerHTML = `<path class="s" stroke-dasharray="6 5" d="M22 172Q8 30 150 24H242M182 172Q176 104 214 96H242"/>
-      <path class="s" d="M35 150H212"/><path class="r" d="M58 150H84M105 150A35 35 0 0 0 ${point(35)}"/>
-      <path class="r" stroke-dasharray="4 3" d="M70 150L${point(128)}"/>
-      <g transform="translate(70 150) rotate(-${angle})" fill="var(--gk-ink)">
-        <path d="M3 -3L33 -1 60 -8 92 0M60 -8 38 -24 9 -34M92 0 84 -26 76 -48"
-          fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="109" cy="0" r="9"/></g>
-      <path d="M${x} ${y} Q${hand+19} ${(y+146)/2} ${hand} 146.5" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <text x="109" y="146">θ${marked?' '+angle+'°':''}</text><text x="50" y="169">水平冰面</text>`;
-  }
-  function skater(svg,q,s,choose) {
-    let drag;
-    const angle = ()=>q.drag[s.mark[q.id]] ?? 55;
-    const sync = ()=>draw(svg,angle(),s.mark[q.id]!==undefined);
-    svg.onpointerdown = e=>{
-      if (!e.isPrimary || e.button || E.timing(s,Date.now()).phase!=='write') return;
-      svg.setPointerCapture(e.pointerId);
-      drag={id:e.pointerId,x:e.clientX,start:angle(),angle:angle()};
-    };
-    svg.onpointermove = e=>{
-      if (drag?.id!==e.pointerId) return;
-      drag.angle=Math.min(55,Math.max(22,drag.start-(e.clientX-drag.x)*100/svg.clientWidth));
-      draw(svg,drag.angle);
-    };
-    svg.onpointerup = e=>{
-      if (drag?.id!==e.pointerId) return;
-      const dist = v=>Math.abs(v-drag.angle);
-      const i=q.drag.indexOf(q.drag.reduce((a,b)=>dist(a)<dist(b)?a:b));
-      if (Math.abs(e.clientX-drag.x)>2 && s.mark[q.id]!==i) choose(q.id,i);
-      drag=null;
-      sync();
-    };
-    svg.onpointercancel = ()=>{ drag=null; sync(); };
-    sync();
-    return sync;
-  }
-
   function solution(q) {
     if (q.type==='blank') return q.a.join('，');
     if (q.type==='multi') return q.a.map(i=>letters[i]).join('、');
@@ -387,7 +345,7 @@
     const small=matchMedia('(max-width:760px)');
     const controller=new AbortController();
     const listen=(el,event,fn)=>el.addEventListener(event,fn,{signal:controller.signal});
-    let current=0, step=s.essay.indexOf(''), syncSkate, locked=true, lastMinute, previous;
+    let current=0, step=s.essay.indexOf(''), locked=true, lastMinute, previous;
     let last=Date.now(), saved=last, visible=!document.hidden, stopped=false;
     const persist=()=>{ save(); saved=Date.now(); };
     function dwell(now) {
@@ -480,7 +438,6 @@
         b.classList.toggle('filled',q.id==='essay'?s.essay.every(Boolean):E.done(s,q));
       });
       $('.sheet small').classList.toggle('first',!s.i && current===qs.findIndex(q=>q.o) && !E.done(s,qs[current]));
-      syncSkate?.();
     }
     function read() {
       let i=0;
@@ -551,8 +508,7 @@
         el.addEventListener('blur',()=>{ composing=false; commit(); });
       });
     }
-    const drag=qs.find(q=>q.drag);
-    if (drag) syncSkate=skater($('.skate'),drag,s,choose);
+    all('.lab').forEach(svg=>animations.push(LAB.mount(svg,()=>!stopped && E.timing(s,Date.now()).phase==='write',ctx.fx==='none')));
     refresh();
     const stopCard=card(all('.sheet [data-v]'),s,listen,(id,v)=>{
       if (stopped || !E.answer(s,id,v,Date.now())) return false;
@@ -562,7 +518,7 @@
     });
     $('.desk').onclick=e=>{
       const b=e.target.closest('button');
-      if (!b && !e.target.closest('input,summary,.skate,.sheet')) upset(mood.tap(Date.now()));
+      if (!b && !e.target.closest('input,summary,.lab,.sheet')) upset(mood.tap(Date.now()));
       if (!b || b.disabled) return;
       const {id,v,jump:to,step:i,pick}=b.dataset;
       if (id && b.closest('.choices')) choose(id,+v);

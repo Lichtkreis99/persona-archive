@@ -62,9 +62,8 @@
   const sun = day=>90-34.5+23.44*Math.cos((day-172)*2*Math.PI/365);
   const dot = ([x,y],r=3)=>`<circle class="f" cx="${x}" cy="${y}" r="${r}"/>`;
   const curve = (point,t)=>Array.from({length:81},(_,i)=>point(i*t/80).map(v=>v.toFixed(2)).join(',')).join(' ');
-  function pyramid(ts) {
-    const edge=t=>3+(3*Math.sqrt(3)-3)*t;
-    const point=t=>[182+143*t,139-5.3*volume(edge(t))];
+  const edge = t=>3+(3*Math.sqrt(3)-3)*t;
+  function solid(ts) {
     function shape(t) {
       const h=height(edge(t)), r=21*Math.sqrt(9-(3-h)**2);
       const y=13+h*21*Math.sqrt(1-.24**2), d=.24*r;
@@ -73,8 +72,11 @@
         <path class="s" d="M76 13L${76-r} ${y} 76 ${y+d} ${76+r} ${y}Z M76 13V${y+d}"/>
         <path class="r" d="M76 13L${76+r} ${y}"/></g>`;
     }
-    return `<circle class="s" cx="76" cy="74.16" r="63"/>
-      ${ts.map(shape).join('')}
+    return `<circle class="s" cx="76" cy="74.16" r="63"/>${ts.map(shape).join('')}`;
+  }
+  function pyramid(ts) {
+    const point=t=>[182+143*t,139-5.3*volume(edge(t))];
+    return `${solid(ts)}
       <path class="s" d="M176 12V139H340M172 19L176 12 180 19M333 135L340 139 333 143"/>
       <text x="159" y="21">V</text><text x="337" y="156">l</text>
       <polyline class="r" points="${curve(point,ts[ts.length-1])}"/>${ts.map(t=>dot(point(t))).join('')}`;
@@ -139,7 +141,7 @@
       tap:t=>often('tap',t,4,2000)
     };
   }
-  const api = {roster,hint,volume,sun,animate,fretter};
+  const api = {roster,hint,volume,sun,solid,animate,fretter};
   if (typeof window!=='undefined') window.GAOKAO_PRAY = api;
   if (typeof module!=='undefined') module.exports = api;
 })();

@@ -140,6 +140,12 @@
         if (again) {
           flag=banner(s,result,o,n=>{ number.textContent=n; $('.rank').textContent=rank(n); });
           sheet.prepend(flag.box);
+        } else if (!sheet.querySelector('.rolled')) {
+          // 头一次出分，横幅还卷着
+          const roll=document.createElement('p');
+          roll.className='rolled';
+          roll.innerHTML=`<i aria-hidden="true"></i>${L('这儿卷着一条横幅。再考一次才挂。','A banner is rolled up here. It drops on your second attempt.')}`;
+          sheet.prepend(roll);
         }
         if (!s.seen) { s.seen=true; save(); }
       }

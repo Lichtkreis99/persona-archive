@@ -83,15 +83,18 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .figure svg .f { fill:#eee }
 .gk .figure svg text { font-family:var(--song) }
 .gk .fig-pyramid text { font-style:italic }
-.gk .figure .skate { margin-top:12px }
 .gk svg text { font:13px "PingFang SC",sans-serif; fill:var(--gk-ink) }
 .gk svg .s { fill:none; stroke:var(--gk-ink); stroke-width:1.6 }
 .gk svg .r { fill:none; stroke:var(--gk-mark); stroke-width:2 }
 .gk svg .f { fill:#fde9ea; stroke:var(--gk-ink); stroke-width:1.6 }
 .gk .figure p { text-align:center; font-size:14px; color:var(--gk-mut); margin:0 }
-.gk .skate { touch-action:pan-y; user-select:none; cursor:grab }
-.gk .skate:active { cursor:grabbing }
-.gk .preview .skate { cursor:default }
+.gk .figure .lab { max-width:380px; touch-action:pan-y; cursor:grab }
+.gk .lab:active { cursor:grabbing }
+.gk .lab:focus:not(:focus-visible) { outline:none }
+.gk .preview .lab { cursor:default }
+/* 拖图、涂卡时不能选中卷面文字；填空照常输入 */
+body[data-gk="exam"] .desk { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+body[data-gk="exam"] .desk input { user-select:text; -webkit-user-select:text }
 .gk .choices { display:grid; padding-left:2em; gap:2px 8px; grid-template-columns:minmax(0,1fr) }
 .gk .choices.short { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .gk .choices.medium { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -303,6 +306,9 @@ body[data-gk] #view { animation:none }
 .gk .register .cloth:enabled:active { transform:translateY(2px) scaleY(.96) }
 .gk .register .cloth:disabled { color:#ffd9a0 }
 .gk .rally p { margin:10px 0 0; font-size:16px; font-weight:bold }
+/* 头一次出分时，横幅卷着 */
+.gk .rolled { margin:0 0 18px; font-size:14px; color:#666; text-align:center }
+.gk .rolled i { display:block; width:min(100%,900px); height:13px; margin:0 auto 6px; border-radius:7px/50%; background:linear-gradient(#e0402f,#c5101a 40%,#7d0509); box-shadow:0 3px 6px rgb(0 0 0/.25) }
 .gk .register .undo { margin-top:4px; background:none; text-decoration:underline; font-size:14px; color:#555 }
 .gk .register .undo:enabled:hover { background:none; color:#000 }
 @media (width < 560px) { .gk .register .cloth { padding-inline:4px; letter-spacing:0 }  .gk .register .cloth:lang(en) { white-space:normal } }
