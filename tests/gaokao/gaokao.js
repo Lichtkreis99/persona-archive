@@ -173,7 +173,7 @@
     }
     if (!E.valid(s)) s = null;
     file();
-    if (parts[0]==='atlas') window.GAOKAO_TRAITS.show(view,s,past(),ctx);
+    if (parts[0]==='atlas') window.GAOKAO_TRAITS.show(view,s,past(),ctx,parts[1]==='calls');
     else if (parts[0]==='apply' && s?.seen) {
       window.GAOKAO_ADMIT.show(view,s,ctx,{save,reset,restart,confirm,who:form.name});
     } else if (parts[0]==='zhixue' && s?.seen) {

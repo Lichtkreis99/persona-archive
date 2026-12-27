@@ -10,6 +10,17 @@
     ['single','多选题当单选题做','One answer for a multi-select'],['prayers','临时抱佛脚','Last-minute prayers'],['alone','谁也没求','Asked no one'],
     ['changed','改掉了正确答案','Changed a right answer'],['fast','一眼就选','Picked at a glance'],['hard','压轴题的客人','Guest of the hard ones'],
     ['easy','送分题没接住','Missed an easy one'],['blank','交白卷的勇气','Blank paper'],['steady','稳稳当当','Steady']];
+  // 同学之间互相喊的外号。只看分数，不进档案码，所以以前的成绩和朋友的成绩也都算得出来
+  const NICKS=[['yw','范文本人','The model essay in person'],['sx','易证大帝','Emperor of “clearly”'],['yy','人形词典','Walking dictionary'],
+    ['wl','牛顿棺材板管理员','Keeper of Newton’s coffin lid'],['hx','炼丹真人','The alchemist'],['sw','孟德尔关门弟子','Mendel’s last disciple'],
+    ['ls','行走的年表','Walking timeline'],['zz','新闻发言人','The spokesperson'],['dl','活地图','Living map'],
+    ['ju','巨佬','The giant'],['sheng','圣佬','The saint'],['qun','群除我佬','Everyone’s a genius but me']];
+  // 单科考到九成有学科外号，三科以上叫巨佬，六科全到叫圣佬，一科没到就是自己喊的群除我佬。总称排在最前
+  const nicks=(scores,combo)=>{
+    if (!scores) return [];
+    const top=plan(combo).filter((x,i)=>scores[i]>=x.full*.9).map(x=>x.id), n=top.length;
+    return [...(n===6?['sheng']:n>2?['ju']:n?[]:['qun']),...top];
+  };
   const sum=scores=>scores.reduce((n,v)=>n+(v || 0),0);
   function record(s,date) {
     const r=score(s), scores=r.subjects.map(x=>x.absent?null:x.scaled);
@@ -33,11 +44,12 @@
   const past=v=>Array.isArray(v)?v.map(unpack).filter(Boolean).slice(-20):[];
   // 220 分以下没有学校可报，去复读班
   const place=r=>r.pick?r.pick[0]:A.list(r.total,false,r.combo).length?'':A.REPEAT;
-  const api={record,pack,unpack,past,place,TAGS};
+  const api={record,pack,unpack,past,place,nicks,TAGS,NICKS};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
   const tag=r=>{ const t=TAGS.find(t=>t[0]===r.tag); return L(t[1],t[2]); };
+  const nick=r=>{ const t=NICKS.find(t=>t[0]===nicks(r.scores,r.combo)[0]); return L(t[1],t[2]); };
   const points=r=>L(`${r.total} 分`,`${r.total} points`);
   const mark=v=>v===null?L('缺考','Absent'):v;
   const short=n=>n===A.REPEAT?L('复读班','Repeat class'):n;
@@ -51,7 +63,7 @@
       <div class="strip"><table><thead><tr><th>${L('姓名','Name')}</th>${plan(r.combo).map(x=>`<th>${L(x.name,x.en)}</th>`).join('')}<th>${L('总分','Total')}</th></tr></thead>
       <tbody><tr><td>${esc(name) || L('考生','Candidate')}</td>${r.scores.map(v=>`<td>${mark(v)}</td>`).join('')}<td><b>${r.total}</b></td></tr></tbody></table></div>
       ${p?`<div class="placed" style="--school:${p===A.REPEAT?'#24523f':A.color(p)}">${A.crest(ctx,p)}<div><small>${L('录取学校','Admitted to')}</small><b lang="zh-CN">${p}</b></div></div>`:''}
-      <p>${L('考场画像','Exam profile')}　<b>${tag(r)}</b>${r.boost?`<br>${L(`总分里有 ${r.boost} 分是横幅喊出来的`,`${r.boost} of these points came from the red banner`)}`:''}<br>${r.asked?L(`祈请 ${r.asked} 次`,`Asked for help ${r.asked} times`):L('没有祈请','Never asked for help')}</p>
+      <p>${L('考场画像','Exam profile')}　<b>${tag(r)}</b><br>${L('外号','Nickname')}　<b>${nick(r)}</b>${r.boost?`<br>${L(`总分里有 ${r.boost} 分是横幅喊出来的`,`${r.boost} of these points came from the red banner`)}`:''}<br>${r.asked?L(`祈请 ${r.asked} 次`,`Asked for help ${r.asked} times`):L('没有祈请','Never asked for help')}</p>
       <small>${esc(r.date)}　${L('人格档案馆模拟，不是真实成绩','A Persona Archive simulation, not real scores')}</small>
       <div class="actions">${links}</div></section></div>`;
     window.scrollTo(0,0);
@@ -65,7 +77,7 @@
       ${pool.map(x=>[x,...[a,b].map(r=>{ const i=plan(r.combo).indexOf(x); return i<0?null:mark(r.scores[i]); })]).filter(v=>v[1]!==null || v[2]!==null)
         .map(([x,m,n])=>row(L(x.name,x.en),m ?? '—',n ?? '—')).join('')}${row(L('总分','Total'),`<b>${a.total}</b>`,`<b>${b.total}</b>`)}
       ${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
-      ${row(L('画像','Profile'),tag(a),tag(b))}</tbody></table></div>`;
+      ${row(L('画像','Profile'),tag(a),tag(b))}${row(L('外号','Nickname'),nick(a),nick(b))}</tbody></table></div>`;
   }
 
   // 通知书存图：上半是封面，下半是内页，页脚的「模拟」说明一起画进去

@@ -97,6 +97,10 @@
     const people=[], wide=matchMedia('(min-width:900px)');
     result.subjects.forEach((x,i)=>{ for (const r of x.rows) if (r.pray) people.push([person(subjects[i],r),subjects[i],r]); });
 
+    // 外号：总称或前两科配图，剩下的列一行
+    const {art,called}=window.GAOKAO_TRAITS, NICKS=window.GAOKAO_RECORD.nicks(result.subjects.map(x=>x.absent?null:x.scaled),combo);
+    const nick=id=>{ const c=called(id); return `<div class="trait">${art(ctx,id,'nick')}<div><b>${c.name}</b><br>${c.say}</div></div>`; };
+    const big=NICKS.slice(0,sub(NICKS[0])?2:1), rest=NICKS.slice(big.length);
     function all() {
       const fulls=ORDER.map(id=>sub(id).full), old=past.filter(r=>r.combo===combo).map(r=>({scores:ORDER.map(id=>once(r,id))}));
       return card('',`<p class="big"><b>${result.total}</b>/750</p>${belt(now,L(...REMARK[now.grade]))}
@@ -106,6 +110,7 @@
         card(L('发挥水平学科诊断','Subject diagnosis'),radar(ORDER.map(id=>(by(id).absent?0:by(id).scaled)/sub(id).full),usual(old,fulls),ORDER.map(id=>name(sub(id))),MIDDLE)+legend,
           L(`越靠外，得分率越高。灰线是全省中位数 ${MIDDLE} 分折成的得分率，六科用同一个。同一套选科考过两次以上，才有平时水平。`,`Further out means a higher share of the marks. The grey line is the provincial median, ${MIDDLE} of 750, for every subject. Usual level appears from your second attempt with the same subjects.`))+
         card(L('考场画像','Exam profile'),result.portraits.map(p=>`<div class="trait">${window.GAOKAO_TRAITS.art(ctx,p.id)}<div><b>${name(p)}</b><br>${L(p.text,p.enText)}</div></div>`).join('')+`<a class="all12" href="#/v/gaokao/atlas">${L('十二种都看看','See all twelve')}</a>`)+
+        card(L('同学怎么叫你','What they call you'),big.map(nick).join('')+(rest.length?`<p class="also">${rest.map(id=>`<span>${name(sub(id))} <b>${called(id).name}</b></span>`).join('')}</p>`:'')+`<a class="all12" href="#/v/gaokao/atlas/calls">${L('都有什么叫法','See all nicknames')}</a>`)+
         (people.length?card(L('祈请名册','People you asked'),people.map(([p,x,r])=>`<div class="visitor"><img width="37" height="47" alt="" src="${ctx.asset('assets/img/gaokao/'+p.id+'.webp')}">
           <div><b lang="zh-CN">${p.name}</b>　${name(x)} · <span lang="zh-CN">${r.t}</span></div><span>${L(r.pray.n+' 次',r.pray.n===1?'Once':'Twice')}</span></div>`).join('')):'');
     }
@@ -114,7 +119,7 @@
       const line=[...past.filter(r=>once(r,id)!==undefined).map(r=>({label:once(r,id)===null?L('缺考','Absent'):String(once(r,id)),date:r.date,...level(once(r,id),x.full,r.combo)})),{label:x.absent?L('缺考','Absent'):String(x.scaled),date,...g}];
       return card('',`<p class="big"><b>${x.absent?L('缺考','Absent'):x.scaled}</b>${x.absent?'':`/${x.full}`}</p>${belt(g,scaled && !x.absent?L(`卷面 ${x.raw} 分，赋分后 ${x.scaled} 分。赋分只是示意。`,`Raw ${x.raw}, scaled ${x.scaled}. The scaling is illustrative.`):x.absent?L('没去，也就没有失误。','You did not go, so you made no mistakes.'):'')}
           <h3>${EXAM}</h3>${trend(line,wide.matches)}${rule(L('单科没有全省的分数分布，按得分率折算，只是示意。',' Subject bands are estimated from your share of the marks.'))}`)+
-        `<section class="card2 raw"><h2>${L('原卷批阅','Marked paper')}</h2><button class="enlarge">${L('看大图','Enlarge')}</button>${paper(x,u,s,ctx,form,past.length>0)}</section>`;
+        `<section class="card2 raw"><h2>${L('原卷批阅','Marked paper')}</h2><button class="enlarge">${L('看大图','Enlarge')}</button>${paper(x,u,s,ctx,form,past.length>0)}</section>`+(NICKS.includes(id)?card(L('同学怎么叫你','What they call you'),nick(id)):'');
     }
     // 错题本：网页版顶栏里的一项，六科丢过分的题排在一起
     function wrong() {
