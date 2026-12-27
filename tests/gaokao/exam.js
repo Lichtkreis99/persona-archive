@@ -134,7 +134,7 @@
       if (next[i]) continue;
       const x=(i%12+.5)/6-a.x, y=(Math.floor(i/12)+.5)/6-a.y;
       const t=len?Math.min(1,Math.max(0,(x*dx+y*dy)/len)):0;
-      if ((x-t*dx)**2+(y-t*dy)**2<=.2**2) next[i]=1;
+      if ((x-t*dx)**2+(y-t*dy)**2<=.24**2) next[i]=1;
     }
     return {grid:next,full:next.reduce((n,v)=>n+v,0)>=(erase?36:54)};
   }

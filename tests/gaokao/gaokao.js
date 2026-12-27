@@ -17,24 +17,56 @@
   const sub = L('2022 年 · 福建 · 物理、化学、地理','2022 · Fujian · Physics, Chemistry, Geography');
   const desc = L('六科，18 道当年的原题，加一篇作文。','Six subjects, 18 original questions and one essay.');
   const letters = 'ABCD';
-  let audio;
+  let audio, spoken;
   function enableAudio() {
     try {
       audio ||= new (window.AudioContext || window.webkitAudioContext)();
       audio.resume().catch(()=>{});
     } catch {}
+    // 苹果的浏览器要在点击里先出一次声，后面才肯念
+    if (window.speechSynthesis && !spoken) {
+      spoken = true;
+      speechSynthesis.getVoices();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    }
+  }
+  // 考场广播：只用本机自带的中文语音，没有就只响铃
+  function announce(text) {
+    const voice = window.speechSynthesis?.getVoices().find(v=>v.localService && /^zh[-_](CN|Hans)/i.test(v.lang));
+    if (!voice) return;
+    const u = new SpeechSynthesisUtterance(text);
+    Object.assign(u,{voice,lang:voice.lang,rate:.92,volume:1});
+    speechSynthesis.speak(u);
+  }
+  // 叮咚叮咚，比考试铃低，也更响
+  function chime() {
+    [0,.42,1,1.42].forEach((at,i)=>{
+      const t = audio.currentTime+at;
+      for (const [k,level] of [[1,.22],[2,.07],[3,.03]]) {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.frequency.value = (i%2?523.25:659.25)*k;
+        gain.gain.setValueAtTime(.0001,t);
+        gain.gain.linearRampToValueAtTime(level,t+.008);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.95);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(t);
+        osc.stop(t+1);
+      }
+    });
   }
   function ring(kind) {
     if (!audio || audio.state!=='running') return;
-    const warn = kind==='low';
-    for (let i=0;i<(warn?2:kind==='start'?6:16);i++) {
-      const t = audio.currentTime+i*(warn ? .27 : .083);
-      for (const hz of warn?[880]:[1130,1760,2980]) {
+    if (kind==='low') return chime();
+    for (let i=0;i<(kind==='start'?6:16);i++) {
+      const t = audio.currentTime+i*.083;
+      for (const hz of [1130,1760,2980]) {
         const osc = audio.createOscillator(), gain = audio.createGain();
         osc.frequency.value = hz;
         gain.gain.setValueAtTime(.0001,t);
         gain.gain.linearRampToValueAtTime(.045,t+.003);
-        gain.gain.exponentialRampToValueAtTime(.0001,t+(warn ? .16 : .36));
+        gain.gain.exponentialRampToValueAtTime(.0001,t+.36);
         osc.connect(gain).connect(audio.destination);
         osc.start(t);
         osc.stop(t+.38);
@@ -43,7 +75,7 @@
   }
 
   function route(view,parts,ctx) {
-    let s = ctx.kv.get(KEY), bell = ctx.kv.get(BELL)===true, close, cleanup;
+    let s = ctx.kv.get(KEY), bell = ctx.kv.get(BELL)!==false, close, cleanup;
     let form = ctx.kv.get(FORM);
     if (!F.valid(form)) form = {...F.fresh(),name:[...(ctx.db.me.name || '')].slice(0,F.LIMIT).join('')};
     // 查过分就记进档案，之后改志愿跟着更新；重考没查分以前，旧成绩还在
@@ -56,11 +88,18 @@
     const save = ()=>{ ctx.kv.set(KEY,s); file(); };
     const past = ()=>R.past(ctx.kv.get(PAST));
     const $ = sel=>view.querySelector(sel);
-    const sound = kind=>{ if (bell) ring(kind); };
+    let speak;
+    const sound = kind=>{
+      if (!bell) return;
+      ring(kind);
+      if (kind==='low') speak = setTimeout(()=>announce('距离考试结束还有十五分钟'),2100);
+    };
     const stop = ()=>{
       close?.();
       cleanup?.();
       cleanup = close = null;
+      clearTimeout(speak);
+      if (window.speechSynthesis?.speaking) speechSynthesis.cancel();
       delete document.body.dataset.gk;
     };
     ctx.onLeave(stop);
@@ -97,9 +136,9 @@
         ${L('','<br>The questions stay in Chinese because this is an original Chinese exam paper.')}</p>
         <table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
         <tbody>${subjects.map(x=>`<tr><td>${date(x)}</td><td>${name(x)}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>
-        <div class="actions"><button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.pick?L('看录取通知书','View admission letter'):s.stage==='end'?L('看成绩单','View scores'):L('继续考试','Resume')}</button>
-        ${s?.seen?`<a class="button" href="#/v/gaokao/zhixue">${L('打开智学网','Open Zhixue')}</a>`:''}${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}</div>`);
-      $('.primary').onclick = ()=>{ if (!s) { location.hash='#/v/gaokao/papers'; return; } if (bell) enableAudio(); if (s.pick) location.hash='#/v/gaokao/apply'; else enter(); };
+        <div class="actions">${s?.seen?'':`<button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.stage==='end'?L('查成绩','Check scores'):L('继续考试','Resume')}</button>`}
+        ${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}</div>${s?.seen?window.GAOKAO_RESULT.trail('',s):''}`);
+      if ($('.primary')) $('.primary').onclick = ()=>{ if (!s) { location.hash='#/v/gaokao/papers'; return; } if (bell) enableAudio(); enter(); };
     }
     function show() {
       stop();
@@ -131,7 +170,7 @@
     if (parts[0]==='apply' && s?.seen) {
       window.GAOKAO_ADMIT.show(view,s,ctx,{save,reset,restart,confirm,who:form.name});
     } else if (parts[0]==='zhixue' && s?.seen) {
-      window.GAOKAO_ZHIXUE.show(view,s,ctx,{reset,name,form,past:past(),date:ctx.db.me.results.gaokao?.date || ctx.today()});
+      cleanup = window.GAOKAO_ZHIXUE.show(view,s,ctx,{reset,name,form,past:past(),date:ctx.db.me.results.gaokao?.date || ctx.today()});
     } else if (parts[0]==='papers' && !s) {
       F.show(view,form,ctx,{save:()=>ctx.kv.set(FORM,form),enter:()=>{ s=E.create(); save(); enter(); }});
     } else if (parts[0]==='papers') {
@@ -142,8 +181,8 @@
       // 成绩条给朋友看；自己看通知书或成绩单，重考期间才靠它留着上一次的成绩
       if (!friend && s?.seen) { location.replace(R.place(r)?'#/v/gaokao/apply':'#/v/gaokao/exam'); return; }
       const link=(to,text)=>`<a class="button" href="#/${to}">${text}</a>`;
-      R.slip(view,r,friend?friend.name:form.name,ctx,friend?link('v/gaokao',L('我也去考','Take it myself')):
-        link('v/gaokao',L('回封面','Back to cover'))
+      R.slip(view,r,friend?friend.name:form.name,ctx,friend?link('v/gaokao',L('我也去考','Take it myself'))+link(`friend/${encodeURIComponent(parts[1])}`,L('回朋友的档案','Back to their file')):
+        link('v/gaokao',L('回封面','Back to cover'))+link('me',L('回我的档案','Back to my file'))
         +(DRAFT?'':`<button class="send">${L('分享','Share')}</button>`));
       if ($('.send')) $('.send').onclick=()=>ctx.openShare();
     } else if (parts[0]==='apply' || parts[0]==='zhixue') {
@@ -216,7 +255,7 @@
       canvas.width=2*h;
       canvas.height=h;
       ctx.scale(h,h);
-      ctx.lineWidth=.4;
+      ctx.lineWidth=.54;
       ctx.lineCap='round';
       ctx.strokeStyle='#353331';
       const grid=new Uint8Array(72);
@@ -258,7 +297,7 @@
           ctx.lineTo(x,y);
           ctx.stroke();
         } else {
-          ctx.arc(x,y,.2,0,2*Math.PI);
+          ctx.arc(x,y,.27,0,2*Math.PI);
           ctx.fillStyle=ctx.strokeStyle;
           ctx.fill();
         }
@@ -557,6 +596,9 @@
         (m?L(`其中 ${m} 题圈了，没涂卡。`,`${m} circled but not filled. `):'')+L('交了就不能再改。','You cannot change your answers after submitting.'),
         L('交卷','Submit'),finish,L('再检查一下','Check again'));
     };
+    // 倒数每秒都变，不让读屏软件一直念
+    const count=document.createElement('b');
+    count.setAttribute('aria-hidden','true');
     const face=$('.clock'), hands=[...face.querySelectorAll('path')].slice(-3), msg=$('.broadcast');
     function tick(paid=false) {
       if (stopped) return;
@@ -577,7 +619,7 @@
       const preview=phase==='preview', low=!preview && left<=LOW;
       if (low && !wasLow) {
         paidUntil=0;
-        if (previous!==undefined) sound('low');
+        if (previous!==undefined) { sound('low'); navigator.vibrate?.([180,120,180]); }
       }
       wasLow=low;
       const status=preview?'preview':now<paidUntil?'paid':low?'low':minute<x.start+2?'start':'';
@@ -586,12 +628,17 @@
         msg.classList.toggle('low',low);
         msg.textContent=preview?L('提前五分钟发卷，铃响后才能作答','Read only. Wait for the bell to start.'):
           status==='paid'?L('祈请用去五分钟','Five exam minutes used for help'):
-          low?L('距离考试结束还有十五分钟','Fifteen exam minutes remaining'):
+          low?L('距离考试结束还有十五分钟','Fifteen exam minutes remaining')+'　':
           status==='start'?L('开始作答','Begin writing'):'';
+        if (status==='low') msg.append(count);
         locked=preview;
         $('.desk').classList.toggle('preview',preview);
         [...inputs,...buttons,$('.top button'),...all('[data-pick]')].forEach(b=>b.disabled=locked);
         previous=status;
+      }
+      if (low) {
+        const t=L(`剩 ${Math.ceil(left)} 分`,`${Math.ceil(left)} left`);
+        if (count.textContent!==t) count.textContent=t;
       }
       dwell(now);
       if (!preview) offers(now,left);

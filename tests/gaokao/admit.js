@@ -51,9 +51,9 @@
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
       <div class="rows"></div>
       <nav><button class="prev">${L('上一页','Previous')}</button><span role="status"></span><button class="next">${L('下一页','Next')}</button></nav>
-      </section></div>`;
+      </section>${window.GAOKAO_RESULT.trail('apply',s)}</div>`;
     window.scrollTo(0,0);
-    const $=sel=>view.querySelector(sel), rows=$('.rows');
+    const $=sel=>view.querySelector('.guide '+sel), rows=$('.rows');
     const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${x[2]}</span><span>${note}</span>`;
     function draw() {
       const all=list(total,home), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=near(total,home);
@@ -71,7 +71,7 @@
         },L('再看看','Keep looking'));
       });
     }
-    const turn=n=>{ page+=n; draw(); $('.guide label').scrollIntoView({block:'nearest'}); };
+    const turn=n=>{ page+=n; draw(); $('label').scrollIntoView({block:'nearest'}); };
     $('.prev').onclick=()=>turn(-1);
     $('.next').onclick=()=>turn(1);
     $('input').onchange=e=>{ home=e.target.checked; page=0; draw(); };
@@ -118,7 +118,7 @@
         <div class="sign">${name}<br>二〇二二年八月${seal}</div>
         <small>人格档案馆模拟，不是真实的录取通知书</small></article></div>
       <div class="actions"><button class="keep">${L('存成图片','Save as image')}</button><button class="send">${L('分享','Share')}</button>${again?'':`<button class="refill">${L('重新填志愿','Choose again')}</button>`}
-        <button class="repeat">${L('复读一年','Repeat the year')}</button><button class="retake">${L('重考 2022 年','Retake 2022')}</button></div></div>`;
+        <button class="repeat">${L('复读一年','Repeat the year')}</button></div>${window.GAOKAO_RESULT.trail('apply',s)}</div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector(sel), box=$('.letter'), paper=$('article'), front=$('.front');
     function open(still) {
@@ -136,10 +136,9 @@
       s.opened=true; o.save();
     };
     if (!again) $('.refill').onclick=()=>{ delete s.pick; delete s.opened; o.save(); show(view,s,ctx,o); };
-    $('.retake').onclick=o.reset;
     $('.keep').onclick=()=>window.GAOKAO_RECORD.save(s,(o.who || '').trim(),ctx);
     $('.send').onclick=()=>ctx.openShare({id:'gaokao'});
-    $('.repeat').onclick=()=>o.confirm(L('2023 年的卷子还在印。先把 2022 年的再做一遍？','The 2023 papers are still being printed. Take 2022 again?'),
+    $('.repeat').onclick=()=>o.confirm(L('2023 年的卷子还在印。先把 2022 年的再做一遍？这次的作答会清空，分数留在智学网的趋势图里。','The 2023 papers are still being printed. Take 2022 again? Your answers will be erased. The score stays in your Zhixue trend chart.'),
       L('重考 2022 年','Retake 2022'),o.restart,L('再等等','Not yet'));
   }
 

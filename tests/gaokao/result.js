@@ -104,6 +104,14 @@
     return {box,halt};
   }
 
+  // 考完以后的四处，每一页底下都是同一排，顺序不变；志愿没填、通知书没拆，就把那一格涂红
+  function trail(here,s) {
+    const letter=s.pick || !window.GAOKAO_ADMIT.list(window.GAOKAO_SCORE.score(s).total).length;
+    const stops=[['exam','v/gaokao/exam',L('成绩单','Scores')],['zhixue','v/gaokao/zhixue',L('智学网','Zhixue')],
+      ['apply','v/gaokao/apply',letter?L('通知书','Letter'):L('填志愿','Apply')],['me','me',L('我的档案','My file')]];
+    return `<nav class="trail" aria-label="${L('考完以后','After the exam')}">${stops.map(([id,to,text])=>`<a href="#/${to}"${id===here?' aria-current="page"':id==='apply' && !s.opened?' class="next"':''}>${text}</a>`).join('')}</nav>`;
+  }
+
   function show(view,s,ctx,o) {
     const {save,form,again}=o, who=ctx.esc(form.name.trim()) || L('考生','Candidate');
     document.body.dataset.gk='lookup';
@@ -122,7 +130,7 @@
       box.innerHTML=`<div class="waiting" role="status">${L('查询人数较多，请稍候……','Many people are checking results. Please wait…')}</div>
         <button class="skip">${L('直接看成绩单','Show all scores')}</button><div class="report" hidden>${transcript(result.subjects,result.total,form,who)}
         <div class="after" hidden><a class="push" href="#/v/gaokao/zhixue"><i>${owl}</i><span><b>${L('智学网','Zhixue')}</b>${L('考试院只说你考了几分。分是怎么没的，点这里。','The exam authority only tells you the score. Tap to see where the points went.')}</span><small>${L('现在','now')}</small></a>
-        <button class="apply">${L('不看了，填志愿','Skip it and choose a school')}</button></div></div>`;
+        ${trail('exam',s)}</div></div>`;
       const wait=$('.waiting'), sheet=$('.report'), skip=$('.skip'), number=$('.sum');
       const scores=[...sheet.querySelectorAll('.score')];
       $('.verify a').onclick=e=>{
@@ -136,7 +144,6 @@
         sheet.hidden=number.hidden=$('.rank').hidden=$('.after').hidden=false;
         number.textContent=result.total;
         for (const cell of scores) cell.hidden=false;
-        $('.apply').onclick=()=>{ location.hash='#/v/gaokao/apply'; };
         if (again) {
           flag=banner(s,result,o,n=>{ number.textContent=n; $('.rank').textContent=rank(n); });
           sheet.prepend(flag.box);
@@ -182,5 +189,5 @@
     }
     return stop;
   }
-  window.GAOKAO_RESULT={show,rank,band,BANDS,MIDDLE,line};
+  window.GAOKAO_RESULT={show,trail,owl,rank,band,BANDS,MIDDLE,line};
 })();

@@ -41,7 +41,10 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .clock { width:44px; height:44px }
 .gk .top button { justify-self:end }
 .gk .broadcast { position:absolute; top:100%; inset-inline:0; text-align:center; font-size:15px; background:var(--gk-paper); line-height:32px }
-.gk .low { color:var(--gk-red); font-weight:bold }
+.gk .broadcast.low { color:#fff; background:#b5121f; font-size:18px; font-weight:bold; line-height:44px; animation:gk-alarm .5s 4 alternate }
+.gk .broadcast.low b { font-variant-numeric:tabular-nums }
+@keyframes gk-alarm { to { background:#f0303f } }
+@media (prefers-reduced-motion:reduce) { .gk .broadcast.low { animation:none } }
 .gk .room { display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:16px; max-width:1320px; margin:34px auto 0; align-items:start }
 .gk article,.gk .review {
   --gk-paper:#fff; --gk-ink:#000; --gk-mut:#444; --gk-rule:#aaa;
@@ -382,9 +385,8 @@ body[data-gk] #view { animation:none }
 .gk .trait:last-child { border:0; padding-bottom:0 }
 .gk .visitor { display:grid; grid-template-columns:37px minmax(0,1fr) auto; align-items:center; gap:12px; padding:8px 0 }
 .gk .visitor img { width:37px; height:47px }
-.gk .phone footer { display:grid; gap:10px; padding:4px 10px 36px; text-align:center }
+.gk .phone footer { display:grid; gap:14px; padding:4px 10px 36px; text-align:center }
 .gk .phone footer button { border-radius:24px; min-height:48px; border-color:var(--deep); color:var(--deep); background:#fff }
-.gk .phone footer .apply { background:var(--deep); color:#fff; font-weight:bold }
 
 /* 原卷批阅：扫描出来的答题卡。整张是图，点开看大图；字号都跟着纸的宽度走 */
 .gk .card2.raw { padding-inline:0 }
@@ -453,6 +455,59 @@ body[data-gk] #view { animation:none }
 .gk.viewer .close { position:fixed; z-index:1; right:14px; top:14px; width:46px; height:46px; padding:0; border:0; border-radius:50%; font-size:26px; line-height:1; color:#fff; background:rgb(0 0 0/.65) }
 @media (prefers-reduced-motion:reduce) {
   .gk .waiting::before,.gk .rally { animation:none }
+}
+
+/* 考完以后，每一页底下的同一排去处 */
+.gk .trail { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; max-width:560px; margin:28px auto 0; background:#fff; border:1px solid #cfcbc2; font:15px/1.3 var(--sans); text-align:center }
+.gk .trail a { display:grid; place-items:center; min-height:52px; padding:4px; color:#222; text-decoration:none }
+.gk .trail a+a { border-left:1px solid #e6e3dc }
+.gk .trail [aria-current] { color:#b5121f; font-weight:bold; box-shadow:inset 0 -3px #b5121f }
+@media (hover:hover) { .gk .trail a:hover { background:#f6f4ef } }
+.gk .trail .next,.gk .trail .next:hover { color:#fff; background:#b5121f; font-weight:bold }
+
+/* 智学网电脑版：照学生网页版排，顶上横栏、整行的卡片、答题卡两页并排 */
+.gk .webbar,.gk .examhead { display:none }
+.gk .trend.wide { max-width:none }
+@media (min-width:900px) {
+  .gk .phone { max-width:none; padding-bottom:20px }
+  .gk .phone>header { display:none }
+  .gk .webbar { display:block; background:#fff; border-bottom:2px solid #1fb9a3 }
+  .gk .webbar>div { display:flex; align-items:center; gap:44px; max-width:1200px; min-height:68px; margin:auto; padding:0 20px }
+  .gk .logo { display:flex; align-items:center; gap:8px }
+  .gk .logo .owl { width:62px; height:62px }
+  .gk .logo b { display:block; font-size:23px; line-height:1.1; letter-spacing:.04em; color:#444 }
+  .gk .phone .logo small { display:block; font-size:12px; line-height:1.4; letter-spacing:.22em; color:#6d7077 }
+  .gk .webbar nav { display:flex; gap:12px; flex:1 }
+  .gk .webbar nav a,.gk .webbar nav button { display:grid; place-items:center; min-height:44px; padding:0 12px; border:0; background:none; color:#222; font-size:16px; text-decoration:none }
+  .gk .webbar nav [aria-pressed=true] { color:#0d8574 }
+  .gk .user { display:flex; align-items:center; gap:8px; max-width:12em; font-size:15px; color:#444; overflow-wrap:anywhere }
+  .gk .user i { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; font-style:normal; color:#7a4b00; background:#ffe3ae }
+  .gk .examhead { display:flex; align-items:center; gap:10px; max-width:1160px; min-height:92px; margin:16px auto 0; padding:0 32px; background:#fff }
+  .gk .examhead>div { flex:1 }
+  .gk .examhead b { display:block; font-size:20px }
+  .gk .examhead button { display:grid; justify-items:center; gap:2px; border:0; padding:6px 14px; font-size:14px; color:#444; background:none }
+  .gk .examhead svg { width:28px; height:28px; fill:none; stroke:#1fb9a3; stroke-width:1.5; stroke-linejoin:round }
+  .gk .phone .tabs { position:static; max-width:1160px; margin:16px auto 0; padding:0 20px; border:0 }
+  .gk .phone .tabs button { min-width:84px; min-height:58px; font-size:16px; color:#73767e }
+  .gk .phone .tabs [aria-selected=true] { color:#222; font-weight:bold }
+  .gk .phone .tabs [aria-selected=true]::after { background:#1fb9a3 }
+  .gk .phone main { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; max-width:1160px; margin:auto; padding:16px 0 }
+  .gk .card2 { margin:0; padding:28px 32px; border-radius:0; background:radial-gradient(circle at calc(100% - 6px) 46px,#eafaf7 72px,transparent 73px),radial-gradient(circle at calc(100% - 132px) 12px,#fff4e2 25px,transparent 26px),#fff }
+  .gk .card2:first-child,.gk .card2:nth-child(2),.gk .card2:last-child:nth-child(odd) { grid-column:1/-1 }
+  .gk .belt { margin-inline:0 }
+  .gk .belt br { display:none }
+  .gk .help { inset:26px 32px auto }
+  .gk .radar { max-width:480px }
+  .gk .card2 .legend { justify-content:center; gap:4px 64px }
+  .gk .card2.raw>h2,.gk .card2.raw>.item { margin-inline:32px }
+  .gk .scan { margin:20px 32px 0 }
+  .gk .scan .pages { container-type:normal; max-width:860px; margin:auto }
+  .gk .scan .pages:has(>:nth-child(2)) { max-width:none; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start }
+  .gk .scan .face2 { container-type:inline-size; padding:18px 22px 24px; font-size:12px }
+  .gk .phone .enlarge { right:32px; top:18px; padding:0 18px; color:#fff; background:#0d8574 }
+  .gk .phone footer { justify-items:center }
+  .gk .phone footer button { padding-inline:40px }
+  .gk .phone footer .trail { width:560px }
 }
 
 /* 志愿指南 */
