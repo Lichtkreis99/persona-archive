@@ -1,0 +1,180 @@
+/* 高考册 · 考试院查分页、红横幅、排名与等级 */
+(function () {
+  'use strict';
+  const {counts}=typeof window==='undefined'?require('./schools.js'):window.GAOKAO_SCHOOLS;
+  const rank=n=>n>=683?50:n<200?'':counts[682-n]+1;
+  // 等级按福建赋分的比例切：A 前 15%，B 35%，C 35%，D 13%，E 2%。at 是从最低分往上数的位置，0 到 1
+  const ALL=counts.at(-1), BANDS=[['E',.02],['D',.13],['C',.35],['B',.35],['A',.15]];
+  function band(n) {
+    const r=rank(n), at=r===''?0:1-r/ALL;
+    let low=0, i=0;
+    while (i<4 && at>=low+BANDS[i][1]-1e-9) low+=BANDS[i++][1];
+    // level：等级图上的高度，每一等占一格
+    return {grade:BANDS[i][0],at,level:i+Math.min(1,Math.max(0,(at-low)/BANDS[i][1]))};
+  }
+  const MIDDLE=(()=>{ let n=200; while (rank(n)>ALL/2) n++; return n; })();
+  if (typeof window==='undefined') { module.exports={rank,band,BANDS,MIDDLE}; return; }
+  const {L}=PA;
+  function line(n) {
+    if (n>=428) return L('物理类本科线 428 分，','Physics track undergraduate cutoff: 428. ')+
+      (n===428?L('正好够到','You met it exactly.'):L(`高出 ${n-428} 分`,`You are ${n-428} above it.`));
+    if (n>=220) return L(`专科线 220 分，高出 ${n-220} 分`,`Junior college cutoff: 220. You are ${n-220} above it.`);
+    return L(`离专科线 220 分还差 ${220-n} 分。这次先当作热身。`,
+      `You are ${220-n} short of the junior college cutoff of 220. Think of this as a warm-up.`);
+  }
+  const seal=`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" aria-hidden="true">
+    <g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="47" stroke-width="3"/>
+    <circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="22"/>
+    <path d="M37 42h10l4 4h12v14H37zM40 50h20M40 54h20" stroke-width="2"/></g>
+    ${[...'人格档案馆'].map((c,i)=>`<text x="50" y="24" text-anchor="middle" transform="rotate(${i*36-72} 50 50)">${c}</text>`).join('')}
+    <path d="M25 71Q50 94 75 71" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+  // 智学网的猫头鹰，照应用图标描的，去掉了下面的「学生」
+  const owl=`<svg class="owl" viewBox="0 0 990 990" aria-hidden="true"><g transform="translate(4 115)"><path fill="#54bcac" d="M492 245C440 205 370 180 300 180C240 180 190 200 143 228Q150 262 168 288C128 325 105 380 105 435C105 560 205 656 330 656C370 656 405 645 437 625C450 645 470 660 492 667C514 660 534 645 547 625C579 645 614 656 654 656C779 656 879 560 879 435C879 380 856 325 816 288Q834 262 841 228C794 200 744 180 684 180C614 180 544 205 492 245ZM485 190C481 150 446 124 424 124C396 124 394 160 420 168C446 174 472 166 485 190ZM502 188C506 130 552 94 587 94C628 94 632 152 598 159C568 164 526 158 502 188Z"/><circle cx="342" cy="438" r="163" fill="#fff"/><circle cx="642" cy="438" r="163" fill="#fff"/><circle cx="358" cy="439" r="36" fill="#464646"/><circle cx="624" cy="439" r="36" fill="#464646"/></g></svg>`;
+  // 考试院那页的底纹：圆章是正的，字斜着压在右下，铺得很密
+  const watermark=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="128">
+    <g opacity=".11"><g transform="translate(10 6) scale(.7)">${seal}</g>
+    <text transform="translate(8 122) rotate(-27)" font-family="sans-serif" font-weight="bold" font-size="16" letter-spacing="1.5">人格档案馆模拟</text></g></svg>`);
+  // 官网成绩单按语数外物化地排，考试是先物理后外语
+  const ORDER=['yw','sx','yy','wl','hx','dl'], SHORT={yw:'Chn',sx:'Math',yy:'Eng',wl:'Phys',hx:'Chem',dl:'Geog'};
+  const NOTE=L('2022年普通高校招生考生成绩、排名公布说明','2022 Score and Ranking Notes');
+  function transcript(results,total,form,who) {
+    const list=ORDER.map(id=>results.find(x=>x.id===id));
+    const seat=String(form.seat).padStart(2,'0');
+    const cells=[[L('姓名','Name'),who],[L('考生号','Candidate No.'),`<u>223500000000${seat}</u>`],[L('准考证号','Exam No.'),`2200019${seat}`],
+      ...list.map(x=>[L(x.id==='yy'?'外语':x.name,SHORT[x.id]),`<span class="score" hidden>${x.absent?L('缺考','Abs'):`<b>${x.scaled}</b>`}</span>`]),
+      [L('总分','Total'),'<b class="sum" hidden>0</b>'],[L('排名','Rank'),`<b class="rank" hidden>${rank(total)}</b>`],[L('排名2','Rank 2'),'']];
+    return `<h1>${seal}<span>${L('2022年福建省普通高校招生考生成绩单','2022 Fujian Gaokao Score Report')}</span></h1>
+      <table class="transcript"><thead><tr>${cells.map(c=>`<th scope="col">${c[0]}</th>`).join('')}</tr></thead>
+      <tbody><tr>${cells.map(c=>`<td>${c[1]}</td>`).join('')}</tr></tbody></table>
+      <div class="verify"><span>${L('防伪码：','Verification code: ')}MoNiChaXun%2BBuShiZhenDe%3D</span>
+        <a href="#gk-notes">${L('点击此处查看','View the ')}${L(`《${NOTE}》`,NOTE)}</a></div>
+      <p class="leave"><a class="exit" href="#/v/gaokao">${L('退出','Exit')}</a></p>
+      <fieldset id="gk-notes" tabindex="-1"><legend>${NOTE}${L('如下：',':')}</legend>
+        <p>1. ${L('成绩公布内容包括：单科成绩、总分、排名及排名2。其中，地理、化学2门选考科目成绩为经赋分转换后的成绩，赋分只是示意。','Published results include subject scores, total, rank and rank 2. Geography and Chemistry show scaled scores. The scaling here is illustrative.')}</p>
+        <p>2. ${L('排名、排名2均为文考总分加上横幅加分后的分数排名。其中，排名表示该考生在物理科目组中的位次，按 2022 年的一分一段表排；排名2表示艺术类、体育类考生的成绩排名，普通类考生无此项排名（排名2显示为空）。','Ranks use the total plus any banner points. Rank is the position in the 2022 Fujian Physics track. Rank 2 is for arts and sports candidates and stays blank for everyone else.')}</p>
+        <p>3. ${L('物理科目组中成绩排名前50名（含50名）的考生，排名均显示为50；200分以下的考生不公布排名信息（排名显示为空）。','The top 50 all show 50. No rank is published below 200 points.')}</p>
+        <p>4. ${L('本页是模拟查询，不是真实成绩。真的那张，你查过一次就忘不掉了。','This is a simulation, not a real score report.')}</p>
+      </fieldset><div class="archive">${L('人格档案馆','Personality Archives')}</div>`;
+  }
+
+  // 复读过一次才挂出来的横幅：点一下加一分，前进多少名是一分一段表里的真数
+  function banner(s,result,{save},paint) {
+    const box=document.createElement('div');
+    box.className='rally';
+    box.innerHTML=`<button class="cloth"><span>${L('东亚小伙能量巨大','East Asian lads, boundless power')}</span> <span>${L('提高一分干掉千人','One more point crushes a thousand')}</span></button>
+      <p role="status"></p><button class="undo" hidden>${L('撕了横幅，凭本事','Tear it down and keep my own score')}</button>`;
+    const cloth=box.querySelector('.cloth'), say=box.querySelector('p'), undo=box.querySelector('.undo'), bare=result.total-result.boost;
+    function draw(from) {
+      const n=result.total, all=n-bare, jump=(a,b)=>rank(a) && rank(b)?rank(a)-rank(b):0;
+      cloth.disabled=n>=750;
+      undo.hidden=!all;
+      say.textContent=!all?L('不服？点横幅。','Not satisfied? Tap the banner.')
+        :n>=750?L('750 分，满了。前面已经没有人可以干掉。','750. Full marks. Nobody left to crush.')
+        :from===undefined?L(`横幅已经喊了 ${all} 分。`,`The banner has added ${all} points so far.`)
+        :rank(from)===50?L('前 50 名不分先后，喊了也看不出来。','The top 50 share a rank. Shouting changes nothing you can see.')
+        :!jump(from,n)?L('加一分。一分一段表还没排到这里，先别急着干掉谁。','Plus one. The published table does not reach this low yet.')
+        :L(`加一分，干掉 ${jump(from,n)} 人。累计 ${all} 分。`,`Plus one. ${jump(from,n)} people crushed. ${all} points so far.`);
+      paint(n);
+    }
+    function push() {
+      if (result.total>=750) return;
+      s.boost=(s.boost || 0)+1;
+      result.total++;
+      // 从复读班喊上来的，重新去填志愿
+      if (!s.pick) delete s.opened;
+      save();
+      draw(result.total-1);
+    }
+    // 按住不放就一直加
+    let timer;
+    const halt=()=>{ clearTimeout(timer); timer=0; };
+    const hold=()=>{ push(); timer=setTimeout(hold,70); };
+    cloth.onpointerdown=e=>{ if (e.button) return; halt(); timer=setTimeout(hold,450); };
+    for (const type of ['pointerup','pointerleave','pointercancel']) cloth.addEventListener(type,halt);
+    cloth.oncontextmenu=e=>e.preventDefault();
+    cloth.onclick=push;
+    undo.onclick=()=>{
+      delete s.boost; delete s.pick; delete s.opened;
+      result.total=bare;
+      save();
+      draw();
+      cloth.focus({preventScroll:true});
+    };
+    draw();
+    return {box,halt};
+  }
+
+  function show(view,s,ctx,o) {
+    const {save,form,again}=o, who=ctx.esc(form.name.trim()) || L('考生','Candidate');
+    document.body.dataset.gk='lookup';
+    view.innerHTML='<div class="gk lookup"><div class="register"></div></div>';
+    view.firstElementChild.style.backgroundImage=`url("data:image/svg+xml,${watermark}")`;
+    view.firstElementChild.style.setProperty('--seal',`url("data:image/svg+xml,${encodeURIComponent(seal)}")`);
+    window.scrollTo(0,0);
+    const $=sel=>view.querySelector(sel), box=$('.register');
+    let frame, flag;
+    function stop() {
+      cancelAnimationFrame(frame);
+      flag?.halt();
+    }
+    function query() {
+      const result=window.GAOKAO_SCORE.score(s);
+      box.innerHTML=`<div class="waiting" role="status">${L('查询人数较多，请稍候……','Many people are checking results. Please wait…')}</div>
+        <button class="skip">${L('直接看成绩单','Show all scores')}</button><div class="report" hidden>${transcript(result.subjects,result.total,form,who)}
+        <div class="after" hidden><a class="push" href="#/v/gaokao/zhixue"><i>${owl}</i><span><b>${L('智学网','Zhixue')}</b>${L('考试院只说你考了几分。分是怎么没的，点这里。','The exam authority only tells you the score. Tap to see where the points went.')}</span><small>${L('现在','now')}</small></a>
+        <button class="apply">${L('不看了，填志愿','Skip it and choose a school')}</button></div></div>`;
+      const wait=$('.waiting'), sheet=$('.report'), skip=$('.skip'), number=$('.sum');
+      const scores=[...sheet.querySelectorAll('.score')];
+      $('.verify a').onclick=e=>{
+        e.preventDefault();
+        $('#gk-notes').focus({preventScroll:true});
+        $('#gk-notes').scrollIntoView({block:'start'});
+      };
+      function finish() {
+        stop();
+        wait.hidden=skip.hidden=true;
+        sheet.hidden=number.hidden=$('.rank').hidden=$('.after').hidden=false;
+        number.textContent=result.total;
+        for (const cell of scores) cell.hidden=false;
+        $('.apply').onclick=()=>{ location.hash='#/v/gaokao/apply'; };
+        if (again) {
+          flag=banner(s,result,o,n=>{ number.textContent=n; $('.rank').textContent=rank(n); });
+          sheet.prepend(flag.box);
+        }
+        if (!s.seen) { s.seen=true; save(); }
+      }
+      const start=performance.now();
+      let shown=0;
+      function tick(now) {
+        const t=now-start-2400, elapsed=t-scores.length*800;
+        if (elapsed>=900 || ctx.fx==='none') return finish();
+        if (t>=0 && !shown) {
+          wait.hidden=true;
+          sheet.hidden=false;
+        }
+        while (shown<scores.length && t>=shown*800) scores[shown++].hidden=false;
+        if (elapsed>=0) {
+          number.hidden=false;
+          number.textContent=Math.floor(result.total*elapsed/900);
+        }
+        frame=requestAnimationFrame(tick);
+      }
+      if (s.seen || ctx.fx==='none') return finish();
+      skip.focus({preventScroll:true});
+      skip.onclick=finish;
+      frame=requestAnimationFrame(tick);
+    }
+    if (s.seen) query();
+    else {
+      box.innerHTML=`<h1>${L('福建省 2022 年普通高考成绩查询','Fujian 2022 Gaokao Results')}</h1>
+        ${L('模拟查询，不是真实系统','Simulation only. This is not an official service.')}
+        <table><tbody><tr><th>${L('姓名','Name')}</th><td>${who}</td></tr>
+        <tr><th>${L('科类','Track')}</th><td>${L('物理科目组','Physics')}</td></tr>
+        <tr><th>${L('选考','Electives')}</th><td>${L('化学、地理','Chemistry, Geography')}</td></tr></tbody></table>
+        <button class="primary">${L('查询','Check results')}</button>`;
+      $('.primary').onclick=query;
+    }
+    return stop;
+  }
+  window.GAOKAO_RESULT={show,rank,band,BANDS,MIDDLE,line};
+})();

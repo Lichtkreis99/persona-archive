@@ -1,0 +1,679 @@
+/* 第十九册 · 高考 */
+(function () {
+  'use strict';
+  const {L} = PA, E = window.GAOKAO_EXAM;
+  const {subjects,essayNo,essayHead,essayPrompt,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
+  const {STEPS,P,lay} = window.GAOKAO_ESSAY;
+  const {roster,hint,animate,fretter} = window.GAOKAO_PRAY;
+  const KEY = 'pa.gaokao.progress', BELL = 'pa.gaokao.bell', FORM = 'pa.gaokao.form', PAST = 'pa.gaokao.past';
+  // 草稿期间不上书架，也不给分享入口；上架时改成 false
+  const DRAFT = false;
+  const F = window.GAOKAO_PAPERS, R = window.GAOKAO_RECORD;
+  const name = x=>L(x.name,x.en);
+  const time = m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0');
+  const date = x=>L(`6 月 ${x.date[1]} 日`,`June ${x.date[1]}`);
+  const range = x=>time(x.start)+'—'+time(x.end);
+  const title = L('高考','Gaokao');
+  const sub = L('2022 年 · 福建 · 物理、化学、地理','2022 · Fujian · Physics, Chemistry, Geography');
+  const desc = L('六科，18 道当年的原题，加一篇作文。','Six subjects, 18 original questions and one essay.');
+  const letters = 'ABCD';
+  let audio;
+  function enableAudio() {
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume().catch(()=>{});
+    } catch {}
+  }
+  function ring(kind) {
+    if (!audio || audio.state!=='running') return;
+    const warn = kind==='low';
+    for (let i=0;i<(warn?2:kind==='start'?6:16);i++) {
+      const t = audio.currentTime+i*(warn ? .27 : .083);
+      for (const hz of warn?[880]:[1130,1760,2980]) {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        osc.frequency.value = hz;
+        gain.gain.setValueAtTime(.0001,t);
+        gain.gain.linearRampToValueAtTime(.045,t+.003);
+        gain.gain.exponentialRampToValueAtTime(.0001,t+(warn ? .16 : .36));
+        osc.connect(gain).connect(audio.destination);
+        osc.start(t);
+        osc.stop(t+.38);
+      }
+    }
+  }
+
+  function route(view,parts,ctx) {
+    let s = ctx.kv.get(KEY), bell = ctx.kv.get(BELL)===true, close, cleanup;
+    let form = ctx.kv.get(FORM);
+    if (!F.valid(form)) form = {...F.fresh(),name:[...(ctx.db.me.name || '')].slice(0,F.LIMIT).join('')};
+    // 查过分就记进档案，之后改志愿跟着更新；重考没查分以前，旧成绩还在
+    const file = ()=>{
+      if (!s?.seen) return;
+      const old = ctx.db.me.results.gaokao, r = R.record(s,ctx.today());
+      if (old && old.scores.join()===r.scores.join()) r.date = old.date;
+      if (JSON.stringify(old)!==JSON.stringify(r)) ctx.saveResult('gaokao',r);
+    };
+    const save = ()=>{ ctx.kv.set(KEY,s); file(); };
+    const past = ()=>R.past(ctx.kv.get(PAST));
+    const $ = sel=>view.querySelector(sel);
+    const sound = kind=>{ if (bell) ring(kind); };
+    const stop = ()=>{
+      close?.();
+      cleanup?.();
+      cleanup = close = null;
+      delete document.body.dataset.gk;
+    };
+    ctx.onLeave(stop);
+    function confirm(message,label,ok,cancel=L('取消','Cancel')) {
+      close = ctx.modal(`<div class="gk"><p>${message}</p><div class="actions">
+        <button data-close>${cancel}</button><button class="primary">${label}</button></div></div>`,(m,hide)=>{
+        m.querySelector('[data-close]').focus();
+        m.querySelector('.primary').onclick = ()=>{ hide(); ok(); };
+      });
+    }
+    function page(html) {
+      view.innerHTML = `<div class="gk desk"><section class="notice">${html}</section></div>`;
+      window.scrollTo(0,0);
+      if ($('.reset')) $('.reset').onclick = reset;
+    }
+    function reset() {
+      confirm(
+        s?.seen?L('重新开考会清空这次的作答，分数留在智学网的趋势图里。','Restarting erases your answers. The score stays in your Zhixue trend chart.')
+          :L('重新开考会清空这次的作答。','Restarting will erase your answers.'),
+        L('重新开考','Restart'),restart);
+    }
+    // 重考从准考证开始，手续办过就不用再办
+    function restart() {
+      if (s?.seen) ctx.kv.set(PAST,[...past(),R.record(s,ctx.db.me.results.gaokao?.date || ctx.today())].map(R.pack).slice(-20));
+      s = null; ctx.kv.set(KEY,null); location.hash = '#/v/gaokao/papers';
+    }
+    function enter() {
+      if (parts[0]!=='exam') location.hash = '#/v/gaokao/exam';
+      else show();
+    }
+    function cover() {
+      page(`<h1>${title}</h1><h2>${sub}</h2><p>${desc}<br>
+        ${L('先办一分钟手续，再考六科。考场上的一分钟，在这里是一秒，全程约十分钟。','A minute of paperwork, then six exams. One exam minute takes one second here. Allow about ten minutes.')}
+        ${L('','<br>The questions stay in Chinese because this is an original Chinese exam paper.')}</p>
+        <table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
+        <tbody>${subjects.map(x=>`<tr><td>${date(x)}</td><td>${name(x)}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>
+        <div class="actions"><button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.pick?L('看录取通知书','View admission letter'):s.stage==='end'?L('看成绩单','View scores'):L('继续考试','Resume')}</button>
+        ${s?.seen?`<a class="button" href="#/v/gaokao/zhixue">${L('打开智学网','Open Zhixue')}</a>`:''}${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}</div>`);
+      $('.primary').onclick = ()=>{ if (!s) { location.hash='#/v/gaokao/papers'; return; } if (bell) enableAudio(); if (s.pick) location.hash='#/v/gaokao/apply'; else enter(); };
+    }
+    function show() {
+      stop();
+      if (E.expire(s,Date.now())) { save(); sound('end'); }
+      const x = subjects[s.i];
+      if (s.stage==='exam') {
+        document.body.dataset.gk = 'exam';
+        cleanup = exam(view,s,x,save,sound,confirm,show,bell,ctx);
+        return;
+      }
+      if (s.stage==='end') {
+        cleanup = window.GAOKAO_RESULT.show(view,s,ctx,{save,form,again:past().length>0});
+        return;
+      }
+      const msg = !s.i ? L('请核对准考证，关闭手机。','Check your admission ticket and switch off your phone.')
+        : s.sub[s.i-1].early ? L('答题卡已收走。','Your answer sheet has been collected.')
+        : L('考试结束的铃声响了，答题卡已收走。','The bell rang. Your answer sheet has been collected.');
+      page(`<small>${msg}</small><h1>${name(x)}</h1><h2>${date(x)}　${range(x)}</h2>
+        <p>${x.qs.length} ${L('题','questions')}${x.essay?L('加作文',' and an essay'):''}</p>
+        <div class="progress" aria-label="${s.i} / 6">${subjects.map((_,i)=>`<i class="${i<s.i?'filled':''}"></i>`).join('')}</div>
+        <div class="actions"><button class="primary">${L('开始考试','Start exam')}</button><button class="bell"></button></div>`);
+      const label = ()=>$('.bell').textContent = bell?L('铃声：开','Bell on'):L('铃声：关','Bell off');
+      label();
+      $('.bell').onclick = ()=>{ bell=!bell; if (bell) enableAudio(); ctx.kv.set(BELL,bell); label(); };
+      $('.primary').onclick = ()=>{ if (bell) enableAudio(); E.start(s,Date.now()); save(); show(); };
+    }
+    if (!E.valid(s)) s = null;
+    file();
+    if (parts[0]==='apply' && s?.seen) {
+      window.GAOKAO_ADMIT.show(view,s,ctx,{save,reset,restart,confirm,who:form.name});
+    } else if (parts[0]==='zhixue' && s?.seen) {
+      window.GAOKAO_ZHIXUE.show(view,s,ctx,{reset,name,form,past:past(),date:ctx.db.me.results.gaokao?.date || ctx.today()});
+    } else if (parts[0]==='papers' && !s) {
+      F.show(view,form,ctx,{save:()=>ctx.kv.set(FORM,form),enter:()=>{ s=E.create(); save(); enter(); }});
+    } else if (parts[0]==='papers') {
+      location.replace('#/v/gaokao');
+    } else if (parts[0]==='result') {
+      const friend=parts[1]?ctx.friend(parts[1]):null, r=(friend || ctx.db.me).results.gaokao;
+      if (!r || (parts[1] && !friend)) { location.replace(parts[1]?'#/friends':'#/v/gaokao'); return; }
+      const link=(to,text)=>`<a class="button" href="#/${to}">${text}</a>`;
+      R.slip(view,r,friend?friend.name:form.name,ctx,friend?link('v/gaokao',L('我也去考','Take it myself')):
+        (s?.seen?link('v/gaokao/apply',R.place(r)?L('看录取通知书','View admission letter'):L('填报志愿','Choose a school'))+link('v/gaokao/exam',L('看成绩单','View scores')):link('v/gaokao',L('回封面','Back to cover')))
+        +(DRAFT?'':`<button class="send">${L('分享','Share')}</button>`));
+      if ($('.send')) $('.send').onclick=()=>ctx.openShare();
+    } else if (parts[0]==='apply' || parts[0]==='zhixue') {
+      location.replace(s?.stage==='end'?'#/v/gaokao/exam':'#/v/gaokao');
+    } else if (parts[0]==='exam') {
+      if (!s) { location.replace('#/v/gaokao/papers'); return; }
+      show();
+    } else {
+      if (s && E.expire(s,Date.now())) { save(); sound('end'); }
+      cover();
+    }
+  }
+
+  const clock = `<svg class="clock" viewBox="-23 -23 46 46" role="img">
+    <circle r="22" fill="none" stroke="currentColor"/>
+    ${Array.from({length:60},(_,i)=>`<path transform="rotate(${6*i})" stroke="currentColor" d="M0 -21v${i%5?1:3}"/>`).join('')}
+    <path d="M0 2V-12" stroke="currentColor" stroke-width="2.6"/>
+    <path d="M0 2V-17" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M0 5V-20" stroke="var(--gk-red)"/><circle r="1.6" fill="currentColor"/></svg>`;
+  function question(q,ctx) {
+    const head=(q.head || []).map(t=>`<h3>${t}</h3>`).join('');
+    if (q.id==='essay') return `<section class="question writing" lang="zh-CN">${head}
+      <details ${matchMedia('(max-width:760px)').matches?'':'open'}><summary>${essayNo}. 阅读下面的材料，根据要求写作。</summary>${essayPrompt}</details>
+      <div class="work"><div><div class="caption"><span>${L('请在红色方格内作答','Write in the red grid')}</span><span class="count"></span></div>
+      <div class="cells" aria-hidden="true"></div><div class="line800">▲ 800 ${L('字','characters')}</div></div>
+      <div><nav class="steps" aria-label="${L('写作步骤','Essay steps')}"></nav><div class="opt"></div></div></div></section>`;
+    let n=0;
+    // 数字和单位、算式中间不断行
+    const tie = t=>t.replace(/ (?=[≈−+=≤]|km\b|kg|mol|[msgJL](?=[ ，。/<]|$))/g,'\u00a0').replace(/([≈−+=≤]) /g,'$1\u00a0');
+    const text = tie(q.q);
+    const stem = q.type!=='blank'?text:text.replace(/(“?)_{8}([，”。]*)/g,(_,l,r)=>`<span class="nb">${l}<input aria-label="第 ${++n} 空" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${r}</span>`);
+    const size = q.o && Math.max(...q.o.map(t=>[...t.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<')].reduce((n,c)=>n+(c>'\u2fff'?1:.5),0)));
+    const drag=q.drag?`<svg class="skate" viewBox="0 0 250 180" role="img" aria-label="左右拖动运动员，改变身体与冰面的夹角"></svg>
+      <p>${L('左右拖动，摆出角度','Drag sideways to set the angle')}</p>`:'';
+    return `<section class="question">${head}${q.material?`<div class="material">${q.material}</div>`:''}
+      <div class="stem"><b class="number">${q.no}${q.no.endsWith('）')?'':'.'}</b>${stem}</div>
+      ${window.GAOKAO_FIGURE(q.fig,ctx,drag)}
+      ${q.o?`<div class="choices ${size<=7.5?'short':size<=12?'medium':''}">${q.o.map((t,i)=>`<button data-id="${q.id}" data-v="${i}"><span>${letters[i]}．</span><span>${tie(t)}</span></button>`).join('')}</div>`:''}
+      <div class="prayer"><button hidden></button></div></section>`;
+  }
+  function sheet(qs) {
+    return `<aside class="sheet"><strong>${L('答题卡','Answer sheet')}</strong>
+      <small>${L('按住来回涂满才算','Hold and scribble to fill')}</small>
+      <nav>${qs.map((q,i)=>`<button data-jump="${i}">${q.no}</button>`).join('')}</nav>
+      ${qs.map((q,i)=>`<div class="line"><div class="tip" role="status"></div><button data-jump="${i}">${q.no}</button>
+        ${q.o?q.o.map((_,j)=>`<button data-id="${q.id}" data-v="${j}" aria-label="${q.no} ${letters[j]}"><b>${letters[j]}<canvas aria-hidden="true"></canvas></b></button>`).join(''):'<span></span>'}</div>`).join('')}</aside>`;
+  }
+
+  function card(buttons,s,listen,commit) {
+    let active, hold, hint, box;
+    function stop() {
+      clearTimeout(hold);
+      active=null;
+    }
+    function hide() {
+      clearTimeout(hint);
+      if (box) box.textContent='';
+    }
+    function note(b,text) {
+      hide();
+      box=b.closest('.line').querySelector('.tip');
+      box.style.setProperty('--cell',(b.offsetLeft+b.offsetWidth/2)+'px');
+      box.textContent=text;
+      hint=setTimeout(hide,2000);
+    }
+    listen(window,'blur',stop);
+    for (const b of buttons) {
+      const id=b.dataset.id, v=+b.dataset.v, canvas=b.querySelector('canvas');
+      const ctx=canvas.getContext('2d'), h=Math.ceil(30*window.devicePixelRatio);
+      canvas.width=2*h;
+      canvas.height=h;
+      ctx.scale(h,h);
+      ctx.lineWidth=.4;
+      ctx.lineCap='round';
+      ctx.strokeStyle='#353331';
+      const grid=new Uint8Array(72);
+      function paint() {
+        grid.fill(0);
+        ctx.clearRect(0,0,2,1);
+        if (b.getAttribute('aria-pressed')!=='true') return;
+        ctx.globalCompositeOperation='source-over';
+        ctx.fillStyle='#302e2c';
+        ctx.fillRect(0,0,2,1);
+        ctx.fillStyle='rgba(255,255,255,.13)';
+        for (let i=0;i<240;i++) ctx.fillRect(Math.random()*2,Math.random(),.06,.02);
+      }
+      paint();
+      function ready() {
+        if (active || b.disabled || document.querySelector('.modal') || E.timing(s,Date.now()).phase!=='write') return false;
+        hide();
+        const old=s.ans[id];
+        if (typeof old!=='number' || old===v) return true;
+        note(b,L(`先擦掉 ${letters[old]}`,`Erase ${letters[old]} first`));
+        return false;
+      }
+      function toggle() {
+        stop();
+        if (commit(id,v)) paint();
+      }
+      function stroke(e) {
+        const {rect,prev,erase}=active;
+        const x=Math.max(0,Math.min(2,2*(e.clientX-rect.left)/rect.width));
+        const y=Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height));
+        const p={x,y}, a=prev || p;
+        if (prev && x===a.x && y===a.y) return;
+        if (prev) active.moved=true;
+        active.prev=p;
+        ctx.globalCompositeOperation=erase?'destination-out':'source-over';
+        ctx.beginPath();
+        if (prev) {
+          ctx.moveTo(a.x,a.y);
+          ctx.lineTo(x,y);
+          ctx.stroke();
+        } else {
+          ctx.arc(x,y,.2,0,2*Math.PI);
+          ctx.fillStyle=ctx.strokeStyle;
+          ctx.fill();
+        }
+        const result=E.sweep(grid,a,p,erase);
+        grid.set(result.grid);
+        if (result.full) toggle();
+      }
+      const filled=()=>b.getAttribute('aria-pressed')==='true';
+      const owns=e=>active?.b===b && active.pointer===e.pointerId;
+      b.onpointerdown=e=>{
+        if (!e.isPrimary || e.button!==0 || !ready()) return;
+        b.setPointerCapture(e.pointerId);
+        active={b,pointer:e.pointerId,rect:canvas.getBoundingClientRect(),erase:filled()};
+        stroke(e);
+      };
+      b.onpointermove=e=>{
+        if (!owns(e)) return;
+        if (!(e.buttons&1)) return stop();
+        for (const p of e.getCoalescedEvents?.() || []) {
+          stroke(p);
+          if (!active) return;
+        }
+        stroke(e);
+      };
+      b.onpointerup=e=>{
+        if (!owns(e)) return;
+        stroke(e);
+        if (active && !active.moved) note(b,L('按住来回涂满','Hold and scribble to fill'));
+        stop();
+      };
+      b.onpointercancel=b.onlostpointercapture=e=>{ if (owns(e)) stop(); };
+      let pressing=false;
+      b.onkeydown=e=>{
+        if (e.key!=='Enter' && e.key!==' ') return;
+        e.preventDefault();
+        pressing=true;
+        if (e.repeat || !ready()) return;
+        active={b,key:e.key};
+        hold=setTimeout(toggle,filled()?400:800);
+      };
+      b.onkeyup=e=>{
+        if (e.key!=='Enter' && e.key!==' ') return;
+        e.preventDefault();
+        pressing=false;
+        if (active?.b===b && active.key===e.key) stop();
+      };
+      b.onblur=()=>{ pressing=false; if (active?.b===b && active.key) stop(); };
+      // 原生按键已阻止默认激活，只接收辅助技术的独立点击。
+      b.onclick=e=>{
+        e.stopPropagation();
+        if (!pressing && !e.detail && !e.pointerType && ready()) toggle();
+      };
+    }
+    return ()=>{ stop(); hide(); };
+  }
+
+  function draw(svg,angle=55,marked=false) {
+    const r=angle*Math.PI/180, c=Math.cos(r), d=Math.sin(r);
+    const point = (x,y=0)=>[70+x*c-y*d,150-x*d-y*c];
+    // 脚、髋、肩随轴转动，内臂单独折向冰面。手套半径为 3.5。
+    const [x,y]=point(92), hand=x+25;
+    svg.innerHTML = `<path class="s" stroke-dasharray="6 5" d="M22 172Q8 30 150 24H242M182 172Q176 104 214 96H242"/>
+      <path class="s" d="M35 150H212"/><path class="r" d="M58 150H84M105 150A35 35 0 0 0 ${point(35)}"/>
+      <path class="r" stroke-dasharray="4 3" d="M70 150L${point(128)}"/>
+      <g transform="translate(70 150) rotate(-${angle})" fill="var(--gk-ink)">
+        <path d="M3 -3L33 -1 60 -8 92 0M60 -8 38 -24 9 -34M92 0 84 -26 76 -48"
+          fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="109" cy="0" r="9"/></g>
+      <path d="M${x} ${y} Q${hand+19} ${(y+146)/2} ${hand} 146.5" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <text x="109" y="146">θ${marked?' '+angle+'°':''}</text><text x="50" y="169">水平冰面</text>`;
+  }
+  function skater(svg,q,s,choose) {
+    let drag;
+    const angle = ()=>q.drag[s.mark[q.id]] ?? 55;
+    const sync = ()=>draw(svg,angle(),s.mark[q.id]!==undefined);
+    svg.onpointerdown = e=>{
+      if (!e.isPrimary || e.button || E.timing(s,Date.now()).phase!=='write') return;
+      svg.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,start:angle(),angle:angle()};
+    };
+    svg.onpointermove = e=>{
+      if (drag?.id!==e.pointerId) return;
+      drag.angle=Math.min(55,Math.max(22,drag.start-(e.clientX-drag.x)*100/svg.clientWidth));
+      draw(svg,drag.angle);
+    };
+    svg.onpointerup = e=>{
+      if (drag?.id!==e.pointerId) return;
+      const dist = v=>Math.abs(v-drag.angle);
+      const i=q.drag.indexOf(q.drag.reduce((a,b)=>dist(a)<dist(b)?a:b));
+      if (Math.abs(e.clientX-drag.x)>2 && s.mark[q.id]!==i) choose(q.id,i);
+      drag=null;
+      sync();
+    };
+    svg.onpointercancel = ()=>{ drag=null; sync(); };
+    sync();
+    return sync;
+  }
+
+  function solution(q) {
+    if (q.type==='blank') return q.a.join('，');
+    if (q.type==='multi') return q.a.map(i=>letters[i]).join('、');
+    return letters[q.a]+'．'+q.o[q.a];
+  }
+  function textbook(q,p,fresh) {
+    const label={sx8:'球内正四棱锥的体积随侧棱长变化',dl7:'正午太阳高度随日期变化'}[q.id];
+    return `<div class="textbook${fresh?' turn':''}" lang="zh-CN">
+      <h3 tabindex="-1">人物介绍</h3>
+      <div class="bio"><figure><div class="portrait">${p.name}</div><figcaption>${p.cap}</figcaption></figure>
+      <div><strong>${p.name}</strong><div class="years">${p.years}</div>${p.intro}</div></div>
+      <p class="hint">${hint[q.id]}</p>
+      ${label?`<svg viewBox="0 0 350 160" role="img" aria-label="${label}"></svg>`:''}
+      <div class="reveal" role="status"></div></div>`;
+  }
+  function exam(view,s,x,save,sound,confirm,show,bell,ctx) {
+    const qs=x.essay?[...x.qs,{id:'essay',no:essayNo,head:essayHead}]:x.qs;
+    const national=['yw','sx','yy'].includes(x.id);
+    view.innerHTML = `<div class="gk desk"><header class="top"><b>${name(x)}</b>
+      <div>${clock} ${time(x.end)} ${L('收卷','finish')}</div><button class="primary">${L('交卷','Submit')}</button>
+      <div class="broadcast" role="status"></div></header>
+      <div class="room"><article lang="zh-CN">
+      <h1>${national?'2022 年普通高等学校招生全国统一考试':'福建省 2022 年普通高中学业水平选择性考试'}</h1>
+      <h2>${[...x.name].join('　')}</h2>
+      <p class="instructions">注意事项：选出答案后，用铅笔把答题卡上对应题目的答案标号涂黑。如需改动，用橡皮擦干净后，再选涂其他答案标号。本卷从原卷中抽题，题号照原卷，得分按抽到的题折算。</p>
+      ${qs.map(q=>question(q,ctx)).join('')}<footer>第 1 页（共 1 页）</footer></article>${sheet(qs)}</div></div>`;
+    window.scrollTo(0,0);
+    const $=sel=>view.querySelector(sel), all=sel=>[...view.querySelectorAll(sel)];
+    const sections=all('.question'), rows=all('.line'), inputs=all('input'), buttons=all('[data-v]');
+    const small=matchMedia('(max-width:760px)');
+    const controller=new AbortController();
+    const listen=(el,event,fn)=>el.addEventListener(event,fn,{signal:controller.signal});
+    let current=0, step=s.essay.indexOf(''), syncSkate, locked=true, lastMinute, previous;
+    let last=Date.now(), saved=last, visible=!document.hidden, stopped=false;
+    const persist=()=>{ save(); saved=Date.now(); };
+    function dwell(now) {
+      const until=s.t0+1000*(PREVIEW+x.end-x.start-s.pen);
+      const ms=Math.max(0,Math.min(until,now)-last);
+      if (visible && ms) {
+        E.record(s,qs[current].id).ms+=ms;
+        x.qs.forEach((q,i)=>{ if (onScreen(i)) { const a=E.record(s,q.id); a.see=(a.see || 0)+ms; } });
+      }
+      last=now;
+    }
+    // 题干和选项露出一大半，或者占了半屏，就算在看。
+    function onScreen(i) {
+      const a=sections[i].getBoundingClientRect().top, b=slots[i].getBoundingClientRect().top;
+      const seen=Math.min(b,innerHeight)-Math.max(a,90);
+      return seen>0 && seen>=Math.min(b-a,innerHeight-90)*.6;
+    }
+    const people=roster[x.id], slots=all('.prayer'), animations=[];
+    const portraits=people.map(p=>{
+      const img=new Image(148,188);
+      img.alt=p.name;
+      img.src=ctx.asset('assets/img/gaokao/'+p.id+'.webp');
+      return img;
+    });
+    let paidUntil=0, wasLow=false;
+    function openBook(q,i,fresh) {
+      const slot=slots[i], {who,n}=s.pray[q.id];
+      if (!slot.querySelector('.textbook')) {
+        slot.innerHTML=textbook(q,people[who],fresh);
+        const box=slot.querySelector('.portrait'), img=portraits[who].cloneNode();
+        const insert=()=>box.replaceChildren(img);
+        if (img.complete && img.naturalWidth) insert();
+        else listen(img,'load',insert);
+        const svg=slot.querySelector('svg');
+        if (svg) animations.push(animate(svg,q.id));
+        if (fresh) slot.querySelector('h3').focus({preventScroll:true});
+      }
+      slot.querySelector('.reveal').innerHTML=n===2?`<span>${solution(q)}</span>`:
+        `<button>${L('再求一次，直接看答案（这题得分减半）','Ask again for the answer (half credit)')}</button>`;
+      if (fresh) {
+        slot.scrollIntoView({block:'nearest'});
+        if (n===2) slot.querySelector('.reveal').scrollIntoView({block:'nearest'});
+      }
+    }
+    function offers(now,left) {
+      const person=people[E.nextWho(s)].name;
+      x.qs.forEach((q,i)=>{
+        if (s.pray[q.id]) return;
+        const b=slots[i].firstElementChild;
+        b.hidden=!E.waited(s,q.id);
+        if (b.hidden) return;
+        b.disabled=!E.canPray(s,q.id,now);
+        const text=left<=PRAY_COST?L('来不及祈请了','Too late to ask'):
+          (s.log[q.id].fret?L('坐不住了？','Restless? '):'')+L(`祈请${person}（用去五分钟）`,`Ask ${person} (five minutes)`);
+        if (b.textContent!==text) b.textContent=text;
+      });
+    }
+    x.qs.forEach((q,i)=>{
+      if (s.pray[q.id]) openBook(q,i,false);
+      slots[i].onclick=e=>{
+        if (stopped || !e.target.closest('button')) return;
+        const now=Date.now();
+        dwell(now);
+        if (!E.pray(s,q.id,now)) return tick();
+        persist();
+        const first=s.pray[q.id].n===1;
+        if (first) paidUntil=now+2000;
+        tick(first);
+        if (!stopped) openBook(q,i,true);
+      };
+    });
+    const mood=fretter();
+    // 这题已经求过，就轮到屏幕上下一道没求过的。
+    const upset=yes=>{
+      const q=s.pray[qs[current].id]?x.qs.find((q,i)=>!s.pray[q.id] && onScreen(i)):qs[current];
+      if (yes && q && E.fret(s,q.id,Date.now())) persist();
+    };
+    function refresh() {
+      buttons.forEach(b=>{
+        const a=(b.closest('.sheet')?s.ans:s.mark)[b.dataset.id], v=+b.dataset.v;
+        b.setAttribute('aria-pressed',Array.isArray(a)?a.includes(v):a===v);
+      });
+      rows.forEach((row,i)=>{
+        const q=qs[i], written=E.done(s,q);
+        if (!q.o) row.querySelector('span').textContent=q.id==='essay'?s.essay.filter(Boolean).length+'／5':
+          written?L('已写','Written'):L('未写','Blank');
+      });
+      all('[data-jump]').forEach(b=>{
+        const q=qs[+b.dataset.jump];
+        b.classList.toggle('filled',q.id==='essay'?s.essay.every(Boolean):E.done(s,q));
+      });
+      $('.sheet small').classList.toggle('first',!s.i && current===qs.findIndex(q=>q.o) && !E.done(s,qs[current]));
+      syncSkate?.();
+    }
+    function read() {
+      let i=0;
+      const line=Math.max(95,Math.min(innerHeight*.35,150));
+      sections.forEach((el,j)=>{ if (el.getBoundingClientRect().top<=line) i=j; });
+      upset(mood.scroll(scrollY,Date.now()));
+      if (current!==i) {
+        dwell(Date.now());
+        stopCard();
+        current=i;
+        refresh();
+      }
+      rows.forEach((el,j)=>el.classList.toggle('current',j===i));
+      all('[data-jump]').forEach(b=>b.setAttribute('aria-current',+b.dataset.jump===i));
+    }
+    function jump(i) {
+      if (!sections[i]) return;
+      sections[i].scrollIntoView({block:'start'});
+      read();
+    }
+    function choose(id,v) {
+      const q=qs.find(q=>q.id===id);
+      if (stopped || !(q.o?E.mark(s,id,v,Date.now()):E.answer(s,id,v,Date.now(),step))) return;
+      persist();
+      if (q.o) upset(mood.change(id,q.type==='multi',Date.now()));
+      if (id==='essay') {
+        const fresh=step;
+        step=s.essay.indexOf('');
+        paper(fresh);
+        panel();
+      }
+      refresh();
+    }
+    function paper(fresh=-1) {
+      const n=small.matches?18:20, box=$('.cells');
+      box.style.setProperty('--n',n);
+      box.innerHTML=P.map((o,i)=>{
+        const a=s.essay[i]?lay(o[s.essay[i]].t,n,!i):[];
+        while (a.length<(i?3:1)*n) a.push({c:''});
+        return a.map((v,j)=>`<i class="${v.c && i===fresh?'w':''}${v.p?' two':''}${i===step?' now':''}"${v.c && i===fresh?` style="animation-delay:${j*22}ms"`:''}>${v.c}${v.p?`<u${'，。、'.includes(v.p)?'':' class="mid"'}>${v.p}</u>`:''}</i>`).join('');
+      }).join('');
+      $('.count').textContent=L('每段只誊开头　约 ','Excerpts only · ~')+s.essay.slice(1).filter(Boolean).length*205+L(' 字',' chars');
+    }
+    function panel() {
+      $('.steps').innerHTML=STEPS.map((t,i)=>`<button data-step="${i}" class="${i===step?'on':s.essay[i]?'ok':''}"
+        ${s.essay[i]||i===s.essay.indexOf('')?'':'disabled'} ${i===step?'aria-current="step"':''}>${L(t,['Title','Start','Example','Self','End'][i])}</button>`).join('');
+      $('.opt').innerHTML=step<0?`<div class="complete">${L('写完了。上面五步都可以点回去改。','Done. Select any step above to revise it.')}
+        <br><button class="primary" data-submit>${L('交卷','Submit')}</button></div>`:
+        s.essayOrd[step].map((k,j)=>`<button data-pick="${k}" aria-pressed="${s.essay[step]===k}" ${locked?'disabled':''}>
+          <b>${letters[j]}</b><span>${step?P[step][k].t:`《${P[0][k].t}》`}</span></button>`).join('');
+    }
+    if (x.essay) {
+      paper();
+      panel();
+      listen(small,'change',()=>paper());
+      inputs.forEach((el,i)=>{
+        el.value=s.ans.yw17?.[i] || '';
+        let composing=false;
+        function commit() {
+          const pair=(s.ans.yw17 || ['','']).slice();
+          pair[i]=el.value;
+          choose('yw17',pair);
+        }
+        // 输入法事件只能用 addEventListener 接，没有对应的 on 属性。
+        el.addEventListener('compositionstart',()=>{ composing=true; });
+        el.addEventListener('compositionend',()=>{ composing=false; commit(); });
+        el.addEventListener('input',e=>{ if (!composing && !e.isComposing) commit(); });
+        el.addEventListener('blur',()=>{ composing=false; commit(); });
+      });
+    }
+    const drag=qs.find(q=>q.drag);
+    if (drag) syncSkate=skater($('.skate'),drag,s,choose);
+    refresh();
+    const stopCard=card(all('.sheet [data-v]'),s,listen,(id,v)=>{
+      if (stopped || !E.answer(s,id,v,Date.now())) return false;
+      persist();
+      refresh();
+      return true;
+    });
+    $('.desk').onclick=e=>{
+      const b=e.target.closest('button');
+      if (!b && !e.target.closest('input,summary,.skate,.sheet')) upset(mood.tap(Date.now()));
+      if (!b || b.disabled) return;
+      const {id,v,jump:to,step:i,pick}=b.dataset;
+      if (id && b.closest('.choices')) choose(id,+v);
+      else if (to!==undefined) jump(+to);
+      else if (i!==undefined) { step=+i; paper(); panel(); }
+      else if (pick) choose('essay',pick);
+      else if (b.hasAttribute('data-submit')) $('.top button').click();
+    };
+    listen(document,'keydown',e=>{
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,[contenteditable]') || document.querySelector('.modal')) return;
+      const k=e.key.toUpperCase(), q=qs[current];
+      const j=['1','2','3','4'].includes(k)?+k-1:letters.split('').indexOf(k);
+      if (['ARROWUP','K','ARROWDOWN','J'].includes(k)) jump(current+(['J','ARROWDOWN'].includes(k)?1:-1));
+      else if (j>=0 && !e.repeat && q.o) choose(q.id,j);
+      else if (j>=0 && j<3 && !e.repeat && q.id==='essay' && step>=0) choose('essay',s.essayOrd[step][j]);
+      else return;
+      e.preventDefault();
+    });
+    function finish() {
+      if (stopped) return;
+      const now=Date.now();
+      dwell(now);
+      if (!E.submit(s,now)) return;
+      stopped=true;
+      persist();
+      sound('end');
+      show();
+    }
+    $('.top button').onclick=()=>{
+      if (document.querySelector('.modal')) return;
+      stopCard();
+      const n=E.blankCount(s,s.i), m=E.loose(s,s.i);
+      confirm((n?L(`还有 ${n} 题没涂。`,`${n} unanswered. `):'')+
+        (m?L(`其中 ${m} 题圈了，没涂卡。`,`${m} circled but not filled. `):'')+L('交了就不能再改。','You cannot change your answers after submitting.'),
+        L('交卷','Submit'),finish,L('再检查一下','Check again'));
+    };
+    const face=$('.clock'), hands=[...face.querySelectorAll('path')].slice(-3), msg=$('.broadcast');
+    function tick(paid=false) {
+      if (stopped) return;
+      const now=Date.now(), {phase,left,minute}=E.timing(s,now);
+      if (phase==='over') return finish();
+      const m=Math.floor(minute);
+      if (lastMinute!==m) {
+        // 保留整圈角度，跨过整点也顺时针拨针。
+        [minute/2,m*6,(m-x.start+PREVIEW)*6].forEach((angle,i)=>{
+          const hand=hands[i], from=hand.style.transform;
+          hand.style.transform=`rotate(${angle}deg)`;
+          if (paid && from && ctx.fx!=='none') hand.animate(
+            [{transform:from},{transform:hand.style.transform}],{duration:600,easing:'ease-out'});
+        });
+        face.setAttribute('aria-label',time(m));
+        lastMinute=m;
+      }
+      const preview=phase==='preview', low=!preview && left<=LOW;
+      if (low && !wasLow) {
+        paidUntil=0;
+        if (previous!==undefined) sound('low');
+      }
+      wasLow=low;
+      const status=preview?'preview':now<paidUntil?'paid':low?'low':minute<x.start+2?'start':'';
+      if (status!==previous) {
+        if (previous==='preview' && !low) sound('start');
+        msg.classList.toggle('low',low);
+        msg.textContent=preview?L('提前五分钟发卷，铃响后才能作答','Read only. Wait for the bell to start.'):
+          status==='paid'?L('祈请用去五分钟','Five exam minutes used for help'):
+          low?L('距离考试结束还有十五分钟','Fifteen exam minutes remaining'):
+          status==='start'?L('开始作答','Begin writing'):'';
+        locked=preview;
+        $('.desk').classList.toggle('preview',preview);
+        [...inputs,...buttons,$('.top button'),...all('[data-pick]')].forEach(b=>b.disabled=locked);
+        previous=status;
+      }
+      dwell(now);
+      if (!preview) offers(now,left);
+      if (visible && now-saved>=2000) persist();
+    }
+    function visibility() {
+      const now=Date.now();
+      dwell(now);
+      visible=!document.hidden;
+      if (!visible) { stopCard(); persist(); }
+      tick();
+    }
+    // 刷新会丢失音频上下文，等第一次手势恢复。
+    if (bell && !audio) {
+      const wake=()=>{ if (!audio || audio.state==='suspended') enableAudio(); };
+      listen(document,'pointerdown',wake);
+      listen(document,'keydown',wake);
+    }
+    listen(window,'scroll',read);
+    listen(document,'pointermove',e=>{
+      if (e.pointerType==='mouse' && !e.buttons) upset(mood.move(e.clientX,e.clientY,Date.now()));
+    });
+    listen(window,'resize',read);
+    listen(window,'pageshow',visibility);
+    listen(document,'visibilitychange',visibility);
+    read();
+    const timer=setInterval(tick,100);
+    queueMicrotask(tick);
+    return ()=>{
+      stopCard();
+      clearInterval(timer);
+      controller.abort();
+      animations.forEach(stop=>stop());
+      if (!stopped) { dwell(Date.now()); persist(); }
+      stopped=true;
+    };
+  }
+  PA.register({
+    id:'gaokao', no:'19', title, sub:L('2022 年 · 福建物理组','2022 · Fujian Physics track'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
+    color:'#c8233b', ready:true, draft:DRAFT, route,
+    pack:R.pack, unpack:R.unpack, stamp:R.stamp, share:R.share, compare:R.compare
+  });
+})();

@@ -1,0 +1,152 @@
+/* 高考册 · 志愿指南与录取通知书 */
+(function () {
+  'use strict';
+  const node=typeof window==='undefined';
+  const {schools}=node?require('./schools.js'):window.GAOKAO_SCHOOLS;
+  const {hui,ming}=node?require('./emblems.js'):window.GAOKAO_EMBLEMS;
+  const PAGE=12;
+  // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建
+  const list=(total,home)=>schools.filter(x=>x[2]<=total && (!home || x[4]));
+  const near=(total,home)=>schools.filter(x=>x[2]>total && (!home || x[4])).pop();
+  // 38 所学校本科、专科都招，要连层次一起认
+  const find=pick=>Array.isArray(pick) && pick.length===2?schools.find(x=>x[0]===pick[0] && x[3]===pick[1]):undefined;
+  const valid=(pick,total)=>{ const x=find(pick); return !!x && x[2]<=total; };
+  const COLORS={
+    北京大学:'#94070a',北京大学医学部:'#94070a',清华大学:'#660874',南京大学:'#6a005f',中国人民大学:'#ae0b2a',
+    浙江大学:'#003f88',浙江大学医学院:'#003f88',复旦大学:'#0e419c',复旦大学医学院:'#0e419c',
+    上海交通大学:'#a6192e',上海交通大学医学院:'#a6192e',中国科学技术大学:'#034ea2',厦门大学:'#0c3c8c'
+  };
+  const REST=['#8c1d24','#1f3f6e','#24523f','#5b2f1f'];
+  // 分校和医学院用本校的校徽、校名字，后面补一行小字
+  const PART=/^(北京大学|上海交通大学|复旦大学|浙江大学|山东大学|东北大学)(医学部|医学院|威海分校|秦皇岛分校)$/;
+  const base=n=>(PART.exec(n) || [])[1] || n.replace(/（.*?）.*$/,'');
+  const badge=n=>hui[n] || hui[base(n)];
+  // 封面四种样式，按校名认类型
+  const KINDS=[['book',/师范|外国语|语言|政法|公安|警|财|经济|贸|商|民族|传媒|艺术|美术|音乐|戏|社会科学|工商/],
+    ['land',/农|林业|海洋|海事|水利|河海|地质|热带|旅游|生态/],
+    ['tech',/理工|工业|科技|工程|电子|邮电|交通|航空|航天|矿业|石油|电力|建筑|信息|化工|技术|铁|机电|科学/]];
+  const kind=n=>(KINDS.find(([,re])=>re.test(n)) || ['classic'])[0];
+  const color=n=>COLORS[n] || badge(n)?.[1] || REST[[...n].reduce((sum,c)=>sum+c.codePointAt(0),0)%4];
+  const REPEAT='人格档案馆复读班';
+  const body=again=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
+    :'经福建省高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。';
+  const word=n=>ming[base(n)];
+  const api={list,near,find,valid,color,base,badge,word,kind,body,schools,REPEAT,PAGE};
+  if (node) { module.exports=api; return; }
+
+  const {L}=PA;
+  const seal=`<svg class="gkseal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${[...'人格档案馆'].map((c,i)=>`<text x="50" y="21" text-anchor="middle" transform="rotate(${i*42-84} 50 50)">${c}</text>`).join('')}
+    <text class="mid" x="50" y="59" text-anchor="middle">录取</text>
+    <path d="M27 72H73" stroke="currentColor" stroke-width="1.5"/></svg>`;
+
+  function guide(view,s,ctx,total,o) {
+    let page=0, home=false;
+    view.innerHTML=`<div class="gk desk"><section class="guide">
+      <h1>${L('志愿指南','School guide')}</h1>
+      <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total)}</b><br>${window.GAOKAO_RESULT.line(total)}</p>
+      <small>${L('投档线是 2022 年福建物理科目组的，每校取化学、地理能报的最低一条。',
+        'Cutoffs are from the 2022 Fujian Physics track. Each school shows its lowest line open to Chemistry and Geography.')}</small>
+      <label><input type="checkbox">${L('只看福建','Fujian only')}</label>
+      <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
+      <div class="rows"></div>
+      <nav><button class="prev">${L('上一页','Previous')}</button><span role="status"></span><button class="next">${L('下一页','Next')}</button></nav>
+      </section></div>`;
+    window.scrollTo(0,0);
+    const $=sel=>view.querySelector(sel), rows=$('.rows');
+    const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${x[2]}</span><span>${note}</span>`;
+    function draw() {
+      const all=list(total,home), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=near(total,home);
+      const shown=all.slice(page*PAGE,page*PAGE+PAGE);
+      rows.innerHTML=(!page && out?`<div class="row out">${cells(out,L(`还差 ${out[2]-total} 分`,`${out[2]-total} short`))}</div>`:'')+
+        shown.map(x=>`<button class="row">${cells(x,x[2]===total?L('正好够到','Exact'):L(`高出 ${total-x[2]} 分`,`+${total-x[2]}`))}</button>`).join('')+
+        (all.length?'':`<p>${L('省内没有够得着的学校，看看省外。','No Fujian school is within reach. Try the full list.')}</p>`);
+      $('nav span').textContent=L(`第 ${page+1} 页，共 ${pages} 页`,`Page ${page+1} of ${pages}`);
+      $('.prev').disabled=!page;
+      $('.next').disabled=page>=pages-1;
+      rows.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+        const x=shown[i];
+        o.confirm(`${L('就报这一所？','Apply to this school?')}<br><b lang="zh-CN">${x[0]}${x[3]?'（专科）':''}</b>`,L('就它了','Yes'),()=>{
+          s.pick=[x[0],x[3]]; delete s.opened; o.save(); show(view,s,ctx,o);
+        },L('再看看','Keep looking'));
+      });
+    }
+    const turn=n=>{ page+=n; draw(); $('.guide label').scrollIntoView({block:'nearest'}); };
+    $('.prev').onclick=()=>turn(-1);
+    $('.next').onclick=()=>turn(1);
+    $('input').onchange=e=>{ home=e.target.checked; page=0; draw(); };
+    draw();
+  }
+
+  const ART={
+    classic:`<svg class="art" viewBox="0 0 490 640" preserveAspectRatio="none" aria-hidden="true"><path d="M22 22H468V618H22Z"/></svg>
+      ${[0,1,2,3].map(i=>`<svg class="art corner c${i}" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 58V2H58M10 58V10H58M10 34H34V10M18 26H26V18H18Z"/></svg>`).join('')}`,
+    tech:`<svg class="art" viewBox="0 0 490 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path opacity=".28" d="${Array.from({length:13},(_,i)=>`M${i*41} 0V640`).join('')}${Array.from({length:17},(_,i)=>`M0 ${i*41}H490`).join('')}"/>
+      ${[70,128,190,256,330].map((r,i)=>`<circle cx="410" cy="533" r="${r}" ${i%2?'stroke-dasharray="3 7"':''}/>`).join('')}
+      <path d="M410 180V640M60 533H490M176 299 490 613"/>
+      ${[[410,277],[220,533],[274,397]].map(([x,y])=>`<circle class="dot" cx="${x}" cy="${y}" r="5"/>`).join('')}</svg>`,
+    land:`<svg class="art fill" viewBox="0 0 490 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="392" cy="382" r="30" opacity=".85"/>
+      <path opacity=".12" d="M0 452Q70 392 128 428T246 396Q316 344 372 408T490 388V640H0Z"/>
+      <path opacity=".16" d="M0 512Q84 440 168 490T330 470Q408 430 490 482V640H0Z"/>
+      <path opacity=".2" d="M0 566Q110 520 214 556T400 540Q450 528 490 548V640H0Z"/>
+      <path class="wave" d="${[588,602,616].map(y=>`M0 ${y}${Array.from({length:7},(_,i)=>`q17.5 ${i%2?7:-7} 35 0t35 0`).join('')}`).join('')}"/></svg>`,
+    book:`<svg class="art" viewBox="0 0 34 640" preserveAspectRatio="none" aria-hidden="true"><path d="M30 0V640${[60,200,440,580].map(y=>`M0 ${y}H30`).join('')}"/></svg>`
+  };
+  // 校徽和校名字都是单色蒙版，颜色由样式给：封面烫金，内页用校色
+  // 自定义属性里的相对地址会按样式文件的位置算，先换成绝对地址
+  const mask=(ctx,dir,file)=>`--m:url('${new URL(ctx.asset(`assets/img/gaokao/${dir}/${file}.webp`),document.baseURI)}')`;
+  const crest=(ctx,name)=>badge(name)?`<i class="hui" style="${mask(ctx,'hui',badge(name)[0])};--own:${color(name)}" aria-hidden="true"></i>`:'';
+  function title(ctx,name) {
+    const b=base(name), w=ming[b], rest=name.slice(b.length);
+    return w?`<span class="ming" role="img" aria-label="${name}"><i style="${mask(ctx,'ming',w[0])};--r:${w[1]}"></i>${rest?`<small>${rest}</small>`:''}</span>`
+      :`<span class="ming plain">${name}</span>`;
+  }
+
+  function letter(view,s,ctx,o) {
+    const who=ctx.esc((o.who || '').trim()) || '考生';
+    const again=!s.pick, name=again?REPEAT:s.pick[0], x=again?null:find(s.pick), {total}=window.GAOKAO_SCORE.score(s);
+    const k=again?'classic':kind(name);
+    view.innerHTML=`<div class="gk desk admit"><div class="letter k-${k}" style="--school:${again?REST[2]:color(name)}">
+      <div class="flap"><button class="front" aria-label="${L('翻开录取通知书','Open the admission letter')}">${ART[k]}
+        <span class="who">${crest(ctx,name)}${title(ctx,name)}</span>
+        <span class="big" lang="zh-CN">录取通知书</span><span class="year">2022</span><span class="opens">${L('点一下翻开','Tap to open')}</span></button>
+        <div class="back" aria-hidden="true">${crest(ctx,name)}<span>${name}</span>
+          ${x?`<dl><div><dt>${L('城市','City')}</dt><dd>${x[1]}</dd></div><div><dt>${L('投档线','Cutoff')}</dt><dd>${x[2]}</dd></div><div><dt>${L('你的分','You')}</dt><dd>${total}</dd></div></dl>`:''}</div></div>
+      <article tabindex="-1" lang="zh-CN">${crest(ctx,name)}<header>${title(ctx,name)}</header><h1>录取通知书</h1><p>${who}同学：</p><p class="body">${body(again)}</p>
+        <div class="sign">${name}<br>二〇二二年八月${seal}</div>
+        <small>人格档案馆模拟，不是真实的录取通知书</small></article></div>
+      <div class="actions"><button class="keep">${L('存成图片','Save as image')}</button><button class="mine">${L('看成绩条','Score slip')}</button>${again?'':`<button class="refill">${L('重新填志愿','Choose again')}</button>`}
+        <button class="repeat">${L('复读一年','Repeat the year')}</button><button class="retake">${L('重考 2022 年','Retake 2022')}</button></div></div>`;
+    window.scrollTo(0,0);
+    const $=sel=>view.querySelector(sel), box=$('.letter'), paper=$('article'), front=$('.front');
+    function open(still) {
+      box.classList.toggle('still',still);
+      box.classList.add('open');
+      front.disabled=true;
+      paper.inert=$('.actions').inert=false;
+      $('.actions').classList.add('on');
+    }
+    paper.inert=$('.actions').inert=true;
+    if (s.opened) open(true);
+    front.onclick=()=>{
+      open(ctx.fx==='none' || matchMedia('(prefers-reduced-motion:reduce)').matches);
+      paper.focus({preventScroll:true});
+      s.opened=true; o.save();
+    };
+    if (!again) $('.refill').onclick=()=>{ delete s.pick; delete s.opened; o.save(); show(view,s,ctx,o); };
+    $('.retake').onclick=o.reset;
+    $('.keep').onclick=()=>window.GAOKAO_RECORD.save(s,(o.who || '').trim(),ctx);
+    $('.mine').onclick=()=>{ location.hash='#/v/gaokao/result'; };
+    $('.repeat').onclick=()=>o.confirm(L('2023 年的卷子还在印。先把 2022 年的再做一遍？','The 2023 papers are still being printed. Take 2022 again?'),
+      L('重考 2022 年','Retake 2022'),o.restart,L('再等等','Not yet'));
+  }
+
+  function show(view,s,ctx,o) {
+    const {total}=window.GAOKAO_SCORE.score(s);
+    if (s.pick || !list(total).length) letter(view,s,ctx,o);
+    else guide(view,s,ctx,total,o);
+  }
+  window.GAOKAO_ADMIT={...api,crest,show};
+})();

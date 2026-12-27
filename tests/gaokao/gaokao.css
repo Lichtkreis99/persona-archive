@@ -1,0 +1,628 @@
+/* 桌面变暗，卷面不变 */
+.gk {
+  --gk-desk:#d9d4c9; --gk-paper:#fffefa; --gk-ink:#1b1a18; --gk-mut:#6b655c;
+  --gk-rule:#cfc8bb; --gk-red:#c8233b; --gk-grid:#d0675c; --gk-mark:#c8233b;
+  --hand:"PA Long Cang","Long Cang","Kaiti SC","STKaiti","KaiTi",cursive;
+  color-scheme:light; color:var(--gk-ink); font:16px/1.75 var(--serif);
+}
+html[data-theme="dark"] .gk { --gk-desk:#1f1c19 }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) .gk { --gk-desk:#1f1c19 }
+}
+body[data-gk="exam"] > .bar { display:none }
+body[data-gk="exam"] #view { animation:none }
+body[data-vol="gaokao"] .modal .card { background:#fffefa; border:0; border-radius:0; box-shadow:none }
+.gk.desk { background:var(--gk-desk); min-height:calc(100vh - var(--bar-h)); padding:clamp(12px,4vw,48px) 12px }
+.gk button { font:inherit; border:1px solid; background:none; padding:5px 16px; border-radius:0; min-height:44px; min-width:44px }
+.gk button:disabled { cursor:default }
+.gk button.primary { background:var(--gk-ink); color:white; border-color:var(--gk-ink) }
+.gk :focus-visible { outline:2px solid #2867c4; outline-offset:1px }
+.gk .notice { margin:auto; max-width:650px; background:var(--gk-paper); padding:clamp(20px,5vw,54px) }
+.gk h1,.gk h2 { margin:0; line-height:1.55 }
+.gk .notice h1 { font-size:clamp(36px,6vw,52px); margin:10px 0 }
+.gk .notice h2 { font-size:18px; border-bottom:2px solid; padding-bottom:14px }
+.gk small,.gk .req { font-size:15px; color:var(--gk-mut) }
+.gk table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+.gk th,.gk td { padding:6px 0; border-bottom:1px solid var(--gk-rule); text-align:left }
+.gk tr>:last-child { text-align:right }
+.gk .actions,.gk .progress { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px }
+.gk .progress i { width:24px; height:15px; border:1px solid }
+.gk .progress .filled { background:var(--gk-ink) }
+
+/* 考场 */
+body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
+.gk .top {
+  position:sticky; top:0; z-index:5; margin:auto; max-width:1320px; height:54px;
+  background:var(--gk-paper); border-bottom:2px solid; padding:0 16px;
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+}
+.gk .top b { font-size:19px }
+.gk .top>div:first-of-type { display:flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums }
+.gk .clock { width:44px; height:44px }
+.gk .top button { justify-self:end }
+.gk .broadcast { position:absolute; top:100%; inset-inline:0; text-align:center; font-size:15px; background:var(--gk-paper); line-height:32px }
+.gk .low { color:var(--gk-red); font-weight:bold }
+.gk .room { display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:16px; max-width:1320px; margin:34px auto 0; align-items:start }
+.gk article,.gk .review {
+  --gk-paper:#fff; --gk-ink:#000; --gk-mut:#444; --gk-rule:#aaa;
+  --song:'GK Times',"Songti SC","STSong","SimSun","Noto Serif SC","PA Noto Serif SC",serif;
+  color:#000; font:18px/1.85 var(--song);
+}
+.gk article { background:#fff; padding:36px 5%; min-width:0 }
+.gk article h1,.gk article h2 { text-align:center; font-size:clamp(15px,4.4vw,24px) }
+.gk article h2 { font:700 clamp(25px,5vw,36px)/1.5 var(--sans); margin:6px auto 16px }
+.gk article .instructions { font-size:clamp(12px,3.55vw,15px); line-height:1.55; margin-bottom:20px }
+.gk .question>h3 { font:700 1em/1.65 'GK Times',var(--sans); padding-left:2em; text-indent:-2em; margin:0 0 10px; text-wrap:wrap }
+.gk article footer { text-align:center; font-size:14px }
+.gk article .req,.gk .preview article button:disabled,.gk .preview article input:disabled { color:#000 }
+.gk .question { position:relative; scroll-margin-top:94px; margin-bottom:30px }
+.gk .stem { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:.5em }
+.gk .stem p { grid-column:2 }
+.gk .number { min-width:1.5em; text-align:right; white-space:nowrap; font-weight:normal }
+.gk article p { margin:0 0 8px }
+.gk input { border:0; border-bottom:1px solid; border-radius:0; width:7em; max-width:100%; font-size:18px; height:44px; background:none; text-align:center }
+.gk .fr { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.2; font-size:.86em; text-indent:0; margin:0 .15em }
+.gk .fr i { font-style:normal; border-bottom:1px solid; padding:0 .25em }
+.gk .material,.gk .writing details p { font-family:'GK Times',"Kaiti SC","STKaiti","KaiTi",var(--song) }
+.gk .poem { text-align:center; margin:10px auto; max-width:32em }
+.gk .poem p { text-align:left; text-indent:2em }
+.gk .em { font-weight:bold; text-emphasis:filled dot; text-emphasis-position:under right; -webkit-text-emphasis:filled dot; -webkit-text-emphasis-position:under }
+.gk .figure { --gk-mark:#000; margin:12px auto; text-align:center }
+.gk .figure svg { width:100%; max-width:330px; height:auto; display:block; margin:auto }
+.gk .fig-cell svg { max-width:420px }
+.gk .fig-tulou { display:flex; flex-wrap:wrap; align-items:end; gap:10px 24px; max-width:640px }
+.gk .fig-tulou figure { flex:1 1 140px; min-width:0; margin:0 }
+@media (width >= 560px) { .gk .fig-tulou figure:first-child { flex-grow:2 } }
+@media (width < 560px) { .gk .fig-tulou figure:last-child svg { max-width:170px } }
+.gk .fig-tulou figcaption { font-size:15px }
+.gk .fig-hen svg,.gk .fig-camp svg { max-width:380px }
+.gk .fig-xunzi { display:flex; justify-content:center; gap:28px }
+.gk .fig-xunzi figure { flex:0 1 150px; min-width:0; margin:0 }
+.gk .fig-xunzi figure:last-child { flex-basis:134px }
+.gk .fig-xunzi figcaption { font-size:15px }
+.gk .figure svg .f { fill:#eee }
+.gk .figure svg text { font-family:var(--song) }
+.gk .fig-pyramid text { font-style:italic }
+.gk .figure .skate { margin-top:12px }
+.gk svg text { font:13px "PingFang SC",sans-serif; fill:var(--gk-ink) }
+.gk svg .s { fill:none; stroke:var(--gk-ink); stroke-width:1.6 }
+.gk svg .r { fill:none; stroke:var(--gk-mark); stroke-width:2 }
+.gk svg .f { fill:#fde9ea; stroke:var(--gk-ink); stroke-width:1.6 }
+.gk .figure p { text-align:center; font-size:14px; color:var(--gk-mut); margin:0 }
+.gk .skate { touch-action:pan-y; user-select:none; cursor:grab }
+.gk .skate:active { cursor:grabbing }
+.gk .preview .skate { cursor:default }
+.gk .choices { display:grid; padding-left:2em; gap:2px 8px; grid-template-columns:minmax(0,1fr) }
+.gk .choices.short { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.gk .choices.medium { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.gk .choices button { display:grid; grid-template-columns:1.9em minmax(0,1fr); align-content:center; text-align:left; border:none; padding:4px 0; overflow-wrap:anywhere }
+.gk .choices button>span:first-child { position:relative; white-space:nowrap }
+.gk .nb { white-space:nowrap }
+.gk sup,.gk sub { line-height:0 }
+body[data-vol="gaokao"] .modal .gk p { font-size:17px }
+.gk .choices [aria-pressed=true]>span:first-child::before {
+  content:""; position:absolute; top:0; left:-.36em; width:1.4em; height:1.65em;
+  border:2px solid #484644; border-radius:48% 55% 52% 45%; transform:rotate(19deg);
+}
+.gk .preview button:disabled,.gk input:disabled { color:var(--gk-mut); -webkit-text-fill-color:currentColor; opacity:1 }
+.gk .preview .primary:disabled { background:var(--gk-rule); border-color:var(--gk-rule); color:var(--gk-ink) }
+
+/* 答题卡 */
+.gk .sheet { position:sticky; top:92px; border:2px solid; padding:10px; color:var(--gk-red); background:var(--gk-paper); font:15px/1.4 var(--sans) }
+.gk .sheet strong { display:block; text-align:center; letter-spacing:.15em }
+.gk .sheet small { display:block; text-align:center; padding:2px 0 6px; font-size:14px }
+.gk .sheet nav { display:none }
+.gk .line { position:relative; display:flex; align-items:center; border-top:1px solid var(--gk-rule) }
+.gk .line.current { border-top-color:var(--gk-red) }
+.gk .line span { margin:auto }
+.gk .preview .sheet b { border-style:dashed }
+.gk .sheet button { border:0; padding:0; height:44px; display:grid; place-items:center }
+.gk .line [data-jump] { width:86px }
+.gk .sheet [aria-current=true] { text-decoration:underline; text-underline-offset:5px }
+.gk .sheet .filled { color:var(--gk-ink); font-weight:bold }
+.gk .line [data-v] { touch-action:none; user-select:none; -webkit-touch-callout:none }
+.gk .sheet b { position:relative; border:1px solid; width:34px; height:17px; font:14px/15px var(--sans); pointer-events:none }
+.gk .sheet canvas { position:absolute; inset:0; width:100%; height:100% }
+.gk .tip { position:absolute; left:clamp(98px,var(--cell,50%),100% - 98px); transform:translateX(-50%); bottom:100%; z-index:1; white-space:nowrap; color:var(--gk-ink); background:var(--gk-paper); pointer-events:none }
+.gk .tip:not(:empty) { padding:3px 8px; border:1px solid }
+@media (max-width:899px) {
+  body[data-gk="exam"] .desk { padding:0 }
+  .gk .room { display:block }
+  .gk article { padding:22px 14px calc(130px + env(safe-area-inset-bottom)); font-size:17px }
+  .gk .sheet { position:fixed; z-index:4; inset:auto 0 0; padding:0 0 min(28px,env(safe-area-inset-bottom)); border-width:2px 0 0 }
+  .gk .sheet nav,.gk .line.current { display:flex; justify-content:center }
+  .gk .sheet nav button { flex:1; max-width:100px }
+  .gk .sheet strong,.gk .sheet small:not(.first),.gk .line,.gk .line [data-jump] { display:none }
+  .gk .sheet small.first { padding:2px 0 }
+  .gk .sheet b { width:62px; height:28px; font:16px/26px var(--sans) }
+  .gk .tip { left:50% }
+  .gk .line { height:45px }
+  .gk .line [data-v] { flex:1; max-width:86px }
+}
+@media (max-width:650px) {
+  .gk .choices.short { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .gk .choices.medium { grid-template-columns:minmax(0,1fr) }
+  .gk .top { padding:0 7px; font-size:14px }
+  .gk .top b { font-size:15px }
+  .gk .top button { padding:3px 8px }
+  .gk .top>div:first-of-type { gap:3px }
+  .gk .notice table { font-size:14px }
+}
+
+/* 末题也能滚到吸顶条下 */
+.gk .question:last-of-type { min-height:calc(100vh - 180px) }
+.gk .writing summary { cursor:pointer; min-height:44px }
+.gk .writing details p { text-indent:2em }
+.gk .work * { min-width:0; min-height:0 }
+.gk .work button { min-width:44px; min-height:44px }
+.gk .work{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px 32px;margin-top:12px;align-items:start}
+.gk .caption{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--gk-mut);margin:0 0 6px}
+.gk .cells{display:grid;grid-template-columns:repeat(var(--n,20),minmax(0,1fr));border:1px solid var(--gk-grid);border-width:1px 0 0 1px;container-type:inline-size}
+.gk .cells i{font-style:normal;aspect-ratio:1;border:1px solid var(--gk-grid);border-width:0 1px 1px 0;display:grid;grid-template:100%/100%;place-items:center;position:relative;font:calc(100cqw/var(--n,20)*.96)/1 var(--hand);color:#1d2a52}
+.gk .cells i.now{background:#f8e9e5}
+.gk .cells i.w{animation:gk-pen .16s backwards}
+.gk .cells i.two{padding-right:26%;font-size:calc(100cqw/var(--n,20)*.8)}
+.gk .cells u{position:absolute;left:68%;bottom:6%;text-decoration:none}
+.gk .cells u.mid{left:48%}
+@keyframes gk-pen{from{color:transparent}}
+.gk .line800{display:flex;justify-content:flex-end;font-size:13px;color:var(--gk-red);margin:3px 0 0}
+.gk .steps{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:4px;margin-bottom:8px}
+.gk .steps button{border:0;border-bottom:3px solid var(--gk-rule);padding:4px 2px;font-size:15px;color:var(--gk-mut);white-space:nowrap}
+.gk .steps button.ok{border-color:var(--gk-ink);color:var(--gk-ink)}
+.gk .steps button.on{border-color:var(--gk-red);color:var(--gk-red);font-weight:600}
+.gk .steps button:disabled{cursor:default}
+.gk .opt{display:grid;gap:8px}
+.gk .complete { border-top:1px solid var(--gk-rule); padding-top:12px }
+.gk .complete button { margin-top:10px }
+.gk .opt [data-pick]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;text-align:left;font-size:15.5px;border:0;border-top:1px solid var(--gk-rule);padding:9px 0;line-height:1.55;align-items:start}
+.gk .opt b{font:600 13px/1 Arial,sans-serif;border:1.3px solid var(--gk-red);color:var(--gk-red);padding:4px 7px;margin-top:4px}
+.gk .opt [aria-pressed=true] b{background:#111;border-color:#111;color:#111}
+@media(hover:hover){.gk .opt [data-pick]:enabled:hover{background:#eee}}
+@media (max-width:760px), (min-width:900px) and (max-width:1110px) {
+  .gk .work { grid-template-columns:minmax(0,1fr); gap:10px; margin-top:8px }
+  .gk .opt { gap:0 }
+}
+@media (max-width:400px) {
+  .gk .steps button { font-size:13px }
+  .gk .caption { font-size:12px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gk .cells i.w,body[data-vol="gaokao"] #view,body[data-vol="gaokao"] .modal .card { animation:none }
+}
+
+/* 旧课本 */
+.gk .prayer { grid-column:1/-1; min-height:44px; scroll-margin-top:94px; color:#585853 }
+.gk .prayer button { border:0; padding:0; font-size:15px; line-height:1.45; color:#585853 }
+.gk .prayer>button { display:block; height:44px; margin-left:auto; animation:gk-appear .4s }
+.gk .prayer>button[hidden],.gk .preview .prayer>* { display:none }
+.gk .prayer button:enabled:hover { text-decoration:underline; text-underline-offset:4px }
+.gk .textbook {
+  --gk-ink:#1d2430; color:var(--gk-ink); background:#fbf8ef; padding:12px clamp(10px,3vw,30px);
+  font:16px/1.6 var(--serif); overflow-wrap:anywhere; transform-origin:bottom;
+}
+.gk .textbook.turn { animation:gk-turn .48s ease-out }
+.gk .textbook h3 { margin:0 0 12px; font-size:16px; letter-spacing:.18em; border-bottom:1px solid }
+.gk .bio { display:grid; grid-template-columns:148px minmax(0,1fr); gap:clamp(12px,3vw,28px); align-items:center }
+.gk .bio figure { margin:0; text-align:center; font-size:13px }
+.gk .portrait { display:grid; place-items:center; width:148px; height:188px; outline:1px solid var(--gk-rule); outline-offset:-1px }
+.gk .portrait img { display:block; width:148px; height:188px }
+.gk .bio strong { font-size:21px }
+.gk .years { font-size:14px; margin-bottom:8px }
+.gk .textbook .hint,.gk .reveal { font:22px/1.45 var(--hand); color:#585853; margin:10px 0 0 }
+.gk .textbook svg { display:block; width:100%; max-width:460px; margin:8px auto }
+.gk .reveal { color:var(--gk-red); margin-top:4px; scroll-margin-top:94px }
+.gk .reveal button { font:15px/1.45 var(--serif); text-align:left }
+
+@keyframes gk-appear { from { opacity:0 } }
+@keyframes gk-turn { from { opacity:0; transform:perspective(1200px) rotateX(60deg) } }
+@media (max-width:899px) {
+  .gk .prayer,.gk .reveal { scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom)) }
+  .gk .textbook { font-size:15px }
+}
+@media (max-width:899px) and (max-height:700px) {
+  .gk .textbook { padding-block:6px }
+  .gk .textbook h3 { margin-bottom:6px }
+  .gk .textbook .hint { margin-top:4px; font-size:19px }
+  .gk .textbook svg { max-width:270px; margin-block:0 }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gk .prayer>button,.gk .textbook.turn { animation:none }
+}
+
+/* 考试院查分页：照当年那一页，表格十二列横排，手机上也不拆 */
+body[data-gk] > .bar { display:none }
+body[data-gk] #view { animation:none }
+.gk.lookup {
+  --gk-ink:#000; --gk-rule:#e3e3e3; --gk-mut:#555;
+  min-height:100vh; background:#fff; color:#000; font-family:var(--sans);
+  padding:clamp(20px,7vw,96px) max(4px,3vw - 12px) 40px; text-align:center; overflow-wrap:anywhere;
+}
+.gk.lookup h1 { font-size:clamp(17px,2vw,24px); text-align:center; text-wrap:balance }
+.gk .register { margin:auto; max-width:540px }
+.gk .register:has(.report) { max-width:1020px }
+.gk .register>table { margin-top:20px; background:#fff }
+.gk .register>table th { width:32%; background:#fafafa }
+.gk .register>table th,.gk .register>table td { padding:8px 4px; text-align:center; border:1px solid var(--gk-rule) }
+.gk .register button,.gk .exit { background:#f2f2f2; border:0; color:#333; border-radius:22px; padding:5px 24px; margin-top:18px; text-decoration:none }
+.gk .register button:enabled:hover,.gk .exit:hover { background:#e4e4e4 }
+.gk .waiting { padding-top:16px }
+.gk .waiting::before {
+  content:""; display:block; margin:0 auto 16px; width:30px; height:30px; border:3px solid #ddd;
+  border-top-color:var(--gk-ink); border-radius:50%; animation:gk-spin .8s linear infinite;
+}
+@keyframes gk-spin { to { transform:rotate(360deg) } }
+.gk .report h1 { display:flex; justify-content:center; align-items:center; gap:clamp(8px,2vw,24px); margin:16px auto }
+.gk .report h1 svg { flex:none; height:auto; width:clamp(48px,9vw,96px); color:#6d6d6d }
+.gk .report h1 text { font:bold 15px serif; fill:currentColor }
+.gk .transcript { table-layout:fixed; font-size:clamp(12px,1.7vw,17px); line-height:1.4 }
+.gk .transcript th,.gk .transcript td { padding:6px 0; text-align:center; border:1px solid var(--gk-rule); height:3.4em; font-weight:400 }
+.gk .transcript th { background:#fafafa }
+.gk .transcript td { position:relative; isolation:isolate; background:#fff }
+/* 格子里压着两枚淡淡的整章，和底纹是同一个 */
+.gk .transcript td::before { content:""; position:absolute; z-index:-1; inset:2px; background:var(--seal) 0 50%/auto min(100%,46px) repeat-x; opacity:.075 }
+.gk .transcript th:nth-child(1) { width:6% }
+.gk .transcript th:nth-child(2) { width:15% }
+.gk .transcript th:nth-child(3) { width:11% }
+.gk .transcript th:nth-child(10) { width:6% }
+.gk .transcript th:nth-child(11) { width:8% }
+.gk .transcript th:nth-child(12) { width:6% }
+.gk .transcript b { font:italic 700 1.1em 'GK Times',serif }
+.gk .verify { display:grid; gap:4px; justify-items:center; margin:10px 0 0; font-size:clamp(15px,2.1vw,21px); line-height:1.6 }
+.gk .verify a { color:#000; text-decoration:underline; text-underline-offset:3px }
+.gk .leave { margin:0; text-align:right }
+.gk .leave .exit { display:inline-block; font-size:14px; line-height:34px; min-height:44px; margin:14px 12px }
+.gk .report fieldset { margin:0; min-width:0; border:1px solid #8a8a8a; padding:6px 14px 14px; text-align:left; font-size:clamp(17px,2.4vw,24px); line-height:1.65; scroll-margin-top:10px }
+.gk .report legend { font-weight:bold; font-size:clamp(12px,1.5vw,16px); padding:0 4px }
+.gk .report fieldset p { margin:0; text-indent:2em }
+.gk .archive { margin:6px 0 32px; font-weight:bold }
+@media (width < 560px) {
+  .gk .transcript th:nth-child(1) { width:7% }
+  .gk .transcript th:nth-child(2) { width:12% }
+  .gk .transcript th:nth-child(3) { width:12% }
+  .gk .transcript th:nth-child(10) { width:8% }
+  .gk .transcript th:nth-child(11) { width:11.5% }
+  .gk .transcript th:nth-child(12) { width:7.5% }
+}
+@media (width < 560px) { .gk .transcript:lang(en) { font-size:10px } }
+/* 智学网的推送 */
+.gk .push { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; max-width:460px; margin:0 auto; padding:14px 16px; text-align:left; color:#111; text-decoration:none; font-size:15px; line-height:1.5; background:#fff; border-radius:18px; box-shadow:0 6px 28px rgb(0 0 0/.2) }
+.gk .push i { width:44px; height:44px; border-radius:11px; background:#fff; box-shadow:0 0 0 1px #e4e6ea; overflow:hidden }
+.gk .push .owl { display:block; width:100%; height:100% }
+.gk .push b { display:block; font-size:16px }
+.gk .push small { align-self:start; font-size:13px }
+/* 红横幅 */
+.gk .rally { margin:0 0 20px; animation:gk-unfurl .5s ease-out both; transform-origin:top }
+@keyframes gk-unfurl { from { transform:scaleY(0) } }
+.gk .register .cloth {
+  display:block; width:100%; max-width:900px; margin:0 auto; padding:.55em 1.1em; border-radius:0; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  font:900 clamp(16px,4.3vw,38px)/1.5 "PingFang SC","Heiti SC","Microsoft YaHei",var(--sans); letter-spacing:.06em; color:#ffe94a; white-space:nowrap;
+  background:linear-gradient(90deg,rgb(90 0 0/.5),transparent 3% 97%,rgb(90 0 0/.5)),repeating-linear-gradient(97deg,transparent 0 9%,rgb(80 0 0/.34) 12%,rgb(255 120 100/.2) 14%,transparent 18%),#c5101a;
+  box-shadow:0 4px 10px rgb(0 0 0/.28)
+}
+.gk .register .cloth:enabled:hover { background-color:#cf1822 }
+.gk .register .cloth:enabled:active { transform:translateY(2px) scaleY(.96) }
+.gk .register .cloth:disabled { color:#ffd9a0 }
+.gk .rally p { margin:10px 0 0; font-size:16px; font-weight:bold }
+.gk .register .undo { margin-top:4px; background:none; text-decoration:underline; font-size:14px; color:#555 }
+.gk .register .undo:enabled:hover { background:none; color:#000 }
+@media (width < 560px) { .gk .register .cloth { padding-inline:4px; letter-spacing:0 }  .gk .register .cloth:lang(en) { white-space:normal } }
+
+/* 智学网：字号、间距照应用截图量的。--num 是它的等级、日期用的宋体数字 */
+.gk.zhixue { --teal:#4fbfa9; --deep:#14806f; --blue:#3a6fc9; --gk-red:#d8151d; --gk-ink:#222; --gk-mut:#8b8e96; --num:"Times New Roman",Times,"Songti SC","STSong",SimSun,serif; min-height:100vh; background:#f4f5f9; color:#222; font-family:"PingFang SC","Microsoft YaHei",var(--sans) }
+.gk .phone { max-width:560px; margin:auto; min-height:100vh; background:#f4f5f9 }
+.gk .phone>header { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; background:#fff; min-height:46px; text-align:center }
+.gk .phone>header a,.gk .phone>header .more { display:grid; place-items:center; width:56px; min-height:46px; padding:0; border:0; background:none; color:#222 }
+.gk .phone>header svg { width:20px; fill:none; stroke:currentColor; stroke-width:1.7 }
+.gk .phone h1 { font-size:17px; font-weight:600 }
+.gk .tabs { position:sticky; top:0; z-index:3; display:flex; overflow-x:auto; background:#fff; border-block:1px solid #f0f1f4; scrollbar-width:none }
+.gk .tabs button { flex:0 0 auto; min-width:max(19%,62px); min-height:44px; border:0; padding:6px 9px 8px; font-size:16px; font-weight:400; color:#222; background:none; position:relative }
+.gk .tabs [aria-selected=true] { color:var(--teal) }
+.gk .tabs [aria-selected=true]::after { content:""; position:absolute; bottom:0; left:50%; width:2em; margin-left:-1em; height:2.5px; border-radius:2px; background:var(--teal) }
+.gk .phone main { padding:10px; outline:0 }
+/* 每张卡片右上角有两个淡色的圆 */
+.gk .card2 { position:relative; border-radius:8px; padding:20px; margin-bottom:10px; overflow:hidden; background:radial-gradient(circle at calc(100% - 2px) 24px,#f0fbf8 58px,transparent 59px),radial-gradient(circle at calc(100% - 87px) 10px,#fff7e8 14.5px,transparent 15.5px),#fff }
+.gk .card2 h2 { font-size:18px; font-weight:600; letter-spacing:.03em }
+.gk .card2 h2.soft { font-size:14.5px; font-weight:400; letter-spacing:.06em; color:var(--gk-mut) }
+.gk .card2 h3 { margin:24px 0 0; font-size:15.5px; font-weight:600 }
+.gk .card2 p { margin:8px 0 0 }
+.gk .card2 .dim,.gk .phone small { color:#73767e; font-size:14px }
+.gk .card2 .big { margin:0; font:400 16px/1.1 var(--num); color:var(--gk-mut) }
+.gk .big b { font:700 42px/1 var(--num); color:#222; margin-right:3px }
+.gk .seg { display:inline-flex; margin-top:16px; border:1px solid var(--teal); border-radius:4px; overflow:hidden }
+.gk .seg button { min-width:62px; min-height:32px; padding:0; border:0; border-radius:0; font-size:13.5px; color:var(--deep); background:#fff }
+.gk .seg button+button { border-left:1px solid var(--teal) }
+.gk .seg [aria-pressed=true] { background:var(--teal); color:#fff }
+.gk .belt { position:relative; margin:34px 12px 44px }
+.gk .belt svg { position:absolute; left:0; bottom:calc(100% + 4px); width:14px; height:17px; fill:var(--teal) }
+.gk .belt div { display:flex; gap:1.5px; height:10px }
+.gk .belt div::before { content:""; position:absolute; inset:0; border-radius:5px; background:linear-gradient(90deg,#e4574f,#e8923f 14%,#eecb43 44%,#b8c95a 66%,#6cc286 84%,#55bcc4) }
+.gk .belt i { position:relative; font-style:normal; box-shadow:1.5px 0 #fff }
+.gk .belt i:last-child { box-shadow:none }
+.gk .belt span { position:absolute; top:13px; left:50%; transform:translateX(-50%); font:13px/1.15 var(--num); white-space:nowrap; text-align:center }
+.gk .card2 .words { margin:0; font-size:15px }
+.gk .trend,.gk .radar { display:block; width:100%; max-width:440px; margin:12px auto 0; height:auto }
+.gk .trend .rule { stroke:url(#gk-fade); stroke-width:1; fill:none }
+.gk .trend .post { stroke:#f0f0f4; stroke-width:1 }
+.gk .trend text { font:12.5px var(--num); fill:#4a4a4a }
+.gk .trend .axis { font:11.3px "PingFang SC",var(--sans); fill:#a6a9b0 }
+.gk .trend .day { font-size:11.6px; fill:#85888f }
+.gk .trend .now { fill:var(--teal); font-weight:bold }
+.gk .trend .tag { fill:#fff; font-size:13px }
+.gk .trend .flag { fill:url(#gk-tag) }
+.gk .trend .curve { fill:none; stroke:url(#gk-curve); stroke-width:2.6; stroke-linecap:round }
+.gk .trend .dot { fill:#fff; stroke:#5cc3d2; stroke-width:1.6 }
+.gk .trend .here { fill:#fff; stroke:#f3bb4c; stroke-width:2.8 }
+.gk .rules summary { display:inline-block; padding:12px 0 6px; font-size:11.8px; color:#279580; cursor:pointer; list-style:none }
+.gk .rules summary::-webkit-details-marker,.gk .help summary::-webkit-details-marker,.gk .item summary::-webkit-details-marker { display:none }
+.gk .rules p,.gk .help p { margin:0 0 8px; font-size:14px; color:#555 }
+.gk .help { position:absolute; inset:18px 20px auto; text-align:right; pointer-events:none }
+.gk .help[open] { position:static; margin-top:4px }
+.gk .help summary { display:inline-block; padding:2px 0 10px; font-size:13.5px; color:#279580; cursor:pointer; list-style:none; pointer-events:auto }
+.gk .help summary i { display:inline-block; width:1.05em; margin-left:4px; font:10px/1.05em var(--sans); text-align:center; border:1px solid; border-radius:50%; vertical-align:.1em }
+.gk .help p { text-align:left }
+.gk .radar { margin-top:20px }
+.gk .radar .rule { stroke:#e6e7eb; fill:none }
+.gk .radar text { font:14.5px "PingFang SC",var(--sans); fill:#4a4a4a }
+.gk .radar .mid { fill:none; stroke:#c3c5ca; stroke-width:2; stroke-dasharray:5.5 5.5 }
+.gk .radar .mine { fill:none; stroke:var(--blue); stroke-width:1.9 }
+.gk .radar .usual { fill:none; stroke:#f0a63a; stroke-width:1.9 }
+.gk .radar .mine.pt { fill:var(--blue) } .gk .radar .usual.pt { fill:#f0a63a }
+.gk .card2 .legend { display:flex; justify-content:space-between; gap:4px 10px; flex-wrap:wrap; margin-top:22px; font-size:13px; letter-spacing:.03em; color:var(--gk-mut) }
+.gk .legend span::before { content:""; display:inline-block; width:15px; height:7px; margin-right:7px; vertical-align:middle; background:radial-gradient(circle,var(--c,var(--blue)) 3px,transparent 3.6px),linear-gradient(var(--c,var(--blue)),var(--c,var(--blue))) center/100% 2px no-repeat }
+.gk .legend .usual { --c:#f0a63a }
+.gk .legend .usual::before { --c:#f0a63a }
+.gk .legend .mid::before { background:linear-gradient(90deg,#c3c5ca 0 4px,transparent 4px 5.5px,#c3c5ca 5.5px 9.5px,transparent 9.5px 11px,#c3c5ca 11px) center/100% 2px no-repeat }
+.gk .trait { padding:10px 0; border-bottom:1px solid #f0f1f4 }
+.gk .trait:last-child { border:0; padding-bottom:0 }
+.gk .visitor { display:grid; grid-template-columns:37px minmax(0,1fr) auto; align-items:center; gap:12px; padding:8px 0 }
+.gk .visitor img { width:37px; height:47px }
+.gk .phone footer { display:grid; gap:10px; padding:4px 10px 36px; text-align:center }
+.gk .phone footer button { border-radius:24px; min-height:48px; border-color:var(--deep); color:var(--deep); background:#fff }
+.gk .phone footer .apply { background:var(--deep); color:#fff; font-weight:bold }
+
+/* 原卷批阅：扫描出来的答题卡。整张是图，点开看大图；字号都跟着纸的宽度走 */
+.gk .card2.raw { padding-inline:0 }
+.gk .card2.raw>h2,.gk .card2.raw>.item { margin-inline:20px }
+.gk .scan { position:relative; margin:14px 4px 0; cursor:zoom-in }
+.gk .pages { display:grid; gap:10px; container-type:inline-size }
+/* 卡是粉红色印的，定位块、条码和考生的字是黑的 */
+.gk .pages { --print:#cf5470; --rule:#ec93a7; --tone:#fbd3db }
+.gk .face1 { display:block; width:100%; height:auto; background:#fff; box-shadow:0 0 0 1px #e4dcde }
+.gk .face1 text { font-family:"Songti SC","STSong",SimSun,var(--song); fill:var(--print) }
+.gk .face1 .sans { font-family:"PingFang SC","Heiti SC","Microsoft YaHei",var(--sans) }
+.gk .face1 .black { fill:#222 } .gk .face1 .bold { font-weight:bold } .gk .face1 .page { fill:#a2a2a2 }
+.gk .face1 .hand { font-family:var(--hand); fill:#1b1b1b }
+.gk .face1 .ink { fill:#151515 } .gk .face1 .tone { fill:var(--tone) } .gk .face1 .white { fill:#fff; stroke:var(--rule) }
+.gk .face1 .tone2 { fill:#fff; stroke:var(--tone); stroke-width:14 }
+.gk .face1 .thin,.gk .face1 .hair { fill:none; stroke:var(--rule); stroke-width:1.8 } .gk .face1 .box { fill:none; stroke:var(--print); stroke-width:2 }
+.gk .face1 .inkline { fill:none; stroke:var(--rule); stroke-width:1.8 } .gk .face1 .rule8 { fill:none; stroke:var(--print); stroke-width:6 }
+.gk .face1 .frame { fill:#fff; stroke:#222; stroke-width:2.6 }
+.gk .face1 .dash { fill:none; stroke:var(--rule); stroke-width:1.6; stroke-dasharray:10 7 }
+.gk .face1 .ticks { fill:none; stroke:#151515; stroke-width:13; stroke-dasharray:32 14 }
+.gk .face1 .lead { fill:none; stroke:#242424; stroke-width:5.5; stroke-linejoin:round; opacity:.82 } .gk .face1 .soft { stroke-width:15; opacity:.45 }
+.gk .face1 .ring { fill:none; stroke:#555; stroke-width:3 }
+.gk .face1 .right { fill:#4fb35d; opacity:.42 } .gk .face1 .wrong { fill:#ef4a45; opacity:.5 }
+.gk .face1 .review,.gk .face1 .sumup { mix-blend-mode:multiply }
+.gk .face1 .sumup,.gk .face1 .minus { font-family:var(--num); fill:var(--gk-red) } .gk .face1 .minus { fill:#b5232a }
+.gk .tick { fill:none; stroke:var(--gk-red); stroke-width:9.5 }
+.gk .marked { display:inline-flex; align-items:center; gap:4px; color:#b5232a; white-space:nowrap }
+.gk .marked svg { width:26px; height:16px }
+.gk .marked b { font:400 17px/1 var(--num) }
+.gk .enlarge { position:absolute; right:12px; top:12px; min-height:44px; padding:0 8px; border:0; font-size:13.5px; color:#279580; background:none }
+.gk .card2 h2.each { margin-top:24px }
+.gk .item { border-top:1px solid #f0f1f4 }
+.gk .each+.item { border:0 }
+.gk .item summary { display:grid; grid-template-columns:58px minmax(0,1fr) auto; align-items:center; gap:6px; min-height:48px; padding:6px 0; cursor:pointer; list-style:none; font-size:15px }
+.gk .item summary>b { font:400 16px var(--num); white-space:nowrap; letter-spacing:-.02em; color:var(--gk-mut) }
+.gk .item[open] summary { color:var(--deep) }
+.gk .open { padding:4px 0 16px; font-size:16px }
+.gk .open p { margin:6px 0 }
+.gk .tint { --gk-mark:#d5303a }
+.gk .tint svg .f { fill:#d3e9f6 }
+/* 作文那一面 */
+.gk .face2 { padding:3cqw 4cqw 4cqw; background:#fff; box-shadow:0 0 0 1px #e4dcde; font:2.1cqw/1.5 "PingFang SC",var(--sans); color:var(--print) }
+.gk .face2 .page { font-size:2.6cqw; color:#a2a2a2 }
+.gk .face2 .edge { margin:0; padding:.6cqw 0; text-align:center; font-size:1.5cqw }
+.gk .face2 .pageno { margin:.6cqw 0 0; text-align:center; font-family:"Songti SC",var(--song) }
+.gk .face2 .frame23 { position:relative; border:max(1px,.2cqw) solid #333; padding:2cqw 2.4cqw 3cqw }
+.gk .face2 .ask23 { margin:0; font-weight:600 }
+.gk .face2 .headline { margin:0 auto; width:78%; min-height:7cqw; border-bottom:max(1px,.2cqw) solid var(--rule); text-align:center; font:5cqw/7cqw var(--hand); color:#111 }
+.gk .face2 .headline u { text-decoration-color:var(--gk-red); text-decoration-thickness:max(1.5px,.4cqw); text-underline-offset:.8cqw }
+.gk .cells16 { display:grid; grid-template-columns:repeat(16,1fr); row-gap:1cqw; margin-top:1.4cqw; padding-left:1px }
+.gk .cells16 i { aspect-ratio:1/1.04; margin-left:-1px; border:1px solid var(--rule); display:grid; place-items:center; position:relative; font:5cqw/1 var(--hand); color:#111 }
+.gk .cells16 b { position:absolute; right:-.6cqw; bottom:0; font-weight:400 }
+.gk .cells16 .u { box-shadow:inset 0 max(-1.5px,-.5cqw) var(--gk-red),inset 0 -2px var(--gk-red) }
+.gk .face2 .note { margin:1cqw 0 1.6cqw; color:#c51824; font:max(13px,3.6cqw)/1.45 "Kaiti SC","STKaiti","KaiTi",var(--serif) }
+.gk .face2 .note .marked { float:right; margin-left:2cqw }
+.gk .face2 .marked svg { width:max(24px,7cqw); height:auto }
+.gk .face2 .marked b { font-size:max(14px,4.4cqw) }
+.gk .face2 .sum23 { position:absolute; right:2.4cqw; top:1.4cqw }
+.gk .face2 .all { margin-bottom:0; font-size:max(14px,4.2cqw); font-weight:bold }
+/* 点开的大图 */
+.gk.viewer { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#3a3b3e; overflow:hidden }
+.gk.viewer .pages { width:100%; height:100%; overflow:auto; display:block; container-type:normal; padding:12px; outline:0; overscroll-behavior:contain }
+.gk.viewer .pages>* { width:max(1000px,min(100vw - 24px,1200px)); margin:0 auto 10px }
+.gk.viewer .face2 { container-type:inline-size }
+.gk.viewer .face2 { padding:30px 40px 40px; font-size:21px }
+.gk.viewer .close { position:fixed; z-index:1; right:14px; top:14px; width:46px; height:46px; padding:0; border:0; border-radius:50%; font-size:26px; line-height:1; color:#fff; background:rgb(0 0 0/.65) }
+@media (prefers-reduced-motion:reduce) {
+  .gk .waiting::before,.gk .rally { animation:none }
+}
+
+/* 志愿指南 */
+.gk .guide { --gk-ink:#000; --gk-mut:#555; max-width:760px; margin:auto; background:#fff; color:#000; padding:clamp(20px,5vw,48px) clamp(12px,5vw,48px) }
+.gk .guide h1 { text-align:center; font-size:clamp(26px,5vw,36px); letter-spacing:.2em; padding-left:.2em; border-bottom:3px double; padding-bottom:10px }
+.gk .guide .mine { margin:16px 0 8px }
+.gk .guide .mine b { font:700 1.4em 'GK Times',serif }
+.gk .guide small { display:block }
+.gk .guide label { display:inline-flex; align-items:center; gap:8px; min-height:44px; cursor:pointer }
+.gk .guide input { width:18px; height:18px; accent-color:#000 }
+.gk .guide .row { display:grid; grid-template-columns:minmax(0,1fr) 5em 4em 6.5em; gap:10px; align-items:center; width:100%; min-height:46px; padding:6px 4px; border:0; border-bottom:1px solid #bbb; text-align:left; font-variant-numeric:tabular-nums }
+.gk .guide .row>:nth-child(n+3) { text-align:right }
+.gk .guide .head { border-bottom:1.5px solid; font-weight:bold }
+.gk .guide .out { color:#6b6b6b }
+.gk .guide .name { display:flex; align-items:center; gap:10px }
+.gk .guide .row .hui { flex:none; width:30px; --mark:var(--own); border:0; padding:0; margin:0 }
+.gk .guide .row .hui.none { background:none }
+.gk .guide .out .hui { --mark:#8a8a8a }
+@media (width < 560px) { .gk .guide .name { gap:7px }  .gk .guide .row .hui { width:24px }  .gk .guide .row .hui.none { display:none } }
+.gk .guide .row span>i:not(.hui) { font-style:normal; font-size:13px; border:1px solid; padding:0 4px; margin-left:8px; white-space:nowrap }
+.gk .guide nav { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:18px }
+.gk .guide nav button:disabled { color:#999 }
+@media (hover:hover) { .gk .guide button:enabled:hover { background:#f0f0f0 } }
+@media (width < 560px) { .gk .guide .row { grid-template-columns:minmax(0,1fr) 3.2em 3.1em 5em; gap:6px; font-size:15px } }
+
+/* 录取通知书：封面沿左边（窄屏沿上边）翻开 */
+.gk.admit { overflow:hidden }
+.gk .letter { display:grid; grid-template:minmax(560px,auto)/1fr 1fr; max-width:980px; margin:0 auto; perspective:2200px; transform:translateX(-25%); transition:transform .7s ease }
+.gk .letter.open { transform:none }
+.gk .letter .flap,.gk .letter article { grid-area:1/2 }
+.gk .flap { position:relative; z-index:1; transform-style:preserve-3d; transform-origin:0 50%; transition:transform .7s ease }
+.gk .open .flap { transform:rotateY(-180deg) }
+.gk .still,.gk .still .flap { transition:none }
+.gk .letter { --foil:linear-gradient(115deg,#f6e3b0 0%,#d9b668 34%,#fbeec6 52%,#cfa655 72%,#f0d999 100%); --gold:#efd592 }
+.gk .front,.gk .back { position:absolute; inset:0; background:var(--school); color:#fff; backface-visibility:hidden; -webkit-backface-visibility:hidden; font-family:var(--song,"Songti SC","STSong","SimSun","Noto Serif SC","PA Noto Serif SC",serif) }
+.gk button.front { width:100%; overflow:hidden; display:grid; grid-template-rows:auto 1fr auto auto; justify-items:center; align-items:center; gap:10px; padding:58px 44px 40px; border:0; cursor:pointer }
+.gk .front:disabled { color:#fff }
+.gk .letter i { font-style:normal }
+.gk .hui { display:block; width:104px; aspect-ratio:1; background:var(--mark,var(--foil)); -webkit-mask:var(--m) center/contain no-repeat; mask:var(--m) center/contain no-repeat }
+.gk .who { display:grid; justify-items:center; gap:18px; width:100%; position:relative }
+.gk .ming { display:grid; justify-items:center; gap:6px; width:100%; color:var(--lead,var(--gold)) }
+.gk .ming i { display:block; width:min(100%,calc(var(--r)*46px)); aspect-ratio:var(--r); background:var(--mark,var(--foil)); -webkit-mask:var(--m) center/contain no-repeat; mask:var(--m) center/contain no-repeat }
+.gk .letter .ming small { font:inherit; color:inherit; font-size:16px; letter-spacing:.1em }
+.gk .ming.plain { font-size:clamp(24px,3vw,32px); font-weight:700; letter-spacing:.08em; line-height:1.35; text-align:center; text-wrap:balance }
+.gk .front .big { position:relative; white-space:nowrap; font-size:clamp(34px,4.4vw,46px); font-weight:700; letter-spacing:.2em; margin-right:-.2em; line-height:1.2 }
+.gk .front .year { position:relative; font:18px 'GK Times',serif; letter-spacing:.5em; margin-right:-.5em; color:var(--gold) }
+.gk .front .opens { position:relative; font:14px var(--sans) }
+.gk .letter .art { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--gold); stroke-width:1.2; opacity:.8; pointer-events:none }
+.gk .letter .art path,.gk .letter .art circle { vector-effect:non-scaling-stroke }
+.gk .letter .art.corner { width:52px; height:52px; inset:30px auto auto 30px; opacity:1 }
+.gk .letter .art.c1 { inset:30px 30px auto auto; transform:scaleX(-1) }
+.gk .letter .art.c2 { inset:auto 30px 30px auto; transform:scale(-1) }
+.gk .letter .art.c3 { inset:auto auto 30px 30px; transform:scaleY(-1) }
+/* 理工：图纸线，靠左排 */
+.gk .k-tech { --foil:linear-gradient(115deg,#fff,#dfe7ee 50%,#fff); --gold:#fff }
+.gk .k-tech .art { opacity:.42 }
+.gk .k-tech .art .dot { fill:#fff }
+.gk .k-tech .front { justify-items:start; text-align:left; padding:46px 40px 36px }
+.gk .k-tech .who { justify-items:start }
+.gk .k-tech .front .ming { justify-items:start; text-align:left }
+.gk .k-tech .front .big { align-self:end; margin:0 }
+.gk .k-tech .front .year { margin:0 }
+/* 农林海洋：山水 */
+.gk .k-land .art.fill { fill:#000; stroke:none; opacity:1 }
+.gk .k-land .art circle { fill:var(--gold) }
+.gk .k-land .art .wave { fill:none; stroke:var(--gold); stroke-width:1; opacity:.6 }
+.gk .k-land .front .big { align-self:start; margin-top:14px }
+/* 师范、文法、艺术：线装书和题签 */
+.gk .k-book .front { grid-template:1fr auto auto/auto 1fr; gap:14px 30px; padding:44px 34px 34px 64px }
+.gk .k-book .art { width:34px; opacity:.75 }
+.gk .k-book .front .big { grid-row:1/4; align-self:start; writing-mode:vertical-rl; background:#fffaf0; color:#1b1a18; padding:26px 13px; margin:0; letter-spacing:.24em; font-size:clamp(32px,4vw,42px); box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px var(--school) }
+.gk .k-book .who { grid-area:1/2 }
+.gk .k-book .front .year { grid-area:2/2 }
+.gk .k-book .front .opens { grid-area:3/2 }
+.gk .back { transform:rotateY(180deg); display:grid; align-content:center; justify-items:center; gap:22px; padding:40px; text-align:center; font-size:clamp(22px,2.8vw,30px); font-weight:700; letter-spacing:.1em; text-wrap:balance }
+.gk .back::before { content:""; position:absolute; inset:14px; border:1px solid var(--gold); opacity:.6; pointer-events:none }
+.gk .back .hui { width:132px }
+.gk .back dl { display:flex; gap:30px; margin:10px 0 0; font-weight:400; letter-spacing:0 }
+.gk .back dt { font:14px var(--sans); opacity:.85 }
+.gk .back dd { margin:2px 0 0; font-size:20px; white-space:nowrap }
+.gk .letter article { background:#fffdf6; color:#1b1a18; padding:46px clamp(26px,4vw,46px) 26px; display:flex; flex-direction:column; isolation:isolate; font:18px/2 "Kaiti SC","STKaiti","KaiTi","Songti SC","Noto Serif SC","PA Noto Serif SC",serif; outline:0 }
+.gk .letter article { --mark:var(--school); --lead:var(--school); position:relative }
+.gk .letter article>.hui { position:absolute; z-index:-1; width:min(62%,280px); left:50%; top:52%; transform:translate(-50%,-50%); opacity:.07 }
+.gk .letter article header { border-bottom:1px solid var(--school); padding-bottom:16px; margin-bottom:20px }
+.gk .letter article .ming i { width:min(100%,calc(var(--r)*38px)) }
+.gk .letter article .ming.plain { font-size:26px }
+.gk .letter article h1 { font-size:28px; text-align:center; letter-spacing:.3em; padding-left:.3em; color:var(--school); margin-bottom:14px }
+.gk .letter article p { margin:0 }
+.gk .letter .body { text-indent:2em }
+.gk .sign { position:relative; align-self:flex-end; margin:auto 0 20px; padding-top:44px; text-align:center; min-width:8em }
+.gk .gkseal { position:absolute; width:112px; right:18px; bottom:-20px; color:#c8202e; fill:currentColor; opacity:.82; mix-blend-mode:multiply; transform:rotate(-7deg); font-family:"Songti SC","STSong","SimSun",serif; font-weight:700 }
+.gk .letter .gkseal text { font:700 15px "Songti SC","STSong","SimSun",serif; fill:currentColor }
+.gk .letter .gkseal .mid { font-size:24px }
+.gk .letter small { font:13px/1.5 var(--sans); text-align:center }
+.gk.admit .actions { justify-content:center; max-width:980px; margin:28px auto 0; opacity:0; transition:opacity .4s .5s }
+.gk.admit .actions.on { opacity:1 }
+.gk.admit .actions button { background:#fffefa; color:#1b1a18; border-color:#1b1a18 }
+@media (width < 760px) {
+  .gk .letter { grid-template:minmax(250px,auto) minmax(520px,auto)/minmax(0,1fr); transform:translateY(-250px) }
+  .gk .letter .flap,.gk .letter article { grid-area:2/1 }
+  .gk .flap { transform-origin:50% 0 }
+  .gk .open .flap { transform:rotateX(180deg) }
+  .gk .back { transform:rotateX(180deg); inset:0 0 auto; height:250px; gap:8px; padding:22px; font-size:20px }
+  .gk .back .hui { width:78px }
+  .gk .back dl { margin:0; gap:24px }
+  .gk .back dd { margin:0; font-size:17px }
+  .gk .k-book .front { gap:14px 18px; padding:40px 22px 30px 54px }
+}
+
+/* 考前手续：几张表格纸，分班名单贴在墙上 */
+.gk .form,.gk .slip { --gk-ink:#111; --gk-mut:#57534b; position:relative; max-width:720px; margin:auto; background:#fffefa; color:#111; padding:clamp(22px,5vw,52px) clamp(16px,5vw,56px) }
+.gk .form h1,.gk .slip h1 { text-align:center; font-size:clamp(26px,5vw,36px); letter-spacing:.16em; margin:6px 0 18px; outline:0 }
+.gk .form h1:lang(en),.gk .slip h1:lang(en) { letter-spacing:.02em }
+.gk .form h2 { font-size:19px; text-align:center }
+.gk .form .nth { display:block; text-align:center }
+.gk .form table { margin:14px 0 }
+.gk .form th,.gk .form td { border:1px solid #333; padding:9px 12px; text-align:left; vertical-align:middle }
+.gk .form tbody th { width:8.4em; font-weight:700 }
+.gk .form th small { display:block; font-weight:400; font-size:14px }
+.gk .form td small { display:block; font-size:14px; line-height:1.5 }
+.gk .form input[type="text"],.gk .form select { width:100%; text-align:left; min-height:44px; font:inherit; color:inherit; background:none; border:0; border-bottom:1px solid #777; border-radius:0; padding:4px 2px }
+.gk .form select { border:1px solid #777; padding:4px 8px }
+.gk .form .ticks { display:grid; grid-template-columns:repeat(auto-fit,minmax(6.6em,1fr)); gap:0 10px }
+.gk .form .tick { display:flex; align-items:center; gap:9px; min-height:44px; cursor:pointer }
+.gk .form .tick input { appearance:none; -webkit-appearance:none; flex:none; width:22px; height:22px; margin:0; border:1.5px solid #111; border-radius:0; cursor:inherit }
+.gk .form .tick input:checked { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M3 11q4 3 5 8Q11 8 20 2' fill='none' stroke='%231d3a8a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/20px no-repeat }
+.gk .form .tick:has(:disabled) { color:#77736b; cursor:default }
+.gk .form .tick input:disabled { border-color:#99958c }
+.gk .form .signed { height:58px; font:30px/1.2 var(--hand); color:#1d2a52 }
+.gk .form .primary:disabled { background:#8b877f; border-color:#8b877f }
+.gk .pinned { box-shadow:0 2px 0 #0002 }
+.gk .pinned::before,.gk .pinned::after { content:""; position:absolute; top:-12px; width:78px; height:26px; background:#e9dfb4cc; transform:rotate(-7deg) }
+.gk .pinned::before { left:-18px }
+.gk .pinned::after { right:-18px; transform:rotate(8deg) }
+.gk .names { list-style:none; margin:16px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(10.4em,1fr)); border:solid #333; border-width:1px 0 0 1px }
+.gk .names li { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 10px; border:solid #333; border-width:0 1px 1px 0 }
+.gk .names i { font-style:normal; font-size:14px; color:var(--gk-mut); font-variant-numeric:tabular-nums }
+.gk .names button { border:0; padding:0; flex:1; min-width:0; text-align:left; overflow-wrap:anywhere }
+.gk .form .none td { color:#a5182b }
+.gk .pass .exam { text-align:center; margin:-8px 0 16px }
+.gk .pass .permit { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:start; border:1px solid #333; padding:16px 18px }
+.gk .pass dl { margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(9em,1fr)); gap:8px 16px }
+.gk .pass dt { font-size:14px; color:var(--gk-mut); line-height:1.4 }
+.gk .pass dd { margin:0; font-weight:700; overflow-wrap:anywhere }
+.gk .photo { width:92px; border:1px solid #333; background:#dfe6ee; fill:none; stroke:#333; stroke-width:1.6 }
+.gk .pass .rules { padding-left:1.4em; margin:0 0 12px }
+/* 成绩条 */
+.gk .strip { overflow-x:auto; border:dashed #777; border-width:1.5px 0; padding:12px 0 }
+.gk .strip table { min-width:560px }
+.gk .strip th,.gk .strip td,.gk.versus th,.gk.versus td { border:1px solid #333; text-align:center; padding:8px 6px }
+.gk .placed { display:flex; align-items:center; gap:18px; margin:24px 0 8px; color:var(--school); --mark:var(--school) }
+.gk .placed .hui { flex:none; width:76px }
+.gk .placed small { display:block }
+.gk .placed b { font-size:24px; line-height:1.35 }
+.gk a.button,.gk a.get { display:inline-flex; align-items:center; min-height:44px; padding:5px 16px; border:1px solid #111; color:#111; background:none; text-decoration:none }
+.gk a.get[hidden] { display:none }
+.gk.versus { background:#fffefa; color:#111; padding:16px clamp(10px,3vw,24px) }
+.gk.versus p { text-align:center; margin:4px 0 12px }
+.gk.versus table { table-layout:fixed }
+.gk.versus tbody th { font-weight:400 }
+.gk.versus td { overflow-wrap:anywhere }
+.gk.keep img { display:block; width:auto; max-width:100%; max-height:56vh; margin:0 auto 10px }
+.gk.keep p { text-align:center; margin:0 }
+@media (width < 480px) {
+  .gk .form tbody th { width:5.6em; padding:8px }
+  .gk .pass .permit { gap:12px; padding:12px }
+  .gk .photo { width:72px }
+  .gk .pinned::before { left:-8px }
+  .gk .pinned::after { right:-8px }
+  .gk .names { grid-template-columns:1fr 1fr }
+  .gk .strip table { min-width:0; display:flex }
+  .gk .strip thead { flex:2 }
+  .gk .strip tbody { flex:3 }
+  .gk .strip tr { display:grid; grid-auto-rows:42px }
+  .gk .strip th,.gk .strip td { display:grid; place-items:center; padding:0 4px; border-top-width:0; white-space:nowrap }
+  .gk .strip th:first-child,.gk .strip td:first-child { border-top-width:1px }
+  .gk .strip td { border-left-width:0 }
+  .gk .names li { padding:0 7px; gap:7px }
+}

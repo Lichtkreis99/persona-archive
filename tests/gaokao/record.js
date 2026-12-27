@@ -1,0 +1,160 @@
+/* 高考册 · 成绩条：存进档案、和朋友对照、录取通知书存图 */
+(function () {
+  'use strict';
+  const node=typeof window==='undefined';
+  const {subjects}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {score}=node?require('./score.js'):window.GAOKAO_SCORE;
+  const A=node?require('./admit.js'):window.GAOKAO_ADMIT;
+  // 和 score.js 里十二种考场画像同名，顺序写进档案码，只能往后加
+  const TAGS=[['template','万能素材储备员','Template collector'],['bell','铃响还在写','Still writing at the bell'],['circled','圈了忘涂卡','Circled, not filled'],
+    ['single','多选题当单选题做','One answer for a multi-select'],['prayers','临时抱佛脚','Last-minute prayers'],['alone','谁也没求','Asked no one'],
+    ['changed','改掉了正确答案','Changed a right answer'],['fast','一眼就选','Picked at a glance'],['hard','压轴题的客人','Guest of the hard ones'],
+    ['easy','送分题没接住','Missed an easy one'],['blank','交白卷的勇气','Blank paper'],['steady','稳稳当当','Steady']];
+  const sum=scores=>scores.reduce((n,v)=>n+(v || 0),0);
+  function record(s,date) {
+    const r=score(s), scores=r.subjects.map(x=>x.absent?null:x.scaled);
+    return {scores,total:r.total,pick:s.pick?s.pick.slice():null,asked:Object.values(s.pray || {}).reduce((n,v)=>n+v.n,0),tag:r.portraits[0].id,date,...(r.boost?{boost:r.boost}:{})};
+  }
+  const pack=r=>[r.scores,r.pick?A.schools.indexOf(A.find(r.pick)):-1,r.asked,TAGS.findIndex(t=>t[0]===r.tag),r.date,...(r.boost?[r.boost]:[])];
+  function unpack(a) {
+    if (!Array.isArray(a) || (a.length!==5 && a.length!==6)) return null;
+    const [scores,at,asked,tag,date,boost]=a, whole=(n,lo,hi)=>Number.isInteger(n) && n>=lo && n<=hi;
+    if (!Array.isArray(scores) || scores.length!==subjects.length || !scores.every((v,i)=>v===null || whole(v,0,subjects[i].full)) ||
+        !whole(at,-1,A.schools.length-1) || !whole(asked,0,36) || !whole(tag,0,TAGS.length-1) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const bare=sum(scores), total=bare+(boost || 0), x=A.schools[at];
+    if (a.length===6 && !whole(boost,1,750-bare)) return null;
+    if (x && x[2]>total) return null;
+    return {scores,total,pick:x?[x[0],x[3]]:null,asked,tag:TAGS[tag][0],date,...(boost?{boost}:{})};
+  }
+  // 历次成绩：每次重考前把上一次存下来，最早的在前
+  const past=v=>Array.isArray(v)?v.map(unpack).filter(Boolean).slice(-20):[];
+  // 220 分以下没有学校可报，去复读班
+  const place=r=>r.pick?r.pick[0]:A.list(r.total).length?'':A.REPEAT;
+  const api={record,pack,unpack,past,place,TAGS};
+  if (node) { module.exports=api; return; }
+
+  const {L}=PA;
+  const tag=r=>{ const t=TAGS.find(t=>t[0]===r.tag); return L(t[1],t[2]); };
+  const points=r=>L(`${r.total} 分`,`${r.total} points`);
+  const mark=v=>v===null?L('缺考','Absent'):v;
+  const short=n=>n===A.REPEAT?L('复读班','Repeat class'):n;
+  const stamp=r=>({name:short(place(r)) || points(r),code:place(r)?points(r):tag(r)});
+  const share=r=>({name:short(place(r)) || points(r),code:place(r)?points(r):'',tag:tag(r),
+    line:subjects.map((x,i)=>`${L(x.name[0],x.en)} ${mark(r.scores[i])}`).join(L(' · ',', '))});
+
+  function slip(view,r,name,ctx,links) {
+    const p=place(r), esc=ctx.esc;
+    view.innerHTML=`<div class="gk desk"><section class="slip"><h1>${L('成绩条','Score slip')}</h1>
+      <div class="strip"><table><thead><tr><th>${L('姓名','Name')}</th>${subjects.map(x=>`<th>${L(x.name,x.en)}</th>`).join('')}<th>${L('总分','Total')}</th></tr></thead>
+      <tbody><tr><td>${esc(name) || L('考生','Candidate')}</td>${r.scores.map(v=>`<td>${mark(v)}</td>`).join('')}<td><b>${r.total}</b></td></tr></tbody></table></div>
+      ${p?`<div class="placed" style="--school:${p===A.REPEAT?'#24523f':A.color(p)}">${A.crest(ctx,p)}<div><small>${L('录取学校','Admitted to')}</small><b lang="zh-CN">${p}</b></div></div>`:''}
+      <p>${L('考场画像','Exam profile')}　<b>${tag(r)}</b>${r.boost?`<br>${L(`总分里有 ${r.boost} 分是横幅喊出来的`,`${r.boost} of these points came from the red banner`)}`:''}<br>${r.asked?L(`祈请 ${r.asked} 次`,`Asked for help ${r.asked} times`):L('没有祈请','Never asked for help')}</p>
+      <small>${esc(r.date)}　${L('人格档案馆模拟，不是真实成绩','A Persona Archive simulation, not real scores')}</small>
+      <div class="actions">${links}</div></section></div>`;
+    window.scrollTo(0,0);
+  }
+
+  function compare(a,b,names) {
+    const esc=PA.ctx.esc, d=a.total-b.total, [p,q]=[place(a),place(b)];
+    const line=p && p===q?L(`两个人都去了${p}。`,`You both ended up at ${p}.`):d?L(`总分差 ${Math.abs(d)} 分。`,`${Math.abs(d)} points apart in total.`):L('总分一样。','The same total.');
+    const row=(t,x,y)=>`<tr><th>${t}</th><td>${x}</td><td>${y}</td></tr>`;
+    return `<div class="gk versus"><p>${line}</p><table><thead><tr><th></th><th>${esc(names.me)}</th><th>${esc(names.them)}</th></tr></thead><tbody>
+      ${subjects.map((x,i)=>row(L(x.name,x.en),mark(a.scores[i]),mark(b.scores[i]))).join('')}${row(L('总分','Total'),`<b>${a.total}</b>`,`<b>${b.total}</b>`)}
+      ${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
+      ${row(L('画像','Profile'),tag(a),tag(b))}</tbody></table></div>`;
+  }
+
+  // 通知书存图：上半是封面，下半是内页，页脚的「模拟」说明一起画进去
+  const load=src=>new Promise(ok=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>ok(null); i.src=src; });
+  const SONG='"Songti SC","STSong","SimSun","Noto Serif SC","PA Noto Serif SC",serif', KAI='"Kaiti SC","STKaiti","KaiTi",'+SONG;
+  function tint(img,w,h,fill) {
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(w); cv.height=Math.round(h);
+    const c=cv.getContext('2d'), k=Math.min(w/img.width,h/img.height);
+    c.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k);
+    c.globalCompositeOperation='source-in';
+    if (fill) c.fillStyle=fill;
+    else {
+      const g=c.createLinearGradient(0,0,w,h*.6);
+      [['0','#f6e3b0'],['.34','#d9b668'],['.52','#fbeec6'],['.72','#cfa655'],['1','#f0d999']].forEach(([at,v])=>g.addColorStop(+at,v));
+      c.fillStyle=g;
+    }
+    c.fillRect(0,0,w,h);
+    return cv;
+  }
+  async function poster(s,who,ctx) {
+    const W=1080, H=1620, TOP=760, again=!s.pick, name=again?A.REPEAT:s.pick[0], color=again?'#24523f':A.color(name);
+    const cv=document.createElement('canvas');
+    cv.width=W; cv.height=H;
+    const c=cv.getContext('2d'), b=A.base(name), word=A.word(name), rest=word?name.slice(b.length):'';
+    const [hui,ming]=await Promise.all([A.badge(name)?load(ctx.asset(`assets/img/gaokao/hui/${A.badge(name)[0]}.webp`)):null,
+      word?load(ctx.asset(`assets/img/gaokao/ming/${word[0]}.webp`)):null]);
+    const text=(t,x,y,font,fill,gap=0)=>{
+      c.font=font; c.fillStyle=fill; c.textAlign='left'; c.textBaseline='alphabetic';
+      const ws=[...t].map(v=>c.measureText(v).width), all=ws.reduce((n,v)=>n+v,0)+gap*(ws.length-1);
+      let at=x-all/2;
+      [...t].forEach((v,i)=>{ c.fillText(v,at,y); at+=ws[i]+gap; });
+    };
+    // 校名：有校名字就画，没有就用宋体，太长缩小
+    const title=(y,h,max,fill)=>{
+      if (ming) {
+        const w=Math.min(max,h*word[1]), th=w/word[1];
+        c.drawImage(tint(ming,w,th,fill),(W-w)/2,y+(h-th)/2);
+        if (rest) text(rest,W/2,y+h+42,`30px ${SONG}`,fill || '#efd592',4);
+      } else {
+        let size=h*.72;
+        c.font=`700 ${size}px ${SONG}`;
+        size*=Math.min(1,max/(c.measureText(name).width+6*name.length));
+        text(name,W/2,y+h*.75,`700 ${size}px ${SONG}`,fill || '#efd592',6);
+      }
+    };
+    c.fillStyle=color; c.fillRect(0,0,W,TOP);
+    c.strokeStyle='#efd592'; c.lineWidth=2; c.strokeRect(34,34,W-68,TOP-68);
+    c.lineWidth=1; c.strokeRect(46,46,W-92,TOP-92);
+    if (hui) c.drawImage(tint(hui,210,210),(W-210)/2,104);
+    title(hui?348:260,104,760);
+    text('录取通知书',W/2+8,TOP-138,`700 92px ${SONG}`,'#fff',20);
+    text('2022',W/2,TOP-78,'34px "Times New Roman",serif','#efd592',16);
+    c.fillStyle='#fffdf6'; c.fillRect(0,TOP,W,H-TOP);
+    if (hui) { c.globalAlpha=.07; c.drawImage(tint(hui,480,480,color),(W-480)/2,TOP+150); c.globalAlpha=1; }
+    c.font=`42px ${KAI}`; c.fillStyle='#1b1a18';
+    const lines=[`${who || '考生'}同学：`];
+    let cur='　　';
+    for (const ch of A.body(again)) {
+      // 标点不放行首
+      if (c.measureText(cur+ch).width>W-220 && !'，。、；：'.includes(ch)) { lines.push(cur); cur=''; }
+      cur+=ch;
+    }
+    lines.push(cur);
+    lines.forEach((t,i)=>c.fillText(t,110,TOP+128+i*78));
+    c.font=`${name.length>12?30:38}px ${KAI}`;
+    text(name,Math.min(W-300,W-90-c.measureText(name).width/2),H-250,c.font,'#1b1a18');
+    text('二〇二二年八月',W-300,H-190,`38px ${KAI}`,'#1b1a18');
+    c.save();
+    c.translate(W-300,H-232); c.rotate(-.12); c.globalAlpha=.82; c.strokeStyle='#c8202e'; c.lineWidth=7;
+    c.beginPath(); c.arc(0,0,112,0,7); c.stroke();
+    [...'人格档案馆'].forEach((ch,i)=>{ c.save(); c.rotate((i*42-84)*Math.PI/180); text(ch,0,-68,`700 38px ${SONG}`,'#c8202e'); c.restore(); });
+    text('录取',0,22,`700 58px ${SONG}`,'#c8202e');
+    c.lineWidth=3; c.beginPath(); c.moveTo(-54,52); c.lineTo(54,52); c.stroke();
+    c.restore();
+    text('人格档案馆模拟，不是真实的录取通知书',W/2,H-54,`28px ${SONG}`,'#57534b',2);
+    return cv;
+  }
+  function save(s,who,ctx) {
+    ctx.modal(`<div class="gk keep"><p class="wait">${L('生成中…','Generating…')}</p><div class="actions"><a class="get" hidden>${L('保存图片','Save image')}</a><button data-close>${L('关闭','Close')}</button></div></div>`,async m=>{
+      const blob=await new Promise(async ok=>(await poster(s,who,ctx)).toBlob(ok,'image/png'));
+      if (!m.isConnected) return;
+      const url=URL.createObjectURL(blob), img=new Image(), a=m.querySelector('.get');
+      img.alt=L('录取通知书图片','Admission letter image');
+      img.src=url;
+      m.querySelector('.wait').replaceWith(img);
+      img.insertAdjacentHTML('afterend',`<p>${L('手机上可以长按图片存进相册。','On a phone, press and hold the image to save it.')}</p>`);
+      a.href=url;
+      a.download=L('高考录取通知书.png','Gaokao-admission-letter.png');
+      a.hidden=false;
+      const seen=new MutationObserver(()=>{ if (!m.isConnected) { URL.revokeObjectURL(url); seen.disconnect(); } });
+      seen.observe(document.body,{childList:true});
+    });
+  }
+  window.GAOKAO_RECORD={...api,stamp,share,slip,compare,save,poster};
+})();

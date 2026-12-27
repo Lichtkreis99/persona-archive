@@ -125,7 +125,9 @@
 
   /* ---------- 卷册注册 ---------- */
   const volumes = [];
-  function register(v) { volumes.push(v); volumes.sort((a, b) => a.no.localeCompare(b.no)); }
+  // 草稿册能凭地址打开，但不上书架、不进档案、不计总数，做完去掉 draft 即入册。
+  const drafts = [];
+  function register(v) { if (v.draft) { drafts.push(v); return; } volumes.push(v); volumes.sort((a, b) => a.no.localeCompare(b.no)); }
   // volumes 只注册数据册。展示册共用来源记录，绝不写回 results。
   const displayBooks = () => volumes.flatMap(v => v.books || [v]);
   const ordinaryBooks = () => volumes.filter(v => !v.books);
@@ -136,7 +138,7 @@
   }
   const stampedBooks = results => displayBooks().filter(b => record(b, results));
   const firstTake = b => L('先做' + b.title, 'First take ' + b.title);
-  const vol = (id) => volumes.find((v) => v.id === id);
+  const vol = (id) => volumes.find((v) => v.id === id) || drafts.find((v) => v.id === id);
 
   /* ---------- 提示 ---------- */
   let toastTimer;
@@ -206,6 +208,8 @@
     love: '<g transform="rotate(-9 60 80)"><rect x="22" y="28" width="79" height="105" rx="6"/><path d="M34 28v105M16 45h12m-12 17h12m-12 17h12m-12 17h12m-12 17h12"/><path class="f" d="M67 93C24 63 58 51 67 66C78 51 109 64 67 93Z"/><path d="M51 108h32M75 41V22a5 5 0 0 1 10 0v23a3 3 0 0 1-6 0V32"/></g>',
     laufey: '<circle cx="55" cy="79" r="44"/><circle cx="55" cy="79" r="15"/><circle cx="55" cy="79" r="4" class="f"/><path class="t" d="M21 79a34 34 0 0 1 34-34M28 79a27 27 0 0 1 27-27M89 79a34 34 0 0 1-34 34M82 79a27 27 0 0 1-27 27"/><path d="M104 38v39l-25 23-5-5 12-10M75 18q1 14 13 15-12 1-13 15-1-14-13-15 12-1 13-15Z" class="f"/>',
     hogwarts: '<path d="M22 118c10-6 24-9 38-9s28 3 38 9c-8 7-22 11-38 11s-30-4-38-11Z"/><path d="M38 110c4-22 8-40 16-56 4-9 10-18 22-24-6 8-8 16-6 26 3 14 8 30 12 54" /><path d="M48 92c6 3 14 3 22-1M46 100c8 2 18 2 28-1" class="t"/><path d="M56 70c3 2 7 2 10 0" class="t"/>' + [[30, 40, 2.2], [92, 52, 1.8], [100, 30, 1.4], [20, 68, 1.4], [84, 140, 1.6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" class="f"/>`).join(''),
+    // 高考：一只封了口的试卷袋，封条骑缝，正面留着填写栏
+    gaokao: '<path d="M22 34h76v100H22Z"/><path d="M22 34l10-14h56l10 14"/><path d="M22 46h76" class="t"/><rect x="52" y="14" width="16" height="44" class="f w"/><path d="M52 14h16v44H52Z"/><path d="M57 24h6M57 31h6M57 38h6M57 45h6" class="t"/><path d="M34 74h52M34 88h52M34 102h30" class="t"/><circle cx="80" cy="114" r="11"/><circle cx="80" cy="114" r="4" class="f"/>',
     // 15dichos：一张 15 列的穿孔卡片，每列打了一个孔
     dichos: '<path d="M20 20h68l12 12v108H20Z"/><path d="M26 40h68" class="t"/>' + [3, 1, 4, 1, 5, 2, 6, 5, 3, 5, 0, 2, 4, 6, 1].map((r, i) => `<rect x="${26.4 + i * 4.5}" y="${48 + r * 13}" width="2.6" height="7" rx="0.6" class="f"/>`).join('') + Array.from({ length: 15 }, (_, i) => `<path d="M${27.7 + i * 4.5} 136v-4" class="t"/>`).join('')
   };
@@ -223,7 +227,7 @@
   /* ---------- 页面：书架 ---------- */
   const SHELF_BY_ID = {
     ppti: 'A', lsti: 'A', soulmap: 'A', sbti: 'A', dichos: 'A',
-    aiti: 'B', phitype: 'B', city: 'B',
+    aiti: 'B', phitype: 'B', city: 'B', gaokao: 'B',
     cpti: 'C', love: 'C',
     hogwarts: 'D', isme: 'D', rbti: 'D', acgti: 'D', laufey: 'D',
     bird: 'E', dongwusu: 'E'
@@ -1375,6 +1379,7 @@
     ['acgti', 'tianxingleo/ACGTI · Apache-2.0', 'https://github.com/tianxingleo/ACGTI', L('修改自原项目，非官方。原站角色立绘与插图为 AI 生成或自绘的同人衍生创作。', 'Unofficial adaptation of the original project. Character illustrations are AI-generated or hand-drawn fan art.')],
     ['city', L('人格档案馆','Persona Archive'), '', L('本馆原创，结果只供自我观察与聊天。','An archive original for self-reflection and conversation only.')],
     ['ganzhi', L('人格档案馆','Persona Archive'), '', L('天干区的取象、性格与喜忌据传统命理说法整理改写，只取性格面，不作命运断语。','Heavenly Stem imagery, traits and affinities are adapted from traditional Chinese metaphysics, kept to personality only, with no predictions.')],
+    ['gaokao', L('人格档案馆','Persona Archive'), '', L('题目是 2022 年高考原题：语数英用新高考 I 卷，物化地用福建卷。投档线与一分一段表取自福建省教育考试院公布的数据。校徽、校名书法归各高校所有；《杜甫像》为蒋兆和所作，祖冲之像取自 1955 年邮票，《荀子像》与书影取自人教版语文必修三，权利归原作者与出版者。学情报告仿照智学网的样子重画，与智学网无关，猫头鹰图标归智学网所有。都只作非商用的模拟，权利人如有异议即移除。','Questions come from the 2022 Gaokao papers. Admission lines and score distribution follow figures published by the Fujian exam authority. Emblems and name calligraphy belong to the universities. The Du Fu portrait is by Jiang Zhaohe, the Zu Chongzhi portrait is from a 1955 stamp, and the Xunzi pictures are from a People’s Education Press textbook. The learning report is redrawn after Zhixue, with no affiliation; the owl icon belongs to Zhixue. All appear only in this non-commercial simulation, and we will remove them on request.')],
     ['dongwusu', '茉灵智库', 'https://jasnode.github.io/Animal-sculpture/', L('放映厅的题目与判分来自动物塑测试旧版（茉灵智库，题目来源 @珊瑚鲤鱼），原站标注公益、禁止商用；本馆非官方移植，非商业', 'Cinema questions and scoring from the original Animal Sculpture quiz by 茉灵智库, questions by @珊瑚鲤鱼. The original is for public benefit and prohibits commercial use. Unofficial, noncommercial adaptation.')],
     ['love', L('人格档案馆','Persona Archive'), '', L('本馆原创，结果只供自我观察与聊天。','An archive original for self-reflection and conversation only.')],
     ['laufey', 'Melissa · The Final Hour', 'https://laufeyti.pages.dev/', L('非官方粉丝项目。题目、判分与文案来自原站。判分展示唯一差异在于次要时代低于 10% 时，原站随机显示 10%–15%，本册按答卷固定在同一范围。', 'Non-official fan project. Questions, scoring and text by Melissa. The only scoring display change is that secondary matches below 10% use a repeatable 10–15% per answer sheet instead of a random 10–15%.')]

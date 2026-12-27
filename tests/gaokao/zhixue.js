@@ -1,0 +1,169 @@
+/* 高考册 · 智学网：历次总分、学科诊断、原卷批阅、考场画像 */
+(function () {
+  'use strict';
+  const node=typeof window==='undefined';
+  const {MIDDLE,BANDS,band}=node?require('./result.js'):window.GAOKAO_RESULT;
+  // 单科没有全省的分数分布，按得分率折成 750 分再套总分的等级，只是示意
+  const level=(got,full)=>band(Math.round((got || 0)/full*750));
+  // 雷达图上的「平时水平」：以往几次的平均得分率
+  const usual=(past,fulls)=>past.length?fulls.map((full,i)=>past.reduce((n,r)=>n+(r.scores[i] || 0),0)/past.length/full):null;
+  if (node) { module.exports={level,usual}; return; }
+
+  const {L}=PA, {subjects,essayNo,essayPrompt}=window.GAOKAO_DATA;
+  const {roster}=window.GAOKAO_PRAY, {line}=window.GAOKAO_RESULT, SHEET=window.GAOKAO_SHEET;
+  const G=g=>L(`${g}等`,g), letters='ABCD';
+  const person=(x,r)=>roster[x.id][r.pray.who];
+  // 智学网的雷达图：语数英在右半边，物化地绕回来
+  const ORDER=['yw','sx','yy','wl','hx','dl'];
+  const REMARK={
+    A:['全省前 15%。班主任会把你的名字念两遍。','Top 15%. Your teacher reads your name out twice.'],
+    B:['过了全省一半的人。家长会可以坐第一排。','Ahead of half the province. Your parents can sit in the front row.'],
+    C:['「这孩子聪明，就是不用功。」','“Bright kid, just doesn’t try.”'],
+    D:['「进步空间很大。」班主任说得很慢。','“Plenty of room to improve,” says your teacher, slowly.'],
+    E:['全省只有 2% 的人在这一格，也算稀有。','Only 2% of the province is in this band. That makes you rare.']
+  };
+
+  // points：{label,date,level,grade}，最后一个是本次。尺寸照智学网量的，单位是 pt
+  function trend(points) {
+    const X=i=>51+i*63, Y=v=>189-v*29.8, shown=points.slice(-5), last=shown.length-1;
+    const grid=BANDS.map(([g],i)=>`<path d="M26 ${Y(i)}H346" class="rule"/><text x="43" y="${Y(i+.5)+11}" text-anchor="end" class="axis">${G(g)}</text>`).join('')+`<path d="M26 ${Y(5)}H346" class="rule"/>`;
+    const path=shown.map((p,i)=>i?`C${X(i)-31} ${Y(shown[i-1].level)} ${X(i)-31} ${Y(p.level)} ${X(i)} ${Y(p.level)}`:`M${X(0)} ${Y(p.level)}`).join('');
+    const dots=shown.map((p,i)=>{
+      const x=X(i), y=Y(p.level), w=Math.max(41,p.label.length*8+12), fx=Math.min(x,352-w), top=Math.max(3,y-33);
+      return `<path d="M${x} ${Y(5)}V${Y(0)}" class="post"/><text x="${x}" y="207" text-anchor="middle" class="day${i===last?' now':''}">${p.date.slice(5).replace('-','.')}</text>`+
+        (i===last?`<path class="flag" d="M${x} ${top+25}V${top+3}Q${x} ${top} ${x+3} ${top}H${fx+w-3}Q${fx+w} ${top} ${fx+w} ${top+3}V${top+15}Q${fx+w} ${top+18} ${fx+w-3} ${top+18}H${x+7}Z"/>
+          <text x="${fx+w/2}" y="${top+13.6}" text-anchor="middle" class="tag">${p.label}</text><circle cx="${x}" cy="${y}" r="4.6" class="here"/>`
+          :`<circle cx="${x}" cy="${y}" r="2.9" class="dot"/><text x="${x}" y="${y-16}" text-anchor="middle" class="was">${p.label}</text>`);
+    }).join('');
+    return `<svg class="trend" viewBox="0 0 354 214" role="img" aria-label="${shown.map(p=>`${p.date} ${p.label} ${G(p.grade)}`).join('，')}">
+      <defs><linearGradient id="gk-fade" gradientUnits="userSpaceOnUse" x1="0" x2="354" y1="0" y2="0"><stop stop-color="#e3e4e8" stop-opacity="0"/><stop offset=".16" stop-color="#e3e4e8"/><stop offset=".85" stop-color="#e3e4e8"/><stop offset="1" stop-color="#e3e4e8" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gk-curve" gradientUnits="userSpaceOnUse" x1="51" x2="303" y1="0" y2="0"><stop stop-color="#4fbba6"/><stop offset=".55" stop-color="#5cc6d8"/><stop offset="1" stop-color="#6fdcae"/></linearGradient>
+      <linearGradient id="gk-tag"><stop stop-color="#5bc4de"/><stop offset="1" stop-color="#5dcdb0"/></linearGradient></defs>${grid}<path d="${path}" class="curve"/>${dots}</svg>`;
+  }
+  function radar(now,before,names) {
+    const at=(i,k)=>{ const a=(i*60-90)*Math.PI/180; return [177+Math.cos(a)*k,127+Math.sin(a)*k]; };
+    const ring=f=>names.map((_,i)=>at(i,95*Math.max(.03,typeof f==='number'?f:f[i])).map(n=>n.toFixed(1)).join()).join(' ');
+    const line=(f,cls)=>`<polygon points="${ring(f)}" class="${cls}"/>${f.map((_,i)=>{ const [x,y]=at(i,95*Math.max(.03,f[i])); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" class="${cls} pt"/>`; }).join('')}`;
+    return `<svg class="radar" viewBox="0 0 354 258" role="img" aria-label="${names.map((n,i)=>`${n} ${Math.round(now[i]*100)}%`).join('，')}">
+      ${[1,2,3,4,5,6].map(k=>`<polygon points="${ring(k/6)}" class="rule"/>`).join('')}${names.map((_,i)=>`<path d="M177 127L${at(i,95).join(' ')}" class="rule"/>`).join('')}
+      <polygon points="${ring(MIDDLE/750)}" class="mid"/>${before?line(before,'usual'):''}${line(now,'mine')}
+      ${names.map((n,i)=>{ const [x,y]=at(i,i%3?124:119); return `<text x="${x}" y="${y+5}" text-anchor="middle">${n}</text>`; }).join('')}</svg>`;
+  }
+
+  // 逐题回看：答题卡下面的题目列表，插图换成彩色的
+  function detail(x,r,s,ctx) {
+    const q=x.qs.find(q=>q.id===r.id);
+    const mine=r.mineEn?L(r.mine,r.mineEn):r.mine==='未作答'?L('未作答','Unanswered'):`<span lang="zh-CN">${r.mine}</span>`;
+    return `<div class="open"><div lang="zh-CN">${q.material?`<div class="material">${q.material}</div>`:''}${q.q}${window.GAOKAO_FIGURE(q.id==='dl2'?'beng':q.fig,ctx,'',true)}
+      ${q.o?.map((t,i)=>`<div>${letters[i]}．${t}</div>`).join('') || ''}</div>
+      <p>${L('你的答案','Your answer')}　${mine}<br>${L('正确答案','Correct answer')}　<span lang="zh-CN">${r.right}</span></p>
+      ${r.pray?`<small>${L('祈请','Asked')} <span lang="zh-CN">${person(x,r).name}</span> ${r.pray.n===2?L('第 2 次 · 减半','2nd time · half credit'):L('第 1 次','1st time')}</small>`:''}</div>`;
+  }
+  const item=(x,r,s,ctx)=>`<details class="item"><summary><b>${r.no}</b><span lang="zh-CN">${r.t}</span>${SHEET.mark(r.got,r.full)}</summary>${detail(x,r,s,ctx)}</details>`;
+  function paper(x,sub,s,ctx,form,again) {
+    const plain=form.name.trim(), plainSchool=(form.school || '').trim(), rows=x.rows.filter(r=>r.id!=='base' && r.id!=='essay');
+    const seat=String(form.seat).padStart(2,'0');
+    return `<div class="scan"><div class="pages">${SHEET.front(x,sub,s,{plain,plainSchool,who:ctx.esc(plain),school:ctx.esc(plainSchool),seat:form.seat,no:`220019${seat}`,klass:again?'高三复读班':'高三(19)班',pages:sub.essay?2:1})}
+      ${sub.essay?SHEET.essay(s.essay,window.GAOKAO_ESSAY,essayNo,2):''}</div></div>
+      <h2 class="each">${L('逐题回看','Question by question')}</h2>${rows.map(r=>item(sub,r,s,ctx)).join('')}
+      ${sub.essay?`<details class="item"><summary><b>${essayNo}</b><span>${L('作文题目','Essay prompt')}</span></summary><div class="open" lang="zh-CN">${essayPrompt}</div></details>`:''}`;
+  }
+
+  function show(view,s,ctx,{reset,name,form,past,date}) {
+    document.body.dataset.gk='zhixue';
+    const result=window.GAOKAO_SCORE.score(s), by=id=>result.subjects.find(x=>x.id===id), sub=id=>subjects.find(x=>x.id===id);
+    const at=id=>subjects.findIndex(x=>x.id===id), tabs=['all',...ORDER];
+    const now=band(result.total), total=n=>({label:String(n.total),date:n.date,...band(n.total)});
+    const history=[...past.map(total),{label:String(result.total),date,...now}];
+    const card=(title,html,help='')=>`<section class="card2">${title?`<h2${help?' class="soft"':''}>${title}</h2>`:''}${help?`<details class="help"><summary>${L('说明','Notes')}<i aria-hidden="true">?</i></summary><p>${help}</p></details>`:''}${html}</section>`;
+    const legend=`<p class="legend"><span class="mine">${L('本次水平','This time')}</span><span class="usual">${L('平时水平','Usual')}</span><span class="mid">${L('全省中等水平','Provincial median')}</span></p>`;
+    // 智学网的色带能切班级、年级、联考。班里和年级里只有你一个人来考
+    const SCOPES=[['class','班级','Class'],['grade','年级','Year'],['all','联考','Province']], ALONE={
+      class:['你们班就你一个人来考。第一名，也是倒数第一名。','You are the only one in your class who sat it. First place, and last place.'],
+      grade:['年级里也只有你。年级段长想找人谈话，只能找你。','You are the whole year group. When the head of year needs a word with someone, it is you.']
+    };
+    let scope='all', tab='all';
+    const belt=(b,words)=>{
+      const top=scope!=='all', at=top?1:b.at;
+      return `<div class="seg" role="group" aria-label="${L('比较范围','Compare with')}">${SCOPES.map(([id,zh,en])=>`<button data-s="${id}" aria-pressed="${id===scope}">${L(zh,en)}</button>`).join('')}</div>
+        <div class="belt" role="img" aria-label="${top?G('A'):G(b.grade)}"><svg viewBox="0 0 14 17" style="left:${(at*100).toFixed(1)}%" aria-hidden="true"><path d="M0 0H1.6V1Q5 -.6 7.5 1T14 1V10Q10 11.6 7.5 10T1.6 10V17H0Z"/></svg><div>${BANDS.map(([g,w])=>`<i style="flex:${w}"><span>${g}${L(g==='E'?'<br>等':'等','')}</span></i>`).join('')}</div></div>
+        <p class="words">${top?L(...ALONE[scope]):words}</p>`;
+    };
+    const RULE=L('等级照福建赋分的比例切：前 15% 是 A，往下依次 35%、35%、13%、2%，用 2022 年物理科目组一分一段表算。每重考一次多一个点，最多显示最近五次。','Bands follow Fujian’s scaling: the top 15% get A, then 35%, 35%, 13% and 2%, using the 2022 score table. Each retake adds a dot, up to five.');
+    const rule=(more='')=>`<details class="rules"><summary>${L('*参考教育部门等级划分规则呈现成绩（查看说明）','*Shown in grade bands under the official scaling rules (view notes)')}</summary><p>${RULE}${more}</p></details>`;
+    const EXAM=L('2022年普通高考（福建 · 物理）','2022 Gaokao, Fujian Physics');
+    const people=[];
+    result.subjects.forEach((x,i)=>{ for (const r of x.rows) if (r.pray) people.push([person(subjects[i],r),subjects[i],r]); });
+
+    function all() {
+      const fulls=ORDER.map(id=>sub(id).full), old=past.map(r=>({scores:ORDER.map(id=>r.scores[at(id)])}));
+      return card('',`<p class="big"><b>${result.total}</b>/750</p>${belt(now,L(...REMARK[now.grade]))}
+          <p class="dim">${line(result.total)}${result.boost?L(`。其中 ${result.boost} 分是横幅喊的`,`. The banner added ${result.boost}`):''}</p><h3>${EXAM}</h3>${trend(history)}${rule()}<p class="dim">${past.length?L(`第 ${past.length+1} 次。${result.total>past.at(-1).total?'涨了。':result.total<past.at(-1).total?'掉了。但这次的掉，和上次的涨，都是你。':'一分不差，稳得可怕。'}`,
+          `Attempt ${past.length+1}. ${result.total>past.at(-1).total?'Up.':result.total<past.at(-1).total?'Down. Both the rise and the dip are you.':'Exactly the same. Frighteningly steady.'}`)
+          :L('一个点连不成线。想看趋势，再考一次。','One dot is not a trend. Take it again to draw the line.')}</p>`)+
+        card(L('发挥水平学科诊断','Subject diagnosis'),radar(ORDER.map(id=>(by(id).absent?0:by(id).scaled)/sub(id).full),usual(old,fulls),ORDER.map(id=>name(sub(id))))+legend,
+          L(`越靠外，得分率越高。灰线是全省中位数 ${MIDDLE} 分折成的得分率，六科用同一个。考过两次以上，才有平时水平。`,`Further out means a higher share of the marks. The grey line is the provincial median, ${MIDDLE} of 750, for every subject. Usual level appears from your second attempt.`))+
+        card(L('考场画像','Exam profile'),result.portraits.map(p=>`<div class="trait"><b>${name(p)}</b><br>${L(p.text,p.enText)}</div>`).join(''))+
+        (people.length?card(L('祈请名册','People you asked'),people.map(([p,x,r])=>`<div class="visitor"><img width="37" height="47" alt="" src="${ctx.asset('assets/img/gaokao/'+p.id+'.webp')}">
+          <div><b lang="zh-CN">${p.name}</b>　${name(x)} · <span lang="zh-CN">${r.t}</span></div><span>${L(r.pray.n+' 次',r.pray.n===1?'Once':'Twice')}</span></div>`).join('')):'');
+    }
+    function one(id) {
+      const x=by(id), u=sub(id), i=at(id), g=level(x.scaled,x.full), scaled=id==='hx' || id==='dl';
+      const line=[...past.map(r=>({label:r.scores[i]===null?L('缺考','Absent'):String(r.scores[i]),date:r.date,...level(r.scores[i],x.full)})),{label:x.absent?L('缺考','Absent'):String(x.scaled),date,...g}];
+      return card('',`<p class="big"><b>${x.absent?L('缺考','Absent'):x.scaled}</b>${x.absent?'':`/${x.full}`}</p>${belt(g,scaled && !x.absent?L(`卷面 ${x.raw} 分，赋分后 ${x.scaled} 分。赋分只是示意。`,`Raw ${x.raw}, scaled ${x.scaled}. The scaling is illustrative.`):x.absent?L('没去，也就没有失误。','You did not go, so you made no mistakes.'):'')}
+          <h3>${EXAM}</h3>${trend(line)}${rule(L('单科没有全省的分数分布，按得分率折算，只是示意。',' Subject bands are estimated from your share of the marks.'))}`)+
+        `<section class="card2 raw"><h2>${L('原卷批阅','Marked paper')}</h2><button class="enlarge">${L('看大图','Enlarge')}</button>${paper(x,u,s,ctx,form,past.length>0)}</section>`;
+    }
+    view.innerHTML=`<div class="gk zhixue"><div class="phone"><header><a href="#/v/gaokao/exam" aria-label="${L('返回成绩单','Back to score report')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12H3M11 4l-8 8 8 8"/></svg></a>
+      <h1>${L('学情报告','Learning Report')}</h1><button class="more" aria-label="${L('再考一次','Take it again')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg></button></header>
+      <div class="tabs" role="tablist">${tabs.map(t=>`<button role="tab" data-t="${t}">${t==='all'?L('全科','All'):name(sub(t))}</button>`).join('')}</div>
+      <main role="tabpanel" tabindex="-1"></main>
+      <footer><button class="apply">${s.pick?L('看录取通知书','View admission letter'):L('填报志愿','Choose a school')}</button><button class="reset">${L('不服，再考一次','Take it again')}</button>
+      <small>${L('人格档案馆仿制的页面，与智学网无关，分数也不是真的','A Persona Archive imitation, not affiliated with Zhixue. Scores are not real.')}</small></footer></div></div>`;
+    const $=sel=>view.querySelector(sel), main=$('main');
+    function pick(t) {
+      tab=t;
+      main.innerHTML=t==='all'?all():one(t);
+      for (const b of view.querySelectorAll('.tabs button')) {
+        const on=b.dataset.t===t;
+        b.setAttribute('aria-selected',on);
+        b.tabIndex=on?0:-1;
+        if (on) { const w=b.parentNode; w.scrollLeft=b.offsetLeft-w.clientWidth/2+b.offsetWidth/2; }
+      }
+      window.scrollTo(0,0);
+    }
+    main.onclick=e=>{
+      const s=e.target.closest('.seg button'), scan=e.target.closest('.scan,.enlarge') && main.querySelector('.pages');
+      if (s) {
+        const y=window.scrollY;
+        scope=s.dataset.s;
+        pick(tab);
+        window.scrollTo(0,y);
+        main.querySelector(`[data-s="${scope}"]`).focus({preventScroll:true});
+      } else if (scan) enlarge(scan);
+    };
+    // 点开原卷：按大尺寸铺开，两个方向都能拖着看
+    function enlarge(pages) {
+      const box=document.createElement('dialog');
+      box.className='gk zhixue viewer';
+      box.innerHTML=`<button class="close" aria-label="${L('关闭','Close')}">×</button><div class="pages" tabindex="0" autofocus>${pages.innerHTML}</div>`;
+      view.append(box);
+      box.onclick=e=>{ if (e.target.closest('.close') || e.target===box) box.close(); };
+      box.onclose=()=>{ box.remove(); main.querySelector('.enlarge')?.focus({preventScroll:true}); };
+      box.showModal();
+    }
+    $('.tabs').onclick=e=>{ const b=e.target.closest('button'); if (b) pick(b.dataset.t); };
+    $('.tabs').onkeydown=e=>{
+      const step={ArrowRight:1,ArrowLeft:-1}[e.key];
+      if (!step) return;
+      const bs=[...view.querySelectorAll('.tabs button')], b=bs[(bs.indexOf(document.activeElement)+step+bs.length)%bs.length];
+      e.preventDefault();
+      pick(b.dataset.t);
+      b.focus({preventScroll:true});
+    };
+    $('.apply').onclick=()=>{ location.hash='#/v/gaokao/apply'; };
+    $('.reset').onclick=$('.more').onclick=reset;
+    pick('all');
+  }
+  window.GAOKAO_ZHIXUE={show,level,usual};
+})();
