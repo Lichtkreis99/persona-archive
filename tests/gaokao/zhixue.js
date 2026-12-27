@@ -2,19 +2,17 @@
 (function () {
   'use strict';
   const node=typeof window==='undefined';
-  const {MIDDLE,BANDS,band}=node?require('./result.js'):window.GAOKAO_RESULT;
+  const {BANDS,band}=node?require('./result.js'):window.GAOKAO_RESULT;
   // 单科没有全省的分数分布，按得分率折成 750 分再套总分的等级，只是示意
-  const level=(got,full)=>band(Math.round((got || 0)/full*750));
+  const level=(got,full,combo)=>band(Math.round((got || 0)/full*750),combo);
   // 雷达图上的「平时水平」：以往几次的平均得分率
   const usual=(past,fulls)=>past.length?fulls.map((full,i)=>past.reduce((n,r)=>n+(r.scores[i] || 0),0)/past.length/full):null;
   if (node) { module.exports={level,usual}; return; }
 
-  const {L}=PA, {subjects,essayNo,essayPrompt}=window.GAOKAO_DATA;
-  const {roster}=window.GAOKAO_PRAY, {line,trail,owl}=window.GAOKAO_RESULT, SHEET=window.GAOKAO_SHEET;
+  const {L}=PA, {plan,essayNo,essayPrompt}=window.GAOKAO_DATA, {SCALED}=window.GAOKAO_SCORE;
+  const {roster}=window.GAOKAO_PRAY, {line,trail,owl,middle,order,track}=window.GAOKAO_RESULT, SHEET=window.GAOKAO_SHEET;
   const G=g=>L(`${g}等`,g), letters='ABCD';
   const person=(x,r)=>roster[x.id][r.pray.who];
-  // 智学网的雷达图：语数英在右半边，物化地绕回来
-  const ORDER=['yw','sx','yy','wl','hx','dl'];
   const REMARK={
     A:['全省前 15%。班主任会把你的名字念两遍。','Top 15%. Your teacher reads your name out twice.'],
     B:['过了全省一半的人。家长会可以坐第一排。','Ahead of half the province. Your parents can sit in the front row.'],
@@ -41,13 +39,14 @@
       <linearGradient id="gk-curve" gradientUnits="userSpaceOnUse" x1="${X(0)}" x2="${X(4)}" y1="0" y2="0"><stop stop-color="#4fbba6"/><stop offset=".55" stop-color="#5cc6d8"/><stop offset="1" stop-color="#6fdcae"/></linearGradient>
       <linearGradient id="gk-tag"><stop stop-color="#5bc4de"/><stop offset="1" stop-color="#5dcdb0"/></linearGradient></defs>${grid}<path d="${path}" class="curve"/>${dots}</svg>`;
   }
-  function radar(now,before,names) {
+  // 智学网的雷达图：语数英在右半边，三门选科绕回来
+  function radar(now,before,names,half) {
     const at=(i,k)=>{ const a=(i*60-90)*Math.PI/180; return [177+Math.cos(a)*k,127+Math.sin(a)*k]; };
     const ring=f=>names.map((_,i)=>at(i,95*Math.max(.03,typeof f==='number'?f:f[i])).map(n=>n.toFixed(1)).join()).join(' ');
     const line=(f,cls)=>`<polygon points="${ring(f)}" class="${cls}"/>${f.map((_,i)=>{ const [x,y]=at(i,95*Math.max(.03,f[i])); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" class="${cls} pt"/>`; }).join('')}`;
     return `<svg class="radar" viewBox="0 0 354 258" role="img" aria-label="${names.map((n,i)=>`${n} ${Math.round(now[i]*100)}%`).join('，')}">
       ${[1,2,3,4,5,6].map(k=>`<polygon points="${ring(k/6)}" class="rule"/>`).join('')}${names.map((_,i)=>`<path d="M177 127L${at(i,95).join(' ')}" class="rule"/>`).join('')}
-      <polygon points="${ring(MIDDLE/750)}" class="mid"/>${before?line(before,'usual'):''}${line(now,'mine')}
+      <polygon points="${ring(half/750)}" class="mid"/>${before?line(before,'usual'):''}${line(now,'mine')}
       ${names.map((n,i)=>{ const [x,y]=at(i,i%3?124:119); return `<text x="${x}" y="${y+5}" text-anchor="middle">${n}</text>`; }).join('')}</svg>`;
   }
 
@@ -72,9 +71,11 @@
 
   function show(view,s,ctx,{reset,name,form,past,date}) {
     document.body.dataset.gk='zhixue';
+    const {combo}=s, subjects=plan(combo), ORDER=order(combo), MIDDLE=middle(combo);
     const result=window.GAOKAO_SCORE.score(s), by=id=>result.subjects.find(x=>x.id===id), sub=id=>subjects.find(x=>x.id===id);
-    const at=id=>subjects.findIndex(x=>x.id===id), tabs=['all',...ORDER];
-    const now=band(result.total), total=n=>({label:String(n.total),date:n.date,...band(n.total)});
+    // 以往某一次里这一科的分；那次没选这科就是 undefined
+    const once=(r,id)=>r.scores[plan(r.combo).findIndex(x=>x.id===id)], tabs=['all',...ORDER];
+    const now=band(result.total,combo), total=n=>({label:String(n.total),date:n.date,...band(n.total,n.combo)});
     const history=[...past.map(total),{label:String(result.total),date,...now}];
     const card=(title,html,help='')=>`<section class="card2">${title?`<h2${help?' class="soft"':''}>${title}</h2>`:''}${help?`<details class="help"><summary>${L('说明','Notes')}<i aria-hidden="true">?</i></summary><p>${help}</p></details>`:''}${html}</section>`;
     const legend=`<p class="legend"><span class="mine">${L('本次水平','This time')}</span><span class="usual">${L('平时水平','Usual')}</span><span class="mid">${L('全省中等水平','Provincial median')}</span></p>`;
@@ -90,27 +91,27 @@
         <div class="belt" role="img" aria-label="${top?G('A'):G(b.grade)}"><svg viewBox="0 0 14 17" style="left:${(at*100).toFixed(1)}%" aria-hidden="true"><path d="M0 0H1.6V1Q5 -.6 7.5 1T14 1V10Q10 11.6 7.5 10T1.6 10V17H0Z"/></svg><div>${BANDS.map(([g,w])=>`<i style="flex:${w}"><span>${g}${L(g==='E'?'<br>等':'等','')}</span></i>`).join('')}</div></div>
         <p class="words">${top?L(...ALONE[scope]):words}</p>`;
     };
-    const RULE=L('等级照福建赋分的比例切：前 15% 是 A，往下依次 35%、35%、13%、2%，用 2022 年物理科目组一分一段表算。每重考一次多一个点，最多显示最近五次。','Bands follow Fujian’s scaling: the top 15% get A, then 35%, 35%, 13% and 2%, using the 2022 score table. Each retake adds a dot, up to five.');
+    const RULE=L(`等级照福建赋分的比例切：前 15% 是 A，往下依次 35%、35%、13%、2%，用 2022 年${track(combo)}一分一段表算。每重考一次多一个点，最多显示最近五次。`,'Bands follow Fujian’s scaling: the top 15% get A, then 35%, 35%, 13% and 2%, using the 2022 score table. Each retake adds a dot, up to five.');
     const rule=(more='')=>`<details class="rules"><summary>${L('*参考教育部门等级划分规则呈现成绩（查看说明）','*Shown in grade bands under the official scaling rules (view notes)')}</summary><p>${RULE}${more}</p></details>`;
-    const EXAM=L('2022年普通高考（福建 · 物理）','2022 Gaokao, Fujian Physics');
+    const EXAM=combo?.startsWith('ls')?L('2022年普通高考（福建 · 历史）','2022 Gaokao, Fujian History'):L('2022年普通高考（福建 · 物理）','2022 Gaokao, Fujian Physics');
     const people=[], wide=matchMedia('(min-width:900px)');
     result.subjects.forEach((x,i)=>{ for (const r of x.rows) if (r.pray) people.push([person(subjects[i],r),subjects[i],r]); });
 
     function all() {
-      const fulls=ORDER.map(id=>sub(id).full), old=past.map(r=>({scores:ORDER.map(id=>r.scores[at(id)])}));
+      const fulls=ORDER.map(id=>sub(id).full), old=past.filter(r=>r.combo===combo).map(r=>({scores:ORDER.map(id=>once(r,id))}));
       return card('',`<p class="big"><b>${result.total}</b>/750</p>${belt(now,L(...REMARK[now.grade]))}
-          <p class="dim">${line(result.total)}${result.boost?L(`。其中 ${result.boost} 分是横幅喊的`,`. The banner added ${result.boost}`):''}</p><h3>${EXAM}</h3>${trend(history,wide.matches)}${rule()}<p class="dim">${past.length?L(`第 ${past.length+1} 次。${result.total>past.at(-1).total?'涨了。':result.total<past.at(-1).total?'掉了。但这次的掉，和上次的涨，都是你。':'一分不差，稳得可怕。'}`,
+          <p class="dim">${line(result.total,combo)}${result.boost?L(`。其中 ${result.boost} 分是横幅喊的`,`. The banner added ${result.boost}`):''}</p><h3>${EXAM}</h3>${trend(history,wide.matches)}${rule()}<p class="dim">${past.length?L(`第 ${past.length+1} 次。${result.total>past.at(-1).total?'涨了。':result.total<past.at(-1).total?'掉了。但这次的掉，和上次的涨，都是你。':'一分不差，稳得可怕。'}`,
           `Attempt ${past.length+1}. ${result.total>past.at(-1).total?'Up.':result.total<past.at(-1).total?'Down. Both the rise and the dip are you.':'Exactly the same. Frighteningly steady.'}`)
           :L('一个点连不成线。想看趋势，再考一次。','One dot is not a trend. Take it again to draw the line.')}</p>`)+
-        card(L('发挥水平学科诊断','Subject diagnosis'),radar(ORDER.map(id=>(by(id).absent?0:by(id).scaled)/sub(id).full),usual(old,fulls),ORDER.map(id=>name(sub(id))))+legend,
-          L(`越靠外，得分率越高。灰线是全省中位数 ${MIDDLE} 分折成的得分率，六科用同一个。考过两次以上，才有平时水平。`,`Further out means a higher share of the marks. The grey line is the provincial median, ${MIDDLE} of 750, for every subject. Usual level appears from your second attempt.`))+
+        card(L('发挥水平学科诊断','Subject diagnosis'),radar(ORDER.map(id=>(by(id).absent?0:by(id).scaled)/sub(id).full),usual(old,fulls),ORDER.map(id=>name(sub(id))),MIDDLE)+legend,
+          L(`越靠外，得分率越高。灰线是全省中位数 ${MIDDLE} 分折成的得分率，六科用同一个。同一套选科考过两次以上，才有平时水平。`,`Further out means a higher share of the marks. The grey line is the provincial median, ${MIDDLE} of 750, for every subject. Usual level appears from your second attempt with the same subjects.`))+
         card(L('考场画像','Exam profile'),result.portraits.map(p=>`<div class="trait">${window.GAOKAO_TRAITS.art(ctx,p.id)}<div><b>${name(p)}</b><br>${L(p.text,p.enText)}</div></div>`).join('')+`<a class="all12" href="#/v/gaokao/atlas">${L('十二种都看看','See all twelve')}</a>`)+
         (people.length?card(L('祈请名册','People you asked'),people.map(([p,x,r])=>`<div class="visitor"><img width="37" height="47" alt="" src="${ctx.asset('assets/img/gaokao/'+p.id+'.webp')}">
           <div><b lang="zh-CN">${p.name}</b>　${name(x)} · <span lang="zh-CN">${r.t}</span></div><span>${L(r.pray.n+' 次',r.pray.n===1?'Once':'Twice')}</span></div>`).join('')):'');
     }
     function one(id) {
-      const x=by(id), u=sub(id), i=at(id), g=level(x.scaled,x.full), scaled=id==='hx' || id==='dl';
-      const line=[...past.map(r=>({label:r.scores[i]===null?L('缺考','Absent'):String(r.scores[i]),date:r.date,...level(r.scores[i],x.full)})),{label:x.absent?L('缺考','Absent'):String(x.scaled),date,...g}];
+      const x=by(id), u=sub(id), g=level(x.scaled,x.full,combo), scaled=SCALED.includes(id);
+      const line=[...past.filter(r=>once(r,id)!==undefined).map(r=>({label:once(r,id)===null?L('缺考','Absent'):String(once(r,id)),date:r.date,...level(once(r,id),x.full,r.combo)})),{label:x.absent?L('缺考','Absent'):String(x.scaled),date,...g}];
       return card('',`<p class="big"><b>${x.absent?L('缺考','Absent'):x.scaled}</b>${x.absent?'':`/${x.full}`}</p>${belt(g,scaled && !x.absent?L(`卷面 ${x.raw} 分，赋分后 ${x.scaled} 分。赋分只是示意。`,`Raw ${x.raw}, scaled ${x.scaled}. The scaling is illustrative.`):x.absent?L('没去，也就没有失误。','You did not go, so you made no mistakes.'):'')}
           <h3>${EXAM}</h3>${trend(line,wide.matches)}${rule(L('单科没有全省的分数分布，按得分率折算，只是示意。',' Subject bands are estimated from your share of the marks.'))}`)+
         `<section class="card2 raw"><h2>${L('原卷批阅','Marked paper')}</h2><button class="enlarge">${L('看大图','Enlarge')}</button>${paper(x,u,s,ctx,form,past.length>0)}</section>`;

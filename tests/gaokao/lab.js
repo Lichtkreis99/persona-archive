@@ -40,6 +40,59 @@
     }
   };
 
+  // 选考换科以后多出来的四幅。历史、政治其余的题没有可拖的东西，不硬做
+  Object.assign(law,{
+    // 五只鼎的大小，和散在地上时的位置
+    dings:[[1,214,-14],[.87,66,9],[.75,286,16],[.64,140,-22],[.54,22,24]],
+    // 疟原虫：没用药时正常的长得快，用药以后只剩突变的能长；突变的一开始就有
+    strain:t=>{ const d=.32, free=Math.min(t,d), drug=Math.max(0,t-d);
+      return {plain:16*Math.exp(1.25*free)*Math.exp(-7.5*drug),mutant:2*Math.exp(.55*free)*Math.exp(3.4*drug)}; },
+    // 互换：每条染色单体上的两个基因，靠内两条的下半截随 t 对调
+    strands:t=>t>=.5?['AB','Ab','aB','ab']:['AB','AB','ab','ab'],
+    // 信使 RNA：第四个是提前出现的终止密码子，最后一个是本来的终止密码子
+    codons:['AUG','GCU','UAC','UAG','GAA','CCU','UAA'],
+    anti:c=>[...c].map(x=>({A:'U',U:'A',G:'C',C:'G'})[x]).join('')
+  });
+  const MORE={
+    ls1:{w:320,h:150,t:0,tip:['拖动，把五只鼎排好','Drag to line up the vessels'],name:'五只大小不同的铜鼎，可以从散乱排成一列',draw(t) {
+      const X=n=>30+(n-1)*32.5, e=t*t*(3-2*t);
+      const ding=(x,y,k)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})"><path d="M-11 -30v-9h6v9M5 -30v-9h6v9" class="s"/><path d="M-10 -10L-12 0M0 -8V0M10 -10L12 0" class="s" style="stroke-width:3"/><path class="f" d="M-17 -30H17V-20Q17 -7 0 -7T-17 -20Z" style="fill:#999"/><path class="s" d="M-16 -23H16"/></g>`;
+      return line('M8 104H312')+law.dings.map(([k,x,up],i)=>ding(mix(x,X(i+1),e),mix(104-Math.max(0,up),104,e)-10*Math.sin(Math.PI*e),k*.88)).reverse().join('')+
+        line(Array.from({length:9},(_,i)=>`M${X(i+1)} 108v${(i+1)%2 && i>1?9:5}`).join(''))+
+        [['士',3],['卿大夫',5],['诸侯',7],['王',9]].map(([s,n])=>text(X(n),131,s,mid)+text(X(n),146,n,mid+' style="font-size:11px"')).join('');
+    }},
+    sw6:{w:320,h:186,t:0,tip:['拖动，把靠里的两截换过来','Drag to swap the inner segments'],name:'一对同源染色体的四条染色单体，靠里两条的下半截可以互换',draw(t) {
+      const x=[86,116,204,234], e=t*t*(3-2*t), rod=(x,a,b,c,dy=0)=>`<path d="M${f(x)} ${a+dy}V${b+dy}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/>`, K=ink, W='#aaa';
+      const gene=(x,y,s,c)=>text(x,y+4,s,mid+` style="font-size:12px;fill:${c===K?'#fff':'#000'}"`), up=62*Math.sin(Math.PI*e)**2, down=up/9, p=mix(x[1],x[2],e), q=mix(x[2],x[1],e);
+      return x.map((a,i)=>rod(a,18,i%3?98:168,i<2?K:W)).join('')+rod(p,116,168,K,-up)+rod(q,116,168,W,down)+
+        `<ellipse cx="101" cy="84" rx="20" ry="7" fill="${K}"/><ellipse cx="219" cy="84" rx="20" ry="7" fill="${W}"/>`+
+        gene(x[0],44,'A',K)+gene(x[1],44,'A',K)+gene(x[2],44,'a',W)+gene(x[3],44,'a',W)+gene(x[0],148,'B',K)+gene(x[3],148,'b',W)+gene(p,148-up,'B',K)+gene(q,148+down,'b',W)+
+        line(`M${x[1]} 98L${f(p)} ${f(116-up)}M${x[2]} 98L${f(q)} ${f(116+down)}`,'s','stroke-dasharray="2 4"');
+    }},
+    sw8:{w:330,h:176,t:0,tip:['拖动时间，看虫子的数量','Drag through time and watch the numbers'],name:'培养皿里两种疟原虫，右边两条曲线是数量随时间的变化',draw(t,now,m) {
+      const {plain,mutant}=law.strain(t), cx=80, cy=82, d=.32, X=u=>190+u*128, Y=n=>148-n*4.6;
+      m.hi=Math.max(m.hi ?? t,t);
+      // 向日葵式排点，两种虫各占一半格子
+      const spot=i=>{ const r=64*Math.sqrt((i+.5)/60), a=i*2.39996; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; };
+      const bugs=(n,side)=>Array.from({length:Math.min(30,Math.round(n))},(_,j)=>{ const [x,y]=spot(((j*7+3)%30)*2+side); return `<circle cx="${f(x)}" cy="${f(y)}" r="${side?4.6:5}" fill="${side?ink:'#fff'}" stroke="${ink}"/>`; }).join('');
+      const curve=(key,more)=>m.hi>0?line(plot(u=>[X(u),Y(law.strain(u)[key])],0,m.hi,90),'s',more):'';
+      return `<circle class="s" cx="${cx}" cy="${cy}" r="72"/>`+bugs(plain,0)+bugs(mutant,1)+(t>d?text(cx,172,'加了青蒿素',mid):text(cx,172,'没有加药',mid))+
+        axes(190,148,324,14)+text(196,22,'数量')+text(318,166,'时间','text-anchor="end"')+line(`M${X(d)} 148V34`,'s',dash)+text(X(d)+4,44,'加药')+
+        curve('plain','stroke-dasharray="6 4"')+curve('mutant','style="stroke-width:2"')+
+        [['plain','#fff'],['mutant',ink]].map(([k,c])=>`<circle cx="${f(X(t))}" cy="${f(Y(law.strain(t)[k]))}" r="3.6" fill="${c}" stroke="${ink}"/>`).join('')+
+        `<circle cx="252" cy="8" r="4" fill="#fff" stroke="${ink}"/>`+text(260,12,'正常')+`<circle cx="294" cy="8" r="4" fill="${ink}"/>`+text(301,12,'突变');
+    }},
+    sw9:{w:330,h:176,t:0,tip:['拖动，让核糖体往前走','Drag to move the ribosome along'],name:'核糖体沿着信使 RNA 移动，逐个读密码子，肽链随着变长',draw(t) {
+      const n=law.codons.length, at=t*(n-1), c=Math.round(at), X=i=>33+i*44, x=X(at), off=Math.abs(at-c)*2, end=c===n-1;
+      const arm=(x,y,s,dark)=>`<g transform="translate(${f(x)} ${f(y)})"><path class="${dark?'r':'s'}" d="M-12 0V-9M0 0V-9M12 0V-9M-15 -9H15M0 -9V-24Q-20 -28 -14 -40T0 -46Q20 -44 14 -36T0 -24M0 -46V-54" style="stroke-width:${dark?2.4:1.4}"/></g>`+text(x+33,y-6,s,'style="font-size:11px"');
+      const size=Math.min(c+1,n-1), y=126-26*off, top=end?[X(n-1)-8,34]:[X(c),y-60];
+      const beads=Array.from({length:size},(_,j)=>{ const k=size-1-j, a=top[0]-k*13, b=top[1]-(k%2?5:0); return `<circle class="f" cx="${f(a)}" cy="${f(b)}" r="6.5" style="fill:${k?'#ddd':'#999'}"/>`; }).join('');
+      return `<rect x="${f(x-30)}" y="78" width="60" height="50" rx="20" fill="#eee" stroke="${ink}" stroke-dasharray="3 3"/><rect x="${f(x-26)}" y="132" width="52" height="24" rx="11" fill="#eee" stroke="${ink}" stroke-dasharray="3 3"/>`+
+        line('M8 130H322')+law.codons.map((s,i)=>line(`M${X(i)-13} 130v5M${X(i)} 130v5M${X(i)+13} 130v5`)+text(X(i),149,s,mid+(s==='UAG'?' font-weight="700"':''))).join('')+
+        (end?'':arm(X(c),y,law.anti(law.codons[c]),law.codons[c]==='UAG'))+beads+text(8,172,'mRNA')+text(322,172,'三个字母读一次','text-anchor="end"');
+    }}
+  };
+
   const LABS={
     sx4:{w:300,h:172,t:0,tip:['拖动竖线','Drag the upright line'],name:'水库剖面，竖线把斜坡改成直壁',draw(t) {
       const k=1.25, x0=24, y0=26, y1=134, X=a=>x0+a*k, w=law.block(t), at=(w-140)/40, cut=clamp(at), y=mix(y1,y0,cut);
@@ -169,14 +222,14 @@
       text(109,146,'θ')+text(50,169,'水平冰面');
   }
 
-  const RAIL=[.07,.93];
+  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id];
   function html(id,L) {
-    const o=LABS[id];
+    const o=get(id);
     return o?`<svg class="lab" data-lab="${id}" viewBox="0 0 ${o.w} ${o.h+22}" role="slider" tabindex="0" aria-label="${o.name}" aria-valuemin="0" aria-valuemax="100"></svg><p>${L(...o.tip)}</p>`:'';
   }
   // can：现在能不能动；quiet：不要动画
   function mount(svg,can,quiet) {
-    const o=LABS[svg.dataset.lab], m={}, reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const o=get(svg.dataset.lab), m={}, reduced=matchMedia('(prefers-reduced-motion: reduce)');
     let t=o.t, grab, frame;
     const [a,b]=RAIL.map(n=>n*o.w), y=o.h+12, still=()=>quiet || reduced.matches;
     function draw(now=still()?0:performance.now()) {
@@ -211,7 +264,7 @@
     if (o.live) frame=requestAnimationFrame(run);
     return ()=>cancelAnimationFrame(frame);
   }
-  const api={LABS,law,html,mount};
+  const api={LABS,MORE,law,html,mount};
   if (typeof window!=='undefined') window.GAOKAO_LAB=api;
   if (typeof module!=='undefined') module.exports=api;
 })();

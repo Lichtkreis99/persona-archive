@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const {L} = PA, E = window.GAOKAO_EXAM;
-  const {subjects,essayNo,essayHead,essayPrompt,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
+  const {plan,pool,essayNo,essayHead,essayPrompt,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
   const {STEPS,P,lay} = window.GAOKAO_ESSAY;
   const {roster,hint,animate,fretter} = window.GAOKAO_PRAY;
   const KEY = 'pa.gaokao.progress', BELL = 'pa.gaokao.bell', FORM = 'pa.gaokao.form', PAST = 'pa.gaokao.past';
@@ -14,8 +14,8 @@
   const date = x=>L(`6 月 ${x.date[1]} 日`,`June ${x.date[1]}`);
   const range = x=>time(x.start)+'—'+time(x.end);
   const title = L('高考','Gaokao');
-  const sub = L('2022 年 · 福建 · 物理、化学、地理','2022 · Fujian · Physics, Chemistry, Geography');
-  const desc = L('六科，18 道当年的原题，加一篇作文。','Six subjects, 18 original questions and one essay.');
+  const sub = L('2022 年 · 福建 · 选科自己定','2022 · Fujian · Pick your own subjects');
+  const desc = L('六科，十八九道当年的原题，加一篇作文。','Six subjects, 18 or 19 original questions and one essay.');
   const letters = 'ABCD';
   let audio, spoken;
   function enableAudio() {
@@ -82,7 +82,7 @@
     const file = ()=>{
       if (!s?.seen) return;
       const old = ctx.db.me.results.gaokao, r = R.record(s,ctx.today());
-      if (old && old.scores.join()===r.scores.join()) r.date = old.date;
+      if (old && old.scores.join()===r.scores.join() && old.combo===r.combo) r.date = old.date;
       if (JSON.stringify(old)!==JSON.stringify(r)) ctx.saveResult('gaokao',r);
     };
     const save = ()=>{ ctx.kv.set(KEY,s); file(); };
@@ -130,12 +130,18 @@
       if (parts[0]!=='exam') location.hash = '#/v/gaokao/exam';
       else show();
     }
+    // 选好了科就只列六场；还没选，把九科的场次都列上
+    function timetable() {
+      if (s || F.full(form)) return plan(s?s.combo:F.combo(form)).map(x=>[x,name(x)]);
+      return pool.filter(x=>x.id!=='ls').sort((a,b)=>a.date[1]-b.date[1] || a.start-b.start)
+        .map((x,i)=>[x,x.id==='wl'?L('物理或历史','Physics or History'):name(x)+(i>3?L('（再选）',' (elective)'):'')]);
+    }
     function cover() {
       page(`<h1>${title}</h1><h2>${sub}</h2><p>${desc}<br>
         ${L('先办一分钟手续，再考六科。考场上的一分钟，在这里是一秒，全程约十分钟。','A minute of paperwork, then six exams. One exam minute takes one second here. Allow about ten minutes.')}
         ${L('','<br>The questions stay in Chinese because this is an original Chinese exam paper.')}</p>
         <table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
-        <tbody>${subjects.map(x=>`<tr><td>${date(x)}</td><td>${name(x)}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>
+        <tbody>${timetable().map(([x,title])=>`<tr><td>${date(x)}</td><td>${title}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>
         <div class="actions">${s?.seen?'':`<button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.stage==='end'?L('查成绩','Check scores'):L('继续考试','Resume')}</button>`}
         ${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}<a class="go" href="#/v/gaokao/atlas">${L('考场画像','Exam profiles')}</a></div>${s?.seen?window.GAOKAO_RESULT.trail('',s):''}`);
       if ($('.primary')) $('.primary').onclick = ()=>{ if (!s) { location.hash='#/v/gaokao/papers'; return; } if (bell) enableAudio(); enter(); };
@@ -143,7 +149,7 @@
     function show() {
       stop();
       if (E.expire(s,Date.now())) { save(); sound('end'); }
-      const x = subjects[s.i];
+      const subjects = plan(s.combo), x = subjects[s.i];
       if (s.stage==='exam') {
         document.body.dataset.gk = 'exam';
         cleanup = exam(view,s,x,save,sound,confirm,show,bell,ctx);
@@ -173,7 +179,7 @@
     } else if (parts[0]==='zhixue' && s?.seen) {
       cleanup = window.GAOKAO_ZHIXUE.show(view,s,ctx,{reset,name,form,past:past(),date:ctx.db.me.results.gaokao?.date || ctx.today()});
     } else if (parts[0]==='papers' && !s) {
-      F.show(view,form,ctx,{save:()=>ctx.kv.set(FORM,form),enter:()=>{ s=E.create(); save(); enter(); }});
+      F.show(view,form,ctx,{save:()=>ctx.kv.set(FORM,form),enter:()=>{ s=E.create(F.combo(form)); save(); enter(); }});
     } else if (parts[0]==='papers') {
       location.replace('#/v/gaokao');
     } else if (parts[0]==='result') {
@@ -216,8 +222,8 @@
     const text = tie(q.q);
     const stem = q.type!=='blank'?text:text.replace(/(“?)_{8}([，”。]*)/g,(_,l,r)=>`<span class="nb">${l}<input aria-label="第 ${++n} 空" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${r}</span>`);
     const size = q.o && Math.max(...q.o.map(t=>[...t.replace(/<[^>]*>/g,'').replace(/&lt;/g,'<')].reduce((n,c)=>n+(c>'\u2fff'?1:.5),0)));
-    // 自绘的棱锥由可拖图代替，其余原卷图照放
-    const lab=LAB.html(q.id,L), fig=q.fig!=='pyramid' && q.fig;
+    // 自绘的示意图由可拖图代替，其余原卷图照放
+    const lab=LAB.html(q.id,L), fig=!['pyramid','swap','trna'].includes(q.fig) && q.fig;
     return `<section class="question">${head}${q.material?`<div class="material">${q.material}</div>`:''}
       <div class="stem"><b class="number">${q.no}${q.no.endsWith('）')?'':'.'}</b>${stem}</div>
       ${fig?window.GAOKAO_FIGURE(fig,ctx):''}${lab?`<div class="figure">${lab}</div>`:''}
@@ -366,7 +372,7 @@
       <h3 tabindex="-1">人物介绍</h3>
       <div class="bio"><figure><div class="portrait">${p.name}</div><figcaption>${p.cap}</figcaption></figure>
       <div><strong>${p.name}</strong><div class="years">${p.years}</div>${p.intro}</div></div>
-      <p class="hint">${hint[q.id]}</p>
+      <p class="hint">${q.hint || hint[q.id]}</p>
       ${label?`<svg viewBox="0 0 350 160" role="img" aria-label="${label}"></svg>`:''}
       <div class="reveal" role="status"></div></div>`;
   }
@@ -378,7 +384,7 @@
       <div class="broadcast" role="status"></div></header>
       <div class="room"><article lang="zh-CN">
       <h1>${national?'2022 年普通高等学校招生全国统一考试':'福建省 2022 年普通高中学业水平选择性考试'}</h1>
-      <h2>${[...x.name].join('　')}</h2>
+      <h2>${[...(x.title || x.name)].join('　')}</h2>
       <p class="instructions">注意事项：选出答案后，用铅笔把答题卡上对应题目的答案标号涂黑。如需改动，用橡皮擦干净后，再选涂其他答案标号。本卷从原卷中抽题，题号照原卷，得分按抽到的题折算。</p>
       ${qs.map(q=>question(q,ctx)).join('')}<footer>第 1 页（共 1 页）</footer></article>${sheet(qs)}</div></div>`;
     window.scrollTo(0,0);
@@ -678,7 +684,7 @@
     };
   }
   PA.register({
-    id:'gaokao', no:'19', title, sub:L('2022 年 · 福建物理组','2022 · Fujian Physics track'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
+    id:'gaokao', no:'19', title, sub:L('2022 年 · 福建卷','2022 · Fujian papers'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
     color:'#c8233b', ready:true, draft:DRAFT, route,
     pack:R.pack, unpack:R.unpack, stamp:R.stamp, share:R.share, compare:R.compare
   });

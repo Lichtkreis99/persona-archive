@@ -93,17 +93,71 @@
     ] }
   ];
 
+  // 另外三门选考。默认的六科在 subjects 里不动，早先的存档和档案码都照它读；hint 是祈请第一次给的提示
+  const HEAD16 = '一、选择题：本题共 16 小题，每小题 3 分，共 48 分。在每小题给出的四个选项中，只有一项是符合题目要求的。';
+  const more = [
+    { id: 'ls', name: '历史', en: 'History', paper: '福建卷', date: [6, 8], start: 540, end: 615, full: 100, base: 30, qs: [
+      { id: 'ls1', no: '1', t: '五只鼎', type: 'single', pts: 20, a: 3, head: [HEAD16],
+        hint: '五只鼎该归哪一级贵族？再到地图上找江西，离周天子有多远。',
+        q: p('按周礼，列鼎的数目是王九、诸侯七、卿大夫五、士三。江西新干县的一座西周墓里，出土了 5 件大小依次递减的铜鼎。这能说明西周时期（　　）'),
+        o: ['血缘政治更完善', '铸铜技术进步', '分封制度成熟', '中原文化扩展'] },
+      { id: 'ls3', no: '3', t: '给举人发路费', type: 'single', pts: 25, a: 0,
+        hint: '站到地方官那边想：一群有功名、没差事的人留在乡里，谁睡不着？',
+        q: p('明代有些举人不去京城参加会试，留在乡里，还不太受人敬重。明中期以后，地方官府拨出专款，资助他们赶考。这一举措旨在（　　）'),
+        o: ['加强社会控制', '减少中央财政支出', '完善科举制度', '提高选拔标准'] },
+      { id: 'ls9', no: '9', t: '会唱歌的香蕉人', type: 'single', pts: 25, a: 1, fig: 'banana',
+        hint: '先看年份，1944 年美国正忙着打仗，后院最好别起火。再看它把香蕉画成了谁。',
+        q: p('美国联合果品公司在拉丁美洲势力很大。1944 年，它照着一位拉美歌舞演员的样子，设计了一个会唱歌的香蕉人。这体现了当时的美国（　　）'),
+        o: ['实施文化侵略', '笼络拉美国家', '操纵拉美政治', '盛行种族歧视'] }
+    ] },
+    { id: 'zz', name: '政治', title: '思想政治', en: 'Politics', paper: '福建卷', date: [6, 9], start: 870, end: 945, full: 100, base: 30, qs: [
+      { id: 'zz1', no: '1', t: '人才贷的传导路径', type: 'single', pts: 25, a: 0, head: [HEAD16],
+        hint: '先圈“纯信用”三个字。再想，手续办得快，就等于赚得多吗？',
+        q: p('福建推出最高 500 万元、纯信用的“人才贷”，额度高、利率低、流程简。它起作用的路径是（　　）', '① 额度高 → 买得起房 → 人才安家 → 建成人才高地', '② 利率低 → 融资压力小 → 研发投入多 → 科技自立自强', '③ 抵押率高 → 信贷需求满足 → 高端消费多 → 消费市场升级', '④ 流程简 → 到账快 → 资金效率高 → 创业收益增加'),
+        o: ['①②', '①③', '②④', '③④'] },
+      { id: 'zz4', no: '4', t: '1% 工作法', type: 'single', pts: 20, a: 3,
+        hint: '圈出题干里的「帮」字。钱最后进了谁的口袋？',
+        q: p('某市要求各部门用 100% 的努力，帮企业把利润率提高 1%，并计入年度考核。这一做法旨在（　　）'),
+        o: ['转变政府职能，进一步简政放权', '强化管理职能，树立政府权威', '落实科学政绩观，提高工作效能', '建设服务型政府，增强企业获得感'] },
+      { id: 'zz8', no: '8', t: '意外之财，易生意外', type: 'single', pts: 25, a: 2, fig: 'money',
+        hint: '漫画骂的是天上掉下来的钱。那它夸的是哪一种钱？',
+        q: p('一幅漫画题为《意外之财，易生意外》。它蕴含的哲理是（　　）'),
+        o: ['实践活动是历史的、发展着的', '事物发展是前进性与曲折性的统一', '劳动是创造和实现人生价值的必要手段', '认识事物的联系要克服主观臆断'] }
+    ] },
+    { id: 'sw', name: '生物', title: '生物学', en: 'Biology', paper: '福建卷', date: [6, 9], start: 1020, end: 1095, full: 100, base: 30, qs: [
+      { id: 'sw6', no: '6', t: '染色体换了一截', type: 'single', pts: 20, a: 1, fig: 'swap', head: ['一、单项选择题'],
+        hint: '重组，说的是原来不在一条上的，换完到了一条上。先看这两个基因原来住哪儿。',
+        q: p('某哺乳动物的一个初级精母细胞里，一对同源染色体正在互换片段，如图。下列说法<b class="em">错误</b>的是（　　）'),
+        o: ['这种行为是精子多样性的原因之一', '互换使基因 A 和基因 B 发生了重组', '等位基因的分离可在减数第一次、第二次分裂时发生', '最后产生 AB、aB、Ab、ab 四种精细胞'] },
+      { id: 'sw8', no: '8', t: '青蒿素不灵了', type: 'single', pts: 25, a: 1,
+        hint: '长颈鹿的脖子，是够树叶够长的吗？',
+        q: p('疟原虫吞食血红蛋白，分解产物会激活青蒿素，把它自己杀死。Kelch13 蛋白因突变而活性降低的疟原虫，吃得少、长得慢，青蒿素激活不了，于是耐药。下列说法<b class="em">错误</b>的是（　　）'),
+        o: ['补充氨基酸，能帮体外培养的耐药虫恢复生长', 'Kelch13 基因突变是青蒿素选择的结果', '有青蒿素时，这个突变对疟原虫有利', '补回 Kelch13 蛋白，能恢复对青蒿素的敏感'] },
+      { id: 'sw9', no: '9', t: '救场的 tRNA', type: 'single', pts: 25, a: 3, fig: 'trna',
+        hint: '先查字母：DNA 里没有 U。再看这个 tRNA 认得哪三个字母，换一个还认不认。',
+        q: p('基因里一个碱基换错，mRNA 上提前出现终止密码子，蛋白质只做了半截。科研人员造出一种 tRNA，能在终止密码子 UAG 处接着往下读，如图。下列说法正确的是（　　）'),
+        o: ['基因模板链上的 UGG 突变成了 UAG', '它修复了突变的基因', '它也能救单个碱基插入造成的错误', '如果突变出的是 UGA，它就帮不上忙'] }
+    ] }
+  ];
+
   const essayPrompt = p('围棋里，本手是合乎棋理的正规下法，妙手是出人意料的精妙下法，俗手是貌似合理、从全局看却通常受损的下法。初学者往往一心追求妙手，却忽略了更常用的本手。对本手理解得深，才可能出现妙手；否则难免下出俗手。', '以上材料对我们颇具启示意义。请结合材料写一篇文章，体现你的感悟与思考。') + '<p class="req">要求：选准角度，确定立意，前后一致；不要套作，不得抄袭；不少于 800 字。</p>';
 
   // Unicode 上下标在宋体里大小不一，统一换成标签
   const tx = t => t.replace(/([₀-₉]+)|([⁰¹²³⁴-⁹⁺⁻]+)|′/g, (m, b, s) =>
     b ? '<sub>' + [...b].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '</sub>'
       : s ? '<sup>' + [...s].map(c => '0123456789+−'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(c)]).join('') + '</sup>' : '\'');
-  for (const s of subjects) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
+  for (const s of [...subjects, ...more]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
+
+  // 首选物理或历史，再选四选二，一共十二种。次序写进档案码，只能往后加；第一个是默认的物化地
+  const pool = [...subjects, ...more];
+  const COMBOS = ['wl', 'ls'].flatMap(first => ['hxdl', 'hxzz', 'hxsw', 'dlzz', 'dlsw', 'zzsw'].map(rest => first + rest));
+  const plans = Object.fromEntries(COMBOS.map((c, i) => [c, !i ? subjects : ['yw', 'sx', c.slice(0, 2), 'yy', c.slice(2, 4), c.slice(4)].map(id => pool.find(x => x.id === id))]));
+  // 这个组合要考的六科，按开考先后
+  const plan = (combo = COMBOS[0]) => plans[combo];
 
   const PREVIEW = 5, LOW = 15; // 提前五分钟发卷；最后十五分钟广播
   const PRAY_WAIT = 15, PRAY_COST = 5, FRET_WAIT = 4; // 至少看过四秒，才判断是不是烦了
-  const data = { subjects, essayHead: ['四、写作'], essayPrompt, essayPts: 60, essayNo: '23', PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
+  const data = { subjects, pool, plan, COMBOS, essayHead: ['四、写作'], essayPrompt, essayPts: 60, essayNo: '23', PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
   if (typeof window !== 'undefined') window.GAOKAO_DATA = data;
   if (typeof module !== 'undefined') module.exports = data;
 })();

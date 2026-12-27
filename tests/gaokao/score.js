@@ -1,8 +1,10 @@
 /* 高考册 · 阅卷与考场画像 */
 (function () {
   'use strict';
-  const {subjects,essayPts,essayNo} = typeof window==='undefined' ? require('./data.js') : window.GAOKAO_DATA;
+  const {plan,essayPts,essayNo} = typeof window==='undefined' ? require('./data.js') : window.GAOKAO_DATA;
   const {grade} = typeof window==='undefined' ? require('./essay.js') : window.GAOKAO_ESSAY;
+  // 再选科目要赋分，首选科目不用
+  const SCALED = ['hx','dl','zz','sw'];
   const bands = [[85,100,86,100],[70,85,71,85],[50,70,56,70],[30,50,41,55],[0,30,30,40]];
   function scale(raw) {
     const [a,b,c,d]=bands.find(([lo])=>raw>=lo);
@@ -29,6 +31,7 @@
   }
   function score(s) {
     let circled=0, correct=0, count=0, ms=0, changed=0, hard=0, prayers=0, missed=false;
+    const subjects=plan(s.combo);
     const results=subjects.map(({id,name,full,base,qs,essay})=>{
       const absent=!qs.some(q=>answered(q,s.ans[q.id])) && !(essay && s.essay.some(Boolean));
       const rows=[{id:'base',no:'',t:'送分题',got:absent?0:base,full:base,ok:!absent,mine:'—',right:'—',pray:null}];
@@ -60,7 +63,7 @@
           mine:s.essay.some(Boolean)?'见作文':'未作答',right:'—',pray:null});
       }
       const raw=rows.reduce((sum,r)=>sum+r.got,0);
-      const scaled=!absent && (id==='hx' || id==='dl')?scale(raw):raw;
+      const scaled=!absent && SCALED.includes(id)?scale(raw):raw;
       return {id,name,full,absent,raw,scaled,rows};
     });
 
@@ -100,7 +103,7 @@
     const boost=s.boost || 0;
     return {subjects:results,boost,total:results.reduce((sum,x)=>sum+x.scaled,boost),portraits:portraits.slice(0,3)};
   }
-  const api={score,scale};
+  const api={score,scale,SCALED};
   if (typeof window!=='undefined') window.GAOKAO_SCORE=api;
   if (typeof module!=='undefined') module.exports=api;
 })();

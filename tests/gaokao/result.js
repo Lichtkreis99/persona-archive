@@ -1,23 +1,30 @@
 /* 高考册 · 考试院查分页、红横幅、排名与等级 */
 (function () {
   'use strict';
-  const {counts}=typeof window==='undefined'?require('./schools.js'):window.GAOKAO_SCHOOLS;
-  const rank=n=>n>=683?50:n<200?'':counts[682-n]+1;
+  const {people}=typeof window==='undefined'?require('./schools.js'):window.GAOKAO_SCHOOLS;
+  // combo 是选科组合，不写就是物化地；历史组有自己的一分一段表
+  const history=combo=>!!combo && combo.startsWith('ls');
+  function rank(n,combo) {
+    const {top,counts}=people(combo);
+    return n>=top?50:n<200?'':Math.max(50,counts[top-1-n]+1);
+  }
   // 等级按福建赋分的比例切：A 前 15%，B 35%，C 35%，D 13%，E 2%。at 是从最低分往上数的位置，0 到 1
-  const ALL=counts.at(-1), BANDS=[['E',.02],['D',.13],['C',.35],['B',.35],['A',.15]];
-  function band(n) {
-    const r=rank(n), at=r===''?0:1-r/ALL;
+  const BANDS=[['E',.02],['D',.13],['C',.35],['B',.35],['A',.15]];
+  function band(n,combo) {
+    const r=rank(n,combo), at=r===''?0:1-r/people(combo).counts.at(-1);
     let low=0, i=0;
     while (i<4 && at>=low+BANDS[i][1]-1e-9) low+=BANDS[i++][1];
     // level：等级图上的高度，每一等占一格
     return {grade:BANDS[i][0],at,level:i+Math.min(1,Math.max(0,(at-low)/BANDS[i][1]))};
   }
-  const MIDDLE=(()=>{ let n=200; while (rank(n)>ALL/2) n++; return n; })();
-  if (typeof window==='undefined') { module.exports={rank,band,BANDS,MIDDLE}; return; }
-  const {L}=PA;
-  function line(n) {
-    if (n>=428) return L('物理类本科线 428 分，','Physics track undergraduate cutoff: 428. ')+
-      (n===428?L('正好够到','You met it exactly.'):L(`高出 ${n-428} 分`,`You are ${n-428} above it.`));
+  const middle=combo=>{ let n=200; while (rank(n,combo)>people(combo).counts.at(-1)/2) n++; return n; };
+  const MIDDLE=middle(), CUT=combo=>history(combo)?468:428;
+  if (typeof window==='undefined') { module.exports={rank,band,BANDS,MIDDLE,middle,CUT}; return; }
+  const {L}=PA, {plan}=window.GAOKAO_DATA;
+  function line(n,combo) {
+    const cut=CUT(combo);
+    if (n>=cut) return L(`${history(combo)?'历史':'物理'}类本科线 ${cut} 分，`,`${history(combo)?'History':'Physics'} track undergraduate cutoff: ${cut}. `)+
+      (n===cut?L('正好够到','You met it exactly.'):L(`高出 ${n-cut} 分`,`You are ${n-cut} above it.`));
     if (n>=220) return L(`专科线 220 分，高出 ${n-220} 分`,`Junior college cutoff: 220. You are ${n-220} above it.`);
     return L(`离专科线 220 分还差 ${220-n} 分。这次先当作热身。`,
       `You are ${220-n} short of the junior college cutoff of 220. Think of this as a warm-up.`);
@@ -34,15 +41,20 @@
   const watermark=encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="128">
     <g opacity=".11"><g transform="translate(10 6) scale(.7)">${seal}</g>
     <text transform="translate(8 122) rotate(-27)" font-family="sans-serif" font-weight="bold" font-size="16" letter-spacing="1.5">人格档案馆模拟</text></g></svg>`);
-  // 官网成绩单按语数外物化地排，考试是先物理后外语
-  const ORDER=['yw','sx','yy','wl','hx','dl'], SHORT={yw:'Chn',sx:'Math',yy:'Eng',wl:'Phys',hx:'Chem',dl:'Geog'};
+  // 官网成绩单按语数外、首选、再选排，考试是首选科目先考，外语在后
+  const order=combo=>{ const [a,b,c,d,...rest]=plan(combo).map(x=>x.id); return [a,b,d,c,...rest]; };
+  const SHORT={yw:'Chn',sx:'Math',yy:'Eng',wl:'Phys',ls:'Hist',hx:'Chem',dl:'Geog',zz:'Pol',sw:'Bio'};
+  // 科类和再选科目怎么写，各页共用
+  const track=combo=>history(combo)?L('历史科目组','History'):L('物理科目组','Physics');
+  const full=x=>x.id==='zz'?x.title:x.name;
+  const extra=combo=>plan(combo).slice(4).map(x=>L(full(x),x.en)).join(L('、',', '));
   const NOTE=L('2022年普通高校招生考生成绩、排名公布说明','2022 Score and Ranking Notes');
-  function transcript(results,total,form,who) {
-    const list=ORDER.map(id=>results.find(x=>x.id===id));
+  function transcript(results,total,form,who,combo) {
+    const list=order(combo).map(id=>results.find(x=>x.id===id));
     const seat=String(form.seat).padStart(2,'0');
     const cells=[[L('姓名','Name'),who],[L('考生号','Candidate No.'),`<u>223500000000${seat}</u>`],[L('准考证号','Exam No.'),`2200019${seat}`],
       ...list.map(x=>[L(x.id==='yy'?'外语':x.name,SHORT[x.id]),`<span class="score" hidden>${x.absent?L('缺考','Abs'):`<b>${x.scaled}</b>`}</span>`]),
-      [L('总分','Total'),'<b class="sum" hidden>0</b>'],[L('排名','Rank'),`<b class="rank" hidden>${rank(total)}</b>`],[L('排名2','Rank 2'),'']];
+      [L('总分','Total'),'<b class="sum" hidden>0</b>'],[L('排名','Rank'),`<b class="rank" hidden>${rank(total,combo)}</b>`],[L('排名2','Rank 2'),'']];
     return `<h1>${seal}<span>${L('2022年福建省普通高校招生考生成绩单','2022 Fujian Gaokao Score Report')}</span></h1>
       <table class="transcript"><thead><tr>${cells.map(c=>`<th scope="col">${c[0]}</th>`).join('')}</tr></thead>
       <tbody><tr>${cells.map(c=>`<td>${c[1]}</td>`).join('')}</tr></tbody></table>
@@ -50,9 +62,9 @@
         <a href="#gk-notes">${L('点击此处查看','View the ')}${L(`《${NOTE}》`,NOTE)}</a></div>
       <p class="leave"><a class="exit" href="#/v/gaokao">${L('退出','Exit')}</a></p>
       <fieldset id="gk-notes" tabindex="-1"><legend>${NOTE}${L('如下：',':')}</legend>
-        <p>1. ${L('成绩公布内容包括：单科成绩、总分、排名及排名2。其中，地理、化学2门选考科目成绩为经赋分转换后的成绩，赋分只是示意。','Published results include subject scores, total, rank and rank 2. Geography and Chemistry show scaled scores. The scaling here is illustrative.')}</p>
-        <p>2. ${L('排名、排名2均为文考总分加上横幅加分后的分数排名。其中，排名表示该考生在物理科目组中的位次，按 2022 年的一分一段表排；排名2表示艺术类、体育类考生的成绩排名，普通类考生无此项排名（排名2显示为空）。','Ranks use the total plus any banner points. Rank is the position in the 2022 Fujian Physics track. Rank 2 is for arts and sports candidates and stays blank for everyone else.')}</p>
-        <p>3. ${L('物理科目组中成绩排名前50名（含50名）的考生，排名均显示为50；200分以下的考生不公布排名信息（排名显示为空）。','The top 50 all show 50. No rank is published below 200 points.')}</p>
+        <p>1. ${L(`成绩公布内容包括：单科成绩、总分、排名及排名2。其中，${plan(combo).slice(4).map(full).join('、')}2门选考科目成绩为经赋分转换后的成绩，赋分只是示意。`,`Published results include subject scores, total, rank and rank 2. ${plan(combo).slice(4).map(x=>x.en).join(' and ')} show scaled scores. The scaling here is illustrative.`)}</p>
+        <p>2. ${L(`排名、排名2均为文考总分加上横幅加分后的分数排名。其中，排名表示该考生在${history(combo)?'历史':'物理'}科目组中的位次，按 2022 年的一分一段表排；排名2表示艺术类、体育类考生的成绩排名，普通类考生无此项排名（排名2显示为空）。`,`Ranks use the total plus any banner points. Rank is the position in the 2022 Fujian ${history(combo)?'History':'Physics'} track. Rank 2 is for arts and sports candidates and stays blank for everyone else.`)}</p>
+        <p>3. ${L(`${history(combo)?'历史':'物理'}科目组中成绩排名前50名（含50名）的考生，排名均显示为50；200分以下的考生不公布排名信息（排名显示为空）。`,'The top 50 all show 50. No rank is published below 200 points.')}</p>
         <p>4. ${L('本页是模拟查询，不是真实成绩。真的那张，你查过一次就忘不掉了。','This is a simulation, not a real score report.')}</p>
       </fieldset><div class="archive">${L('人格档案馆','Personality Archives')}</div>`;
   }
@@ -65,13 +77,13 @@
       <p role="status"></p><button class="undo" hidden>${L('撕了横幅，凭本事','Tear it down and keep my own score')}</button>`;
     const cloth=box.querySelector('.cloth'), say=box.querySelector('p'), undo=box.querySelector('.undo'), bare=result.total-result.boost;
     function draw(from) {
-      const n=result.total, all=n-bare, jump=(a,b)=>rank(a) && rank(b)?rank(a)-rank(b):0;
+      const n=result.total, all=n-bare, at=v=>rank(v,s.combo), jump=(a,b)=>at(a) && at(b)?at(a)-at(b):0;
       cloth.disabled=n>=750;
       undo.hidden=!all;
       say.textContent=!all?L('不服？点横幅。','Not satisfied? Tap the banner.')
         :n>=750?L('750 分，满了。前面已经没有人可以干掉。','750. Full marks. Nobody left to crush.')
         :from===undefined?L(`横幅已经喊了 ${all} 分。`,`The banner has added ${all} points so far.`)
-        :rank(from)===50?L('前 50 名不分先后，喊了也看不出来。','The top 50 share a rank. Shouting changes nothing you can see.')
+        :at(from)===50?L('前 50 名不分先后，喊了也看不出来。','The top 50 share a rank. Shouting changes nothing you can see.')
         :!jump(from,n)?L('加一分。一分一段表还没排到这里，先别急着干掉谁。','Plus one. The published table does not reach this low yet.')
         :L(`加一分，干掉 ${jump(from,n)} 人。累计 ${all} 分。`,`Plus one. ${jump(from,n)} people crushed. ${all} points so far.`);
       paint(n);
@@ -106,7 +118,7 @@
 
   // 考完以后的四处，每一页底下都是同一排，顺序不变；志愿没填、通知书没拆，就把那一格涂红
   function trail(here,s) {
-    const letter=s.pick || !window.GAOKAO_ADMIT.list(window.GAOKAO_SCORE.score(s).total).length;
+    const letter=s.pick || !window.GAOKAO_ADMIT.list(window.GAOKAO_SCORE.score(s).total,false,s.combo).length;
     const stops=[['exam','v/gaokao/exam',L('成绩单','Scores')],['zhixue','v/gaokao/zhixue',L('智学网','Zhixue')],
       ['apply','v/gaokao/apply',letter?L('通知书','Letter'):L('填志愿','Apply')],['me','me',L('我的档案','My file')]];
     return `<nav class="trail" aria-label="${L('考完以后','After the exam')}">${stops.map(([id,to,text])=>`<a href="#/${to}"${id===here?' aria-current="page"':id==='apply' && !s.opened?' class="next"':''}>${text}</a>`).join('')}</nav>`;
@@ -128,7 +140,7 @@
     function query() {
       const result=window.GAOKAO_SCORE.score(s);
       box.innerHTML=`<div class="waiting" role="status">${L('查询人数较多，请稍候……','Many people are checking results. Please wait…')}</div>
-        <button class="skip">${L('直接看成绩单','Show all scores')}</button><div class="report" hidden>${transcript(result.subjects,result.total,form,who)}
+        <button class="skip">${L('直接看成绩单','Show all scores')}</button><div class="report" hidden>${transcript(result.subjects,result.total,form,who,s.combo)}
         <div class="after" hidden>${trail('exam',s)}</div></div>`;
       const wait=$('.waiting'), sheet=$('.report'), skip=$('.skip'), number=$('.sum');
       const scores=[...sheet.querySelectorAll('.score')];
@@ -144,7 +156,7 @@
         number.textContent=result.total;
         for (const cell of scores) cell.hidden=false;
         if (again) {
-          flag=banner(s,result,o,n=>{ number.textContent=n; $('.rank').textContent=rank(n); });
+          flag=banner(s,result,o,n=>{ number.textContent=n; $('.rank').textContent=rank(n,s.combo); });
           sheet.prepend(flag.box);
         } else if (!sheet.querySelector('.rolled')) {
           // 头一次出分，横幅还卷着
@@ -181,12 +193,12 @@
       box.innerHTML=`<h1>${L('福建省 2022 年普通高考成绩查询','Fujian 2022 Gaokao Results')}</h1>
         ${L('模拟查询，不是真实系统','Simulation only. This is not an official service.')}
         <table><tbody><tr><th>${L('姓名','Name')}</th><td>${who}</td></tr>
-        <tr><th>${L('科类','Track')}</th><td>${L('物理科目组','Physics')}</td></tr>
-        <tr><th>${L('选考','Electives')}</th><td>${L('化学、地理','Chemistry, Geography')}</td></tr></tbody></table>
+        <tr><th>${L('科类','Track')}</th><td>${track(s.combo)}</td></tr>
+        <tr><th>${L('选考','Electives')}</th><td>${extra(s.combo)}</td></tr></tbody></table>
         <button class="primary">${L('查询','Check results')}</button>`;
       $('.primary').onclick=query;
     }
     return stop;
   }
-  window.GAOKAO_RESULT={show,trail,owl,rank,band,BANDS,MIDDLE,line};
+  window.GAOKAO_RESULT={show,trail,owl,rank,band,BANDS,MIDDLE,middle,line,order,track,extra};
 })();

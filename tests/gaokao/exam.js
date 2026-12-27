@@ -1,11 +1,13 @@
 /* 高考册 · 发卷、作答与收卷 */
 (function () {
   'use strict';
-  const {subjects, PREVIEW, PRAY_WAIT, PRAY_COST, FRET_WAIT} = typeof window === 'undefined' ? require('./data.js') : window.GAOKAO_DATA;
+  const {plan, COMBOS, PREVIEW, PRAY_WAIT, PRAY_COST, FRET_WAIT} = typeof window === 'undefined' ? require('./data.js') : window.GAOKAO_DATA;
   const {roster} = typeof window === 'undefined' ? require('./pray.js') : window.GAOKAO_PRAY;
-  const duration = i => subjects[i].end - subjects[i].start;
+  // 存档里没有 combo 就是物化地
+  const papers = s => plan(s.combo);
+  const duration = (s,i) => papers(s)[i].end - papers(s)[i].start;
   const lines = ['本','俗','套'];
-  function create() {
+  function create(combo) {
     const essay = Array(5).fill('');
     const essayOrd = essay.map(()=>{
       const a = lines.slice();
@@ -15,7 +17,7 @@
       }
       return a;
     });
-    return {version:1,i:0,stage:'rest',t0:null,pen:0,pray:{},ans:{},mark:{},essay,essayOrd,log:{},sub:[]};
+    return {version:1,i:0,stage:'rest',t0:null,pen:0,pray:{},ans:{},mark:{},essay,essayOrd,log:{},sub:[],...(COMBOS.indexOf(combo)>0?{combo}:{})};
   }
   function start(s,now) {
     if (s.stage !== 'rest') return false;
@@ -24,7 +26,7 @@
     return true;
   }
   function timing(s,now) {
-    const {start,end} = subjects[s.i];
+    const {start,end} = papers(s)[s.i];
     const elapsed = Math.max(0,now-s.t0)/1000 - PREVIEW;
     if (elapsed < 0) return {phase:'preview',left:end-start-s.pen,minute:start+elapsed};
     const left = Math.max(0,end-start-s.pen-elapsed);
@@ -32,7 +34,7 @@
   }
   function nextWho(s) {
     // 第一位由开考时刻决定，题少的科目也人人有机会出场。
-    const x = subjects[s.i];
+    const x = papers(s)[s.i];
     return (s.t0 + x.qs.filter(q=>s.pray[q.id]).length) % roster[x.id].length;
   }
   // ms 只记给正在答的一题，查分用；see 是这题露在屏幕上的时间，一屏两题就各记各的。
@@ -40,12 +42,12 @@
   const waited = (s,id) => looked(s,id)>=PRAY_WAIT*1000 || s.log[id]?.fret===true;
   function fret(s,id,now) {
     const x = s.log[id];
-    if (s.stage!=='exam' || !subjects[s.i].qs.some(q=>q.id===id) || timing(s,now).phase!=='write' ||
+    if (s.stage!=='exam' || !papers(s)[s.i].qs.some(q=>q.id===id) || timing(s,now).phase!=='write' ||
         !(looked(s,id)>=FRET_WAIT*1000) || waited(s,id) || s.pray[id]) return false;
     return x.fret = true;
   }
   function canPray(s,id,now) {
-    if (s.stage!=='exam' || !subjects[s.i].qs.some(q=>q.id===id)) return false;
+    if (s.stage!=='exam' || !papers(s)[s.i].qs.some(q=>q.id===id)) return false;
     const {phase,left} = timing(s,now);
     return phase==='write' && (!!s.pray[id] || (left>PRAY_COST && waited(s,id)));
   }
@@ -65,10 +67,10 @@
     if (s.stage !== 'exam') return false;
     const {phase,left} = timing(s,now);
     if (phase === 'preview') return false;
-    s.sub.push({early:phase==='write',used:duration(s.i)-left});
+    s.sub.push({early:phase==='write',used:duration(s,s.i)-left});
     s.pen = 0;
     s.t0 = null;
-    if (s.sub.length === subjects.length) s.stage = 'end';
+    if (s.sub.length === papers(s).length) s.stage = 'end';
     else { s.i++; s.stage = 'rest'; }
     return true;
   }
@@ -88,7 +90,7 @@
   }
   function update(s,target,id,value,now,step) {
     if (s.stage!=='exam' || timing(s,now).phase!=='write') return false;
-    const subject = subjects[s.i];
+    const subject = papers(s)[s.i];
     if (id==='essay') {
       if (target!==s.ans || !subject.essay || !lines.includes(value) || !Number.isInteger(step) ||
           step<0 || step>=5 || s.essay.slice(0,step).includes('')) return false;
@@ -125,7 +127,7 @@
     return q.type==='blank' ? !!a?.every(x=>x.trim()) : a!==undefined;
   }
   function loose(s,i) {
-    return subjects[i].qs.filter(q=>q.o && s.mark[q.id]!==undefined && !done(s,q)).length;
+    return papers(s)[i].qs.filter(q=>q.o && s.mark[q.id]!==undefined && !done(s,q)).length;
   }
   // 以框高为单位，框宽约为高的两倍。网格中心到笔画线段的距离不超过笔尖半径就算扫过。
   function sweep(grid,a,b,erase) {
@@ -139,7 +141,7 @@
     return {grid:next,full:next.reduce((n,v)=>n+v,0)>=(erase?36:54)};
   }
   function blankCount(s,i) {
-    const subject = subjects[i];
+    const subject = papers(s)[i];
     return subject.qs.filter(q=>!done(s,q)).length + (subject.essay && s.essay.includes('') ? 1:0);
   }
 
@@ -153,16 +155,18 @@
       Array.from(v).every((x,i)=>option(x) && (!i || v[i-1]<x));
   }
   function valid(s) {
-    if (!obj(s) || s.version!==1 || !Number.isInteger(s.i) || !subjects[s.i] ||
+    if (!obj(s) || ('combo' in s && !(COMBOS.indexOf(s.combo)>0))) return false;
+    const subjects = papers(s);
+    if (s.version!==1 || !Number.isInteger(s.i) || !subjects[s.i] ||
         !['rest','exam','end'].includes(s.stage) || !obj(s.log) || !obj(s.ans)) return false;
     const end = s.stage==='end', active = s.stage==='exam';
     if ('seen' in s && s.seen!==true) return false;
     if ('opened' in s && s.opened!==true) return false;
     if (end && s.i!==subjects.length-1) return false;
-    if (active ? !Number.isSafeInteger(s.t0) || s.t0<0 || !nonneg(s.pen) || s.pen>duration(s.i)
+    if (active ? !Number.isSafeInteger(s.t0) || s.t0<0 || !nonneg(s.pen) || s.pen>duration(s,s.i)
                : s.t0!==null || s.pen!==0) return false;
     if (!list(s.sub,end?subjects.length:s.i,(v,i)=>obj(v) && nonneg(v.used) &&
-        v.used<=duration(i) && v.early===(v.used<duration(i)))) return false;
+        v.used<=duration(s,i) && v.early===(v.used<duration(s,i)))) return false;
     if (!draft(s.essay) || !list(s.essayOrd,5,a=>list(a,3,k=>lines.includes(k)) && new Set(a).size===3)) return false;
     const count = s.i + Number(active || end);
     if (!count && s.essay.some(Boolean)) return false;
@@ -203,7 +207,7 @@
       const node = typeof window==='undefined';
       const {score} = node ? require('./score.js') : window.GAOKAO_SCORE;
       const {valid:reach} = node ? require('./admit.js') : window.GAOKAO_ADMIT;
-      if (!end || !s.seen || !reach(s.pick,score(s).total)) return false;
+      if (!end || !s.seen || !reach(s.pick,score(s).total,s.combo)) return false;
     }
     return true;
   }

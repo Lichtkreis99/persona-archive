@@ -2,15 +2,15 @@
 (function () {
   'use strict';
   const node=typeof window==='undefined';
-  const {schools}=node?require('./schools.js'):window.GAOKAO_SCHOOLS;
+  const {schools,pick:open}=node?require('./schools.js'):window.GAOKAO_SCHOOLS;
   const {hui,ming}=node?require('./emblems.js'):window.GAOKAO_EMBLEMS;
   const PAGE=12;
-  // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建
-  const list=(total,home)=>schools.filter(x=>x[2]<=total && (!home || x[4]));
-  const near=(total,home)=>schools.filter(x=>x[2]>total && (!home || x[4])).pop();
+  // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建。combo 是选科组合，不写就是物化地
+  const list=(total,home,combo)=>open(combo).filter(x=>x[2]<=total && (!home || x[4]));
+  const near=(total,home,combo)=>open(combo).filter(x=>x[2]>total && (!home || x[4])).pop();
   // 38 所学校本科、专科都招，要连层次一起认
-  const find=pick=>Array.isArray(pick) && pick.length===2?schools.find(x=>x[0]===pick[0] && x[3]===pick[1]):undefined;
-  const valid=(pick,total)=>{ const x=find(pick); return !!x && x[2]<=total; };
+  const find=(pick,combo)=>Array.isArray(pick) && pick.length===2?open(combo).find(x=>x[0]===pick[0] && x[3]===pick[1]):undefined;
+  const valid=(pick,total,combo)=>{ const x=find(pick,combo); return !!x && x[2]<=total; };
   const COLORS={
     北京大学:'#94070a',北京大学医学部:'#94070a',清华大学:'#660874',南京大学:'#6a005f',中国人民大学:'#ae0b2a',
     浙江大学:'#003f88',浙江大学医学院:'#003f88',复旦大学:'#0e419c',复旦大学医学院:'#0e419c',
@@ -31,7 +31,7 @@
   const body=again=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
     :'经福建省高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。';
   const word=n=>ming[base(n)];
-  const api={list,near,find,valid,color,base,badge,word,kind,body,schools,REPEAT,PAGE};
+  const api={list,near,find,valid,color,base,badge,word,kind,body,schools,open,REPEAT,PAGE};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
@@ -44,9 +44,9 @@
     let page=0, home=false;
     view.innerHTML=`<div class="gk desk"><section class="guide">
       <h1>${L('志愿指南','School guide')}</h1>
-      <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total)}</b><br>${window.GAOKAO_RESULT.line(total)}</p>
-      <small>${L('投档线是 2022 年福建物理科目组的，每校取化学、地理能报的最低一条。',
-        'Cutoffs are from the 2022 Fujian Physics track. Each school shows its lowest line open to Chemistry and Geography.')}</small>
+      <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total,s.combo)}</b><br>${window.GAOKAO_RESULT.line(total,s.combo)}</p>
+      <small>${L(`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
+        `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
       <label><input type="checkbox">${L('只看福建','Fujian only')}</label>
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
       <div class="rows"></div>
@@ -56,7 +56,7 @@
     const $=sel=>view.querySelector('.guide '+sel), rows=$('.rows');
     const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${x[2]}</span><span>${note}</span>`;
     function draw() {
-      const all=list(total,home), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=near(total,home);
+      const all=list(total,home,s.combo), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=near(total,home,s.combo);
       const shown=all.slice(page*PAGE,page*PAGE+PAGE);
       rows.innerHTML=(!page && out?`<div class="row out">${cells(out,L(`还差 ${out[2]-total} 分`,`${out[2]-total} short`))}</div>`:'')+
         shown.map(x=>`<button class="row">${cells(x,x[2]===total?L('正好够到','Exact'):L(`高出 ${total-x[2]} 分`,`+${total-x[2]}`))}</button>`).join('')+
@@ -106,7 +106,7 @@
 
   function letter(view,s,ctx,o) {
     const who=ctx.esc((o.who || '').trim()) || '考生';
-    const again=!s.pick, name=again?REPEAT:s.pick[0], x=again?null:find(s.pick), {total}=window.GAOKAO_SCORE.score(s);
+    const again=!s.pick, name=again?REPEAT:s.pick[0], x=again?null:find(s.pick,s.combo), {total}=window.GAOKAO_SCORE.score(s);
     const k=again?'classic':kind(name);
     view.innerHTML=`<div class="gk desk admit" style="--school:${again?REST[2]:color(name)}"><div class="letter k-${k}">
       <div class="flap"><button class="front" aria-label="${L('翻开录取通知书','Open the admission letter')}">${ART[k]}
@@ -144,7 +144,7 @@
 
   function show(view,s,ctx,o) {
     const {total}=window.GAOKAO_SCORE.score(s);
-    if (s.pick || !list(total).length) letter(view,s,ctx,o);
+    if (s.pick || !list(total,false,s.combo).length) letter(view,s,ctx,o);
     else guide(view,s,ctx,total,o);
   }
   window.GAOKAO_ADMIT={...api,crest,show};

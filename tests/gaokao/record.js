@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const node=typeof window==='undefined';
-  const {subjects}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {plan,pool,COMBOS}=node?require('./data.js'):window.GAOKAO_DATA;
   const {score}=node?require('./score.js'):window.GAOKAO_SCORE;
   const A=node?require('./admit.js'):window.GAOKAO_ADMIT;
   // 和 score.js 里十二种考场画像同名，顺序写进档案码，只能往后加
@@ -13,23 +13,26 @@
   const sum=scores=>scores.reduce((n,v)=>n+(v || 0),0);
   function record(s,date) {
     const r=score(s), scores=r.subjects.map(x=>x.absent?null:x.scaled);
-    return {scores,total:r.total,pick:s.pick?s.pick.slice():null,asked:Object.values(s.pray || {}).reduce((n,v)=>n+v.n,0),tag:r.portraits[0].id,date,...(r.boost?{boost:r.boost}:{})};
+    return {scores,total:r.total,pick:s.pick?s.pick.slice():null,asked:Object.values(s.pray || {}).reduce((n,v)=>n+v.n,0),tag:r.portraits[0].id,date,...(r.boost?{boost:r.boost}:{}),...(s.combo?{combo:s.combo}:{})};
   }
-  const pack=r=>[r.scores,r.pick?A.schools.indexOf(A.find(r.pick)):-1,r.asked,TAGS.findIndex(t=>t[0]===r.tag),r.date,...(r.boost?[r.boost]:[])];
+  // 学校写的是它在本组合名单里的位置；横幅分、组合用默认值就不写
+  const pack=r=>[r.scores,r.pick?A.open(r.combo).indexOf(A.find(r.pick,r.combo)):-1,r.asked,TAGS.findIndex(t=>t[0]===r.tag),r.date,...(r.combo?[r.boost || 0,COMBOS.indexOf(r.combo)]:r.boost?[r.boost]:[])];
   function unpack(a) {
-    if (!Array.isArray(a) || (a.length!==5 && a.length!==6)) return null;
-    const [scores,at,asked,tag,date,boost]=a, whole=(n,lo,hi)=>Number.isInteger(n) && n>=lo && n<=hi;
+    if (!Array.isArray(a) || a.length<5 || a.length>7) return null;
+    const [scores,at,asked,tag,date,boost,kind]=a, whole=(n,lo,hi)=>Number.isInteger(n) && n>=lo && n<=hi;
+    if (a.length===7 && !whole(kind,1,COMBOS.length-1)) return null;
+    const combo=kind?COMBOS[kind]:undefined, subjects=plan(combo), schools=A.open(combo), most=2*subjects.reduce((n,x)=>n+x.qs.length,0);
     if (!Array.isArray(scores) || scores.length!==subjects.length || !scores.every((v,i)=>v===null || whole(v,0,subjects[i].full)) ||
-        !whole(at,-1,A.schools.length-1) || !whole(asked,0,36) || !whole(tag,0,TAGS.length-1) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-    const bare=sum(scores), total=bare+(boost || 0), x=A.schools[at];
-    if (a.length===6 && !whole(boost,1,750-bare)) return null;
+        !whole(at,-1,schools.length-1) || !whole(asked,0,most) || !whole(tag,0,TAGS.length-1) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const bare=sum(scores), total=bare+(boost || 0), x=schools[at];
+    if (a.length>5 && !whole(boost,a.length-5>1?0:1,750-bare)) return null;
     if (x && x[2]>total) return null;
-    return {scores,total,pick:x?[x[0],x[3]]:null,asked,tag:TAGS[tag][0],date,...(boost?{boost}:{})};
+    return {scores,total,pick:x?[x[0],x[3]]:null,asked,tag:TAGS[tag][0],date,...(boost?{boost}:{}),...(combo?{combo}:{})};
   }
   // 历次成绩：每次重考前把上一次存下来，最早的在前
   const past=v=>Array.isArray(v)?v.map(unpack).filter(Boolean).slice(-20):[];
   // 220 分以下没有学校可报，去复读班
-  const place=r=>r.pick?r.pick[0]:A.list(r.total).length?'':A.REPEAT;
+  const place=r=>r.pick?r.pick[0]:A.list(r.total,false,r.combo).length?'':A.REPEAT;
   const api={record,pack,unpack,past,place,TAGS};
   if (node) { module.exports=api; return; }
 
@@ -40,12 +43,12 @@
   const short=n=>n===A.REPEAT?L('复读班','Repeat class'):n;
   const stamp=r=>({name:short(place(r)) || points(r),code:place(r)?points(r):tag(r)});
   const share=r=>({name:short(place(r)) || points(r),code:place(r)?points(r):'',tag:tag(r),
-    line:subjects.map((x,i)=>`${L(x.name[0],x.en)} ${mark(r.scores[i])}`).join(L(' · ',', '))});
+    line:plan(r.combo).map((x,i)=>`${L(x.id==='ls'?'史':x.name[0],x.en)} ${mark(r.scores[i])}`).join(L(' · ',', '))});
 
   function slip(view,r,name,ctx,links) {
     const p=place(r), esc=ctx.esc;
     view.innerHTML=`<div class="gk desk"><section class="slip"><h1>${L('成绩条','Score slip')}</h1>
-      <div class="strip"><table><thead><tr><th>${L('姓名','Name')}</th>${subjects.map(x=>`<th>${L(x.name,x.en)}</th>`).join('')}<th>${L('总分','Total')}</th></tr></thead>
+      <div class="strip"><table><thead><tr><th>${L('姓名','Name')}</th>${plan(r.combo).map(x=>`<th>${L(x.name,x.en)}</th>`).join('')}<th>${L('总分','Total')}</th></tr></thead>
       <tbody><tr><td>${esc(name) || L('考生','Candidate')}</td>${r.scores.map(v=>`<td>${mark(v)}</td>`).join('')}<td><b>${r.total}</b></td></tr></tbody></table></div>
       ${p?`<div class="placed" style="--school:${p===A.REPEAT?'#24523f':A.color(p)}">${A.crest(ctx,p)}<div><small>${L('录取学校','Admitted to')}</small><b lang="zh-CN">${p}</b></div></div>`:''}
       <p>${L('考场画像','Exam profile')}　<b>${tag(r)}</b>${r.boost?`<br>${L(`总分里有 ${r.boost} 分是横幅喊出来的`,`${r.boost} of these points came from the red banner`)}`:''}<br>${r.asked?L(`祈请 ${r.asked} 次`,`Asked for help ${r.asked} times`):L('没有祈请','Never asked for help')}</p>
@@ -59,7 +62,8 @@
     const line=p && p===q?L(`两个人都去了${p}。`,`You both ended up at ${p}.`):d?L(`总分差 ${Math.abs(d)} 分。`,`${Math.abs(d)} points apart in total.`):L('总分一样。','The same total.');
     const row=(t,x,y)=>`<tr><th>${t}</th><td>${x}</td><td>${y}</td></tr>`;
     return `<div class="gk versus"><p>${line}</p><table><thead><tr><th></th><th>${esc(names.me)}</th><th>${esc(names.them)}</th></tr></thead><tbody>
-      ${subjects.map((x,i)=>row(L(x.name,x.en),mark(a.scores[i]),mark(b.scores[i]))).join('')}${row(L('总分','Total'),`<b>${a.total}</b>`,`<b>${b.total}</b>`)}
+      ${pool.map(x=>[x,...[a,b].map(r=>{ const i=plan(r.combo).indexOf(x); return i<0?null:mark(r.scores[i]); })]).filter(v=>v[1]!==null || v[2]!==null)
+        .map(([x,m,n])=>row(L(x.name,x.en),m ?? '—',n ?? '—')).join('')}${row(L('总分','Total'),`<b>${a.total}</b>`,`<b>${b.total}</b>`)}
       ${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
       ${row(L('画像','Profile'),tag(a),tag(b))}</tbody></table></div>`;
   }
