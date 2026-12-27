@@ -21,6 +21,34 @@
     const top=plan(combo).filter((x,i)=>scores[i]>=x.full*.9).map(x=>x.id), n=top.length;
     return [...(n===6?['sheng']:n>2?['ju']:n?[]:['qun']),...top];
   };
+  // 组合称号：几科一起到九成，或者六科摆在一起看。第四项是要到九成的科目，没有就看 mixes 里单独的条件
+  const MIXES=[['main','三巨头本人','All three giants',['yw','sx','yy']],['li','纯血理科生','Pure-blood science',['wl','hx','sw']],
+    ['wen','纯血文科生','Pure-blood humanities',['ls','zz','dl']],['hun','混血选手','The hybrid'],
+    ['liu','六边形战士','Hexagon warrior'],['duan','端水大师','Master of balance'],['pian','偏科战神','Lopsided war god'],
+    ['ywyy','双语主持人','Bilingual host',['yw','yy']],['sxwl','草稿纸杀手','Scratch-paper killer',['sx','wl']],
+    ['sxyy','留学中介重点客户','Agency’s dream client',['sx','yy']],['hxsw','生化危机本人','The biochemical hazard',['hx','sw']],
+    ['wlhx','竞赛班漏网之鱼','The one the olympiad class missed',['wl','hx']],['wldl','天气预报员','Weather forecaster',['wl','dl']],
+    ['ywls','当代太史公','Grand historian of today',['yw','ls']],['ywzz','校长代笔人','The principal’s ghostwriter',['yw','zz']],
+    ['lszz','退休老干部','Retired official',['ls','zz']],['lsdl','穿越种子选手','Top seed for time travel',['ls','dl']],
+    ['dlsw','荒野求生选手','Wilderness survivor',['dl','sw']]];
+  // 一次最多三个，难得的在前：三科的、看六科形状的、两科的。三科的已经领了，里面的两科就不再重复
+  const mixes=(scores,combo)=>{
+    if (!scores) return [];
+    const subjects=plan(combo), ids=subjects.map(x=>x.id), top=ids.filter((id,i)=>scores[i]>=subjects[i].full*.9);
+    const all=need=>need.every(id=>top.includes(id)), chosen=ids.filter(id=>!['yw','sx','yy'].includes(id));
+    const three=MIXES.filter(t=>t[3]?.length===3 && all(t[3])).map(t=>t[0]);
+    if (all(chosen) && !three.some(id=>id!=='main')) three.push('hun');
+    const used=[...(three.includes('main')?[['yw','sx','yy']]:[]),...(all(chosen)?[chosen]:[])], shape=[];
+    // 有一科缺考，形状就不算数
+    if (top.length<6 && !scores.includes(null)) {
+      const rate=scores.map((v,i)=>v/subjects[i].full), low=Math.min(...rate), high=Math.max(...rate);
+      if (low>=.8) shape.push('liu');
+      else if (high-low<=.2+1e-9) shape.push('duan');
+      else if (top.length && low<.5) shape.push('pian');
+    }
+    const two=MIXES.filter(t=>t[3]?.length===2 && all(t[3]) && !used.some(u=>t[3].every(id=>u.includes(id)))).map(t=>t[0]);
+    return [...three,...shape,...two].slice(0,3);
+  };
   const sum=scores=>scores.reduce((n,v)=>n+(v || 0),0);
   function record(s,date) {
     const r=score(s), scores=r.subjects.map(x=>x.absent?null:x.scaled);
@@ -44,12 +72,13 @@
   const past=v=>Array.isArray(v)?v.map(unpack).filter(Boolean).slice(-20):[];
   // 220 分以下没有学校可报，去复读班
   const place=r=>r.pick?r.pick[0]:A.list(r.total,false,r.combo).length?'':A.REPEAT;
-  const api={record,pack,unpack,past,place,nicks,TAGS,NICKS};
+  const api={record,pack,unpack,past,place,nicks,mixes,TAGS,NICKS,MIXES};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
   const tag=r=>{ const t=TAGS.find(t=>t[0]===r.tag); return L(t[1],t[2]); };
-  const nick=r=>{ const t=NICKS.find(t=>t[0]===nicks(r.scores,r.combo)[0]); return L(t[1],t[2]); };
+  // 成绩条和对照里地方小，只写总称和最难得的一个组合
+  const nick=r=>[...nicks(r.scores,r.combo).slice(0,1),...mixes(r.scores,r.combo).slice(0,1)].map(id=>{ const t=[...NICKS,...MIXES].find(t=>t[0]===id); return L(t[1],t[2]); }).join(L('、',', '));
   const points=r=>L(`${r.total} 分`,`${r.total} points`);
   const mark=v=>v===null?L('缺考','Absent'):v;
   const short=n=>n===A.REPEAT?L('复读班','Repeat class'):n;

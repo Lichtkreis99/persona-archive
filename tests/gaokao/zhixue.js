@@ -97,10 +97,10 @@
     const people=[], wide=matchMedia('(min-width:900px)');
     result.subjects.forEach((x,i)=>{ for (const r of x.rows) if (r.pray) people.push([person(subjects[i],r),subjects[i],r]); });
 
-    // 外号：总称或前两科配图，剩下的列一行
-    const {art,called}=window.GAOKAO_TRAITS, NICKS=window.GAOKAO_RECORD.nicks(result.subjects.map(x=>x.absent?null:x.scaled),combo);
+    // 外号：总称和组合称号配图，学科外号列一行；没有组合时前两科也配图
+    const {art,called}=window.GAOKAO_TRAITS, SCORES=result.subjects.map(x=>x.absent?null:x.scaled), NICKS=window.GAOKAO_RECORD.nicks(SCORES,combo), MIXES=window.GAOKAO_RECORD.mixes(SCORES,combo);
     const nick=id=>{ const c=called(id); return `<div class="trait">${art(ctx,id,'nick')}<div><b>${c.name}</b><br>${c.say}</div></div>`; };
-    const big=NICKS.slice(0,sub(NICKS[0])?2:1), rest=NICKS.slice(big.length);
+    const head=sub(NICKS[0])?(MIXES.length?0:2):1, big=[...NICKS.slice(0,head),...MIXES], rest=NICKS.slice(head);
     function all() {
       const fulls=ORDER.map(id=>sub(id).full), old=past.filter(r=>r.combo===combo).map(r=>({scores:ORDER.map(id=>once(r,id))}));
       return card('',`<p class="big"><b>${result.total}</b>/750</p>${belt(now,L(...REMARK[now.grade]))}
