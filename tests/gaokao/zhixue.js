@@ -104,7 +104,7 @@
           :L('一个点连不成线。想看趋势，再考一次。','One dot is not a trend. Take it again to draw the line.')}</p>`)+
         card(L('发挥水平学科诊断','Subject diagnosis'),radar(ORDER.map(id=>(by(id).absent?0:by(id).scaled)/sub(id).full),usual(old,fulls),ORDER.map(id=>name(sub(id))))+legend,
           L(`越靠外，得分率越高。灰线是全省中位数 ${MIDDLE} 分折成的得分率，六科用同一个。考过两次以上，才有平时水平。`,`Further out means a higher share of the marks. The grey line is the provincial median, ${MIDDLE} of 750, for every subject. Usual level appears from your second attempt.`))+
-        card(L('考场画像','Exam profile'),result.portraits.map(p=>`<div class="trait"><b>${name(p)}</b><br>${L(p.text,p.enText)}</div>`).join('')+`<a class="all12" href="#/v/gaokao/atlas">${L('十二种都看看','See all twelve')}</a>`)+
+        card(L('考场画像','Exam profile'),result.portraits.map(p=>`<div class="trait">${window.GAOKAO_TRAITS.art(ctx,p.id)}<div><b>${name(p)}</b><br>${L(p.text,p.enText)}</div></div>`).join('')+`<a class="all12" href="#/v/gaokao/atlas">${L('十二种都看看','See all twelve')}</a>`)+
         (people.length?card(L('祈请名册','People you asked'),people.map(([p,x,r])=>`<div class="visitor"><img width="37" height="47" alt="" src="${ctx.asset('assets/img/gaokao/'+p.id+'.webp')}">
           <div><b lang="zh-CN">${p.name}</b>　${name(x)} · <span lang="zh-CN">${r.t}</span></div><span>${L(r.pray.n+' 次',r.pray.n===1?'Once':'Twice')}</span></div>`).join('')):'');
     }

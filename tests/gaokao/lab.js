@@ -9,6 +9,9 @@
   const mid='text-anchor="middle"', dash='stroke-dasharray="4 4"', ink='var(--gk-ink)';
   const plot=(fn,a,b,n=120)=>'M'+Array.from({length:n+1},(_,i)=>fn(mix(a,b,i/n)).map(f).join(' ')).join('L');
 
+  // 坐标轴：左下角 (x,y)，横轴到 right，纵轴到 top
+  const axes=(x,y,right,top)=>line(`M${x} ${y}H${right}M${right-6} ${y-4}L${right} ${y} ${right-6} ${y+4}M${x} ${y}V${top}M${x-4} ${top+6}L${x} ${top} ${x+4} ${top+6}`);
+
   // —— 各题背后的量，核对脚本会拿它们和答案对照 ——
   const law={
     // 水库：把斜的那一块削平，底面积是多少
@@ -49,21 +52,25 @@
         line(`M${X(130)} ${y1+16}H${X(190)}`+Array.from({length:7},(_,i)=>`M${X(130+10*i)} ${y1+16}v${i===1||i===5?-8:-4}`).join(''))+
         text(X(140),y1+31,'140',mid)+text(X(180),y1+31,'180',mid)+text(x0+12,18,'157.5 m')+text(x0+12,y1+18,'148.5 m')+text(X(190)+6,y1+20,'km²');
     }},
-    sx7:{w:300,h:176,t:0,tip:['拖动，把 0.1 换成别的数','Drag to swap 0.1 for another number'],name:'三根柱子，高度随 x 变化',draw(t) {
-      const x=mix(.1,.6,t), v=law.trio(x), y=140;
-      return ['a','b','c'].map((k,i)=>`<rect class="f" x="${70+i*64}" y="${f(y-v[k]*82)}" width="32" height="${f(v[k]*82)}"/>`+
-        text(86+i*64,y+16,k,mid+' font-style="italic"')+text(86+i*64,y+33,['x·eˣ','x/(1−x)','−ln(1−x)'][i],mid)).join('')+
-        line(`M50 ${y}H250`)+text(12,22,`x = ${x.toFixed(2)}`);
+    // 从 0 到 0.93 的全景一路放大到 0.1 附近。全景右端 a、c 会再交叉一次，光看远处会看错
+    sx7:{w:320,h:182,t:0,tip:['拖动，朝 x = 0.1 放大','Drag to zoom in on x = 0.1'],name:'三条函数曲线，可以朝 x 等于 0.1 的地方放大',draw(t) {
+      const x0=.1, y0=.1085, kx=300*30**t, ky=60*150**t, cx=mix(50,165,t), cy=mix(145,86,t), X=x=>cx+(x-x0)*kx, Y=y=>cy-(y-y0)*ky;
+      const from=Math.max(0,x0+(20-cx)/kx), to=Math.min(.985,x0+(312-cx)/kx), style=['','stroke-dasharray="7 4"','stroke-dasharray="1.5 3.5"'];
+      const O=[X(0),Y(0)], keys=['a','b','c'];
+      return `<defs><clipPath id="gk-zoom"><rect x="8" y="6" width="306" height="158"/></clipPath></defs><g clip-path="url(#gk-zoom)">`+
+        line(`M${f(O[0])} 6V164M8 ${f(O[1])}H314`)+line(`M${f(cx)} ${f(Y(law.trio(x0).b))}V164`,'s','stroke-dasharray="2 4" style="stroke-width:.9"')+
+        keys.map((k,i)=>line(plot(x=>[X(x),Y(law.trio(x)[k])],from,to,160),'s',style[i]+' style="stroke-width:1.8"')).join('')+
+        keys.map(k=>`<circle cx="${f(cx)}" cy="${f(Y(law.trio(x0)[k]))}" r="${f(mix(2,3,t))}" fill="${ink}"/>`).join('')+'</g>'+
+        text(cx,179,'0.1',mid)+
+        ['y = xeˣ','y = x/(1−x)','y = −ln(1−x)'].map((s,i)=>line(`M14 ${20+i*19}h26`,'s',style[i]+' style="stroke-width:1.8"')+text(47,25+i*19,s)).join('');
     }},
-    sx8:{w:300,h:170,t:.3,tip:['拖动，改变侧棱','Drag to change the edge'],name:'球内的正四棱锥，右边的柱子是体积',draw(t,now,m) {
-      const P=window.GAOKAO_PRAY, v=P.volume(law.edge(t)), k=6, y=n=>152-n*k;
-      // 拖得快会跳过中间的位置，把跳过的一段补上
-      for (let i=0;i<=40;i++) { const u=P.volume(law.edge(mix(m.t ?? t,t,i/40))); m.hi=Math.max(m.hi ?? u,u); m.lo=Math.min(m.lo ?? u,u); }
-      m.t=t;
-      return P.solid([t])+`<rect class="f" x="204" y="${f(y(v))}" width="30" height="${f(v*k)}"/>`+line('M204 6V152H234V6')+
-        line(Array.from({length:8},(_,i)=>`M234 ${y(3*i+3)}h6`).join(''))+
-        [m.hi,m.lo].map(n=>line(`M200 ${f(y(n))}l-9 -4v8Z`,'s',`style="fill:${ink}"`)).join('')+
-        text(219,166,'V',mid+' font-style="italic"')+text(246,y(23),'每格 3');
+    sx8:{w:330,h:176,t:.3,tip:['拖动侧棱，描出体积的曲线','Drag the edge to trace the volume'],name:'球内的正四棱锥，右边描出体积随侧棱变化的曲线',draw(t,now,m) {
+      const P=window.GAOKAO_PRAY, X=u=>188+u*118, y=n=>154-n*6, at=u=>[X(u),y(P.volume(law.edge(u)))];
+      // 只画拖到过的那一段，没去过的地方不替他画
+      m.lo=Math.min(m.lo ?? t,t); m.hi=Math.max(m.hi ?? t,t);
+      return P.solid([t])+axes(172,154,322,8)+line(Array.from({length:7},(_,i)=>`M172 ${y(3*i+3)}h4`).join(''))+
+        [3,4,5].map(l=>{ const u=(l-3)/(law.edge(1)-3); return line(`M${f(X(u))} 154v-4`)+text(X(u),171,l,mid); }).join('')+text(154,18,'V','font-style="italic"')+text(320,171,'l',mid+' font-style="italic"')+text(182,18,'每格 3')+
+        (m.hi>m.lo?line(plot(at,m.lo,m.hi,80),'r'):'')+line(`M${f(X(t))} 154V${f(at(t)[1])}`,'s','stroke-dasharray="2 4"')+`<circle cx="${f(X(t))}" cy="${f(at(t)[1])}" r="3.5" fill="${ink}"/>`;
     }},
     sx12:{w:320,h:170,t:.5,tip:['拖动，换一条也符合条件的 f(x)','Drag for another f(x) that fits'],name:'一条满足题目条件的函数曲线',draw(t) {
       const g=law.wave(t), X=x=>86+x*46, Y=y=>86-y*32;
@@ -73,22 +80,25 @@
         [-1,-.5,0,2,4].map(x=>`<circle cx="${X(x)}" cy="${f(Y(g(x)))}" r="3" fill="${ink}"/>`).join('');
     }},
     wl1:{w:330,h:158,t:0,tip:['拖动，把箱子搬过去','Drag to move the crate'],name:'箱子先从二楼升到四楼，再沿圆形廊道走到对面',draw(t) {
-      const {up,turn}=law.haul(t), k=10, base=140, y=n=>base-n*k, cx=248, cy=82, r=52;
+      const {up,turn}=law.haul(t), k=10, base=140, y=n=>base-n*k, cx=264, cy=82, r=44;
       const at=[cx-r*Math.cos(turn),cy-r*Math.sin(turn)], box=(x,y)=>`<rect x="${f(x-6)}" y="${f(y-6)}" width="12" height="12" fill="${ink}"/>`;
-      return line([0,3.4,6.1,8.8,11.5].map(n=>`M16 ${f(y(n))}H84`).join('')+`M16 ${y(11.5)}V${base}M84 ${y(11.5)}V${base}`)+
-        ['一','二','三','四'].map((s,i)=>text(20,y([0,3.4,6.1,8.8][i])-6,s+'楼')).join('')+box(68,y(3.4+up)-6)+
-        `<rect class="f" x="118" y="${f(base-up*18)}" width="18" height="${f(up*18)}"/>`+line(`M118 34V${base}H136V34`)+text(127,155,'W',mid+' font-style="italic"')+
+      const g=u=>[110+u*70,base-law.haul(u).up*17];
+      return line([0,3.4,6.1,8.8,11.5].map(n=>`M12 ${f(y(n))}H80`).join('')+`M12 ${y(11.5)}V${base}M80 ${y(11.5)}V${base}`)+
+        ['一','二','三','四'].map((s,i)=>text(16,y([0,3.4,6.1,8.8][i])-6,s+'楼')).join('')+box(64,y(3.4+up)-6)+
+        axes(110,base,190,26)+text(98,34,'W',mid+' font-style="italic"')+text(150,157,'时间',mid)+(t?line(plot(g,0,t,60),'r'):'')+`<circle cx="${f(g(t)[0])}" cy="${f(g(t)[1])}" r="3.5" fill="${ink}"/>`+
         `<circle class="s" cx="${cx}" cy="${cy}" r="${r}" ${dash}/>`+text(cx,cy+4,'四楼',mid+' opacity=".55"')+
-        text(cx-r-18,cy+5,'M','font-style="italic"')+text(cx+r+8,cy+5,'N','font-style="italic"')+
+        text(cx-r-17,cy+5,'M','font-style="italic"')+text(cx+r+9,cy+5,'N','font-style="italic"')+
         (t>=.35?line(`M${cx-r} ${cy}A${r} ${r} 0 0 1 ${at.map(f).join(' ')}`,'r','style="stroke-width:4"')+line(`M${cx-r} ${cy}L${at.map(f).join(' ')}`,'s',dash)+box(...at):'');
     }},
-    wl4:{w:330,h:172,t:.12,live:true,tip:['拖动，抬高轨道','Drag to raise the orbit'],name:'空间站绕地球转，右边两根柱子是能量的变化',draw(t,now,m) {
+    wl4:{w:330,h:172,t:.12,live:true,tip:['拖动，抬高轨道','Drag to raise the orbit'],name:'空间站绕地球转，右边两条曲线是能量随轨道半径的变化',draw(t,now,m) {
       const {r,pull,slow}=law.climb(t), R=46, cx=92, cy=86;
       m.a=(m.a ?? 1)+Math.min(100,now-(m.now ?? now))*.0016*r**-1.5; m.now=now;
-      const y=148, k=290;
+      const y=148, k=270, X=u=>200+u*106, by=key=>u=>[X(u),y-law.climb(u)[key]*k];
       return `<circle class="f" cx="${cx}" cy="${cy}" r="24"/>`+text(cx,cy+5,'地球',mid)+`<circle class="s" cx="${cx}" cy="${cy}" r="${R}" ${dash}/><circle class="r" cx="${cx}" cy="${cy}" r="${f(R*r)}"/>`+
         `<circle cx="${f(cx+R*r*Math.cos(m.a))}" cy="${f(cy-R*r*Math.sin(m.a))}" r="5" fill="${ink}"/>`+
-        [[pull,212,'克服引力'],[slow,276,'动能减少']].map(([v,x,s])=>`<rect class="f" x="${x}" y="${f(y-v*k)}" width="28" height="${f(v*k)}"/>`+text(x+14,y+17,s,mid)).join('')+line(`M196 ${y}H322`);
+        axes(200,y,322,12)+text(200,166,'<tspan font-style="italic">r</tspan><tspan dy="3" style="font-size:10px">1</tspan>',mid)+text(318,166,'r','font-style="italic"')+
+        [['pull','克服引力',''],['slow','动能减少','stroke-dasharray="6 4"']].map(([key,s,d],i)=>line(`M210 ${22+i*18}h20`,'s',d)+text(236,27+i*18,s)+
+          (t?line(plot(by(key),0,t,60),'s',d):'')+`<circle cx="${f(X(t))}" cy="${f(by(key)(t)[1])}" r="3.2" fill="${ink}"/>`).join('');
     }},
     wl13:{w:250,h:180,t:0,live:true,tip:['左右拖动，松手看他站不站得住','Drag, then let go and see if he holds'],name:'运动员侧身过弯，身体与冰面的夹角可以改变',draw(t,now,m) {
       const a=law.lean(t), off=law.tip(a), still=now===0;

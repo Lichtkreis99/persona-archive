@@ -19,17 +19,20 @@
   };
   const {L}=PA;
 
-  function show(view,s,past) {
+  // 考务手册的画风，只有智学网的青和灰两种颜色
+  const art=(ctx,id)=>`<span class="pic" aria-hidden="true" style="background-image:url('${ctx.asset(`assets/img/gaokao/trait-${id}.webp`)}')"></span>`;
+
+  function show(view,s,past,ctx) {
     const now=s?.seen?window.GAOKAO_SCORE.score(s).portraits.map(p=>p.id):[], old=past.map(r=>r.tag), got=new Set([...now,...old]).size;
     const stamp=id=>now.includes(id)?`<i>${L('这次','This time')}</i>`:old.includes(id)?`<i class="was">${L('以前','Before')}</i>`:'';
     view.innerHTML=`<div class="gk desk"><section class="atlas"><small>${L('附录','Appendix')}</small><h1>${L('考场画像','Exam profiles')}</h1>
       <p>${L('一共十二种，一次最多领三个。看的是你在考场上干了什么，总分高低不算。','Twelve in all, up to three per attempt. They come from what you did in the room, not your total.')}${got?L(`你领到过 ${got} 种。`,` You have earned ${got}.`):''}</p>
       <ol>${TAGS.map(([id,zh,en])=>{
         const [say,sayEn,how,howEn]=TRAITS[id];
-        return `<li><h2>${L(zh,en)}${stamp(id)}</h2><p>${L(say,sayEn)}</p><small>${L(how,howEn)}</small></li>`;
+        return `<li>${art(ctx,id)}<h2>${L(zh,en)}${stamp(id)}</h2><p>${L(say,sayEn)}</p><small>${L(how,howEn)}</small></li>`;
       }).join('')}</ol>
       ${s?.seen?window.GAOKAO_RESULT.trail('',s):`<div class="actions"><a class="go" href="#/v/gaokao">${L('回封面','Back to cover')}</a></div>`}</section></div>`;
     window.scrollTo(0,0);
   }
-  window.GAOKAO_TRAITS={TRAITS,show};
+  window.GAOKAO_TRAITS={TRAITS,art,show};
 })();

@@ -375,7 +375,9 @@ body[data-gk] #view { animation:none }
 .gk .legend .usual { --c:#f0a63a }
 .gk .legend .usual::before { --c:#f0a63a }
 .gk .legend .mid::before { background:linear-gradient(90deg,#c3c5ca 0 4px,transparent 4px 5.5px,#c3c5ca 5.5px 9.5px,transparent 9.5px 11px,#c3c5ca 11px) center/100% 2px no-repeat }
-.gk .trait { padding:10px 0; border-bottom:1px solid #f0f1f4 }
+.gk .trait { display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid #f0f1f4 }
+.gk .pic { display:block; aspect-ratio:4/3; background:center/cover no-repeat }
+.gk .trait .pic { flex:none; width:min(42%,190px); border-radius:6px }
 .gk .trait:last-child { border:0; padding-bottom:0 }
 .gk .visitor { display:grid; grid-template-columns:37px minmax(0,1fr) auto; align-items:center; gap:12px; padding:8px 0 }
 .gk .visitor img { width:37px; height:47px }
@@ -482,6 +484,7 @@ body[data-gk] #view { animation:none }
 .gk .atlas>p { margin:8px 0 0; max-width:36em }
 .gk .atlas ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 40px; margin:26px 0 0; padding:0; list-style:none; border-top:2px solid }
 .gk .atlas li { padding:18px 0; border-bottom:1px solid var(--gk-rule) }
+.gk .atlas .pic { margin-bottom:14px }
 .gk .atlas h2 { display:flex; align-items:center; gap:10px; font-size:20px }
 .gk .atlas h2 i { flex:none; padding:0 7px; border:1.5px solid var(--gk-red); border-radius:2px; color:var(--gk-red); font-size:13px; line-height:1.6; font-style:normal; transform:rotate(-4deg) }
 .gk .atlas h2 .was { color:var(--gk-mut); border-color:currentColor }
