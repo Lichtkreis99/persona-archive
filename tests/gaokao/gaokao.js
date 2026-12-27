@@ -137,7 +137,7 @@
         <table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
         <tbody>${subjects.map(x=>`<tr><td>${date(x)}</td><td>${name(x)}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>
         <div class="actions">${s?.seen?'':`<button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.stage==='end'?L('查成绩','Check scores'):L('继续考试','Resume')}</button>`}
-        ${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}</div>${s?.seen?window.GAOKAO_RESULT.trail('',s):''}`);
+        ${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}<a class="go" href="#/v/gaokao/atlas">${L('考场画像','Exam profiles')}</a></div>${s?.seen?window.GAOKAO_RESULT.trail('',s):''}`);
       if ($('.primary')) $('.primary').onclick = ()=>{ if (!s) { location.hash='#/v/gaokao/papers'; return; } if (bell) enableAudio(); enter(); };
     }
     function show() {
@@ -167,7 +167,8 @@
     }
     if (!E.valid(s)) s = null;
     file();
-    if (parts[0]==='apply' && s?.seen) {
+    if (parts[0]==='atlas') window.GAOKAO_TRAITS.show(view,s,past());
+    else if (parts[0]==='apply' && s?.seen) {
       window.GAOKAO_ADMIT.show(view,s,ctx,{save,reset,restart,confirm,who:form.name});
     } else if (parts[0]==='zhixue' && s?.seen) {
       cleanup = window.GAOKAO_ZHIXUE.show(view,s,ctx,{reset,name,form,past:past(),date:ctx.db.me.results.gaokao?.date || ctx.today()});

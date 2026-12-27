@@ -51,7 +51,7 @@
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
       <div class="rows"></div>
       <nav><button class="prev">${L('上一页','Previous')}</button><span role="status"></span><button class="next">${L('下一页','Next')}</button></nav>
-      </section>${window.GAOKAO_RESULT.trail('apply',s)}</div>`;
+      ${window.GAOKAO_RESULT.trail('apply',s)}</section></div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector('.guide '+sel), rows=$('.rows');
     const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${x[2]}</span><span>${note}</span>`;
@@ -108,7 +108,7 @@
     const who=ctx.esc((o.who || '').trim()) || '考生';
     const again=!s.pick, name=again?REPEAT:s.pick[0], x=again?null:find(s.pick), {total}=window.GAOKAO_SCORE.score(s);
     const k=again?'classic':kind(name);
-    view.innerHTML=`<div class="gk desk admit"><div class="letter k-${k}" style="--school:${again?REST[2]:color(name)}">
+    view.innerHTML=`<div class="gk desk admit" style="--school:${again?REST[2]:color(name)}"><div class="letter k-${k}">
       <div class="flap"><button class="front" aria-label="${L('翻开录取通知书','Open the admission letter')}">${ART[k]}
         <span class="who">${crest(ctx,name)}${title(ctx,name)}</span>
         <span class="big" lang="zh-CN">录取通知书</span><span class="year">2022</span><span class="opens">${L('点一下翻开','Tap to open')}</span></button>

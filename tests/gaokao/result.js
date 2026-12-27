@@ -129,8 +129,7 @@
       const result=window.GAOKAO_SCORE.score(s);
       box.innerHTML=`<div class="waiting" role="status">${L('查询人数较多，请稍候……','Many people are checking results. Please wait…')}</div>
         <button class="skip">${L('直接看成绩单','Show all scores')}</button><div class="report" hidden>${transcript(result.subjects,result.total,form,who)}
-        <div class="after" hidden><a class="push" href="#/v/gaokao/zhixue"><i>${owl}</i><span><b>${L('智学网','Zhixue')}</b>${L('考试院只说你考了几分。分是怎么没的，点这里。','The exam authority only tells you the score. Tap to see where the points went.')}</span><small>${L('现在','now')}</small></a>
-        ${trail('exam',s)}</div></div>`;
+        <div class="after" hidden>${trail('exam',s)}</div></div>`;
       const wait=$('.waiting'), sheet=$('.report'), skip=$('.skip'), number=$('.sum');
       const scores=[...sheet.querySelectorAll('.score')];
       $('.verify a').onclick=e=>{
