@@ -1111,8 +1111,8 @@
     if (!volumes.some((v) => db.me.results[v.id])) { toast(L("还没有任何印章，先做一册测试吧", "No stamps yet. Take a test first.")); return; }
     const code = makeCode();
     const link = shareLink(code);
-    // 在某一册自己的结果页点开时，默认给这一册的结果图
-    const curId = displayBook(location.hash.split('/')[2])?.dataId || (location.hash.match(/^#\/v\/([a-z]+)\/(?:[a-z]+\/)?result\/?$/) || [])[1];
+    // 在某一册自己的结果页点开时，默认给这一册的结果图；别的页面可以用 id 指定
+    const curId = opts.id || displayBook(location.hash.split('/')[2])?.dataId || (location.hash.match(/^#\/v\/([a-z]+)\/(?:[a-z]+\/)?result\/?$/) || [])[1];
     const curV = curId ? volumes.find((v) => v.id === curId && db.me.results[v.id]) : null;
     const inv = inviteLink(curV ? curV.id : null);
     const curName = curV ? curV.stamp(db.me.results[curV.id]).name : '';

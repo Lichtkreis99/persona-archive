@@ -139,9 +139,11 @@
     } else if (parts[0]==='result') {
       const friend=parts[1]?ctx.friend(parts[1]):null, r=(friend || ctx.db.me).results.gaokao;
       if (!r || (parts[1] && !friend)) { location.replace(parts[1]?'#/friends':'#/v/gaokao'); return; }
+      // 成绩条给朋友看；自己看通知书或成绩单，重考期间才靠它留着上一次的成绩
+      if (!friend && s?.seen) { location.replace(R.place(r)?'#/v/gaokao/apply':'#/v/gaokao/exam'); return; }
       const link=(to,text)=>`<a class="button" href="#/${to}">${text}</a>`;
       R.slip(view,r,friend?friend.name:form.name,ctx,friend?link('v/gaokao',L('我也去考','Take it myself')):
-        (s?.seen?link('v/gaokao/apply',R.place(r)?L('看录取通知书','View admission letter'):L('填报志愿','Choose a school'))+link('v/gaokao/exam',L('看成绩单','View scores')):link('v/gaokao',L('回封面','Back to cover')))
+        link('v/gaokao',L('回封面','Back to cover'))
         +(DRAFT?'':`<button class="send">${L('分享','Share')}</button>`));
       if ($('.send')) $('.send').onclick=()=>ctx.openShare();
     } else if (parts[0]==='apply' || parts[0]==='zhixue') {

@@ -117,7 +117,7 @@
       <article tabindex="-1" lang="zh-CN">${crest(ctx,name)}<header>${title(ctx,name)}</header><h1>录取通知书</h1><p>${who}同学：</p><p class="body">${body(again)}</p>
         <div class="sign">${name}<br>二〇二二年八月${seal}</div>
         <small>人格档案馆模拟，不是真实的录取通知书</small></article></div>
-      <div class="actions"><button class="keep">${L('存成图片','Save as image')}</button><button class="mine">${L('看成绩条','Score slip')}</button>${again?'':`<button class="refill">${L('重新填志愿','Choose again')}</button>`}
+      <div class="actions"><button class="keep">${L('存成图片','Save as image')}</button><button class="send">${L('分享','Share')}</button>${again?'':`<button class="refill">${L('重新填志愿','Choose again')}</button>`}
         <button class="repeat">${L('复读一年','Repeat the year')}</button><button class="retake">${L('重考 2022 年','Retake 2022')}</button></div></div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector(sel), box=$('.letter'), paper=$('article'), front=$('.front');
@@ -138,7 +138,7 @@
     if (!again) $('.refill').onclick=()=>{ delete s.pick; delete s.opened; o.save(); show(view,s,ctx,o); };
     $('.retake').onclick=o.reset;
     $('.keep').onclick=()=>window.GAOKAO_RECORD.save(s,(o.who || '').trim(),ctx);
-    $('.mine').onclick=()=>{ location.hash='#/v/gaokao/result'; };
+    $('.send').onclick=()=>ctx.openShare({id:'gaokao'});
     $('.repeat').onclick=()=>o.confirm(L('2023 年的卷子还在印。先把 2022 年的再做一遍？','The 2023 papers are still being printed. Take 2022 again?'),
       L('重考 2022 年','Retake 2022'),o.restart,L('再等等','Not yet'));
   }
