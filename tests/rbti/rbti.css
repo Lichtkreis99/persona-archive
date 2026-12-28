@@ -232,6 +232,13 @@ body[data-vol="rbti"] .bar { background:var(--paper); }
 @media (min-width:740px) {
   .rb-atlas { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
+@media (max-width:559px) {
+  /* 四十七位人物，手机上三列，字号跟着收 */
+  .rb-atlas { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .rb-atlas .rb-card { padding-bottom:10px; }
+  .rb-atlas .rb-card strong { font-size:15px; padding:0 2px; }
+  .rb-atlas .rb-seal { top:6px; right:6px; }
+}
 @media (max-width:410px) {
   .rb-near { margin-inline:-10px; }
   .rb-near strong { font-size:14px; }

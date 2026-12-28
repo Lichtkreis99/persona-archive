@@ -101,6 +101,16 @@ body[data-vol="acgti"] .bar { background:var(--paper) }
 .ac-tags span { border:1px solid; color:var(--ac-blue); padding:2px 8px; font-size:13px }
 .ac-near,.ac-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; text-align:center }
 .ac-grid { grid-template-columns:repeat(auto-fill,minmax(min(150px,43%),1fr)); gap:20px 14px }
+.ac-filter {
+  position:sticky; top:var(--bar-h); z-index:5;
+  display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto; gap:8px; align-items:center;
+  padding:8px; margin-bottom:18px; background:var(--card); border:1px solid var(--rule);
+}
+.ac-filter :is(input,select) { width:100%; min-width:0; min-height:44px }
+.ac-filter input { background:var(--card); color:var(--ink); border:1px solid var(--rule); border-radius:2px; padding:6px 10px; font:inherit; font-size:16px; -webkit-appearance:none; appearance:none }
+.ac-filter output { min-width:3em; color:var(--mute); font:13px var(--mono); text-align:center; white-space:nowrap }
+.ac .ac-grid { scroll-margin-top:calc(var(--bar-h) + 78px) }
+.ac-back { display:inline-flex; align-items:center; min-height:44px }
 .ac-card { padding:7px 7px 12px; align-content:start; overflow-wrap:anywhere }
 .ac-grid strong,.ac-grid small,.ac-near strong { display:block; margin-top:6px }
 .ac-detail { overflow-wrap:anywhere }
@@ -136,6 +146,15 @@ body[data-vol="acgti"]:has(.ac-stage) .key-nudge { display:none }
   .ac .btn-row { gap:12px }
   .ac .btn { padding-inline:12px }
   .ac-near { gap:8px; font-size:13px }
+  .ac .ac-grid { scroll-margin-top:calc(var(--bar-h) + 126px) }
+  .ac-filter { grid-template-columns:minmax(0,1fr) auto; gap:6px; margin-inline:-6px }
+  .ac-filter select { grid-row:2; font-size:14px }
+  .ac-filter select:last-of-type { max-width:40vw }
+  /* 一百多位角色，手机上三列，作品名只留一行，全名在弹窗里 */
+  .ac-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 8px }
+  .ac-grid .ac-card { padding:4px 4px 8px; line-height:1.4 }
+  .ac-grid strong { font-size:13px; margin-top:4px }
+  .ac-grid small { font-size:12px; margin-top:2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
   .ac-scale span:not(.ac-end) { max-width:2.1em }
   html[lang^="en"] .ac-scale span:not(.ac-end) { max-width:100% }
 }

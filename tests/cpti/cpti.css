@@ -210,7 +210,7 @@ html[data-fx="none"] .cp-rope-fill, html[data-fx="none"] .cp-opt .kn { transitio
 .cp-card .pic { display: block; aspect-ratio: 1; background: var(--paper-2); margin-bottom: 6px; overflow: hidden; }
 .cp-card .pic img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(.85); opacity: .38; transition: filter .3s, opacity .3s; }
 .cp-card.got .pic img { filter: none; opacity: 1; }
-.cp-card .n { font-size: 9.5px; letter-spacing: .04em; padding: 0 2px; }
+.cp-card .n { font-size: 11px; letter-spacing: 0; padding: 0 2px; }
 .cp-card b { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink-2); padding: 0 2px; }
 .cp-card .w { padding: 0 2px; }
 .cp-card .w { font-size: 11px; line-height: 1.4; }
@@ -396,3 +396,5 @@ html[data-lang="en"] .cp .cp-people .nm { overflow-wrap: anywhere; }
 @media (max-width: 600px) { .cp-hero svg { margin: 0; } .cp-lede { line-height: 1.7; } .cp-panel { margin-top: 10px; } }
 @media (min-width: 601px) { .cp-hero { padding-top: 36px; } }
 @media (min-width: 601px) { .cp-hero .cp-dims { margin-top: -4px; } .cp-lede { margin-bottom: 12px; } .cp-hero { padding-bottom: 14px; } }
+
+@media (max-width: 640px) { .cp-seg button { min-height: 44px; } }

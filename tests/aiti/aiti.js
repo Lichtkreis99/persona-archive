@@ -302,9 +302,9 @@
             <span class="ai-per">${DIMS.map((d, i) => `<i style="--dc:${d.color};--w:${x.per[i]}%" title="${esc(d.name)} ${x.per[i]}%"></i>`).join('')}</span></button>`).join('')}</div>
           <p class="ai-note">${PA.L("原站请 9 个大模型各自作答了同一套题。相似度按四维分数差计算（原站算法）；点开可以看它每题的选择和理由。", "The original site asked nine AI models to take this same test. Similarity uses its algorithm to compare scores across four dimensions. Select a model to see every answer and its reasoning.")}</p></section>
 
-        <section class="ai-sec" data-rv><h3 class="ai-h"><span class="mono">${rec.open ? '05' : '04'}</span>${PA.L("十六类型图鉴", "Field Guide: 16 Types")}</h3>
+        <section class="ai-sec" data-rv><details class="pa-fold"><summary><h3><span class="mono">${rec.open ? '05' : '04'}</span>${PA.L("十六类型图鉴", "Field Guide: 16 Types")}</h3><small>16</small></summary>
           ${atlasGrid(ev, ctx)}
-          <p class="ai-note">${PA.L("四个字母依次是：I 直觉 / L 逻辑，A 加速 / D 减速，R 重建 / E 改善，T 工具 / P 伙伴。", "The four letters stand for: I Intuition / L Logic, A Accelerate / D Decelerate, R Rebuild / E Enhance, T Tool / P Partner.")}</p></section>
+          <p class="ai-note">${PA.L("四个字母依次是：I 直觉 / L 逻辑，A 加速 / D 减速，R 重建 / E 改善，T 工具 / P 伙伴。", "The four letters stand for: I Intuition / L Logic, A Accelerate / D Decelerate, R Rebuild / E Enhance, T Tool / P Partner.")}</p></details></section>
 
         ${others.length ? `<section class="ai-sec"><h3 class="ai-h"><span class="mono">··</span>${PA.L("档案里的其他观测员", "Other Observers in Your Archive")}</h3><div class="ai-fr">${others.map((o) => {
           const e2 = evalRec(o.rec), same = ev.axes.filter((a, i) => a.code === e2.axes[i].code).length;

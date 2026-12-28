@@ -434,9 +434,9 @@
         ${people.length ? `<div class="cp-people" data-rv>${people.map((p) => `
           <a href="#/v/cpti/rel/${p.kind}/${encodeURIComponent(p.id)}"><span class="nm">${esc(p.name)}${p.kind === 'g' ? `<span class="cp-badge soft">${PA.L(`偷偷测`, `My take`)}</span>` : ''}</span><span class="cp-tag">${esc(REL[p.rel.id].name)}</span><span class="mono cp-mute">${p.rel.sim}%</span></a>`).join('')}</div>`
           : `<p class="empty-note">${PA.L(`档案里还没有做过 CPTI 的朋友。把档案码发给朋友，或者先「偷偷测」一位。`, `None of your friends in the archive have taken CPTI yet. Send them your archive code, or try answering for someone.`)}</p>`}
-        <div class="section-h"><h3>${PA.L(`关系图鉴`, `Relationship Field Guide`)}</h3><span class="eyebrow">${PA.L(`已收集 ${nGot} / ${can.size}`, `Collected ${nGot} / ${can.size}`)}</span></div>
+        <details class="pa-fold"><summary><h3>${PA.L(`关系图鉴`, `Relationship Field Guide`)}</h3><small>${PA.L(`已收集 ${nGot} / ${can.size}`, `Collected ${nGot} / ${can.size}`)}</small></summary>
         ${atlasGrid(rec, got, can, ctx)}
-        <p class="cp-hint">${rec.g ? `${PA.L(`按档案馆的规则，${GMARK[rec.g]}生可能收集到其中 ${can.size} 种；灰掉的几种只出现在${rec.g === 'm' ? '两位女生' : '两位男生'}之间。`, `Under the Archive's rules, you can collect ${can.size} types with your gender selection. Grayed-out types only occur between ${rec.g === 'm' ? 'two women' : 'two men'}.`)}` : PA.L("你没有填性别，只能收集 10 种不分性别的关系。", "With no gender specified, you can collect the 10 gender-neutral relationships.")}</p>`;
+        <p class="cp-hint">${rec.g ? `${PA.L(`按档案馆的规则，${GMARK[rec.g]}生可能收集到其中 ${can.size} 种；灰掉的几种只出现在${rec.g === 'm' ? '两位女生' : '两位男生'}之间。`, `Under the Archive's rules, you can collect ${can.size} types with your gender selection. Grayed-out types only occur between ${rec.g === 'm' ? 'two women' : 'two men'}.`)}` : PA.L("你没有填性别，只能收集 10 种不分性别的关系。", "With no gender specified, you can collect the 10 gender-neutral relationships.")}</p></details>`;
     }
 
     view.innerHTML = `
@@ -450,7 +450,7 @@
           <div class="cp-sheet-b">${radarHTML(rec.s)}${barsHTML(rec.s, null, esc)}</div>
         </article>
         ${body}
-        ${fr ? `<section class="cp-atlas-section"><h3>${PA.L(`关系图鉴`, `Relationship Field Guide`)}</h3><p>${PA.L(`点开任一关系查看详情`, `Select a relationship to explore`)}</p>${atlasGrid(rec, collection(ctx, owner), RULE.reachable(rec.g), ctx, false, relOf(ctx, rec)?.id)}</section>` : ''}
+        ${fr ? `<section class="cp-atlas-section"><details class="pa-fold"><summary><h3>${PA.L(`关系图鉴`, `Relationship Field Guide`)}</h3><small>25</small></summary><p>${PA.L(`点开任一关系查看详情`, `Select a relationship to explore`)}</p>${atlasGrid(rec, collection(ctx, owner), RULE.reachable(rec.g), ctx, false, relOf(ctx, rec)?.id)}</details></section>` : ''}
         <div class="cp-actions">
           ${fr ? `<a class="btn" href="#/friend/${encodeURIComponent(fr.id)}">${PA.L(`与我对照`, `Compare with me`)}</a><a class="btn ghost" href="#/friends">${PA.L(`返回朋友档案`, `Back to Friends`)}</a>`
                : `<button class="btn" id="share">${PA.L(`分享我的档案`, `Share my file`)}</button><a class="btn ghost" href="#/v/cpti">${PA.L(`偷偷测 / 重新测试`, `Answer for them / Retake`)}</a><a class="btn ghost" href="#/me">${PA.L(`查看档案卡`, `View file card`)}</a>`}

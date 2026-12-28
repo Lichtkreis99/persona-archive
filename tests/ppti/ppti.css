@@ -330,7 +330,7 @@ html:not([data-fx="rich"]) .pp-printer { animation-delay: 0s, 1.5s; }
 .pp-cmp-head .who .n { font-family: var(--serif); font-size: 22px; font-weight: 600; }
 .pp-cmp-head .vs { text-align: center; font-family: var(--serif); }
 .pp-cmp-head .vs b { display: block; font-size: 30px; line-height: 1.1; }
-.pp-cmp-head .vs span { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: .14em; }
+.pp-cmp-head .vs span:not(.tag) { font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: .14em; }
 
 @media (max-width: 640px) {
   .pp-slide { grid-template-columns: 1fr; }
@@ -378,7 +378,7 @@ html:not([data-fx="rich"]) .pp-printer { animation-delay: 0s, 1.5s; }
 .pp-atlas b { font-size: 12px; }
 .pp-atlas > button.cur { border: 2px solid var(--vol); background: var(--paper-2); }
 .pp-atlas > button:hover { border-color: var(--ink); }
-@media (max-width: 600px) { .pp-atlas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .pp-atlas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .pp-atlas > button { padding: 6px 4px 8px; font-size: 12px; } }
 .pp-atlas-modal { text-align: center; padding: 12px; overflow-wrap: anywhere; }
 .pp-atlas-modal > img { display: block; width: min(100%, 260px); max-height: 300px; object-fit: contain; margin: 0 auto 20px; }
 .pp-atlas-modal h4 { margin: 12px 0; font-size: 26px; }
@@ -436,3 +436,8 @@ html[data-lang="en"] .pp-go { text-indent: 0; letter-spacing: .12em; }
 @media (min-width: 601px) { .pp-intro { padding-top: 32px; } .pp-term { min-height: 6.4em; } .pp-slogan { margin-top: 30px; } .pp-start { margin-top: 28px; } }
 /* 内容不再在整屏里垂直居中：居中会把开始按钮推到屏幕下沿 */
 .pp-intro { justify-content: flex-start; }
+
+/* 手机没有键盘，收起按键提示，两枚翻页按钮也就不必折行 */
+@media (max-width: 640px) { .pp-qnav .pp-hint { display: none; } }
+/* 病历里的小标签在手机上不小于 11px */
+@media (max-width: 640px) { .pp-sec > h4 span, .pp-axis-cap, .pp-mate .t, .pp-ecg figcaption, .tag { font-size: 11px; } }

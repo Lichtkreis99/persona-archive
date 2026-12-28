@@ -383,9 +383,9 @@
           <ul class="ph-list">${ev.neutralIdx.map((i) => `<li><b>${esc(DIMS[i].name)}</b>${ctx.L('：', ': ')}${esc(DIMS[i].neutral)}</li>`).join('')}</ul>
           ${ev.clear ? `<p class="ph-note">${ev.clear === 3 ? ctx.L(`中立的那条轴不替你选边：结果同时给出相邻的 ${esc(ev.type.pair.join(' 与 '))} 两型，核心特征、流派与思想家只取三条清晰的轴。`, `The neutral axis is not forced to one side: both neighbouring types, ${esc(ev.type.pair.join(' and '))}, are shown, and traits, schools and thinkers come from your three clear axes.`) : ctx.L("清晰的维度不足三个，类型由各维度的文案拼接而成（原版做法）。", "With fewer than three clear leanings, your type combines the descriptions of the individual axes, following the original method.")}</p>` : ''}</section>` : ''}
 
-        <section class="ph-sec" data-rv><h3 class="ph-h"><span class="mono">§</span>${ctx.L("十六种四维清晰类型", "16 Types with Four Clear Leanings")}</h3>
+        <section class="ph-sec" data-rv><details class="pa-fold"><summary><h3><span class="mono">§</span>${ctx.L("十六种四维清晰类型", "16 Types with Four Clear Leanings")}</h3><small>16</small></summary>
           ${atlasGrid(ev, ctx)}
-          <p class="ph-note">${ctx.L(`另有一种全维度中立的「${esc(D.neutralType.name)}」（NNNN）。`, `There is also a type that is neutral on every axis: ${esc(D.neutralType.name)} (NNNN). `)}${ev.clear < 4 && ev.clear >= 3 ? ctx.L("两个虚线框是你所在的两型。", "The two dashed outlines mark the types you sit between.") : ''}</p></section>
+          <p class="ph-note">${ctx.L(`另有一种全维度中立的「${esc(D.neutralType.name)}」（NNNN）。`, `There is also a type that is neutral on every axis: ${esc(D.neutralType.name)} (NNNN). `)}${ev.clear < 4 && ev.clear >= 3 ? ctx.L("两个虚线框是你所在的两型。", "The two dashed outlines mark the types you sit between.") : ''}</p></details></section>
 
         ${others.length ? `<section class="ph-sec" data-rv><h3 class="ph-h"><span class="mono">§</span>${ctx.L("档案里的其他坐标", "Other Coordinates in Your Archive")}</h3><div class="ph-fr">${others.map((o) => {
           const e2 = evalRec(o.rec), same = ev.cl.filter((c, i) => c === e2.cl[i]).length;

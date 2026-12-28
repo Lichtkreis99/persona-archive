@@ -307,7 +307,7 @@
             const href = fr ? `#/friend/${encodeURIComponent(fr.id)}` : `#/friend/${encodeURIComponent(o.id)}`;
             return `<a href="${href}"><span>${esc(o.name)} <span class="sb-mute">· ${esc(o.rec.type)} ${esc(TYPES[o.rec.type].cn)}</span></span>${o.rec.type === rec.type ? PA.L("<span class=\"sb-chip\">同型</span>", "<span class=\"sb-chip\">Same type</span>") : ''}<span class="mono sb-mute">${PA.L(`同项 ${sameCount(ev.levels, ev2.levels)}/15`, `${sameCount(ev.levels, ev2.levels)}/15 match`)}</span></a>`;
           }).join('')}</div></section>` : ''}
-        <section class="sb-atlas-section"><h3>${PA.L("完整图鉴", "Full Field Guide")}</h3><p>${PA.L("点开任一类型查看详情", "Select a type to explore")}</p>${atlasGrid(rec, ctx)}</section>
+        <section class="sb-atlas-section"><details class="pa-fold"><summary><h3>${PA.L("完整图鉴", "Full Field Guide")}</h3><small>${Object.keys(TYPES).length}</small></summary><p>${PA.L("点开任一类型查看详情", "Select a type to explore")}</p>${atlasGrid(rec, ctx)}</details></section>
           <footer class="sb-foot">${special ? PA.L("本测试仅供娱乐。隐藏人格和傻乐兜底都属于作者故意埋的损招，请勿把它当成医学、心理学、相学、命理学或灵异学依据。", "For fun only. The hidden type and Happy Fool fallback are the author's little pranks. They offer no insight into medicine, psychology, face reading, fate, or the supernatural.") : PA.L("本测试仅供娱乐，别拿它当诊断、面试、相亲、分手、招魂、算命或人生判决书。你可以笑，但别太当真。", "For fun only. Not for diagnoses, job interviews, matchmaking, breakups, seances, fortune-telling, or passing judgment on your life. Have a laugh; don't take it too seriously.")}</footer>
         </article>
         <div class="sb-actions">

@@ -1338,12 +1338,22 @@
       <div class="pillar-compare"><span></span><b>${esc(me)}</b><b>${esc(displayName(f.name))}</b>
       ${data.books.map(b => `<span>${b.no}<br>${b.title}</span>${side(b,db.me,'')}${side(b,f,'/'+encodeURIComponent(f.id))}`).join('')}</div>`;
   }
+  const cmpOpen = {}; // 每位朋友打开着哪几册，看完整结果再回来时保持原样
+  let cameFrom = '', lastBook = '';
   function pageFriend(view, fid) {
     const f = db.friends.find((x) => x.id === fid);
     if (!f) { location.hash = '#/friends'; return; }
     setBar('friends', L("COMPARE · 对照", "COMPARE"));
     const me = db.me.name || L("我", "You");
     const both = stampedBooks().filter(v => v.ready && record(v, f.results));
+    // 十几册全摊开在手机上有十九屏，先只列两人的结果，点开再看细节；从哪一册过来就先打开哪一册。
+    const pairs = both.filter((v) => !v.dataId);
+    const left = ordinaryBooks().filter((v) => v.ready && !both.includes(v));
+    const lackMe = left.filter((v) => !db.me.results[v.id]), lackThem = left.filter((v) => db.me.results[v.id]);
+    const invited = kv.get(INVITE_KEY);
+    const from = cameFrom || (invited && invited.fid === f.id ? invited.v : '');
+    const opened = cmpOpen[fid] || (cmpOpen[fid] = new Set());
+    if (from) opened.add(from);
     view.innerHTML = `
       <section class="wrap page-title">
         <div class="eyebrow">${L("Compare · 对照", "Compare")}</div>
@@ -1352,12 +1362,25 @@
         ${volumes.some((v) => db.me.results[v.id]) ? `<div class="btn-row" style="margin-top:14px"><button class="btn small" id="send-back">${L(`把我的结果发给 ${esc(displayName(f.name))}`, `Send my results to ${esc(displayName(f.name))}`)}</button></div><p class="sh-hint" style="margin-top:6px">${L('对方打开后，在 TA 那边也能看到这份对照。', 'Once they open it, they’ll see this comparison on their side too.')}</p>` : ''}
       </section>
       <section class="wrap" style="margin-bottom:80px">
-        ${both.filter(v => !v.dataId).map((v) => `<div class="section-h" style="--vol:${v.color}"><h3>No.${v.no} ${esc(v.title)} <span style="font-size:14px;color:var(--mute)">${esc(v.sub)}</span></h3><a class="linkbtn" href="#/v/${v.id}/result/${encodeURIComponent(f.id)}">${L(`看 ${esc(displayName(f.name))} 的完整结果`, `View ${esc(displayName(f.name))}’s full results`)}</a></div>
-          <div style="--vol:${v.color}">${v.compare(db.me.results[v.id], f.results[v.id], { me, them: displayName(f.name) })}</div>`).join('')}
+        ${pairs.length > 1 ? `<div class="cmp-tools"><span class="eyebrow">${L('点开一册看对照', 'Open a volume to compare')}</span><button type="button" class="linkbtn" id="cmp-all"></button></div>` : ''}
+        ${pairs.map((v) => { const a = v.stamp(db.me.results[v.id]).name, b = v.stamp(f.results[v.id]).name; return `<details class="cmp-fold" data-cmp="${v.id}" style="--vol:${v.color}"${opened.has(v.id) || pairs.length === 1 ? ' open' : ''}>
+          <summary><span class="mono">${v.no}</span><b>${esc(v.title)}</b><span class="two${a === b ? ' same' : ''}"><i>${esc(a)}</i><i>${esc(b)}</i></span></summary>
+          <div class="cmp-body"><p class="cmp-full"><a class="linkbtn" href="#/v/${v.id}/result/${encodeURIComponent(f.id)}">${L(`看 ${esc(displayName(f.name))} 的完整结果`, `View ${esc(displayName(f.name))}’s full results`)} →</a></p>
+          ${v.compare(db.me.results[v.id], f.results[v.id], { me, them: displayName(f.name) })}</div></details>`; }).join('')}
         ${comparePillars(f, me)}
-        ${ordinaryBooks().filter((v) => v.ready && !both.includes(v)).map((v) => `<p class="empty-note">No.${v.no} ${esc(v.title)}${L('：', ': ')}${db.me.results[v.id] ? L(`${esc(displayName(f.name))} 还没做`, `${esc(displayName(f.name))} has not taken this test yet`) : L(`你还没做，<a href="#/v/${v.id}">去测试 →</a>`, `You have not taken this test yet. <a href="#/v/${v.id}">Take the test →</a>`)}</p>`).join('')}
+        ${left.length ? `<div class="cmp-left">
+          ${lackMe.length ? `<p><b>${L('你还没做', 'You haven’t taken')}</b>${lackMe.map((v) => `<a href="#/v/${v.id}">${esc(v.title)} →</a>`).join('')}</p>` : ''}
+          ${lackThem.length ? `<p><b>${L(`${esc(displayName(f.name))} 还没做`, `${esc(displayName(f.name))} hasn’t taken`)}</b>${lackThem.map((v) => `<span>${esc(v.title)}</span>`).join('')}</p>` : ''}
+        </div>` : ''}
       </section>`;
     const sb = $('#send-back'); if (sb) sb.addEventListener('click', () => openShare({ back: displayName(f.name) }));
+    const folds = [...view.querySelectorAll('[data-cmp]')], all = $('#cmp-all');
+    const label = () => { if (all) all.textContent = folds.every((d) => d.open) ? L('全部收起', 'Collapse all') : L('全部展开', 'Expand all'); };
+    folds.forEach((d) => d.addEventListener('toggle', () => { opened[d.open ? 'add' : 'delete'](d.dataset.cmp); label(); }));
+    if (all) all.addEventListener('click', () => { const open = !folds.every((d) => d.open); folds.forEach((d) => { d.open = open; }); });
+    label();
+    const target = from && folds.length > 1 && folds.find((d) => d.dataset.cmp === from);
+    if (target) setTimeout(() => { if (target.isConnected) target.scrollIntoView(); }); // 换页后会先回到页顶，等它回完再定位
     const inv = kv.get(INVITE_KEY); if (inv && inv.fid === f.id) kv.del(INVITE_KEY);
   }
 
@@ -1478,6 +1501,8 @@
     }
     const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
     if (parts[0] === 'wheel' || parts[0] === 'hyper') { history.replaceState(null, '', location.pathname + location.search + '#/me'); return render(); }
+    cameFrom = parts[0] === 'friend' ? lastBook : '';
+    lastBook = parts[0] === 'v' ? parts[1] : '';
     finish(() => {
       if (parts[0] === 'me') return pageMe(view);
       if (parts[0] === 'friends') return pageFriends(view);

@@ -596,6 +596,70 @@ html[data-theme="dark"] body:not([data-vol]) {
 .theme-sw { background: none; border: 0; padding: 10px 4px; margin: -10px 0; font: inherit; color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
 
 
+/* 结果页里的整套图鉴默认收成一行，分享和重测按钮不必滑过几十张图才够得到。 */
+.pa-fold { border-block: 1px solid var(--rule); }
+:is(.sm-block, .ai-sec):has(> .pa-fold) { padding-block: 0; }
+:is(.sm-block, .ai-sec) > .pa-fold { border: 0; }
+.pa-fold > summary { display: flex; align-items: center; gap: 12px; min-height: 56px; cursor: pointer; list-style: none; }
+.pa-fold > summary::-webkit-details-marker { display: none; }
+.pa-fold > summary h3 { display: flex; align-items: baseline; gap: 12px; margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: .08em; }
+.pa-fold > summary h3 .mono { font-size: 12px; color: var(--mute); letter-spacing: 0; }
+.pa-fold > summary small { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--mute); white-space: nowrap; }
+.pa-fold > summary::after, .cmp-fold > summary::after {
+  content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s var(--ease); }
+.pa-fold[open] > summary::after, .cmp-fold[open] > summary::after { transform: translateY(4px) rotate(-135deg); }
+.pa-fold[open] { padding-bottom: 18px; }
+.pa-fold > p:not([class]) { margin: 0 0 14px; color: var(--mute); font-size: 13px; }
+:is(.pa-fold, .cmp-fold) > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* 朋友对照：一册一行，先看两人各是什么，点开再看细节 */
+.cmp-tools { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--ink); }
+.cmp-fold { border-bottom: 1px solid var(--rule); scroll-margin-top: var(--bar-h); }
+.cmp-fold > summary { display: grid; grid-template-columns: 2em minmax(0, 9em) minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 60px; padding: 8px 0; cursor: pointer; list-style: none; }
+.cmp-fold > summary::-webkit-details-marker { display: none; }
+.cmp-fold > summary .mono { font-size: 12px; color: var(--mute); }
+.cmp-fold > summary b { font-family: var(--serif); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.cmp-fold .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; line-height: 1.4; }
+.cmp-fold .two i { font-style: normal; min-width: 0; overflow-wrap: anywhere; }
+.cmp-fold .two i + i { color: var(--ink-2); border-left: 1px solid var(--rule); padding-left: 10px; }
+.cmp-fold .two.same i { font-weight: 600; color: var(--ink); }
+.cmp-fold[open] > summary { box-shadow: inset 0 -2px 0 var(--vol); }
+.cmp-body { padding: 10px 0 36px; }
+.cmp-full { margin: 0 0 10px; }
+.cmp-left { margin-top: 36px; font-size: 14px; color: var(--mute); }
+.cmp-left p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; }
+.cmp-left b { flex-basis: 100%; margin-top: 12px; font-weight: 500; font-size: 13px; }
+.cmp-left :is(a, span) { display: inline-flex; align-items: center; min-height: 44px; }
+.cmp-left a { color: var(--ink); text-underline-offset: 3px; }
+
+/* 英文馆名更长，普通手机宽度也要收 */
+@media (max-width: 420px) {
+  .bar .wrap { gap: 6px; }
+  html[data-lang="en"] .brand b { font-size: 12.5px; letter-spacing: 0; }
+  html[data-lang="en"] .bar .nav a { padding-inline: 4px; font-size: 12px; letter-spacing: 0; }
+}
+/* 360px 宽的手机上，顶栏多了夜间按钮后馆名会被切掉一个字，收一收间距和字距 */
+@media (max-width: 374px) {
+  .bar .wrap { gap: 6px; padding-inline: 12px; }
+  .brand b { font-size: 15px; letter-spacing: .02em; }
+  .bar .nav { gap: 0; }
+  .bar .nav a { padding-inline: 5px; letter-spacing: .02em; }
+}
+
+/* 手机上的点按区：小按钮和单独成行的文字链接至少 44px 高，字的大小不变 */
+@media (max-width: 640px) {
+  .btn.small { min-height: 44px; }
+  .linkbtn, .linkish, .pp-slot .cap a, .hw-explore, .hw-resume > a, .bd-page > a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* 七册早期测试的封面「先逛逛图鉴」与图鉴页「返回」 */
+  [class$="-atlas-link"], [class$="-atlas-back"] { display: flex !important; align-items: center; justify-content: center; min-height: 44px; padding-inline: 8px; }
+  .pp-mode button { min-height: 44px; }
+  .pp-slot .cap a { margin-block: -14px; padding-inline: 6px; }
+  .cmp-fold > summary { grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 2px 8px; }
+  .cmp-fold > summary .two { grid-column: 2; grid-row: 2; }
+  .cmp-fold > summary::after { grid-column: 3; grid-row: 1 / 3; }
+}
+
 /* 下排共用的操作区。正文中的行内链接保持随文排版。 */
 body:is([data-vol="dichos"], [data-vol="hogwarts"], [data-vol="isme"], [data-vol="rbti"],
         [data-vol="bird"], [data-vol="acgti"], [data-vol="laufey"], [data-vol="city"], [data-vol="love"], [data-vol="dongwusu"]) {

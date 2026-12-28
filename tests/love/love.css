@@ -26,10 +26,19 @@ body[data-vol="love"] .bar :is(.brand,.nav a,.day-sw) {
   min-width:44px; min-height:44px; align-items:center; justify-content:center;
 }
 body[data-vol="love"] .nav a { display:inline-flex }
-@media (max-width:460px) {
-  body[data-vol="love"] .bar { height:auto }
-  body[data-vol="love"] .bar .wrap { flex-direction:column; gap:0; padding:0 6px }
-  body[data-vol="love"] .nav { gap:0; max-width:100%; flex-wrap:wrap; justify-content:center }
+@media (max-width:640px) {
+  body[data-vol="love"] .bar .wrap { gap:4px; padding-inline:8px }
+  body[data-vol="love"] .bar .brand b { font-size:clamp(12px,4vw,17px); letter-spacing:.04em }
+  body[data-vol="love"] .bar .nav { gap:0 }
+  body[data-vol="love"] .bar .nav a { margin:0; padding-inline:3px; letter-spacing:0 }
+  html[data-lang="en"] body[data-vol="love"] .bar .brand b { font-size:12px; letter-spacing:0 }
+  html[data-lang="en"] body[data-vol="love"] .bar .nav a { font-size:12px }
+}
+@media (max-width:359px) {
+  body[data-vol="love"] .bar .wrap { padding-inline:4px; gap:0 }
+  body[data-vol="love"] .bar .nav a { font-size:12px; padding-inline:0 }
+  body[data-vol="love"] .bar .brand { justify-content:flex-start }
+  body[data-vol="love"] .bar .brand b { overflow:hidden; text-overflow:ellipsis }
 }
 .lv-diary { overflow-wrap:anywhere; color:var(--ink) }
 .lv-diary.wrap { max-width:760px; padding-block:clamp(28px,6vh,68px) 72px }

@@ -483,9 +483,10 @@ ${AXES.filter((ax) => ev.scores[ax] === 0).map((ax) => `<p class="sm-note sm-tie
         </div>
 
         <section class="sm-block" data-rv>
-          <h3 class="sm-h">${PA.L("十六原型全图", "All sixteen archetypes")}</h3>
+          <details class="pa-fold"><summary><h3>${PA.L("十六原型全图", "All sixteen archetypes")}</h3><small>16</small></summary>
           ${atlasGrid(a, sh, ctx)}
           <p class="sm-note">${PA.L("金框是你，虚线是你的阴影原型。代号四个字母依次是：F 自主 / O 秩序，V 德性 / R 理性，S 超越 / E 此世，W 关系 / I 独立。", "The gold border marks you; dashed borders mark your shadows. The four code letters stand for: F autonomy / O order, V virtue / R reason, S transcendence / E this world, W connection / I independence.")}</p>
+          </details>
         </section>
 
         ${others.length ? `<section class="sm-block" data-rv><h3 class="sm-h">${PA.L("档案里的同行旅人", "Fellow travelers in your archive")}</h3><div class="sm-fr">${others.map((o) => {

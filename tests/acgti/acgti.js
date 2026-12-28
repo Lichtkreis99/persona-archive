@@ -846,18 +846,21 @@
       return `<select id="ac-${id}" aria-label="${title}"><option value="">${title}</option>${list.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('')}</select>`;
     }
     view.innerHTML = shell(`<header class="ac-sheet">${label(L('角色资料','CHARACTERS'))}<h1>${L('设定集','Character sheets')}</h1>
-      <div class="btn-row">${select('series',L('全部作品','All series'),series)}
-      ${select('type',L('全部原型','All archetypes'),D.archetypes.map(a=>a.name))}
-      <a href="${cover}">${L('返回扉页','Back to cover')}</a></div></header>
+      <a class="ac-back" href="${cover}">${L('返回扉页','Back to cover')}</a></header>
+      <div class="ac-filter"><input id="ac-find" type="search" enterkeyhint="search" autocomplete="off" aria-label="${L('搜角色或作品','Search characters or series')}" placeholder="${L('搜角色或作品','Search characters or series')}">
+      ${select('series',L('全部作品','All series'),series)}${select('type',L('全部原型','All archetypes'),D.archetypes.map(a=>a.name))}
+      <output id="ac-count"></output></div>
       <div class="ac-grid"></div>${source()}`);
-    const work = view.querySelector('#ac-series'), type = view.querySelector('#ac-type');
+    const work = view.querySelector('#ac-series'), type = view.querySelector('#ac-type'), find = view.querySelector('#ac-find');
     let close;
     function draw() {
       // 星野露比与东海帝皇判分数据完全相同，原站同分按中文名排序取东海帝皇，所以她永远测不出（照原站，只作说明）
       const UNREACH = { 'hoshino-ruby': 'tokai-teio' };
       const unreach = c => { const o = UNREACH[c.id] && C.find(x => x.id === UNREACH[c.id]); return o ? `<p class="ac-unreach"><small>${L(`按原站规则测不出：判分数据与${esc(o.name)}完全相同，同分时原站取${esc(o.name)}。`, `Unreachable under the original rules: her scoring data is identical to ${esc(o.name)}'s, and ties go to ${esc(o.name)}.`)}</small></p>` : ''; };
       const shown = C.filter(c=>(!work.value || c.series===series[work.value]) &&
-        (!type.value || c.archetypeId===D.archetypes[type.value].id));
+        (!type.value || c.archetypeId===D.archetypes[type.value].id) &&
+        (c.name+' '+c.series).toLowerCase().includes(find.value.trim().toLowerCase()));
+      view.querySelector('#ac-count').textContent = L(`${shown.length} 位`,`${shown.length}`);
       view.querySelector('.ac-grid').innerHTML = shown.map(c=>`<button class="ac-card" aria-haspopup="dialog">
         ${image(c,true)}<strong>${esc(c.name)}</strong><small>${esc(c.series)}</small></button>`).join('') || `<p>${L('没有符合条件的角色。','No matching characters.')}</p>`;
       view.querySelectorAll('.ac-card').forEach((el,i)=>el.addEventListener('click',()=>{
@@ -869,8 +872,11 @@
           <button class="btn" data-close>${L('合上设定稿','Close')}</button></div>`);
       }));
     }
-    work.addEventListener('change',draw);
-    type.addEventListener('change',draw);
+    // 筛选栏吸在顶上，滑到一半改条件时回到第一排，免得停在空白处。
+    const refine = () => { const grid = view.querySelector('.ac-grid'), past = grid.offsetTop-160 < window.scrollY; draw(); if (past) grid.scrollIntoView(); };
+    work.addEventListener('change',refine);
+    type.addEventListener('change',refine);
+    find.addEventListener('input',refine);
     draw();
     ctx.onLeave(()=>close?.());
   }

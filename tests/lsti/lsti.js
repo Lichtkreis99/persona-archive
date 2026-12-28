@@ -452,7 +452,7 @@
           return `<a href="${href}"><span class="nm">${esc(o.name)}<small>${esc(displayId(C[o.rec.id].archetype))} · ${esc(C[o.rec.id].name)}</small></span><span class="ls-rel ${cls}">${label}</span><span class="mono" style="font-size:11px;color:var(--mute)">${ctx.L("相似 ", "Match ")}${similarity(rec.p, o.rec.p)}%</span></a>`;
         }).join('')}</div></section>` : ''}
 
-        <section class="ls-atlas-section"><h3>${ctx.L("完整图鉴", "Complete Field Guide")}</h3><p>${ctx.L("点开任一角色查看详情", "Select a character for details")}</p>${atlasGrid(rec, ctx)}</section>
+        <section class="ls-atlas-section"><details class="pa-fold"><summary><h3>${ctx.L("完整图鉴", "Complete Field Guide")}</h3><small>${Object.keys(C).length}</small></summary><p>${ctx.L("点开任一角色查看详情", "Select a character for details")}</p>${atlasGrid(rec, ctx)}</details></section>
         <div class="ls-cut"><b>[ CUT. ]</b><p>${ctx.L("剧本推演结束。<br>这只是一场试镜，<br>但在现实里，你得继续演好你自己。", "The scene is over.<br>This was only an audition.<br>Out there, the role of you is still yours to play.")}</p></div>
         <div class="ls-actions">
           ${fr ? `<a class="btn" href="#/friend/${encodeURIComponent(fr.id)}">${ctx.L("与我对照", "Compare with Me")}</a><a class="btn ghost" href="#/friends">${ctx.L("返回朋友档案", "Back to Friend’s File")}</a>`

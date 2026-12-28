@@ -405,7 +405,7 @@
           }).join('')}</div></div></section>` : ''}
         </article>
         </div>
-        <section class="pp-atlas-section"><h3>${PA.L("完整图鉴", "Full Field Guide")}</h3><p>${PA.L("点开任一类型查看详情", "Select any type to explore")}</p>${atlasGrid(rec, ctx)}</section>
+        <section class="pp-atlas-section"><details class="pa-fold"><summary><h3>${PA.L("完整图鉴", "Full Field Guide")}</h3><small>${Object.keys(P).length}</small></summary><p>${PA.L("点开任一类型查看详情", "Select any type to explore")}</p>${atlasGrid(rec, ctx)}</details></section>
         <div class="pp-actions">
           ${fr ? `<a class="btn" href="#/friend/${encodeURIComponent(fr.id)}">${PA.L("与我对照", "Compare with Me")}</a><a class="btn ghost" href="#/friends">${PA.L("返回朋友档案", "Back to Friends")}</a>`
                : `<button class="btn" id="share">${PA.L("分享我的档案", "Share My File")}</button><a class="btn ghost" href="#/v/ppti">${PA.L("重新诊断", "Retake Test")}</a><a class="btn ghost" href="#/me">${PA.L("查看档案卡", "View File Card")}</a>`}
