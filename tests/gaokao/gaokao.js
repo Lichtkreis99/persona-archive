@@ -137,11 +137,16 @@
         .map((x,i)=>[x,x.id==='wl'?L('物理或历史','Physics or History'):name(x)+(i>3?L('（再选）',' (elective)'):'')]);
     }
     function cover() {
-      page(`<h1>${title}</h1><h2>${sub}</h2><p>${desc}<br>
+      // 考完了，场次表就换成分数
+      const done=s?.seen && window.GAOKAO_SCORE.score(s);
+      const table=done?`<table class="tally"><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('得分','Score')}</th></tr></thead>
+        <tbody>${plan(s.combo).map((x,i)=>{ const r=done.subjects[i]; return `<tr><td>${date(x)}</td><td>${name(x)}</td><td>${r.absent?L('缺考','Absent'):`<b>${r.scaled}</b> / ${r.full}`}</td></tr>`; }).join('')}</tbody>
+        <tfoot><tr><th colspan="2">${L('总分','Total')}${done.boost?L(`（横幅喊了 ${done.boost} 分）`,` (banner +${done.boost})`):''}</th><td><b>${done.total}</b> / 750</td></tr></tfoot></table>`
+        :`<table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
+        <tbody>${timetable().map(([x,title])=>`<tr><td>${date(x)}</td><td>${title}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>`;
+      page(`<h1>${title}</h1><h2>${sub}</h2>${done?`<p>${window.GAOKAO_RESULT.line(done.total,s.combo)}</p>`:`<p>${desc}<br>
         ${L('先办一分钟手续，再考六科。考场上的一分钟，在这里是一秒，全程约十分钟。','A minute of paperwork, then six exams. One exam minute takes one second here. Allow about ten minutes.')}
-        ${L('','<br>The questions stay in Chinese because this is an original Chinese exam paper.')}</p>
-        <table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
-        <tbody>${timetable().map(([x,title])=>`<tr><td>${date(x)}</td><td>${title}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>
+        ${L('','<br>The questions stay in Chinese because this is an original Chinese exam paper.')}</p>`}${table}
         <div class="actions">${s?.seen?'':`<button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.stage==='end'?L('查成绩','Check scores'):L('继续考试','Resume')}</button>`}
         ${s?`<button class="reset">${L('重新开考','Restart')}</button>`:''}<a class="go" href="#/v/gaokao/atlas">${L('考场画像','Exam profiles')}</a></div>${s?.seen?window.GAOKAO_RESULT.trail('',s):''}`);
       if ($('.primary')) $('.primary').onclick = ()=>{ if (!s) { location.hash='#/v/gaokao/papers'; return; } if (bell) enableAudio(); enter(); };
@@ -173,7 +178,7 @@
     }
     if (!E.valid(s)) s = null;
     file();
-    if (parts[0]==='atlas') window.GAOKAO_TRAITS.show(view,s,past(),ctx,parts[1]==='calls');
+    if (parts[0]==='atlas') window.GAOKAO_TRAITS.show(view,s,past(),ctx,parts[1]);
     else if (parts[0]==='apply' && s?.seen) {
       window.GAOKAO_ADMIT.show(view,s,ctx,{save,reset,restart,confirm,who:form.name});
     } else if (parts[0]==='zhixue' && s?.seen) {

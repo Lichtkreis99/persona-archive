@@ -170,6 +170,14 @@
       box.showModal();
     }
     $('.tabs').onclick=e=>{ const b=e.target.closest('button'); if (b) pick(b.dataset.t); };
+    // 和应用里一样，左右滑换科目。图表和答题卡都不横着滚，不会抢
+    let from;
+    main.addEventListener('touchstart',e=>{ const t=e.touches[0]; from=e.touches.length===1 && t.clientX>28 && t.clientX<innerWidth-28 && !e.target.closest('details[open] .open')?[t.clientX,t.clientY,Date.now()]:null; },{passive:true});
+    main.addEventListener('touchend',e=>{
+      if (!from || wide.matches || getSelection().toString()) return;
+      const t=e.changedTouches[0], dx=t.clientX-from[0], dy=t.clientY-from[1], k=tabs.indexOf(tab)+(dx<0?1:-1);
+      if (Date.now()-from[2]<600 && Math.abs(dx)>64 && Math.abs(dx)>Math.abs(dy)*2 && tab!=='wrong' && tabs[k]) pick(tabs[k]);
+    },{passive:true});
     $('.tabs').onkeydown=e=>{
       const step={ArrowRight:1,ArrowLeft:-1}[e.key];
       if (!step) return;

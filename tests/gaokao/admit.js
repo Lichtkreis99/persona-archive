@@ -8,6 +8,8 @@
   // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建。combo 是选科组合，不写就是物化地
   const list=(total,home,combo)=>open(combo).filter(x=>x[2]<=total && (!home || x[4]));
   const near=(total,home,combo)=>open(combo).filter(x=>x[2]>total && (!home || x[4])).pop();
+  // 按校名或城市找，不管够不够得着；几个词用空格隔开就要都对上
+  const hunt=(text,home,combo)=>{ const w=text.split(/\s+/).filter(Boolean); return open(combo).filter(x=>(!home || x[4]) && w.every(k=>x[0].includes(k) || x[1].includes(k))); };
   // 38 所学校本科、专科都招，要连层次一起认
   const find=(pick,combo)=>Array.isArray(pick) && pick.length===2?open(combo).find(x=>x[0]===pick[0] && x[3]===pick[1]):undefined;
   const valid=(pick,total,combo)=>{ const x=find(pick,combo); return !!x && x[2]<=total; };
@@ -31,7 +33,7 @@
   const body=again=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
     :'经福建省高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。';
   const word=n=>ming[base(n)];
-  const api={list,near,find,valid,color,base,badge,word,kind,body,schools,open,REPEAT,PAGE};
+  const api={list,near,hunt,find,valid,color,base,badge,word,kind,body,schools,open,REPEAT,PAGE};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
@@ -41,27 +43,31 @@
     <path d="M27 72H73" stroke="currentColor" stroke-width="1.5"/></svg>`;
 
   function guide(view,s,ctx,total,o) {
-    let page=0, home=false;
+    let page=0, home=false, key='';
     view.innerHTML=`<div class="gk desk"><section class="guide">
       <h1>${L('志愿指南','School guide')}</h1>
       <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total,s.combo)}</b><br>${window.GAOKAO_RESULT.line(total,s.combo)}</p>
       <small>${L(`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
         `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
-      <label><input type="checkbox">${L('只看福建','Fujian only')}</label>
+      <div class="find"><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="${L('搜学校或城市','Search school or city')}" aria-label="${L('搜学校或城市','Search school or city')}">
+        <label><input type="checkbox">${L('只看福建','Fujian only')}</label></div>
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
       <div class="rows"></div>
-      <nav><button class="prev">${L('上一页','Previous')}</button><span role="status"></span><button class="next">${L('下一页','Next')}</button></nav>
+      <nav><button class="prev">${L('上一页','Previous')}</button><select aria-label="${L('翻到第几页','Go to page')}"></select><button class="next">${L('下一页','Next')}</button></nav>
       ${window.GAOKAO_RESULT.trail('apply',s)}</section></div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector('.guide '+sel), rows=$('.rows');
     const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${x[2]}</span><span>${note}</span>`;
     function draw() {
-      const all=list(total,home,s.combo), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=near(total,home,s.combo);
-      const shown=all.slice(page*PAGE,page*PAGE+PAGE);
-      rows.innerHTML=(!page && out?`<div class="row out">${cells(out,L(`还差 ${out[2]-total} 分`,`${out[2]-total} short`))}</div>`:'')+
-        shown.map(x=>`<button class="row">${cells(x,x[2]===total?L('正好够到','Exact'):L(`高出 ${total-x[2]} 分`,`+${total-x[2]}`))}</button>`).join('')+
-        (all.length?'':`<p>${L('省内没有够得着的学校，看看省外。','No Fujian school is within reach. Try the full list.')}</p>`);
-      $('nav span').textContent=L(`第 ${page+1} 页，共 ${pages} 页`,`Page ${page+1} of ${pages}`);
+      // 搜的时候够不着的也列出来，好知道差多少
+      const all=key?hunt(key,home,s.combo):list(total,home,s.combo), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=key?null:near(total,home,s.combo);
+      const part=k=>all.slice(k*PAGE,k*PAGE+PAGE), here=part(page), shown=here.filter(x=>x[2]<=total);
+      const far=x=>`<div class="row out">${cells(x,L(`还差 ${x[2]-total} 分`,`${x[2]-total} short`))}</div>`;
+      rows.innerHTML=(!page && out?far(out):'')+
+        here.map(x=>x[2]>total?far(x):`<button class="row">${cells(x,x[2]===total?L('正好够到','Exact'):L(`高出 ${total-x[2]} 分`,`+${total-x[2]}`))}</button>`).join('')+
+        (all.length?'':`<p role="status">${key?L('没搜到。换个写法，或者它当年没在福建招这个选科。','Nothing found. Try another spelling, or it did not take your subjects in Fujian that year.'):L('省内没有够得着的学校，看看省外。','No Fujian school is within reach. Try the full list.')}</p>`);
+      $('nav:not(.trail)').hidden=pages<2;
+      $('select').innerHTML=Array.from({length:pages},(_,k)=>{ const p=part(k), hi=p[0]?.[2], lo=p.at(-1)?.[2]; return `<option value="${k}"${k===page?' selected':''}>${L(`第 ${k+1}／${pages} 页`,`Page ${k+1}/${pages}`)}　${hi===lo?hi:`${hi}–${lo}`}${L(' 分','')}</option>`; }).join('');
       $('.prev').disabled=!page;
       $('.next').disabled=page>=pages-1;
       rows.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
@@ -71,10 +77,15 @@
         },L('再看看','Keep looking'));
       });
     }
-    const turn=n=>{ page+=n; draw(); $('label').scrollIntoView({block:'nearest'}); };
+    const turn=n=>{ page+=n; draw(); $('.find').scrollIntoView({block:'nearest'}); };
     $('.prev').onclick=()=>turn(-1);
     $('.next').onclick=()=>turn(1);
-    $('input').onchange=e=>{ home=e.target.checked; page=0; draw(); };
+    $('select').onchange=e=>turn(e.target.value-page);
+    $('[type=checkbox]').onchange=e=>{ home=e.target.checked; page=0; draw(); };
+    const seek=e=>{ if (e.isComposing) return; const v=e.target.value.trim(); if (v!==key) { key=v; page=0; draw(); } };
+    $('[type=search]').oninput=$('[type=search]').onsearch=seek;
+    // 拼音选完字才算数
+    $('[type=search]').addEventListener('compositionend',e=>setTimeout(()=>seek({target:e.target})));
     draw();
   }
 

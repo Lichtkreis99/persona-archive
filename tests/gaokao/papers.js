@@ -70,7 +70,7 @@
         <tr><th>${L('再选科目','Electives')}<small>${L('四选二','Pick two')}</small></th><td><div class="ticks">${SECOND.map(x=>choice('checkbox',x)).join('')}</div></td></tr>
         <tr><th>${L('学生签名','Signature')}</th><td class="signed" aria-live="polite"></td></tr></tbody></table>
         <p>${L('语文、数学、外语是必考，不用选。学校说交了表就不能换。这里可以，准考证那页有得改。','Chinese, Maths and English are compulsory. Schools say your choice is final. Here you can change it on the ticket page.')}</p>
-        <div class="actions"><button class="primary">${L('交表','Submit')}</button></div>`);
+        <div class="actions"><button class="primary">${L('交表','Submit')}</button><span class="lack" role="status"></span></div>`);
       const boxes=[...view.querySelectorAll('.ticks input')];
       function sync() {
         for (const b of boxes) {
@@ -79,6 +79,8 @@
         }
         $('.signed').textContent=f.name.trim();
         $('.primary').disabled=!full(f);
+        const need=2-f.second.length;
+        $('.lack').textContent=full(f)?'':L('还差','Still to pick: ')+[f.first?'':L('首选科目','first choice'),need?L(`再选 ${need} 科`,`${need} elective${need>1?'s':''}`):''].filter(Boolean).join(L('、',', '));
       }
       for (const b of boxes) b.onchange=()=>{
         if (b.type==='radio') f.first=b.value;

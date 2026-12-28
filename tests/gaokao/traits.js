@@ -63,33 +63,68 @@
   // 考务手册的画风，只有智学网的青和灰两种颜色。外号的图名带 nick-
   const art=(ctx,id,kind='trait')=>`<span class="pic" aria-hidden="true" style="background-image:url('${ctx.asset(`assets/img/gaokao/${kind}-${id}.webp`)}')"></span>`;
 
-  function show(view,s,past,ctx,calls) {
-    const now=s?.seen?window.GAOKAO_SCORE.score(s).portraits.map(p=>p.id):[], old=past.map(r=>r.tag), got=new Set([...now,...old]).size;
-    const scores=s?.seen?window.GAOKAO_SCORE.score(s).subjects.map(x=>x.absent?null:x.scaled):null, duo=mixes(scores,s?.combo), duoWas=past.flatMap(r=>mixes(r.scores,r.combo)), pairs=new Set([...duo,...duoWas]);
-    const call=nicks(scores,s?.combo), was=past.flatMap(r=>nicks(r.scores,r.combo)), mine=new Set([...call,...was]);
-    const stamp=(id,now,old)=>now.includes(id)?`<i>${L('这次','This time')}</i>`:old.includes(id)?`<i class="was">${L('以前','Before')}</i>`:'';
-    view.innerHTML=`<div class="gk desk"><section class="atlas"><small>${L('附录','Appendix')}</small><h1>${L('考场画像','Exam profiles')}</h1>
-      <p>${L('一共十二种，一次最多领三个。看的是你在考场上干了什么，总分高低不算。','Twelve in all, up to three per attempt. They come from what you did in the room, not your total.')}${got?L(`你领到过 ${got} 种。`,` You have earned ${got}.`):''}</p>
-      <ol>${TAGS.map(([id,zh,en])=>{
-        const [say,sayEn,how,howEn]=TRAITS[id];
-        return `<li>${art(ctx,id)}<h2>${L(zh,en)}${stamp(id,now,old)}</h2><p>${L(say,sayEn)}</p><small>${L(how,howEn)}</small></li>`;
-      }).join('')}</ol>
-      <h1 class="next">${L('同学怎么叫你','What they call you')}</h1>
-      <p>${L('也是十二种，这回只看分。九成是条线，过了线，外号就不归你管了。','Twelve again, and these are about scores. Past 90%, your nickname is out of your hands.')}${mine.size?L(`你被叫过 ${mine.size} 种。`,` You have been called ${mine.size}.`):''}</p>
-      <div class="calls">${NICKS.map(([id])=>{
-        const c=called(id);
-        return `<article>${art(ctx,id,'nick')}<h2>${c.name}${stamp(id,call,was)}</h2><p>${c.say}</p><small>${c.how}</small></article>`;
-      }).join('')}</div>
-      <h1 class="next">${L('几科凑一起','In combination')}</h1>
-      <p>${L(`一共十八种，一次最多领三个。有的看哪几科同时到九成，有的看六科长短。`,'Eighteen in all, up to three per attempt. Some need several subjects at 90% together, some look at all six.')}${pairs.size?L(`你领到过 ${pairs.size} 种。`,` You have earned ${pairs.size}.`):''}</p>
-      <div class="calls">${MIXES.map(([id])=>{
-        const c=called(id);
-        return `<div>${art(ctx,id,'nick')}<h2>${c.name}${stamp(id,duo,duoWas)}</h2><p>${c.say}</p><small>${c.how}</small></div>`;
-      }).join('')}</div>
+  // 三类各占一页，手机上两列小图；点开是大图，能左右滑着看完这一类
+  function show(view,s,past,ctx,part) {
+    const now=s?.seen?window.GAOKAO_SCORE.score(s).portraits.map(p=>p.id):[], old=past.map(r=>r.tag);
+    const scores=s?.seen?window.GAOKAO_SCORE.score(s).subjects.map(x=>x.absent?null:x.scaled):null, duo=mixes(scores,s?.combo), duoWas=past.flatMap(r=>mixes(r.scores,r.combo));
+    const call=nicks(scores,s?.combo), was=past.flatMap(r=>nicks(r.scores,r.combo));
+    const parts=[
+      {id:'',tab:L('考场画像','Exam profiles'),kind:'trait',tag:'li',now,old,ids:TAGS.map(t=>t[0]),
+        intro:L('一次最多领三个。看的是你在考场上干了什么，总分高低不算。','Up to three per attempt. They come from what you did in the room, not your total.'),
+        of:id=>{ const t=TAGS.find(t=>t[0]===id), [say,sayEn,how,howEn]=TRAITS[id]; return {name:L(t[1],t[2]),say:L(say,sayEn),how:L(how,howEn)}; }},
+      {id:'calls',tab:L('同学怎么叫你','Nicknames'),kind:'nick',tag:'article',now:call,old:was,ids:NICKS.map(t=>t[0]),of:called,
+        intro:L('只看分。九成是条线，过了线，外号就不归你管了。','These are about scores. Past 90%, your nickname is out of your hands.')},
+      {id:'mixes',tab:L('几科凑一起','Combined'),kind:'nick',tag:'div',now:duo,old:duoWas,ids:MIXES.map(t=>t[0]),of:called,
+        intro:L('一次最多领三个。有的看哪几科同时到九成，有的看六科长短。','Up to three per attempt. Some need several subjects at 90% together, some look at all six.')}
+    ];
+    const stamp=(p,id)=>p.now.includes(id)?`<i>${L('这次','This time')}</i>`:p.old.includes(id)?`<i class="was">${L('以前','Before')}</i>`:'';
+    const text=(p,id)=>{ const c=p.of(id); return `${art(ctx,id,p.kind)}<h2>${c.name}${stamp(p,id)}</h2><p>${c.say}</p><small>${c.how}</small>`; };
+    view.innerHTML=`<div class="gk desk"><section class="atlas"><header><small>${L('附录','Appendix')}</small><h1>${L('画像和外号','Profiles and nicknames')}</h1></header>
+      <div class="parts" role="tablist">${parts.map((p,k)=>`<button role="tab" id="gk-tab${k}" aria-controls="gk-part${k}">${p.tab}<small>${L('领到','Earned')} ${p.ids.filter(id=>p.now.includes(id) || p.old.includes(id)).length}/${p.ids.length}</small></button>`).join('')}</div>
+      ${parts.map((p,k)=>`<div role="tabpanel" id="gk-part${k}" aria-labelledby="gk-tab${k}"><p class="intro">${p.intro}<span class="tap">${L('点开看怎么领到的。',' Tap one to see how it is earned.')}</span></p>
+        <${k?'div':'ol'} class="grid">${p.ids.map((id,n)=>`<${p.tag}>${text(p,id)}<button class="peek" data-n="${n}" aria-label="${L('看大图：','Enlarge: ')}${p.of(id).name}"></button></${p.tag}>`).join('')}</${k?'div':'ol'}></div>`).join('')}
       ${s?.seen?window.GAOKAO_RESULT.trail('',s):`<div class="actions"><a class="go" href="#/v/gaokao">${L('回封面','Back to cover')}</a></div>`}</section></div>`;
     window.scrollTo(0,0);
-    // 外壳换页后会回到顶上，等它回完再滚
-    if (calls) requestAnimationFrame(()=>view.querySelector('h1.next')?.scrollIntoView());
+    if (!view.querySelector) return;
+    const tabs=[...view.querySelectorAll('[role=tab]')], panels=[...view.querySelectorAll('[role=tabpanel]')], bar=view.querySelector('.parts');
+    function pick(k) {
+      // 标签已经吸顶，说明滑下去过，换类别时回到这一类的开头
+      const stuck=bar.getBoundingClientRect().top<=parseFloat(getComputedStyle(bar).top)+1;
+      tabs.forEach((b,n)=>{ b.setAttribute('aria-selected',n===k); b.tabIndex=n===k?0:-1; panels[n].hidden=n!==k; });
+      if (stuck) panels[k].scrollIntoView();
+      history.replaceState(history.state,'','#/v/gaokao/atlas'+(parts[k].id?'/'+parts[k].id:''));
+    }
+    tabs.forEach((b,k)=>{ b.onclick=()=>pick(k); });
+    bar.onkeydown=e=>{
+      const step={ArrowRight:1,ArrowLeft:-1}[e.key];
+      if (!step) return;
+      const k=(tabs.indexOf(document.activeElement)+step+3)%3;
+      e.preventDefault(); pick(k); tabs[k].focus({preventScroll:true});
+    };
+    panels.forEach((el,k)=>{ el.onclick=e=>{ const b=e.target.closest('.peek'); if (b) album(parts[k],+b.dataset.n,b); }; });
+    pick(Math.max(0,parts.findIndex(p=>p.id===part)));
+
+    function album(p,n,from) {
+      const box=document.createElement('dialog'), last=p.ids.length-1;
+      box.className='gk album';
+      box.setAttribute('aria-label',p.tab);
+      box.innerHTML=`<button class="close" aria-label="${L('关闭','Close')}">×</button><div class="reel" tabindex="0" autofocus>${p.ids.map(id=>`<section>${text(p,id)}</section>`).join('')}</div>
+        <nav><button class="prev" aria-label="${L('上一张','Previous')}">←</button><span role="status"></span><button class="next" aria-label="${L('下一张','Next')}">→</button></nav>`;
+      view.append(box);
+      box.showModal();
+      const reel=box.querySelector('.reel'), prev=box.querySelector('.prev'), next=box.querySelector('.next'), quick=ctx.fx==='none' || matchMedia('(prefers-reduced-motion:reduce)').matches;
+      const mark=()=>{ box.querySelector('nav span').textContent=`${n+1} / ${last+1}`; prev.disabled=!n; next.disabled=n===last; };
+      const to=(k,still)=>{ n=Math.max(0,Math.min(last,k)); reel.scrollTo({left:n*reel.clientWidth,behavior:still || quick?'instant':'smooth'}); mark(); };
+      to(n,true);
+      let rest;
+      // 手指滑的，停稳了再认是第几张
+      reel.onscroll=()=>{ clearTimeout(rest); rest=setTimeout(()=>{ n=Math.round(reel.scrollLeft/reel.clientWidth); mark(); },90); };
+      prev.onclick=()=>to(n-1);
+      next.onclick=()=>to(n+1);
+      box.onkeydown=e=>{ const step={ArrowRight:1,ArrowLeft:-1}[e.key]; if (step) { e.preventDefault(); to(n+step); } };
+      box.onclick=e=>{ if (e.target===box || e.target.closest('.close')) box.close(); };
+      box.onclose=()=>{ clearTimeout(rest); box.remove(); const b=panels[parts.indexOf(p)].querySelectorAll('.peek')[n] || from; b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); };
+    }
   }
   window.GAOKAO_TRAITS={TRAITS,CALLS,DUOS,art,called,show};
 })();
