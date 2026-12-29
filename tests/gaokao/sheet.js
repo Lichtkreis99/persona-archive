@@ -41,9 +41,10 @@
   }
 
   // x：这一科的成绩；sub：题目；s：作答；esc 过的 who、school；no：智学号；klass：班级
-  function front(x,sub,s,{who,plain,school,plainSchool,seat,no,klass,pages}) {
-    const asked=new Map(sub.qs.filter(q=>q.o && q.no===String(parseInt(q.no))).map(q=>[+q.no,q]));
-    const row=id=>x.rows.find(r=>r.id===id), blocks=BLOCKS[sub.id], per=blocks.length>4?4:blocks.length, big=per<4;
+  function front(x,sub,s,{who,plain,school,plainSchool,seat,no,klass,pages,year=2022}) {
+    // 原卷是填空、这里改成选择的题，不在涂卡区里，照样写在非选择题那边
+    const blocks=sub.blocks || BLOCKS[sub.id], asked=new Map(sub.qs.filter(q=>q.o && q.no===String(parseInt(q.no)) && blocks.some(([a,b])=>+q.no>=a && +q.no<=b)).map(q=>[+q.no,q]));
+    const row=id=>x.rows.find(r=>r.id===id), per=blocks.length>4?4:blocks.length, big=per<4;
     const step=big?46:37, wide=big?420:sub.id==='yy'?270:278, k=big?1.22:1, lines=Math.max(...blocks.map(b=>b[1]-b[0]+1));
     let grid='', scores='';
     const deep=[];
@@ -92,7 +93,7 @@
     return `<svg class="face1" viewBox="0 0 1900 ${H}" role="img" lang="zh-CN" aria-label="${sub.name}答题卡，${x.absent?'缺考':x.raw+' 分'}">
       <defs><linearGradient id="gk-plug"><stop stop-color="#f0a3b3"/><stop offset=".5" stop-color="#fdeef1"/><stop offset="1" stop-color="#f0a3b3"/></linearGradient></defs>
       ${T(6,58,50,'P1','sans page')}${R(30,100,46,26,'ink')}${R(1832,102,46,26,'ink')}
-      ${T(955,131,43,`2022年普通高等学校招生全国统一考试——${sub.title || sub.name}答题卡`,'print bold','text-anchor="middle"')}
+      ${T(955,131,43,`${year}年普通高等学校招生全国统一考试——${sub.title || sub.name}答题卡`,'print bold','text-anchor="middle"')}
       <path d="M78 159H1832" class="rule8"/>${T(78,212,30,`第1面（共${pages}面）`,'print')}
       ${R(78,228,632,326,'tone')}
       ${field('姓　名',78,256,243,84,694)}${field('学　校',78,256,343,54,694)}${field('县(市/区)',78,256,415,54,398)}${field('考试座位号',398,592,415,54,694)}${field('考生号',78,256,485,52,694)}
@@ -106,7 +107,7 @@
       ${T(1358,307,28,`智学号：${no}`,'sans black bold')}${T(1640,307,fit(plain,120,28),who,'sans black bold')}
       ${bars(no+sub.id,1358,322,372,102)}
       ${T(1336,454,fit(plainSchool || '人格档案馆',250,27),school || '人格档案馆','sans black bold')}${T(1610,454,27,'考场:档案馆','sans black bold')}
-      ${T(1336,483,26,klass,'sans black bold')}${T(1478,483,26,(s.combo || 'wlhxdl').match(/../g).map(id=>INITIAL[id]).join(''),'sans black bold')}${T(1610,483,26,`座号:${String(seat).padStart(2,'0')}`,'sans black bold')}
+      ${T(1336,483,26,klass,'sans black bold')}${T(1478,483,26,(s.combo || 'wlhxdl').slice(0,6).match(/../g).map(id=>INITIAL[id]).join(''),'sans black bold')}${T(1610,483,26,`座号:${String(seat).padStart(2,'0')}`,'sans black bold')}
       ${down(1828,272,45,30,'请注意粘贴范围','print')}
       ${[0,1,2,3,4,5,6,7].map(i=>R(78,584+i*37.5,47,20,'ink')).join('')}${R(78,898,47,foot-898,'tone')}${down(101,950,Math.min(54,(foot-960)/12),30,'请勿在此区域内作答、涂鸦','print')}
       ${R(153,583,1680,end-583,'thin')}${R(153,583,1680,46,'tone')}${T(992,618,34,'选择题','print bold','text-anchor="middle"')}

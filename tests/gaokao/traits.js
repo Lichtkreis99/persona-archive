@@ -12,8 +12,8 @@
     alone:['名人们等了三天，没一个被喊到。','The great minds waited three days. Nobody called.','六科都动了笔，一次也没祈请','Answered in all six subjects and never asked for help'],
     changed:['第一感觉是对的，第二感觉不同意。','Your first instinct was right. Your second disagreed.','两题以上先选对，又改错','Changed two or more right answers to wrong ones'],
     fast:['别人在读题，你在等下一题。','Others were reading the question. You were waiting for the next.','至少答了十二题，平均每题不到六秒','Answered at least twelve, averaging under six seconds each'],
-    hard:['送分的不一定要，难的不能放过。','You can take or leave the easy marks. Never the hard ones.','比大小、正四棱锥、抽象函数，三道里对了两道','Got two of three right: number comparison, pyramid, abstract function'],
-    easy:['老师说这题是送分的。没送到。','The teacher called it a free mark. Delivery failed.','英语 embark on 那题没答对','Missed the “embark on” question in English'],
+    hard:['送分的不一定要，难的不能放过。','You can take or leave the easy marks. Never the hard ones.','当年最难缠的三道题，对了两道','Got two of the year’s three nastiest questions right'],
+    easy:['老师说这题是送分的。没送到。','The teacher called it a free mark. Delivery failed.','英语那道送分的搭配题没答对','Missed the give-away phrase question in English'],
     blank:['那张答题卡很干净，可以直接给下一位用。','That answer sheet is clean enough for the next candidate.','有一整科一题没答','Left a whole subject blank'],
     steady:['考完了，监考老师对你没有印象。','It is over, and the invigilator does not remember you.','上面十一种，一种也没沾上','None of the other eleven applied']
   };

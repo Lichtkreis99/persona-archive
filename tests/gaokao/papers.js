@@ -3,7 +3,7 @@
   'use strict';
   const node=typeof window==='undefined';
   const {roster}=node?require('./pray.js'):window.GAOKAO_PRAY;
-  const {plan,COMBOS}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {plan,COMBOS,next,shift,year}=node?require('./data.js'):window.GAOKAO_DATA;
   const FIRST=[['wl','物理','Physics'],['ls','历史','History']];
   const SECOND=[['hx','化学','Chemistry'],['sw','生物','Biology'],['zz','思想政治','Politics'],['dl','地理','Geography']];
   const STEPS=['choose','class','apply','ticket'];
@@ -14,12 +14,16 @@
   // 十二种组合都开了班
   const open=full;
   // 选科志愿表对应哪个组合；没填完按物化地算
-  const combo=f=>COMBOS.find(c=>full(f) && c.startsWith(f.first) && f.second.every(id=>c.slice(2).includes(id))) || COMBOS[0];
+  const base=f=>COMBOS.find(c=>full(f) && c.startsWith(f.first) && f.second.every(id=>c.slice(2).includes(id))) || COMBOS[0];
+  // 这几科里 2023 年的卷子还缺哪几科
+  const lack=f=>plan(base(f)).filter(x=>!next.some(y=>y.id===x.id));
+  // 报名表上的年份，不写就是 2022；换了选科配不齐，也退回 2022
+  const combo=f=>f.year===2023 && shift(base(f),2023) || base(f);
   function valid(f) {
     if (!f || typeof f!=='object' || f.v!==1 || !STEPS.includes(f.step) || typeof f.name!=='string' || [...f.name].length>LIMIT ||
         // 早先的报名表没有学校一栏
         ('school' in f && (typeof f.school!=='string' || [...f.school].length>SCHOOL)) ||
-        !Number.isInteger(f.seat) || f.seat<1 || f.seat>30 || !(f.first==='' || inside(FIRST,f.first)) || !Array.isArray(f.second) ||
+        ('year' in f && f.year!==2022 && f.year!==2023) || !Number.isInteger(f.seat) || f.seat<1 || f.seat>30 || !(f.first==='' || inside(FIRST,f.first)) || !Array.isArray(f.second) ||
         f.second.length>2 || new Set(f.second).size!==f.second.length || !f.second.every(id=>inside(SECOND,id))) return false;
     return f.step==='choose' || full(f);
   }
@@ -30,7 +34,7 @@
     all.splice(f.seat%(all.length+1),0,null);
     return all;
   }
-  const api={fresh,valid,full,open,pick,classmates,combo,FIRST,SECOND,STEPS,LIMIT,SCHOOL};
+  const api={fresh,valid,full,open,pick,classmates,combo,lack,FIRST,SECOND,STEPS,LIMIT,SCHOOL};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
@@ -100,9 +104,11 @@
       $('.names button').onclick=()=>go('apply');
     }
     function apply() {
+      const gone=lack(f);
       const only=(id,label,list)=>`<tr><th><label for="${id}">${label}</label></th><td><select id="${id}">${list.map((t,i)=>`<option ${i?'disabled':'selected'}>${t}</option>`).join('')}</select></td></tr>`;
       sheet(`<h1 tabindex="-1">${L('普通高考报名表','Gaokao registration form')}</h1>
-        <table><tbody>${only('gk-year',L('年份','Year'),['2022',L('2023（卷子还在印）','2023 (still printing)')])}
+        <table><tbody><tr><th><label for="gk-year">${L('年份','Year')}</label></th><td><select id="gk-year"><option value="2022">2022</option>
+        <option value="2023" ${gone.length?'disabled':''}>${gone.length?L(`2023（${gone.map(x=>x.name).join('、')}卷还没到）`,`2023 (no ${gone.map(x=>x.en).join(' or ')} paper yet)`):'2023'}</option><option disabled>${L('2024（卷子还在印）','2024 (still printing)')}</option></select></td></tr>
         ${only('gk-where',L('省份','Province'),[L('福建','Fujian'),...[['北京','Beijing'],['江苏','Jiangsu'],['河南','Henan'],['广东','Guangdong']].map(x=>L(x[0]+'（还没设考点）',x[1]+' (no site yet)'))])}
         ${nameRow}${schoolRow}
         <tr><th>${L('科类','Track')}</th><td>${track(f)}</td></tr>
@@ -111,11 +117,13 @@
         <div class="actions"><button class="primary">${L('提交报名','Register')}</button></div>`);
       bind('#gk-name','name',LIMIT);
       bind('#gk-school','school',SCHOOL);
+      $('#gk-year').value=year(combo(f));
+      $('#gk-year').onchange=e=>{ f.year=+e.target.value; save(); };
       $('.primary').onclick=()=>go('ticket');
     }
     function ticket() {
       sheet(`<h1 tabindex="-1">${L('准考证','Admission ticket')}</h1>
-        <p class="exam">${L('2022 年普通高等学校招生全国统一考试（福建）','2022 National College Entrance Examination, Fujian')}</p>
+        <p class="exam">${L(`${year(combo(f))} 年普通高等学校招生全国统一考试（福建）`,`${year(combo(f))} National College Entrance Examination, Fujian`)}</p>
         <div class="permit"><dl><div><dt>${L('姓名','Name')}</dt><dd>${me()}</dd></div><div><dt>${L('科类','Track')}</dt><dd>${track(f)}</dd></div>
           <div><dt>${L('选考','Electives')}</dt><dd>${label(f,SECOND)}</dd></div>
           <div><dt>${L('考点','Site')}</dt><dd>${L('人格档案馆','Persona Archive')}</dd></div>
@@ -127,7 +135,7 @@
           <li>${L('卷子上圈的不算分，答题卡涂满才算。',"Circles on the paper don't count. Fill the answer sheet.")}</li>
           <li>${L('一道题看久了，可以祈请本学科的名人。','If you are stuck on a question for a while, you can ask a famous name for help.')}</li></ol>
         <small>${L('人格档案馆模拟，不是真实的准考证','A Persona Archive simulation, not a real admission ticket')}</small>
-        <div class="actions"><button class="primary">${L('进考场','Enter exam room')}</button><button class="again">${L('改姓名和学校','Change name or school')}</button><button class="other">${L('重新选科','Change subjects')}</button></div>`,'pass');
+        <div class="actions"><button class="primary">${L('进考场','Enter exam room')}</button><button class="again">${L('改年份、姓名和学校','Change year, name or school')}</button><button class="other">${L('重新选科','Change subjects')}</button></div>`,'pass');
       $('.primary').onclick=enter;
       $('.again').onclick=()=>go('apply');
       $('.other').onclick=()=>go('choose');

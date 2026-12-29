@@ -1,9 +1,10 @@
 /* 高考册 · 发卷、作答与收卷 */
 (function () {
   'use strict';
-  const {plan, COMBOS, PREVIEW, PRAY_WAIT, PRAY_COST, FRET_WAIT} = typeof window === 'undefined' ? require('./data.js') : window.GAOKAO_DATA;
+  const {plan, COMBOS, known, PREVIEW, PRAY_WAIT, PRAY_COST, FRET_WAIT} = typeof window === 'undefined' ? require('./data.js') : window.GAOKAO_DATA;
   const {roster} = typeof window === 'undefined' ? require('./pray.js') : window.GAOKAO_PRAY;
-  // 存档里没有 combo 就是物化地
+  // 存档里没有 combo 就是 2022 年的物化地
+  const special = c => known(c) && c!==COMBOS[0];
   const papers = s => plan(s.combo);
   const duration = (s,i) => papers(s)[i].end - papers(s)[i].start;
   const lines = ['本','俗','套'];
@@ -17,7 +18,7 @@
       }
       return a;
     });
-    return {version:1,i:0,stage:'rest',t0:null,pen:0,pray:{},ans:{},mark:{},essay,essayOrd,log:{},sub:[],...(COMBOS.indexOf(combo)>0?{combo}:{})};
+    return {version:1,i:0,stage:'rest',t0:null,pen:0,pray:{},ans:{},mark:{},essay,essayOrd,log:{},sub:[],...(special(combo)?{combo}:{})};
   }
   function start(s,now) {
     if (s.stage !== 'rest') return false;
@@ -155,7 +156,7 @@
       Array.from(v).every((x,i)=>option(x) && (!i || v[i-1]<x));
   }
   function valid(s) {
-    if (!obj(s) || ('combo' in s && !(COMBOS.indexOf(s.combo)>0))) return false;
+    if (!obj(s) || ('combo' in s && !special(s.combo))) return false;
     const subjects = papers(s);
     if (s.version!==1 || !Number.isInteger(s.i) || !subjects[s.i] ||
         !['rest','exam','end'].includes(s.stage) || !obj(s.log) || !obj(s.ans)) return false;

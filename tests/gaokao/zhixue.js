@@ -9,7 +9,7 @@
   const usual=(past,fulls)=>past.length?fulls.map((full,i)=>past.reduce((n,r)=>n+(r.scores[i] || 0),0)/past.length/full):null;
   if (node) { module.exports={level,usual}; return; }
 
-  const {L}=PA, {plan,essayNo,essayPrompt}=window.GAOKAO_DATA, {SCALED}=window.GAOKAO_SCORE;
+  const {L}=PA, {plan,essayNo,prompt,year,electives}=window.GAOKAO_DATA, {SCALED}=window.GAOKAO_SCORE;
   const {roster}=window.GAOKAO_PRAY, {line,trail,owl,middle,order,track}=window.GAOKAO_RESULT, SHEET=window.GAOKAO_SHEET;
   const G=g=>L(`${g}等`,g), letters='ABCD';
   const person=(x,r)=>roster[x.id][r.pray.who];
@@ -63,10 +63,10 @@
   function paper(x,sub,s,ctx,form,again) {
     const plain=form.name.trim(), plainSchool=(form.school || '').trim(), rows=x.rows.filter(r=>r.id!=='base' && r.id!=='essay');
     const seat=String(form.seat).padStart(2,'0');
-    return `<div class="scan"><div class="pages">${SHEET.front(x,sub,s,{plain,plainSchool,who:ctx.esc(plain),school:ctx.esc(plainSchool),seat:form.seat,no:`220019${seat}`,klass:again?'高三复读班':'高三(19)班',pages:sub.essay?2:1})}
-      ${sub.essay?SHEET.essay(s.essay,window.GAOKAO_ESSAY,essayNo,2):''}</div></div>
+    return `<div class="scan"><div class="pages">${SHEET.front(x,sub,s,{plain,plainSchool,who:ctx.esc(plain),school:ctx.esc(plainSchool),seat:form.seat,year:year(s.combo),no:`${year(s.combo)-2000}0019${seat}`,klass:again?'高三复读班':'高三(19)班',pages:sub.essay?2:1})}
+      ${sub.essay?SHEET.essay(s.essay,window.GAOKAO_ESSAY.of(s.combo),essayNo,2):''}</div></div>
       <h2 class="each">${L('逐题回看','Question by question')}</h2>${rows.map(r=>item(sub,r,s,ctx)).join('')}
-      ${sub.essay?`<details class="item"><summary><b>${essayNo}</b><span>${L('作文题目','Essay prompt')}</span></summary><div class="open" lang="zh-CN">${essayPrompt}</div></details>`:''}`;
+      ${sub.essay?`<details class="item"><summary><b>${essayNo}</b><span>${L('作文题目','Essay prompt')}</span></summary><div class="open" lang="zh-CN">${prompt(s.combo)}</div></details>`:''}`;
   }
 
   function show(view,s,ctx,{reset,name,form,past,date}) {
@@ -91,9 +91,9 @@
         <div class="belt" role="img" aria-label="${top?G('A'):G(b.grade)}"><svg viewBox="0 0 14 17" style="left:${(at*100).toFixed(1)}%" aria-hidden="true"><path d="M0 0H1.6V1Q5 -.6 7.5 1T14 1V10Q10 11.6 7.5 10T1.6 10V17H0Z"/></svg><div>${BANDS.map(([g,w])=>`<i style="flex:${w}"><span>${g}${L(g==='E'?'<br>等':'等','')}</span></i>`).join('')}</div></div>
         <p class="words">${top?L(...ALONE[scope]):words}</p>`;
     };
-    const RULE=L(`等级照福建赋分的比例切：前 15% 是 A，往下依次 35%、35%、13%、2%，用 2022 年${track(combo)}一分一段表算。每重考一次多一个点，最多显示最近五次。`,'Bands follow Fujian’s scaling: the top 15% get A, then 35%, 35%, 13% and 2%, using the 2022 score table. Each retake adds a dot, up to five.');
+    const RULE=L(`等级照福建赋分的比例切：前 15% 是 A，往下依次 35%、35%、13%、2%，用 ${year(combo)} 年${track(combo)}一分一段表算。每重考一次多一个点，最多显示最近五次。`,`Bands follow Fujian’s scaling: the top 15% get A, then 35%, 35%, 13% and 2%, using the ${year(combo)} score table. Each retake adds a dot, up to five.`);
     const rule=(more='')=>`<details class="rules"><summary>${L('*参考教育部门等级划分规则呈现成绩（查看说明）','*Shown in grade bands under the official scaling rules (view notes)')}</summary><p>${RULE}${more}</p></details>`;
-    const EXAM=combo?.startsWith('ls')?L('2022年普通高考（福建 · 历史）','2022 Gaokao, Fujian History'):L('2022年普通高考（福建 · 物理）','2022 Gaokao, Fujian Physics');
+    const EXAM=combo?.startsWith('ls')?L(`${year(combo)}年普通高考（福建 · 历史）`,`${year(combo)} Gaokao, Fujian History`):L(`${year(combo)}年普通高考（福建 · 物理）`,`${year(combo)} Gaokao, Fujian Physics`);
     const people=[], wide=matchMedia('(min-width:900px)');
     result.subjects.forEach((x,i)=>{ for (const r of x.rows) if (r.pray) people.push([person(subjects[i],r),subjects[i],r]); });
 
@@ -102,7 +102,7 @@
     const nick=id=>{ const c=called(id); return `<div class="trait">${art(ctx,id,'nick')}<div><b>${c.name}</b><br>${c.say}</div></div>`; };
     const head=sub(NICKS[0])?(MIXES.length?0:2):1, big=[...NICKS.slice(0,head),...MIXES], rest=NICKS.slice(head);
     function all() {
-      const fulls=ORDER.map(id=>sub(id).full), old=past.filter(r=>r.combo===combo).map(r=>({scores:ORDER.map(id=>once(r,id))}));
+      const fulls=ORDER.map(id=>sub(id).full), old=past.filter(r=>electives(r.combo)===electives(combo)).map(r=>({scores:ORDER.map(id=>once(r,id))}));
       return card('',`<p class="big"><b>${result.total}</b>/750</p>${belt(now,L(...REMARK[now.grade]))}
           <p class="dim">${line(result.total,combo)}${result.boost?L(`。其中 ${result.boost} 分是横幅喊的`,`. The banner added ${result.boost}`):''}</p><h3>${EXAM}</h3>${trend(history,wide.matches)}${rule()}<p class="dim">${past.length?L(`第 ${past.length+1} 次。${result.total>past.at(-1).total?'涨了。':result.total<past.at(-1).total?'掉了。但这次的掉，和上次的涨，都是你。':'一分不差，稳得可怕。'}`,
           `Attempt ${past.length+1}. ${result.total>past.at(-1).total?'Up.':result.total<past.at(-1).total?'Down. Both the rise and the dip are you.':'Exactly the same. Frighteningly steady.'}`)

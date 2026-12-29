@@ -1,7 +1,7 @@
 /* 高考册 · 考试院查分页、红横幅、排名与等级 */
 (function () {
   'use strict';
-  const {people}=typeof window==='undefined'?require('./schools.js'):window.GAOKAO_SCHOOLS;
+  const {people,cut:CUT}=typeof window==='undefined'?require('./schools.js'):window.GAOKAO_SCHOOLS;
   // combo 是选科组合，不写就是物化地；历史组有自己的一分一段表
   const history=combo=>!!combo && combo.startsWith('ls');
   function rank(n,combo) {
@@ -18,9 +18,9 @@
     return {grade:BANDS[i][0],at,level:i+Math.min(1,Math.max(0,(at-low)/BANDS[i][1]))};
   }
   const middle=combo=>{ let n=200; while (rank(n,combo)>people(combo).counts.at(-1)/2) n++; return n; };
-  const MIDDLE=middle(), CUT=combo=>history(combo)?468:428;
+  const MIDDLE=middle();
   if (typeof window==='undefined') { module.exports={rank,band,BANDS,MIDDLE,middle,CUT}; return; }
-  const {L}=PA, {plan}=window.GAOKAO_DATA;
+  const {L}=PA, {plan,year}=window.GAOKAO_DATA;
   function line(n,combo) {
     const cut=CUT(combo);
     if (n>=cut) return L(`${history(combo)?'历史':'物理'}类本科线 ${cut} 分，`,`${history(combo)?'History':'Physics'} track undergraduate cutoff: ${cut}. `)+
@@ -48,14 +48,14 @@
   const track=combo=>history(combo)?L('历史科目组','History'):L('物理科目组','Physics');
   const full=x=>x.id==='zz'?x.title:x.name;
   const extra=combo=>plan(combo).slice(4).map(x=>L(full(x),x.en)).join(L('、',', '));
-  const NOTE=L('2022年普通高校招生考生成绩、排名公布说明','2022 Score and Ranking Notes');
   function transcript(results,total,form,who,combo) {
+    const Y=year(combo), NOTE=L(`${Y}年普通高校招生考生成绩、排名公布说明`,`${Y} Score and Ranking Notes`);
     const list=order(combo).map(id=>results.find(x=>x.id===id));
     const seat=String(form.seat).padStart(2,'0');
-    const cells=[[L('姓名','Name'),who],[L('考生号','Candidate No.'),`<u>223500000000${seat}</u>`],[L('准考证号','Exam No.'),`2200019${seat}`],
+    const cells=[[L('姓名','Name'),who],[L('考生号','Candidate No.'),`<u>${Y-2000}3500000000${seat}</u>`],[L('准考证号','Exam No.'),`${Y-2000}00019${seat}`],
       ...list.map(x=>[L(x.id==='yy'?'外语':x.name,SHORT[x.id]),`<span class="score" hidden>${x.absent?L('缺考','Abs'):`<b>${x.scaled}</b>`}</span>`]),
       [L('总分','Total'),'<b class="sum" hidden>0</b>'],[L('排名','Rank'),`<b class="rank" hidden>${rank(total,combo)}</b>`],[L('排名2','Rank 2'),'']];
-    return `<h1>${seal}<span>${L('2022年福建省普通高校招生考生成绩单','2022 Fujian Gaokao Score Report')}</span></h1>
+    return `<h1>${seal}<span>${L(`${Y}年福建省普通高校招生考生成绩单`,`${Y} Fujian Gaokao Score Report`)}</span></h1>
       <table class="transcript"><thead><tr>${cells.map(c=>`<th scope="col">${c[0]}</th>`).join('')}</tr></thead>
       <tbody><tr>${cells.map(c=>`<td>${c[1]}</td>`).join('')}</tr></tbody></table>
       <div class="verify"><span>${L('防伪码：','Verification code: ')}MoNiChaXun%2BBuShiZhenDe%3D</span>
@@ -63,7 +63,7 @@
       <p class="leave"><a class="exit" href="#/v/gaokao">${L('退出','Exit')}</a></p>
       <fieldset id="gk-notes" tabindex="-1"><legend>${NOTE}${L('如下：',':')}</legend>
         <p>1. ${L(`成绩公布内容包括：单科成绩、总分、排名及排名2。其中，${plan(combo).slice(4).map(full).join('、')}2门选考科目成绩为经赋分转换后的成绩，赋分只是示意。`,`Published results include subject scores, total, rank and rank 2. ${plan(combo).slice(4).map(x=>x.en).join(' and ')} show scaled scores. The scaling here is illustrative.`)}</p>
-        <p>2. ${L(`排名、排名2均为文考总分加上横幅加分后的分数排名。其中，排名表示该考生在${history(combo)?'历史':'物理'}科目组中的位次，按 2022 年的一分一段表排；排名2表示艺术类、体育类考生的成绩排名，普通类考生无此项排名（排名2显示为空）。`,`Ranks use the total plus any banner points. Rank is the position in the 2022 Fujian ${history(combo)?'History':'Physics'} track. Rank 2 is for arts and sports candidates and stays blank for everyone else.`)}</p>
+        <p>2. ${L(`排名、排名2均为文考总分加上横幅加分后的分数排名。其中，排名表示该考生在${history(combo)?'历史':'物理'}科目组中的位次，按 ${Y} 年的一分一段表排；排名2表示艺术类、体育类考生的成绩排名，普通类考生无此项排名（排名2显示为空）。`,`Ranks use the total plus any banner points. Rank is the position in the ${Y} Fujian ${history(combo)?'History':'Physics'} track. Rank 2 is for arts and sports candidates and stays blank for everyone else.`)}</p>
         <p>3. ${L(`${history(combo)?'历史':'物理'}科目组中成绩排名前50名（含50名）的考生，排名均显示为50；200分以下的考生不公布排名信息（排名显示为空）。`,'The top 50 all show 50. No rank is published below 200 points.')}</p>
         <p>4. ${L('本页是模拟查询，不是真实成绩。真的那张，你查过一次就忘不掉了。','This is a simulation, not a real score report.')}</p>
       </fieldset><div class="archive">${L('人格档案馆','Personality Archives')}</div>`;
@@ -190,7 +190,7 @@
     }
     if (s.seen) query();
     else {
-      box.innerHTML=`<h1>${L('福建省 2022 年普通高考成绩查询','Fujian 2022 Gaokao Results')}</h1>
+      box.innerHTML=`<h1>${L(`福建省 ${year(s.combo)} 年普通高考成绩查询`,`Fujian ${year(s.combo)} Gaokao Results`)}</h1>
         ${L('模拟查询，不是真实系统','Simulation only. This is not an official service.')}
         <table><tbody><tr><th>${L('姓名','Name')}</th><td>${who}</td></tr>
         <tr><th>${L('科类','Track')}</th><td>${track(s.combo)}</td></tr>

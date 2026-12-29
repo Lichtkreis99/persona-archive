@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const node=typeof window==='undefined';
-  const {plan,pool,COMBOS}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {plan,pool,year,code,decode}=node?require('./data.js'):window.GAOKAO_DATA;
   const {score}=node?require('./score.js'):window.GAOKAO_SCORE;
   const A=node?require('./admit.js'):window.GAOKAO_ADMIT;
   // 和 score.js 里十二种考场画像同名，顺序写进档案码，只能往后加
@@ -55,12 +55,12 @@
     return {scores,total:r.total,pick:s.pick?s.pick.slice():null,asked:Object.values(s.pray || {}).reduce((n,v)=>n+v.n,0),tag:r.portraits[0].id,date,...(r.boost?{boost:r.boost}:{}),...(s.combo?{combo:s.combo}:{})};
   }
   // 学校写的是它在本组合名单里的位置；横幅分、组合用默认值就不写
-  const pack=r=>[r.scores,r.pick?A.open(r.combo).indexOf(A.find(r.pick,r.combo)):-1,r.asked,TAGS.findIndex(t=>t[0]===r.tag),r.date,...(r.combo?[r.boost || 0,COMBOS.indexOf(r.combo)]:r.boost?[r.boost]:[])];
+  const pack=r=>[r.scores,r.pick?A.open(r.combo).indexOf(A.find(r.pick,r.combo)):-1,r.asked,TAGS.findIndex(t=>t[0]===r.tag),r.date,...(r.combo?[r.boost || 0,code(r.combo)]:r.boost?[r.boost]:[])];
   function unpack(a) {
     if (!Array.isArray(a) || a.length<5 || a.length>7) return null;
     const [scores,at,asked,tag,date,boost,kind]=a, whole=(n,lo,hi)=>Number.isInteger(n) && n>=lo && n<=hi;
-    if (a.length===7 && !whole(kind,1,COMBOS.length-1)) return null;
-    const combo=kind?COMBOS[kind]:undefined, subjects=plan(combo), schools=A.open(combo), most=2*subjects.reduce((n,x)=>n+x.qs.length,0);
+    if (a.length===7 && !(kind && decode(kind))) return null;
+    const combo=kind?decode(kind):undefined, subjects=plan(combo), schools=A.open(combo), most=2*subjects.reduce((n,x)=>n+x.qs.length,0);
     if (!Array.isArray(scores) || scores.length!==subjects.length || !scores.every((v,i)=>v===null || whole(v,0,subjects[i].full)) ||
         !whole(at,-1,schools.length-1) || !whole(asked,0,most) || !whole(tag,0,TAGS.length-1) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const bare=sum(scores), total=bare+(boost || 0), x=schools[at];
@@ -103,9 +103,9 @@
     const line=p && p===q?L(`两个人都去了${p}。`,`You both ended up at ${p}.`):d?L(`总分差 ${Math.abs(d)} 分。`,`${Math.abs(d)} points apart in total.`):L('总分一样。','The same total.');
     const row=(t,x,y)=>`<tr><th>${t}</th><td>${x}</td><td>${y}</td></tr>`;
     return `<div class="gk versus"><p>${line}</p><table><thead><tr><th></th><th>${esc(names.me)}</th><th>${esc(names.them)}</th></tr></thead><tbody>
-      ${pool.map(x=>[x,...[a,b].map(r=>{ const i=plan(r.combo).indexOf(x); return i<0?null:mark(r.scores[i]); })]).filter(v=>v[1]!==null || v[2]!==null)
+      ${pool.map(x=>[x,...[a,b].map(r=>{ const i=plan(r.combo).findIndex(v=>v.id===x.id); return i<0?null:mark(r.scores[i]); })]).filter(v=>v[1]!==null || v[2]!==null)
         .map(([x,m,n])=>row(L(x.name,x.en),m ?? '—',n ?? '—')).join('')}${row(L('总分','Total'),`<b>${a.total}</b>`,`<b>${b.total}</b>`)}
-      ${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
+      ${year(a.combo)!==year(b.combo)?row(L('卷子','Papers'),L(`${year(a.combo)} 年`,year(a.combo)),L(`${year(b.combo)} 年`,year(b.combo))):''}${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
       ${row(L('画像','Profile'),tag(a),tag(b))}${row(L('外号','Nickname'),nick(a),nick(b))}</tbody></table></div>`;
   }
 
@@ -159,7 +159,7 @@
     if (hui) c.drawImage(tint(hui,210,210),(W-210)/2,104);
     title(hui?348:260,104,760);
     text('录取通知书',W/2+8,TOP-138,`700 92px ${SONG}`,'#fff',20);
-    text('2022',W/2,TOP-78,'34px "Times New Roman",serif','#efd592',16);
+    text(String(year(s.combo)),W/2,TOP-78,'34px "Times New Roman",serif','#efd592',16);
     c.fillStyle='#fffdf6'; c.fillRect(0,TOP,W,H-TOP);
     if (hui) { c.globalAlpha=.07; c.drawImage(tint(hui,480,480,color),(W-480)/2,TOP+150); c.globalAlpha=1; }
     c.font=`42px ${KAI}`; c.fillStyle='#1b1a18';
@@ -174,7 +174,7 @@
     lines.forEach((t,i)=>c.fillText(t,110,TOP+128+i*78));
     c.font=`${name.length>12?30:38}px ${KAI}`;
     text(name,Math.min(W-300,W-90-c.measureText(name).width/2),H-250,c.font,'#1b1a18');
-    text('二〇二二年八月',W-300,H-190,`38px ${KAI}`,'#1b1a18');
+    text(A.month(s.combo),W-300,H-190,`38px ${KAI}`,'#1b1a18');
     c.save();
     c.translate(W-300,H-232); c.rotate(-.12); c.globalAlpha=.82; c.strokeStyle='#c8202e'; c.lineWidth=7;
     c.beginPath(); c.arc(0,0,112,0,7); c.stroke();

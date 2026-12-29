@@ -4,6 +4,7 @@
   const node=typeof window==='undefined';
   const {schools,pick:open}=node?require('./schools.js'):window.GAOKAO_SCHOOLS;
   const {hui,ming}=node?require('./emblems.js'):window.GAOKAO_EMBLEMS;
+  const {year,shift,plan,next}=node?require('./data.js'):window.GAOKAO_DATA;
   const PAGE=12;
   // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建。combo 是选科组合，不写就是物化地
   const list=(total,home,combo)=>open(combo).filter(x=>x[2]<=total && (!home || x[4]));
@@ -33,7 +34,16 @@
   const body=again=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
     :'经福建省高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。';
   const word=n=>ming[base(n)];
-  const api={list,near,hunt,find,valid,color,base,badge,word,kind,body,schools,open,REPEAT,PAGE};
+  const month=combo=>year(combo)===2023?'二〇二三年八月':'二〇二二年八月';
+  // 复读一年考哪一年的卷子：2022 考完接 2023，选科配不齐就先重考 2022
+  function repeat(combo) {
+    const keep=['这次的作答会清空，分数留在智学网的趋势图里。','Your answers will be erased. The score stays in your Zhixue trend chart.'];
+    if (year(combo)===2023) return {to:2023,ask:['2024 年的卷子还在印。先把 2023 年的再做一遍？'+keep[0],'The 2024 papers are still being printed. Take 2023 again? '+keep[1]],go:['重考 2023 年','Retake 2023']};
+    if (shift(combo,2023)) return {to:2023,ask:['2023 年的卷子到了，换一套题再考？'+keep[0],'The 2023 papers are here. Try a new set of questions? '+keep[1]],go:['考 2023 年','Take 2023']};
+    const lack=plan(combo).filter(x=>!next.some(y=>y.id===x.id));
+    return {to:2022,ask:[`2023 年的${lack.map(x=>x.name).join('、')}卷还没到。先把 2022 年的再做一遍？${keep[0]}`,`The 2023 ${lack.map(x=>x.en).join(' and ')} paper${lack.length>1?'s are':' is'} not in yet. Take 2022 again? ${keep[1]}`],go:['重考 2022 年','Retake 2022']};
+  }
+  const api={list,near,hunt,find,valid,color,base,badge,word,kind,body,month,repeat,schools,open,REPEAT,PAGE};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
@@ -47,8 +57,8 @@
     view.innerHTML=`<div class="gk desk"><section class="guide">
       <h1>${L('志愿指南','School guide')}</h1>
       <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total,s.combo)}</b><br>${window.GAOKAO_RESULT.line(total,s.combo)}</p>
-      <small>${L(`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
-        `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
+      <small>${L((year(s.combo)===2023?`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，按各批次里的位置折成了 2023 年的分，`:`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，`)+`每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
+        `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track${year(s.combo)===2023?', converted to 2023 scores by position within each batch':''}. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
       <div class="find"><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="${L('搜学校或城市','Search school or city')}" aria-label="${L('搜学校或城市','Search school or city')}">
         <label><input type="checkbox">${L('只看福建','Fujian only')}</label></div>
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
@@ -122,11 +132,11 @@
     view.innerHTML=`<div class="gk desk admit" style="--school:${again?REST[2]:color(name)}"><div class="letter k-${k}">
       <div class="flap"><button class="front" aria-label="${L('翻开录取通知书','Open the admission letter')}">${ART[k]}
         <span class="who">${crest(ctx,name)}${title(ctx,name)}</span>
-        <span class="big" lang="zh-CN">录取通知书</span><span class="year">2022</span><span class="opens">${L('点一下翻开','Tap to open')}</span></button>
+        <span class="big" lang="zh-CN">录取通知书</span><span class="year">${year(s.combo)}</span><span class="opens">${L('点一下翻开','Tap to open')}</span></button>
         <div class="back" aria-hidden="true">${crest(ctx,name)}<span>${name}</span>
           ${x?`<dl><div><dt>${L('城市','City')}</dt><dd>${x[1]}</dd></div><div><dt>${L('投档线','Cutoff')}</dt><dd>${x[2]}</dd></div><div><dt>${L('你的分','You')}</dt><dd>${total}</dd></div></dl>`:''}</div></div>
       <article tabindex="-1" lang="zh-CN">${crest(ctx,name)}<header>${title(ctx,name)}</header><h1>录取通知书</h1><p>${who}同学：</p><p class="body">${body(again)}</p>
-        <div class="sign">${name}<br>二〇二二年八月${seal}</div>
+        <div class="sign">${name}<br>${month(s.combo)}${seal}</div>
         <small>人格档案馆模拟，不是真实的录取通知书</small></article></div>
       <div class="actions"><button class="keep">${L('存成图片','Save as image')}</button><button class="send">${L('分享','Share')}</button>${again?'':`<button class="refill">${L('重新填志愿','Choose again')}</button>`}
         <button class="repeat">${L('复读一年','Repeat the year')}</button></div>${window.GAOKAO_RESULT.trail('apply',s)}</div>`;
@@ -149,8 +159,7 @@
     if (!again) $('.refill').onclick=()=>{ delete s.pick; delete s.opened; o.save(); show(view,s,ctx,o); };
     $('.keep').onclick=()=>window.GAOKAO_RECORD.save(s,(o.who || '').trim(),ctx);
     $('.send').onclick=()=>ctx.openShare({id:'gaokao'});
-    $('.repeat').onclick=()=>o.confirm(L('2023 年的卷子还在印。先把 2022 年的再做一遍？这次的作答会清空，分数留在智学网的趋势图里。','The 2023 papers are still being printed. Take 2022 again? Your answers will be erased. The score stays in your Zhixue trend chart.'),
-      L('重考 2022 年','Retake 2022'),o.restart,L('再等等','Not yet'));
+    $('.repeat').onclick=()=>{ const r=repeat(s.combo); o.confirm(L(...r.ask),L(...r.go),()=>o.restart(r.to),L('再等等','Not yet')); };
   }
 
   function show(view,s,ctx,o) {

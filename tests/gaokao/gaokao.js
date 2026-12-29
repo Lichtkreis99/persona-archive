@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   const {L} = PA, E = window.GAOKAO_EXAM;
-  const {plan,pool,essayNo,essayHead,essayPrompt,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
-  const {STEPS,P,lay} = window.GAOKAO_ESSAY;
+  const {plan,pool,essayNo,essayHead,prompt,year,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
+  const ESSAY = window.GAOKAO_ESSAY, {STEPS,lay} = ESSAY;
   const {roster,hint,animate,fretter} = window.GAOKAO_PRAY;
   const KEY = 'pa.gaokao.progress', BELL = 'pa.gaokao.bell', FORM = 'pa.gaokao.form', PAST = 'pa.gaokao.past';
   // 草稿期间不上书架，也不给分享入口；上架时改成 false
@@ -14,7 +14,7 @@
   const date = x=>L(`6 月 ${x.date[1]} 日`,`June ${x.date[1]}`);
   const range = x=>time(x.start)+'—'+time(x.end);
   const title = L('高考','Gaokao');
-  const sub = L('2022 年 · 福建 · 选科自己定','2022 · Fujian · Pick your own subjects');
+  const sub = L('2022、2023 年 · 福建 · 选科自己定','2022 and 2023 · Fujian · Pick your own subjects');
   const desc = L('六科，十八九道当年的原题，加一篇作文。','Six subjects, 18 or 19 original questions and one essay.');
   const letters = 'ABCD';
   let audio, spoken;
@@ -119,10 +119,11 @@
       confirm(
         s?.seen?L('重新开考会清空这次的作答，分数留在智学网的趋势图里。','Restarting erases your answers. The score stays in your Zhixue trend chart.')
           :L('重新开考会清空这次的作答。','Restarting will erase your answers.'),
-        L('重新开考','Restart'),restart);
+        L('重新开考','Restart'),()=>restart());
     }
-    // 重考从准考证开始，手续办过就不用再办
-    function restart() {
+    // 重考从准考证开始，手续办过就不用再办。复读一年会带着年份来，平常重考还是同一年
+    function restart(to=year(s?.combo)) {
+      form.year = to; ctx.kv.set(FORM,form);
       if (s?.seen) ctx.kv.set(PAST,[...past(),R.record(s,ctx.db.me.results.gaokao?.date || ctx.today())].map(R.pack).slice(-20));
       s = null; ctx.kv.set(KEY,null); location.hash = '#/v/gaokao/papers';
     }
@@ -214,10 +215,10 @@
     <path d="M0 2V-12" stroke="currentColor" stroke-width="2.6"/>
     <path d="M0 2V-17" stroke="currentColor" stroke-width="1.5"/>
     <path d="M0 5V-20" stroke="var(--gk-red)"/><circle r="1.6" fill="currentColor"/></svg>`;
-  function question(q,ctx) {
+  function question(q,ctx,combo) {
     const head=(q.head || []).map(t=>`<h3>${t}</h3>`).join('');
     if (q.id==='essay') return `<section class="question writing" lang="zh-CN">${head}
-      <details ${matchMedia('(max-width:760px)').matches?'':'open'}><summary>${essayNo}. 阅读下面的材料，根据要求写作。</summary>${essayPrompt}</details>
+      <details ${matchMedia('(max-width:760px)').matches?'':'open'}><summary>${essayNo}. 阅读下面的材料，根据要求写作。</summary>${prompt(combo)}</details>
       <div class="work"><div><div class="caption"><span>${L('请在红色方格内作答','Write in the red grid')}</span><span class="count"></span></div>
       <div class="cells" aria-hidden="true"></div><div class="line800">▲ 800 ${L('字','characters')}</div></div>
       <div><nav class="steps" aria-label="${L('写作步骤','Essay steps')}"></nav><div class="opt"></div></div></div></section>`;
@@ -383,15 +384,15 @@
   }
   function exam(view,s,x,save,sound,confirm,show,bell,ctx) {
     const qs=x.essay?[...x.qs,{id:'essay',no:essayNo,head:essayHead}]:x.qs;
-    const national=['yw','sx','yy'].includes(x.id);
+    const national=['yw','sx','yy'].includes(x.id), {P}=ESSAY.of(s.combo), blank=x.qs.find(q=>q.type==='blank')?.id;
     view.innerHTML = `<div class="gk desk"><header class="top"><b>${name(x)}</b>
       <div>${clock} ${time(x.end)} ${L('收卷','finish')}</div><button class="primary">${L('交卷','Submit')}</button>
       <div class="broadcast" role="status"></div></header>
       <div class="room"><article lang="zh-CN">
-      <h1>${national?'2022 年普通高等学校招生全国统一考试':'福建省 2022 年普通高中学业水平选择性考试'}</h1>
+      <h1>${national?year(s.combo)+' 年普通高等学校招生全国统一考试':`福建省 ${year(s.combo)} 年普通高中学业水平选择性考试`}</h1>
       <h2>${[...(x.title || x.name)].join('　')}</h2>
       <p class="instructions">注意事项：选出答案后，用铅笔把答题卡上对应题目的答案标号涂黑。如需改动，用橡皮擦干净后，再选涂其他答案标号。本卷从原卷中抽题，题号照原卷，得分按抽到的题折算。</p>
-      ${qs.map(q=>question(q,ctx)).join('')}<footer>第 1 页（共 1 页）</footer></article>${sheet(qs)}</div></div>`;
+      ${qs.map(q=>question(q,ctx,s.combo)).join('')}<footer>第 1 页（共 1 页）</footer></article>${sheet(qs)}</div></div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector(sel), all=sel=>[...view.querySelectorAll(sel)];
     const sections=all('.question'), rows=all('.line'), inputs=all('input'), buttons=all('[data-v]');
@@ -542,17 +543,21 @@
         s.essayOrd[step].map((k,j)=>`<button data-pick="${k}" aria-pressed="${s.essay[step]===k}" ${locked?'disabled':''}>
           <b>${letters[j]}</b><span>${step?P[step][k].t:`《${P[0][k].t}》`}</span></button>`).join('');
     }
+    // 诸葛亮像两旁的题诗，跟着填空一起变
+    const verses=all('.verse'), inscribe=()=>verses.forEach((el,i)=>{ el.textContent=[...(s.ans[blank]?.[1-i] || '').replace(/[\s\p{P}]/gu,'')].slice(0,9).join(''); });
+    inscribe();
     if (x.essay) {
       paper();
       panel();
       listen(small,'change',()=>paper());
       inputs.forEach((el,i)=>{
-        el.value=s.ans.yw17?.[i] || '';
+        el.value=s.ans[blank]?.[i] || '';
         let composing=false;
         function commit() {
-          const pair=(s.ans.yw17 || ['','']).slice();
+          const pair=(s.ans[blank] || ['','']).slice();
           pair[i]=el.value;
-          choose('yw17',pair);
+          choose(blank,pair);
+          inscribe();
         }
         // 输入法事件只能用 addEventListener 接，没有对应的 on 属性。
         el.addEventListener('compositionstart',()=>{ composing=true; });
@@ -689,7 +694,7 @@
     };
   }
   PA.register({
-    id:'gaokao', no:'19', title, sub:L('2022 年 · 福建卷','2022 · Fujian papers'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
+    id:'gaokao', no:'19', title, sub:L('2022、2023 年 · 福建卷','2022 and 2023 · Fujian papers'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
     color:'#c8233b', ready:true, draft:DRAFT, route,
     pack:R.pack, unpack:R.unpack, stamp:R.stamp, share:R.share, compare:R.compare
   });

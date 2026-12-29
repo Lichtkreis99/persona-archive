@@ -1,8 +1,8 @@
 /* 高考册 · 阅卷与考场画像 */
 (function () {
   'use strict';
-  const {plan,essayPts,essayNo} = typeof window==='undefined' ? require('./data.js') : window.GAOKAO_DATA;
-  const {grade} = typeof window==='undefined' ? require('./essay.js') : window.GAOKAO_ESSAY;
+  const {plan,marks,essayPts,essayNo} = typeof window==='undefined' ? require('./data.js') : window.GAOKAO_DATA;
+  const ESSAY = typeof window==='undefined' ? require('./essay.js') : window.GAOKAO_ESSAY;
   // 再选科目要赋分，首选科目不用
   const SCALED = ['hx','dl','zz','sw'];
   const bands = [[85,100,86,100],[70,85,71,85],[50,70,56,70],[30,50,41,55],[0,30,30,40]];
@@ -10,7 +10,9 @@
     const [a,b,c,d]=bands.find(([lo])=>raw>=lo);
     return Math.round(c+(raw-a)*(d-c)/(b-a));
   }
-  const clean = t=>t.replace(/[\s\p{P}]/gu,'').replace(/駑/g,'驽').replace(/馬/g,'马').replace(/駕/g,'驾').replace(/捨/g,'舍');
+  // 默写题写了繁体也认，两个字一组
+  const TRAD = '駑驽馬马駕驾捨舍師师長长滿满淚泪顧顾頻频煩烦計计兩两開开濟济蓋盖國国陣阵圖图轉转遺遗諸诸肅肃據据紆纡籌筹萬万雲云見见呂吕揮挥蕭萧運运終终難难復复決决殲歼軍军務务勞劳載载誰谁間间處处尋寻錦锦';
+  const clean = t=>[...t.replace(/[\s\p{P}]/gu,'')].map(c=>{ const i=TRAD.indexOf(c); return i>=0 && i%2===0?TRAD[i+1]:c; }).join('');
   const escape = t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   function answered(q,a) {
     if (q.type==='blank') return !!a?.some(t=>t.trim());
@@ -26,12 +28,13 @@
     if (!answered(q,a)) return 0;
     if (q.type==='single') return a===q.a?q.pts:0;
     if (q.type==='multi' && a.some(v=>!q.a.includes(v))) return 0;
-    const n=q.type==='multi'?a.length:a.filter((v,i)=>clean(v)===q.a[i]).length;
+    // any 是另外也算对的写法，挑对得上最多的一种算
+    const n=q.type==='multi'?a.length:Math.max(...[q.a,...(q.any || [])].map(b=>a.filter((v,i)=>clean(v)===b[i]).length));
     return n===q.a.length?q.pts:n?q.part:0;
   }
   function score(s) {
     let circled=0, correct=0, count=0, ms=0, changed=0, hard=0, prayers=0, missed=false;
-    const subjects=plan(s.combo);
+    const subjects=plan(s.combo), M=marks(s.combo);
     const results=subjects.map(({id,name,full,base,qs,essay})=>{
       const absent=!qs.some(q=>answered(q,s.ans[q.id])) && !(essay && s.essay.some(Boolean));
       const rows=[{id:'base',no:'',t:'送分题',got:absent?0:base,full:base,ok:!absent,mine:'—',right:'—',pray:null}];
@@ -43,7 +46,7 @@
           count++;
           // 缺少计时记录时不能断定作答很快。
           ms+=log?.ms ?? Infinity;
-          if (id==='yy30' && !ok) missed=true;
+          if (id===M.easy && !ok) missed=true;
         } else if (q.o && s.mark?.[id]!==undefined) {
           const v=s.mark[id], letters=[v].flat().map(i=>'ABCD'[i]);
           mine=`圈了 ${letters.join('、')}，没涂卡`;
@@ -52,13 +55,13 @@
           if (points(q,v)===pts) correct++;
         }
         if (!ok && q.type!=='blank' && log?.seq.some(v=>points(q,v)===pts)) changed++;
-        if (ok && ['sx7','sx8','sx12'].includes(id)) hard++;
+        if (ok && M.hard.includes(id)) hard++;
         prayers+=pray?.n || 0;
         rows.push({id,no,t,got:pray?.n===2?Math.ceil(value/2):value,full:pts,ok,
-          mine,mineEn,right:display(q,q.a),pray});
+          mine,mineEn,right:display(q,q.a)+(q.any?'（写别的古人成句也算对）':''),pray});
       }
       if (essay) {
-        const got=grade(s.essay).total;
+        const got=ESSAY.of(s.combo).grade(s.essay).total;
         rows.push({id:'essay',no:essayNo,t:'作文',got,full:essayPts,ok:got===essayPts,
           mine:s.essay.some(Boolean)?'见作文':'未作答',right:'—',pray:null});
       }
@@ -78,7 +81,7 @@
       `有 ${circled} 题在卷子上圈了，没涂到答题卡上。`+(correct?`圈对了 ${correct} 题。`:''),
       `You circled answers to ${circled} questions on the paper but left them blank on the answer sheet.`+
       (correct?` You got ${correct} of them right.`:''));
-    if (s.ans.sx12?.length===1) add('single','多选题当单选题做','One answer for a multi-select',
+    if (s.ans[M.single]?.length===1) add('single','多选题当单选题做','One answer for a multi-select',
       '数学第 12 题是多选，你只选了一个。','Maths question 12 allowed multiple answers. You chose just one.');
     if (prayers>=4) add('prayers','临时抱佛脚','Last-minute prayers',
       `六科下来，祈请了 ${prayers} 次。`,`You asked for help ${prayers} times across six subjects.`);
@@ -91,9 +94,9 @@
       add('fast','一眼就选','Picked at a glance',`平均每题只看了 ${n} 秒。`,`You spent just ${n} second${n===1?'':'s'} per question on average.`);
     }
     if (hard>=2) add('hard','压轴题的客人','Guest of the hard ones',
-      `比大小、正四棱锥、抽象函数，你对了 ${hard} 道。`,`You got ${hard} of the three hard questions right on number comparison, pyramids and abstract functions.`);
+      `${M.hardText[0]}，你对了 ${hard} 道。`,`You got ${hard} of the three hard questions right on ${M.hardText[1]}.`);
     if (missed) add('easy','送分题没接住','Missed an easy one',
-      'embark on 是「开始」的意思，这题没拿到。','“Embark on” means “begin”. You missed this one.');
+      ...M.easyText);
     if (blank.length) add('blank','交白卷的勇气','Blank paper',
       `${blank.map(x=>x.name).join('、')}一题没答，记作缺考。`,
       `You left every question blank in ${subjects.filter((x,i)=>results[i].absent).map(x=>x.en).join(', ')} and were marked absent.`);
