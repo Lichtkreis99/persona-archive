@@ -7,7 +7,7 @@
     template:['这段开头陪你写过十二篇作文了。','This opening has served you in a dozen essays.','作文后四段，有三段换个题目也能用','Three of the last four essay paragraphs would fit any topic'],
     bell:['监考老师说停笔，你说最后一个字。','“Pens down.” “Just one more word.”','作文没写完，铃先响了','The bell rang before you finished the essay'],
     circled:['卷子上写得清清楚楚，可惜机器不看卷子。','It is all there on the paper. The machine does not read the paper.','两题以上在卷子上圈了，没涂到答题卡','Circled two or more answers but never filled them in'],
-    single:['题目写着多选，你很克制。','It said choose several. You showed restraint.','数学第 12 题只涂了一个','Filled in just one option for maths question 12'],
+    single:['题目写着多选，你很克制。','It said choose several. You showed restraint.','数学的多选题只涂了一个','Filled in just one option for the maths multi-select'],
     prayers:['平时不烧香，今天烧了四炷。','Never lit incense before. Lit four sticks today.','祈请四次以上','Asked for help four times or more'],
     alone:['名人们等了三天，没一个被喊到。','The great minds waited three days. Nobody called.','六科都动了笔，一次也没祈请','Answered in all six subjects and never asked for help'],
     changed:['第一感觉是对的，第二感觉不同意。','Your first instinct was right. Your second disagreed.','两题以上先选对，又改错','Changed two or more right answers to wrong ones'],

@@ -14,7 +14,7 @@
   const date = x=>L(`6 月 ${x.date[1]} 日`,`June ${x.date[1]}`);
   const range = x=>time(x.start)+'—'+time(x.end);
   const title = L('高考','Gaokao');
-  const sub = L('2022、2023 年 · 福建 · 选科自己定','2022 and 2023 · Fujian · Pick your own subjects');
+  const sub = L('2022 到 2024 年 · 福建 · 选科自己定','2022 to 2024 · Fujian · Pick your own subjects');
   const desc = L('六科，十八九道当年的原题，加一篇作文。','Six subjects, 18 or 19 original questions and one essay.');
   const letters = 'ABCD';
   let audio, spoken;
@@ -103,11 +103,13 @@
       delete document.body.dataset.gk;
     };
     ctx.onLeave(stop);
-    function confirm(message,label,ok,cancel=L('取消','Cancel')) {
+    // more：另外几个可选的，每项是文字和点了做什么
+    function confirm(message,label,ok,cancel=L('取消','Cancel'),more=[]) {
       close = ctx.modal(`<div class="gk"><p>${message}</p><div class="actions">
-        <button data-close>${cancel}</button><button class="primary">${label}</button></div></div>`,(m,hide)=>{
+        <button data-close>${cancel}</button>${more.map(x=>`<button class="other">${x[0]}</button>`).join('')}<button class="primary">${label}</button></div></div>`,(m,hide)=>{
         m.querySelector('[data-close]').focus();
         m.querySelector('.primary').onclick = ()=>{ hide(); ok(); };
+        m.querySelectorAll('.other').forEach((b,i)=>{ b.onclick = ()=>{ hide(); more[i][1](); }; });
       });
     }
     function page(html) {
@@ -121,9 +123,9 @@
           :L('重新开考会清空这次的作答。','Restarting will erase your answers.'),
         L('重新开考','Restart'),()=>restart());
     }
-    // 重考从准考证开始，手续办过就不用再办。复读一年会带着年份来，平常重考还是同一年
-    function restart(to=year(s?.combo)) {
-      form.year = to; ctx.kv.set(FORM,form);
+    // 重考从准考证开始，手续办过就不用再办。复读一年会带着年份来，平常重考还是同一份
+    function restart(to=paper(s?.combo).key) {
+      F.turn(form,to); ctx.kv.set(FORM,form);
       if (s?.seen) ctx.kv.set(PAST,[...past(),R.record(s,ctx.db.me.results.gaokao?.date || ctx.today())].map(R.pack).slice(-20));
       s = null; ctx.kv.set(KEY,null); location.hash = '#/v/gaokao/papers';
     }
@@ -694,7 +696,7 @@
     };
   }
   PA.register({
-    id:'gaokao', no:'19', title, sub:L('2022、2023 年 · 福建卷','2022 and 2023 · Fujian papers'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
+    id:'gaokao', no:'19', title, sub:L('2022 到 2024 年 · 福建卷','2022 to 2024 · Fujian papers'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
     color:'#c8233b', ready:true, draft:DRAFT, route,
     pack:R.pack, unpack:R.unpack, stamp:R.stamp, share:R.share, compare:R.compare
   });

@@ -3,7 +3,7 @@
   'use strict';
   const node=typeof window==='undefined';
   const {roster}=node?require('./pray.js'):window.GAOKAO_PRAY;
-  const {plan,COMBOS,next,shift,year}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {plan,COMBOS,PAPERS,paper,shift,year}=node?require('./data.js'):window.GAOKAO_DATA;
   const FIRST=[['wl','物理','Physics'],['ls','历史','History']];
   const SECOND=[['hx','化学','Chemistry'],['sw','生物','Biology'],['zz','思想政治','Politics'],['dl','地理','Geography']];
   const STEPS=['choose','class','apply','ticket'];
@@ -15,15 +15,22 @@
   const open=full;
   // 选科志愿表对应哪个组合；没填完按物化地算
   const base=f=>COMBOS.find(c=>full(f) && c.startsWith(f.first) && f.second.every(id=>c.slice(2).includes(id))) || COMBOS[0];
-  // 这几科里 2023 年的卷子还缺哪几科
-  const lack=f=>plan(base(f)).filter(x=>!next.some(y=>y.id===x.id));
-  // 报名表上的年份，不写就是 2022；换了选科配不齐，也退回 2022
-  const combo=f=>f.year===2023 && shift(base(f),2023) || base(f);
+  // 这几科里，某份卷子还缺哪几科；不说就是 2023 年的
+  const lack=(f,P=PAPERS[1])=>plan(base(f)).filter(x=>!P.pool.some(y=>y.id===x.id));
+  // 报名表上考哪一份：2022、2023 记在 year 里，往后的卷子记在 paper 里。什么都不写就是 2022；换了选科配不齐，也退回 2022
+  const combo=f=>shift(base(f),f.paper || f.year || 2022) || base(f);
+  // 改考另一份，to 写年份或卷子的 key
+  function turn(f,to) {
+    const P=PAPERS.find(P=>P.key===to || P.year===to);
+    delete f.paper;
+    if (P.year<2024) f.year=P.year; else f.paper=P.key;
+    return f;
+  }
   function valid(f) {
     if (!f || typeof f!=='object' || f.v!==1 || !STEPS.includes(f.step) || typeof f.name!=='string' || [...f.name].length>LIMIT ||
         // 早先的报名表没有学校一栏
         ('school' in f && (typeof f.school!=='string' || [...f.school].length>SCHOOL)) ||
-        ('year' in f && f.year!==2022 && f.year!==2023) || !Number.isInteger(f.seat) || f.seat<1 || f.seat>30 || !(f.first==='' || inside(FIRST,f.first)) || !Array.isArray(f.second) ||
+        ('year' in f && f.year!==2022 && f.year!==2023) || ('paper' in f && !PAPERS.some(P=>P.key===f.paper && P.year>2023)) || !Number.isInteger(f.seat) || f.seat<1 || f.seat>30 || !(f.first==='' || inside(FIRST,f.first)) || !Array.isArray(f.second) ||
         f.second.length>2 || new Set(f.second).size!==f.second.length || !f.second.every(id=>inside(SECOND,id))) return false;
     return f.step==='choose' || full(f);
   }
@@ -34,7 +41,7 @@
     all.splice(f.seat%(all.length+1),0,null);
     return all;
   }
-  const api={fresh,valid,full,open,pick,classmates,combo,lack,FIRST,SECOND,STEPS,LIMIT,SCHOOL};
+  const api={fresh,valid,full,open,pick,classmates,combo,turn,lack,FIRST,SECOND,STEPS,LIMIT,SCHOOL};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
@@ -104,11 +111,9 @@
       $('.names button').onclick=()=>go('apply');
     }
     function apply() {
-      const gone=lack(f);
       const only=(id,label,list)=>`<tr><th><label for="${id}">${label}</label></th><td><select id="${id}">${list.map((t,i)=>`<option ${i?'disabled':'selected'}>${t}</option>`).join('')}</select></td></tr>`;
       sheet(`<h1 tabindex="-1">${L('普通高考报名表','Gaokao registration form')}</h1>
-        <table><tbody><tr><th><label for="gk-year">${L('年份','Year')}</label></th><td><select id="gk-year"><option value="2022">2022</option>
-        <option value="2023" ${gone.length?'disabled':''}>${gone.length?L(`2023（${gone.map(x=>x.name).join('、')}卷还没到）`,`2023 (no ${gone.map(x=>x.en).join(' or ')} paper yet)`):'2023'}</option><option disabled>${L('2024（卷子还在印）','2024 (still printing)')}</option></select></td></tr>
+        <table><tbody><tr><th><label for="gk-year">${L('年份','Year')}</label></th><td><select id="gk-year">${PAPERS.map(P=>{ const gone=lack(f,P); return `<option value="${P.key}" ${gone.length?'disabled':''}>${gone.length?L(`${P.year}（${gone.map(x=>x.name).join('、')}卷还没到）`,`${P.year} (no ${gone.map(x=>x.en).join(' or ')} paper yet)`):P.year}</option>`; }).join('')}</select></td></tr>
         ${only('gk-where',L('省份','Province'),[L('福建','Fujian'),...[['北京','Beijing'],['江苏','Jiangsu'],['河南','Henan'],['广东','Guangdong']].map(x=>L(x[0]+'（还没设考点）',x[1]+' (no site yet)'))])}
         ${nameRow}${schoolRow}
         <tr><th>${L('科类','Track')}</th><td>${track(f)}</td></tr>
@@ -117,8 +122,8 @@
         <div class="actions"><button class="primary">${L('提交报名','Register')}</button></div>`);
       bind('#gk-name','name',LIMIT);
       bind('#gk-school','school',SCHOOL);
-      $('#gk-year').value=year(combo(f));
-      $('#gk-year').onchange=e=>{ f.year=+e.target.value; save(); };
+      $('#gk-year').value=paper(combo(f)).key;
+      $('#gk-year').onchange=e=>{ turn(f,e.target.value); save(); };
       $('.primary').onclick=()=>go('ticket');
     }
     function ticket() {

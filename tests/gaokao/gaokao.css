@@ -92,6 +92,11 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .fig-bao svg,.gk .fig-carry svg,.gk .fig-letter svg { max-width:380px }
 .gk .fig-jet svg,.gk .fig-ring svg { max-width:300px }
 .gk .fig-drown svg { max-width:300px }
+.gk .fig-tube svg:not(.lab),.gk .fig-sandbag svg:not(.lab),.gk .fig-board svg,.gk .fig-diploma svg,.gk .fig-oil svg { max-width:520px }
+.gk .fig-dog svg,.gk .fig-glass svg,.gk .fig-primer svg { max-width:380px }
+.gk .fig-ribbon svg:not(.lab),.gk .fig-nitro svg:not(.lab) { max-width:230px }
+.gk .fig-narcissus svg { max-width:260px }
+.gk .loop { width:1.7em; height:1em; vertical-align:-.14em; fill:none; stroke:currentColor; stroke-width:2 }
 .gk .fig-bow { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:640px }
 .gk .fig-bow figure { flex:1 1 240px; max-width:315px; margin:0 }
 .gk .question table.given,.gk .open table.given { width:auto; margin:10px auto; border-collapse:collapse; font-size:15px; line-height:1.5 }

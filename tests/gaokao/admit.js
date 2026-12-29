@@ -4,7 +4,7 @@
   const node=typeof window==='undefined';
   const {schools,pick:open}=node?require('./schools.js'):window.GAOKAO_SCHOOLS;
   const {hui,ming}=node?require('./emblems.js'):window.GAOKAO_EMBLEMS;
-  const {year,shift,plan,next}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {year,shift,plan,paper,PAPERS}=node?require('./data.js'):window.GAOKAO_DATA;
   const PAGE=12;
   // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建。combo 是选科组合，不写就是物化地
   const list=(total,home,combo)=>open(combo).filter(x=>x[2]<=total && (!home || x[4]));
@@ -34,14 +34,16 @@
   const body=again=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
     :'经福建省高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。';
   const word=n=>ming[base(n)];
-  const month=combo=>year(combo)===2023?'二〇二三年八月':'二〇二二年八月';
-  // 复读一年考哪一年的卷子：2022 考完接 2023，选科配不齐就先重考 2022
+  const month=combo=>`二〇二${'二三四'[year(combo)-2022]}年八月`;
+  // 复读一年考哪一份卷子：to 是先摆出来的那一份，2022 考完接 2023，配不齐就先重考 2022；more 是另外能考的
   function repeat(combo) {
-    const keep=['这次的作答会清空，分数留在智学网的趋势图里。','Your answers will be erased. The score stays in your Zhixue trend chart.'];
-    if (year(combo)===2023) return {to:2023,ask:['2024 年的卷子还在印。先把 2023 年的再做一遍？'+keep[0],'The 2024 papers are still being printed. Take 2023 again? '+keep[1]],go:['重考 2023 年','Retake 2023']};
-    if (shift(combo,2023)) return {to:2023,ask:['2023 年的卷子到了，换一套题再考？'+keep[0],'The 2023 papers are here. Try a new set of questions? '+keep[1]],go:['考 2023 年','Take 2023']};
-    const lack=plan(combo).filter(x=>!next.some(y=>y.id===x.id));
-    return {to:2022,ask:[`2023 年的${lack.map(x=>x.name).join('、')}卷还没到。先把 2022 年的再做一遍？${keep[0]}`,`The 2023 ${lack.map(x=>x.en).join(' and ')} paper${lack.length>1?'s are':' is'} not in yet. Take 2022 again? ${keep[1]}`],go:['重考 2022 年','Retake 2022']};
+    const keep=['这次的作答会清空，分数留在智学网的趋势图里。','Your answers will be erased. The score stays in your Zhixue trend chart.'], now=paper(combo);
+    const turn=(P,to=P.key)=>({to,go:P===now?[`重考 ${P.year} 年`,`Retake ${P.year}`]:[`考 ${P.year} 年`,`Take ${P.year}`]});
+    const more=to=>PAPERS.filter(P=>P!==to && P!==now && shift(combo,P.key)).map(P=>turn(P)), [first,second]=PAPERS;
+    if (now!==first) return {...turn(now,now.year<2024?now.year:now.key),more:more(now),ask:['再考一年，考哪一年的卷子？'+keep[0],'Another year. Which paper this time? '+keep[1]]};
+    if (shift(combo,second.key)) return {...turn(second,second.year),more:more(second),ask:['后面几年的卷子都到了，换一套题再考？'+keep[0],'Newer papers are here. Try a new set of questions? '+keep[1]]};
+    const lack=plan(combo).filter(x=>!second.pool.some(y=>y.id===x.id));
+    return {...turn(first,first.year),more:more(first),ask:[`2023 年的${lack.map(x=>x.name).join('、')}卷还没到。换别的年份，还是把 2022 年的再做一遍？${keep[0]}`,`The 2023 ${lack.map(x=>x.en).join(' and ')} paper${lack.length>1?'s are':' is'} not in yet. Try another year, or take 2022 again? ${keep[1]}`]};
   }
   const api={list,near,hunt,find,valid,color,base,badge,word,kind,body,month,repeat,schools,open,REPEAT,PAGE};
   if (node) { module.exports=api; return; }
@@ -57,8 +59,8 @@
     view.innerHTML=`<div class="gk desk"><section class="guide">
       <h1>${L('志愿指南','School guide')}</h1>
       <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total,s.combo)}</b><br>${window.GAOKAO_RESULT.line(total,s.combo)}</p>
-      <small>${L((year(s.combo)===2023?`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，按各批次里的位置折成了 2023 年的分，`:`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，`)+`每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
-        `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track${year(s.combo)===2023?', converted to 2023 scores by position within each batch':''}. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
+      <small>${L((year(s.combo)>2022?`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，按各批次里的位置折成了 ${year(s.combo)} 年的分，`:`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，`)+`每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
+        `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track${year(s.combo)>2022?`, converted to ${year(s.combo)} scores by position within each batch`:''}. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
       <div class="find"><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="${L('搜学校或城市','Search school or city')}" aria-label="${L('搜学校或城市','Search school or city')}">
         <label><input type="checkbox">${L('只看福建','Fujian only')}</label></div>
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
@@ -159,7 +161,7 @@
     if (!again) $('.refill').onclick=()=>{ delete s.pick; delete s.opened; o.save(); show(view,s,ctx,o); };
     $('.keep').onclick=()=>window.GAOKAO_RECORD.save(s,(o.who || '').trim(),ctx);
     $('.send').onclick=()=>ctx.openShare({id:'gaokao'});
-    $('.repeat').onclick=()=>{ const r=repeat(s.combo); o.confirm(L(...r.ask),L(...r.go),()=>o.restart(r.to),L('再等等','Not yet')); };
+    $('.repeat').onclick=()=>{ const r=repeat(s.combo); o.confirm(L(...r.ask),L(...r.go),()=>o.restart(r.to),L('再等等','Not yet'),r.more.map(x=>[L(...x.go),()=>o.restart(x.to)])); };
   }
 
   function show(view,s,ctx,o) {

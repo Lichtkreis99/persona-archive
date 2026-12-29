@@ -236,6 +236,103 @@
     }}
   };
 
+  // 2024 年福建卷的十幅
+  Object.assign(law,{
+    // f(x) 只知道比前两项的和大，这里是它最少有多少
+    floor:n=>{ let a=1, b=2; for (let i=2;i<n;i++) [a,b]=[b,a+b]; return n<2?a:b; },
+    upto:t=>Math.round(mix(2,20,t)),
+    // 丝带：(x + 2)·|PF| = 4 在 x 轴上方的一半，u 从 0 到 1 是从原点到最右端
+    ribbon:x=>Math.sqrt(Math.max(0,(4/(x+2))**2-(x-2)**2)),
+    right:2*Math.SQRT2,
+    // 乙的二十四种出牌次序，甲固定出 1 3 5 7
+    orders:(()=>{ const all=[], go=(p,rest)=>rest.length?rest.forEach(v=>go([...p,v],rest.filter(x=>x!==v))):all.push(p); go([],[2,4,6,8]); return all; })(),
+    wins:p=>p.filter((v,i)=>2*i+1>v).length,
+    // 六项里删两项的十五种删法
+    cuts:Array.from({length:6},(_,i)=>Array.from({length:5-i},(_,j)=>[i,i+1+j])).flat(),
+    // 试管：0.4 秒一个来回，刚放手时在最高处
+    bob:s=>Math.cos(2*Math.PI*s/.4),
+    // 莫比乌斯环的边：u 走两圈才回到原处
+    rimAt:(u,w=.3)=>{ const q=u/2+Math.PI/2, r=1+w*Math.cos(q); return [r*Math.cos(u),r*Math.sin(u),w*Math.sin(q)]; },
+    // 沙包：两次最高点都是 3.2 m，水平速度 6 和 7
+    toss:(v,s)=>[v*s,1.4+6*s-5*s*s],
+    // 仰望天空的照片：正中是天顶，离正中多远按天顶距算；下南上北，左东右西
+    dome:(lat,h,sun)=>{ const a=law.high(lat,h,sun), z=90-a, y=Math.cos(sun*D)*Math.cos((h-12)*15*D)*Math.sin(lat*D)-Math.sin(sun*D)*Math.cos(lat*D), x=Math.cos(sun*D)*Math.sin((h-12)*15*D), k=Math.hypot(x,y) || 1;
+      return [x/k*z/90,y/k*z/90]; },
+    // 从春分拖到年底，太阳直射到哪条纬线
+    tiltOf:t=>23.4*Math.sin(2*Math.PI*285*t/365),
+    // 模板链从 3′ 往 5′ 读，RNA 从 5′ 往 3′ 长
+    template:'GTTCTA'
+  });
+  const card=(x,y,n,dark)=>`<rect x="${f(x)}" y="${f(y)}" width="30" height="40" rx="4" fill="${dark?'#ddd':'#fff'}" stroke="${ink}"/>`+text(x+15,y+27,n,mid+' style="font-size:18px"');
+  const atom=(p,r,c,s)=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${r}" fill="${c}" stroke="${ink}"/>`+text(p[0],p[1]+4,s,mid+' style="font-size:12px;fill:#fff"');
+  const FJ24={
+    'sx24-8':{w:330,h:186,t:0,tip:['拖动，一项一项往后加','Drag to add term by term'],name:'横轴是 1 到 20，每一项至少要有前两项的和那么高，纵轴每格大十倍',draw(t) {
+      const n=law.upto(t), X=i=>40+i*14, Y=v=>164-Math.log10(v)*33;
+      return axes(40,164,328,10)+[10,100,1000,1e4].map(v=>line(`M40 ${f(Y(v))}H322`,'s','stroke-dasharray="1 5" style="stroke-width:.8"')+text(36,Y(v)+4,v,'text-anchor="end" style="font-size:11px"')).join('')+
+        Array.from({length:n},(_,i)=>{ const k=i+1, y=Y(law.floor(k)); return k<3?`<circle cx="${X(k)}" cy="${f(y)}" r="3.4" fill="${ink}"/>`:line(`M${X(k)} ${f(y)}V${f(y-13)}M${X(k)-3} ${f(y-9)}L${X(k)} ${f(y-13)} ${X(k)+3} ${f(y-9)}M${X(k)-5} ${f(y)}h10`); }).join('')+
+        [1,5,10,15,20].map(k=>line(`M${X(k)} 164v4`)+text(X(k),180,k,mid+' style="font-size:11px"')).join('')+text(52,20,'箭头：至少比这里高');
+    }},
+    'sx24-11':{w:330,h:178,t:.2,tip:['拖动放大镜，沿着丝带走','Drag the lens along the ribbon'],name:'丝带曲线上有一点可以移动，右边是这一点附近放大以后的样子，横线是 y 等于 1',draw(t) {
+      const x=law.right*(1-(1-t)**2)*.999+.001, y=law.ribbon(x), k=44, X=a=>46+a*k, Y=b=>100-b*k, Z=9, cx=264, cy=88, R=56;
+      const curve=(a,b,fx,fy,n)=>plot(u=>{ const v=mix(a,b,1-(1-u)**2); return [fx(v),fy(law.ribbon(v))]; },0,1,n);
+      const tail=plot(v=>[X(v),Y(-law.ribbon(v))],-.62,0,40), up=plot(v=>[X(v),Y(law.ribbon(v))],-.62,0,40);
+      const zx=v=>cx+(v-x)*k*Z, zy=v=>cy-(v-y)*k*Z;
+      return `<defs><clipPath id="gk-lens"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath></defs>`+line(`M10 100H188M182 96L188 100 182 104M46 172V10M42 16L46 10 50 16`)+
+        line(tail+up+curve(0,law.right,X,Y,90)+curve(0,law.right,X,v=>Y(-v),90),'s','style="stroke-width:1.8"')+`<circle cx="${X(2)}" cy="100" r="2.6" fill="${ink}"/>`+text(X(2),116,'F',mid+' font-style="italic"')+text(X(0)-8,114,'O',mid)+
+        line(`M${X(0)} ${Y(1)}H186`,'s','stroke-dasharray="2 4"')+text(X(0)-9,Y(1)+4,'1',mid)+`<circle class="s" cx="${f(X(x))}" cy="${f(Y(y))}" r="8"/>`+line(`M${f(X(x)+7)} ${f(Y(y)-4)}L${cx-R+8} ${cy-26}`,'s','stroke-dasharray="1 3" style="stroke-width:.8"')+
+        `<g clip-path="url(#gk-lens)"><circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff"/>${line(curve(0,law.right,zx,zy,700),'r')}${line(`M${cx-R} ${f(zy(1))}H${cx+R}M${cx-R} ${f(zy(0))}H${cx+R}`,'s','stroke-dasharray="4 4"')}</g><circle class="s" cx="${cx}" cy="${cy}" r="${R}" style="stroke-width:3"/>`+line(`M${cx+40} ${cy+40}L${cx+58} ${cy+58}`,'s','style="stroke-width:7;stroke-linecap:round"');
+    }},
+    'sx24-14':{w:330,h:176,t:0,tip:['拖动，换乙的出牌次序','Drag to change the order of play'],name:'甲依次出一三五七，乙的出牌次序可以换，下面的柱子记下试过的每种次序甲赢几轮',draw(t,now,m) {
+      const all=law.orders, i=Math.round(t*(all.length-1)), p=all[i], X=k=>72+k*62;
+      m.lo=Math.min(m.lo ?? i,i); m.hi=Math.max(m.hi ?? i,i);
+      return text(28,32,'甲',mid)+text(28,84,'乙',mid)+p.map((v,k)=>card(X(k),6,2*k+1,2*k+1>v)+card(X(k),58,v,v>2*k+1)).join('')+
+        all.map((q,k)=>{ const x=22+k*12, n=law.wins(q); return line(`M${x} 168h9`,'s',`style="stroke-width:${k===i?3:1}"`)+(k<m.lo || k>m.hi?'':Array.from({length:n},(_,j)=>`<rect x="${x+.5}" y="${157-j*11}" width="8" height="8" fill="${ink}"/>`).join('')); }).join('');
+    }},
+    'sx24-19':{w:320,h:112,t:0,tip:['拖动，换着删两项','Drag to remove a different pair'],name:'六个等间隔的点，删去其中两个，剩下四个点之间用弧线连着',draw(t) {
+      const [i,j]=law.cuts[Math.round(t*14)], X=k=>35+k*50, left=[0,1,2,3,4,5].filter(k=>k!==i && k!==j);
+      return line('M12 78H308')+left.slice(1).map((k,n)=>{ const a=X(left[n]), b=X(k); return line(`M${a} 70Q${(a+b)/2} ${70-(b-a)*.62} ${b} 70`,'r'); }).join('')+
+        [0,1,2,3,4,5].map(k=>(left.includes(k)?`<circle cx="${X(k)}" cy="78" r="6" fill="${ink}"/>`:`<circle cx="${X(k)}" cy="78" r="6" fill="#fff" stroke="#999" stroke-dasharray="2 2"/>`)+text(X(k),104,`a<tspan dy="3" style="font-size:10px">${k+1}</tspan>`,mid+` font-style="italic"${left.includes(k)?'':' opacity=".35"'}`)).join('');
+    }},
+    'wl24-2':{w:330,h:172,t:0,tip:['拖动时间，看试管起落','Drag time and watch the tube bob'],name:'试管在水里上下起落，右边的曲线跟着描出来',draw(t,now,m) {
+      const s=.5*t, y=law.bob(s), X=v=>128+v*380, Y=v=>84-v*46, top=30-y*22;
+      m.hi=Math.max(m.hi ?? t,t);
+      return `<path d="M8 74H96V160H8Z" fill="#ddd"/>`+line('M4 74H100')+`<path d="M44 ${f(top)}V${f(top+76)}A8 8 0 0 0 60 ${f(top+76)}V${f(top)}" fill="#fff" stroke="${ink}" stroke-width="2"/><path d="M45 ${f(top+62)}H59V${f(top+76)}A7 7 0 0 1 45 ${f(top+76)}Z" fill="#888"/>`+
+        line('M128 160V12M124 18L128 12 132 18M128 84H326M320 80L326 84 320 88')+text(140,20,'y','font-style="italic"')+text(322,102,'t',mid+' font-style="italic"')+(m.hi?line(plot(u=>[X(u),Y(law.bob(u))],0,.5*m.hi,120),'s','style="stroke-width:1.8"'):'')+
+        line(`M62 ${f(top+42)}H${f(X(s))}`,'s','stroke-dasharray="1 5" style="stroke-width:.8"')+`<circle cx="${f(X(s))}" cy="${f(Y(y))}" r="4" fill="${ink}"/>`;
+    }},
+    'wl24-4':{w:320,h:186,t:0,tip:['拖动小珠，沿铜丝走','Drag the bead along the wire'],name:'莫比乌斯环，一颗小珠沿着边缘的铜丝走，走过的地方描粗',draw(t) {
+      const go=([x,y,z])=>[160+x*104,94+y*44-z*96], end=4*Math.PI*t, wire=(a,b,n)=>plot(u=>go(law.rimAt(u)),a,b,n), [x,y]=go(law.rimAt(end));
+      const ribs=Array.from({length:60},(_,i)=>{ const u=i/60*2*Math.PI, a=go(law.rimAt(u)), b=go(law.rimAt(u+2*Math.PI)); return `M${a.map(f).join(' ')}L${b.map(f).join(' ')}`; }).join('');
+      return `<ellipse cx="160" cy="92" rx="34" ry="17" fill="none" stroke="${ink}" stroke-dasharray="4 4"/>`+[-14,0,14].map(d=>line(`M${160+d} 44V${92+(d?4:8)}M${156+d} ${86+(d?4:8)}l4 6 4-6`,'s','style="stroke-width:1"')).join('')+
+        line(ribs,'s','style="stroke:#bbb;stroke-width:1"')+line(wire(0,4*Math.PI,200),'s','style="stroke-width:1"')+(end?line(wire(0,end,160),'r','style="stroke-width:3.4"'):'')+`<circle cx="${f(x)}" cy="${f(y)}" r="6.5" fill="#fff" stroke="${ink}" stroke-width="3"/>`;
+    }},
+    'wl24-8':{w:340,h:176,t:0,tip:['拖动时间，两次一起扔','Drag time to throw both at once'],name:'两只沙包同时从 H 点抛出，每隔相同时间留下一个影子',draw(t,now,m) {
+      const s=1.4*t, X=x=>22+x*31, Y=y=>158-y*42, n=Math.floor(s/.1+1e-6);
+      m.hi=Math.max(m.hi ?? n,n);
+      return line('M8 158H334')+line(`M22 158V${Y(1.4)}`,'s','style="stroke-width:3"')+text(11,Y(1.4)+22,'H',mid+' font-style="italic"')+line(`M22 ${f(Y(3.2))}H330`,'s','stroke-dasharray="2 6" style="stroke-width:.8"')+
+        [6,7].map(v=>Array.from({length:m.hi+1},(_,i)=>{ const [x,y]=law.toss(v,i*.1); return `<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="3" fill="${v===6?'#fff':'#999'}" stroke="${ink}" stroke-width=".8"/>`; }).join('')).join('')+
+        [6,7].map(v=>{ const [x,y]=law.toss(v,s); return `<circle cx="${f(X(x))}" cy="${f(Y(y))}" r="6.5" fill="${v===6?'#fff':ink}" stroke="${ink}" stroke-width="2"/>`; }).join('')+[8.4,9.8].map((x,i)=>line(`M${f(X(x))} 158v5`)+text(X(x),175,`Q<tspan dy="3" style="font-size:10px">${i+1}</tspan>`,mid+' font-style="italic"')).join('');
+    }},
+    'hx24-6':{w:330,h:150,t:0,tip:['拖动，让它分解','Drag to decompose it'],name:'八个氮原子的分子，三个连成一串，五个围成一圈，可以拆成两两一对',draw(t) {
+      const e=t*t*(3-2*t), ring=Array.from({length:5},(_,i)=>{ const a=(180+72*i)*D; return [222+38*Math.cos(a),76+38*Math.sin(a)]; }), from=[[64,44],[100,64],[138,96],...ring];
+      const to=[[36,44],[70,44],[112,112],[146,112],[186,42],[220,42],[266,108],[300,108]], P=from.map((p,i)=>p.map((v,j)=>mix(v,to[i][j],e))), was=1-clamp(t/.3), now=clamp((t-.7)/.3);
+      const bond=(i,j,n,o)=>{ if (o<=0) return ''; const [a,b]=[P[i],P[j]], k=Math.hypot(b[0]-a[0],b[1]-a[1]) || 1, u=[(b[1]-a[1])/k,(a[0]-b[0])/k]; return Array.from({length:n},(_,q)=>{ const d=(q-(n-1)/2)*4.6; return line(`M${f(a[0]+u[0]*d)} ${f(a[1]+u[1]*d)}L${f(b[0]+u[0]*d)} ${f(b[1]+u[1]*d)}`,'s',`style="stroke-width:1.8" opacity="${f(o)}"`); }).join(''); };
+      return [[0,1,2],[1,2,2],[2,3,1],[3,4,1],[4,5,2],[5,6,1],[6,7,2],[7,3,1]].map(b=>bond(...b,was)).join('')+[[0,1],[2,3],[4,5],[6,7]].map(([i,j])=>bond(i,j,3,now)).join('')+P.map(p=>atom(p,11,'#444','N')).join('');
+    }},
+    'dl24-11':{w:330,h:250,t:0,tip:['拖动日期，看太阳当天走的路','Drag the date to move the sun’s path'],name:'躺着看到的整个天空，下方是南。虚线是春分那天太阳走的路，实线是拖到的那一天',draw(t) {
+      const cx=165, cy=110, R=102, sun=law.tiltOf(t);
+      const path=s=>{ const half=Math.acos(clamp(-Math.tan(42.4*D)*Math.tan(s*D),-1,1))/D/15; return plot(h=>{ const [x,y]=law.dome(42.4,h,s); return [cx+x*R,cy+y*R]; },12-half,12+half,80); };
+      return `<circle class="s" cx="${cx}" cy="${cy}" r="${R}"/><circle cx="${cx}" cy="${cy}" r="3.4" fill="${ink}"/>`+text(cx,cy-10,'天空中心',mid)+line(path(0),'s',dash)+line(path(sun),'r')+text(cx,cy+R+16,'南',mid)+
+        [3,5,7,9,11].map(n=>{ const a=mix(.07,.93,(30.4*(n-1)+1-80)/285); return a<.05?'':line(`M${f(a*330)} 246v4`)+text(a*330,242,n+'月',mid+' style="font-size:11px"'); }).join('');
+    }},
+    'sw24-10':{w:330,h:150,t:0,tip:['拖动，先转录，再改字母','Drag to transcribe, then edit'],name:'上面一条是模板链，下面的信使 RNA 从左往右一个个长出来，最后一段有一个字母被酶改掉',draw(t) {
+      const s=law.template, X=i=>74+i*36, n=Math.min(6,Math.floor(t/.7*6+1e-6)), late=clamp((t-.78)/.12), pair={G:'C',T:'A',C:'G',A:'U'};
+      const base=(x,y,c,dark)=>`<rect x="${x-13}" y="${y}" width="26" height="24" rx="4" fill="${dark?'#ddd':'#fff'}" stroke="${ink}"/>`+text(x,y+17,c,mid);
+      return text(8,43,'模板链')+text(8,99,'mRNA')+line('M58 26H290M58 108H290')+[...s].map((c,i)=>base(X(i),26,c,true)).join('')+[...s].slice(0,n).map((c,i)=>line(`M${X(i)} 53v28`,'s','stroke-dasharray="2 4"')+base(X(i),84,!i && late>=1?'U':pair[c],false)).join('')+
+        text(302,43,'5\'',mid)+text(40,24,'3\'',mid)+text(40,112,'5\'',mid)+text(302,99,'3\'',mid)+(t>.72?`<path d="M${X(0)-18} ${f(mix(150,112,late))}q18 -16 36 0v16h-36Z" fill="#999" stroke="${ink}"/>`+text(X(0)+24,144,'酶'):'');
+    }}
+  };
+
   const LABS={
     sx4:{w:300,h:172,t:0,tip:['拖动竖线','Drag the upright line'],name:'水库剖面，竖线把斜坡改成直壁',draw(t) {
       const k=1.25, x0=24, y0=26, y1=134, X=a=>x0+a*k, w=law.block(t), at=(w-140)/40, cut=clamp(at), y=mix(y1,y0,cut);
@@ -365,7 +462,7 @@
       text(109,146,'θ')+text(50,169,'水平冰面');
   }
 
-  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id] || Y23[id];
+  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id] || Y23[id] || FJ24[id];
   function html(id,L) {
     const o=get(id);
     return o?`<svg class="lab" data-lab="${id}" viewBox="0 0 ${o.w} ${o.h+22}" role="slider" tabindex="0" aria-label="${o.name}" aria-valuemin="0" aria-valuemax="100"></svg><p>${L(...o.tip)}</p>`:'';
@@ -407,7 +504,7 @@
     if (o.live) frame=requestAnimationFrame(run);
     return ()=>cancelAnimationFrame(frame);
   }
-  const api={LABS,MORE,Y23,law,html,mount};
+  const api={LABS,MORE,Y23,FJ24,law,html,mount};
   if (typeof window!=='undefined') window.GAOKAO_LAB=api;
   if (typeof module!=='undefined') module.exports=api;
 })();

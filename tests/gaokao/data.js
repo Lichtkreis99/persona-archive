@@ -1,5 +1,5 @@
 /* 高考册 · 题目、答案、分值、考试时间
-   题干压缩过措辞，数据和选项照 2022、2023 年原卷（新高考 I 卷、福建卷）。出处与核对情况见 素材/高考/设计稿.md。
+   题干压缩过措辞，数据和选项照 2022 到 2024 年原卷（新高考 I 卷、新课标 I 卷、福建卷）。出处与核对情况见 素材/高考/设计稿.md。
    字段：id、no 题号、t 题名（只给内部与成绩单用）、type single/multi/blank、q 题干、o 选项、a 答案下标、pts 分值、part 部分分、fig 配图键、head 大题标题、material 阅读材料、
    hint 祈请第一次给的提示、any 填空题另外也算对的写法、blocks 答题卡上选择题的分块 */
 (function () {
@@ -268,40 +268,204 @@
     ] }
   ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
 
+  // 2024 年福建卷，九科齐。语数英是新课标 I 卷
+  const fj24 = [
+    { id: 'yw', paper: '新课标 I 卷', blocks: [[1, 3], [6, 7], [10, 12], [15, 15]], qs: [
+      { id: 'yw24-15', no: '15', t: '听了一夜泉水', type: 'single', pts: 21, a: 3,
+        head: ['二、古代诗文阅读', '（二）古代诗歌阅读'],
+        hint: '最后一句说，流水可以代替乐器。代替，是讨厌它吗？',
+        material: p('阅读下面这首宋诗，完成下面小题。') +
+          '<div class="poem"><b>宿千岁庵听泉</b><br>刘克庄' +
+          '<p>因爱庵前一脉泉，襥衾来此借房眠。<br>骤闻将谓溪当户，久听翻疑屋是船。</p>' +
+          '<p>变作怒声犹壮伟，滴成细点更清圆。<br>君看昔日兰亭帖，亦把湍流替管弦。</p></div>',
+        q: p('下列对这首诗的理解和赏析，<b class="em">不正确</b>的一项是'),
+        o: ['开头交代，诗人来庵里借宿，是因为喜爱门前的泉水', '诗歌主要从听觉来写泉流，切合题目里的“听泉”', '诗人听着泉水，联想到昔日曲水流觞的兰亭雅集', '诗人与兰亭诸贤一样，寄情山水而摒弃了乐器'] },
+      { id: 'yw24-17', no: '17（1）', t: '屈原列传', type: 'blank', pts: 21, part: 10, fig: 'quyuan', a: ['其称文小而其指极大', '举类迩而见义远'],
+        any: [['其称文小而其旨极大', '举类迩而见义远']],
+        head: ['（三）名篇名句默写'],
+        hint: '文字小，意思大。例子近，道理远。司马迁就是这么写的，用文言再说一遍。',
+        q: p('补写出下列句子中的空缺部分。', '《屈原列传》中，“________，________”两句说，《离骚》写的是寻常事物，意旨却极其宏大深远。') },
+      { id: 'yw24-22', no: '22', t: '恢复疲劳', type: 'single', pts: 21, a: 1,
+        head: ['三、语言文字运用'],
+        hint: '“救火”救的是火吗？“养病”养的是病吗？',
+        q: p('文中说，睡眠质量不佳，“睡眠时间再长也难以<b class="em">恢复疲劳</b>”。有人说这个词不合逻辑，有人说可以使用。替它辩护，下面哪条理由站得住？'),
+        o: ['疲劳是身体的正常状态，睡觉就是回到这种状态', '意思是从疲劳中恢复过来，和“救火”“养病”是一类说法', '“恢复”与“消除”是同义词，在哪里都可以互换', '科普文章面向大众，用词不必讲究逻辑'] }
+    ] },
+    { id: 'sx', paper: '新课标 I 卷', qs: [
+      { id: 'sx24-8', no: '8', t: '只知道它长得快', type: 'single', pts: 28, a: 1, head: [SX8],
+        hint: '从 1、2 往后加，每一项都比前两项的和还大。加到第十六项再看。',
+        q: p('已知函数 <var>f</var>(<var>x</var>) 的定义域为 <b>R</b>，<var>f</var>(<var>x</var>) &gt; <var>f</var>(<var>x</var> − 1) + <var>f</var>(<var>x</var> − 2)，且当 <var>x</var> &lt; 3 时，<var>f</var>(<var>x</var>) = <var>x</var>，则下列结论中一定正确的是'),
+        o: ['<var>f</var>(10) &gt; 100', '<var>f</var>(20) &gt; 1000', '<var>f</var>(10) &lt; 1000', '<var>f</var>(20) &lt; 10000'] },
+      { id: 'sx24-11', no: '11', t: '一条丝带', type: 'multi', pts: 28, part: 10, a: [0, 1, 3], fig: 'ribbon',
+        head: ['二、选择题：本题共 3 小题，每小题 6 分，共 18 分．在每小题给出的选项中，有多项符合题目要求．全部选对的得 6 分，部分选对的得部分分，有选错的得 0 分．'],
+        hint: '先把原点代进去，求出 a。再试一个横坐标比 2 小一点的点，看它有多高。',
+        q: p('造型 <svg class="loop" viewBox="0 0 34 20" role="img" aria-label="丝带"><path d="M32 2C24 4 17 10 11 15 6 19 2 15 2 10S6 1 11 5C17 10 24 16 32 18"/></svg> 可以做成美丽的丝带，将其看作图中曲线 <var>C</var> 的一部分。已知 <var>C</var> 过坐标原点 <var>O</var>，且 <var>C</var> 上的点满足：横坐标大于 −2；到点 <var>F</var>(2, 0) 的距离与到定直线 <var>x</var> = <var>a</var>（<var>a</var> &lt; 0）的距离之积为 4。则'),
+        o: ['<var>a</var> = −2', '点 (2√2, 0) 在 <var>C</var> 上', '<var>C</var> 在第一象限的点的纵坐标的最大值为 1', `当点 (<var>x</var><sub>0</sub>, <var>y</var><sub>0</sub>) 在 <var>C</var> 上时，<var>y</var><sub>0</sub> ≤ ${fr('4', '<var>x</var><sub>0</sub> + 2')}`] },
+      { id: 'sx24-14', no: '14', t: '田忌赛马', type: 'single', pts: 24, a: 2,
+        head: ['三、填空题：本题共 3 小题，每小题 5 分，共 15 分．'],
+        hint: '甲的 1 谁也赢不了，最多赢三轮。把乙的出牌次序一种一种翻过去，数一数。',
+        q: p('甲有四张卡片，标着数字 1、3、5、7；乙有四张，标着 2、4、6、8。两人比四轮，每轮各自随机出一张，数字大的得 1 分，小的得 0 分，出过的卡片不能再用。四轮以后，甲的总得分不小于 2 的概率为'),
+        o: [fr('3', '8'), fr('11', '24'), fr('1', '2'), fr('13', '24')] },
+      { id: 'sx24-19', no: '19（1）', t: '可分数列', type: 'single', pts: 25, a: 2,
+        head: ['四、解答题：本题共 5 小题，共 77 分．解答应写出文字说明、证明过程或演算步骤．'],
+        hint: '剩下的四项，间隔要一样大。删在两头，还是删在中间？',
+        q: p('数列 <var>a</var>₁，<var>a</var>₂，…，<var>a</var>₆ 是公差不为 0 的等差数列。从中删去两项 <var>a</var><sub><var>i</var></sub> 和 <var>a</var><sub><var>j</var></sub>（<var>i</var> &lt; <var>j</var>），剩下的 4 项仍能构成等差数列。这样的 (<var>i</var>, <var>j</var>) 共有'),
+        o: ['1 组', '2 组', '3 组', '4 组'] }
+    ] },
+    { id: 'wl', qs: [
+      { id: 'wl24-2', no: '2', t: '水里的试管', type: 'single', pts: 20, a: 1, fig: 'tube', head: [WL4],
+        hint: '一上一下算一个来回。图上走完一个来回用了多久？',
+        q: p('如图（a），装有砂粒的试管竖直静浮于水中，将其提起一小段距离后释放，一段时间内试管在竖直方向的振动可视为简谐运动。取竖直向上为正方向，振动图像如图（b）所示，则试管（　　）'),
+        o: ['振幅为 2.0 cm', '振动频率为 2.5 Hz', '在 <var>t</var> = 0.1 s 时速度为零', '在 <var>t</var> = 0.2 s 时加速度方向竖直向下'] },
+      { id: 'wl24-4', no: '4', t: '莫比乌斯环', type: 'single', pts: 25, a: 2, fig: 'mobius',
+        hint: '用手指沿着铜丝走。绕了一圈，回到出发的地方了吗？',
+        q: p('绝缘纸带的两条长边镶有铜丝，一端扭转 180° 后与另一端连接，做成莫比乌斯环，边缘的铜丝连成闭合回路。纸环可近似为半径 <var>R</var> 的扁平圆柱，匀强磁场从中心垂直穿过，边界是半径 <var>r</var> 的圆（<var>r</var> &lt; <var>R</var>）。若 <var>B</var> = <var>kt</var>（<var>k</var> 为常量），则回路中的感应电动势大小为（　　）'),
+        o: ['0', '<var>k</var>π<var>R</var>²', '2<var>k</var>π<var>r</var>²', '2<var>k</var>π<var>R</var>²'] },
+      { id: 'wl24-8', no: '8', t: '两次扔沙包', type: 'multi', pts: 25, part: 10, a: [1, 3], fig: 'sandbag',
+        head: ['二、双项选择题：本题共 4 小题，每小题 6 分，共 24 分．每小题有两项符合题目要求，全部选对的得 6 分，选对但不全的得 3 分，有选错的得 0 分．'],
+        hint: '两次飞得一样高，竖直方向就一模一样，在空中都是 1.4 秒。差的只有水平速度。',
+        q: p('如图，某同学先后两次从 <var>H</var> 点抛出沙包，落在 <var>Q</var>₁ 和 <var>Q</var>₂，两次轨迹交于 <var>P</var> 点，最高点离地都是 3.2 m。<var>OH</var> = 1.4 m，<var>OQ</var>₁ = 8.4 m，<var>OQ</var>₂ = 9.8 m，沙包质量 0.2 kg，<var>g</var> 取 10 m/s²，不计空气阻力，则沙包（　　）'),
+        o: ['第一次上升与下降的时间之比为 √7∶4', '第一次经 <var>P</var> 点时的机械能比第二次的小 1.3 J', '第一次和第二次落地前瞬间的动能之比为 72∶85', '第一次抛出与落地前瞬间，速度方向的夹角比第二次的大'] }
+    ] },
+    { id: 'yy', paper: '新课标 I 卷', qs: [
+      { id: 'yy24-29', no: '29', t: '你正在屏幕上读题', type: 'single', pts: 35, a: 0,
+        head: subjects[3].qs[0].head,
+        hint: '刷手机的时候，你读得认真吗？',
+        material: p('C 篇说，同样的文字，读纸上的往往比读屏幕上的学得好。有研究者提出“变浅假说”（shallowing hypothesis）：人们打开电子文本，用的还是刷社交媒体的那种心态。'),
+        q: p('What does the shallowing hypothesis assume?'),
+        o: ['Readers treat digital texts lightly.', 'Digital texts are simpler to understand.', 'People select digital texts randomly.', 'Digital texts are suitable for social media.'] },
+      { id: 'yy24-46', no: '46', t: '除非有狗追我', type: 'single', pts: 35, a: 0, fig: 'dog',
+        head: subjects[3].qs[2].head,
+        hint: '不想跑，那要怎么样他才肯跑？',
+        material: p('“我”开始练跑步，结果认识的女孩说她在练双倍马拉松。一比之下，“我”再也不想跑了。'),
+        q: p('I decided that the only ______ I’d ever run again is if a big dog was running after me!'),
+        o: ['way', 'risk', 'place', 'reason'] },
+      { id: 'yy24-56', no: '56', t: '会开花的温室', type: 'single', pts: 35, a: 3, fig: 'glass',
+        head: ['第二节（共 10 小题；每小题 1.5 分，满分 15 分）'],
+        hint: '这里要的是“工程技术”。工程这门学问，英文怎么说？',
+        material: p('英国花园里新盖了一座温室，十片玻璃花瓣天暖就张开，天冷就合上。'),
+        q: p('The latest ______ <span class="nb">(engineer)</span> techniques are applied to create this protective structure.'),
+        o: ['engineer', 'engineers', 'engineered', 'engineering'] }
+    ] },
+    { id: 'hx', qs: [
+      { id: 'hx24-1', no: '1', t: '木头里的胶水', type: 'single', pts: 20, a: 3,
+        head: ['一、选择题：本题共 10 小题，每小题 4 分，共 40 分。在每小题给出的四个选项中，只有一项是符合题目要求的。'],
+        hint: '名字里就写着是用什么做的。酚从哪里来，醛从哪里来？',
+        q: p('福建某科研团队发现，木材中交联纤维素的木质素可替代酚醛树脂、脲醛树脂等作为木材黏合剂。下列说法正确的是（　　）'),
+        o: ['木质素是无机物', '纤维素的分子中有数千个核糖单元', '脲醛树脂属于天然高分子', '酚醛树脂可由苯酚与甲醛缩聚得到'] },
+      { id: 'hx24-5', no: '5', t: '从废线路板里淘铜', type: 'single', pts: 25, a: 2, fig: 'board',
+        hint: '稀盐酸遇上铁，出来的是几价？粉碎机能把合金拆开吗？粗铜该接哪一极？',
+        q: p('从废线路板（主要成分为铜，含少量铅锡合金、铝、锌和铁）中提取铜的流程如图。已知“滤液 2”主要含 SnO₃²⁻ 和 HPbO₂⁻。下列说法正确的是（　　）'),
+        o: ['“机械粉碎”将铅锡合金转变为铅和锡单质', '“酸溶”时产生 Al³⁺、Fe³⁺ 和 Zn²⁺ 离子', '“碱溶”时存在反应：Sn + 2OH⁻ + O₂ = SnO₃²⁻ + H₂O', '“电解精炼”时，粗铜在阴极发生还原反应'] },
+      { id: 'hx24-6', no: '6', t: '还是阿伏加德罗', type: 'single', pts: 25, a: 1, fig: 'nitro',
+        hint: '八个氮，一共四十个价电子。先数一数键用掉多少，剩下的才成对。',
+        q: p('我国科学家预测了稳定的氮单质分子 N₈（结构如图）。设 <var>N</var><sub>A</sub> 为阿伏加德罗常数的值。下列说法<b class="em">错误</b>的是（　　）'),
+        o: ['1.0 mol N₈ 的 σ 键电子数为 16<var>N</var><sub>A</sub>', '1.0 mol N₈ 的（价层）孤电子对数为 7<var>N</var><sub>A</sub>', '1.0 mol N₈ 的 sp² 杂化 N 原子数为 6<var>N</var><sub>A</sub>', '112.0 g N₈ 完全分解，产生的 N₂ 分子数为 4<var>N</var><sub>A</sub>'] }
+    ] },
+    { id: 'dl', qs: [
+      { id: 'dl24-1', no: '1', t: '村子的密码', type: 'single', pts: 20, a: 1, head: subjects[5].qs[0].head,
+        hint: '鲜切花放不住，得趁新鲜剪、趁新鲜送。这两步各缺什么不行？',
+        material: p('现将不同村落的区位条件划分等级，如表。') + '<table class="given"><tbody>' + row('劳动力', 'L 数量不足', 'L+ 数量充足') + row('交通', 'C 系统不完善', 'C+ 系统完善') + row('第一产业', 'I 发展为主', 'I+ 以它为基础发展旅游业') + '</tbody></table>',
+        q: p('某村落要进行传统农业花卉种植，提供鲜切花配送服务，那么这个村落满足的条件最可能是（　　）'),
+        o: ['LCI', 'L+C+', 'LC+I+', 'L+CI+'] },
+      { id: 'dl24-11', no: '11', t: '小明躺在波士顿', type: 'single', pts: 25, a: 0, fig: 'dome',
+        hint: '正午太阳在南边，图的下方就是南。人是仰着看的，东西和地图正好相反。',
+        q: p('福建学者小明在美国波士顿访问，6 月 25 日对着天空正中拍下一张照片，如图。虚线表示春分日的太阳移动轨迹。', '夏至日，最有可能日出的位置是（　　）'),
+        o: ['①', '②', '③', '④'] },
+      { id: 'dl24-13', no: '13', t: '哪天晒得最久', type: 'single', pts: 25, a: 3,
+        hint: '波士顿的行道树，冬天是什么样子？',
+        q: p('接上题。图中行道树为地方树种，在晴朗无云的天气里，哪个日期看到的日照时间最长（　　）'),
+        o: ['5 月 30 日', '7 月 1 日', '9 月 1 日', '11 月 30 日'] }
+    ] },
+    { id: 'ls', qs: [
+      { id: 'ls24-5', no: '5', t: '当兵的都去哪了', type: 'single', pts: 25, a: 1, fig: 'guard', head: [HEAD16],
+        hint: '军户的儿子还是军户，一辈子改不了。日子过不下去，他会怎么办？',
+        q: p('明嘉靖后期，官方调查了沿海卫所的军户情况。有学者据此统计出各地卫所军队实际人数占应有员额的比例，如图。该图反映的现象主要缘于（　　）'),
+        o: ['倭寇问题严重', '户籍制度缺乏弹性', '卫所管理混乱', '沿海经济发展不均'] },
+      { id: 'ls24-9', no: '9', t: '一张毕业证', type: 'single', pts: 20, a: 2, fig: 'diploma',
+        hint: '证书自己不会讲道理。它给研究的人留下了什么？',
+        q: p('下图是某博物馆馆藏的 1957 年山东工学院附属工农速成中学颁发的毕业证书。它为研究新中国的教育发展提供了（　　）'),
+        o: ['历史解释', '时空背景', '历史线索', '文本记述'] },
+      { id: 'ls24-14', no: '14', t: '识字课本一天卖光', type: 'single', pts: 25, a: 2, fig: 'primer',
+        hint: '拉丁语、哲学、医学，这些书是从哪边传来的？再看看年份，启蒙运动开始了没有。',
+        q: p('17 世纪下半叶，莫斯科发行了大量语言文法、算术、拉丁语、哲学及医学等书籍，甚至出现两千余套识字课本一天售罄的情况。这反映了当时（　　）'),
+        o: ['启蒙运动的延伸', '印刷技术的进步', '西欧文化的扩展', '国民教育的普及'] }
+    ] },
+    { id: 'zz', qs: [
+      { id: 'zz24-1', no: '1', t: '小平您好', type: 'single', pts: 20, a: 0, head: more.find(x => x.id === 'zz').qs[0].head,
+        hint: '那一年是 1984 年。大家当时最想谢的是哪件事？',
+        q: p('1984 年 10 月 2 日，“小平您好”的横幅照片登上国内外各大报刊的头版头条。简短的四个字，表达了人民群众对邓小平朴素深厚的爱戴，也表达了人民群众（　　）', '①对实行改革开放政策的坚定支持<br>②对中国特色社会主义道路的自觉认同<br>③对实现中华民族伟大复兴中国梦的热切期盼<br>④对为人类和平与发展作出更大贡献的豪迈情怀'),
+        o: ['①②', '①③', '②④', '③④'] },
+      { id: 'zz24-14', no: '14', t: '原因被我找到了', type: 'single', pts: 25, a: 0, fig: 'oil',
+        hint: '原来只漏一点点。把桶放倒以后，哪一件事变得更要紧？',
+        q: p('漫画《原因被我找到了》（作者：刘庆涛）启示我们（　　）'),
+        o: ['主次矛盾在一定条件下相互转化', '要着重抓住事物发展的内部矛盾', '要敢于承认矛盾，善于分析和解决矛盾', '每一矛盾中的两个方面的力量是不平衡的'] },
+      { id: 'zz24-15', no: '15', t: '快递送错了', type: 'single', pts: 25, a: 3,
+        hint: '十六岁，帮爸爸干活，算自己养活自己吗？邻居拆错了马上送回，算存心吗？',
+        q: p('张某送快递，让 16 周岁的儿子张乙帮忙。张乙把曹某的快递错送给了邻居陈某。陈某以为是自己的，拆开后发现是曹某的隐私物品，便送还给曹某。曹某认为隐私被泄露，非常生气。以下说法符合法律规定的是（　　）', '①张乙有收入，是完全民事行为能力人<br>②侵害曹某隐私权的行为人是陈某与张乙<br>③张乙父母应向曹某承担民事责任<br>④曹某隐私权没有被侵害'),
+        o: ['①②', '①④', '②③', '③④'] }
+    ] },
+    { id: 'sw', qs: [
+      { id: 'sw24-4', no: '4', t: '七只变成一万只', type: 'single', pts: 20, a: 3, head: more.find(x => x.id === 'sw').qs[0].head,
+        hint: '房子和饭够多少只用，是一回事。救活了哪一只，是另一回事。',
+        q: p('朱鹮是国家一级保护鸟类，数量从 1981 年的 7 只增加到现在的 11000 多只。下列保护措施中，<b class="em">不能</b>提高朱鹮环境容纳量的是（　　）'),
+        o: ['多种植朱鹮的筑巢树木', '增加朱鹮觅食的湿地面积', '扩大朱鹮自然保护区的范围', '加强对受伤朱鹮个体的救护'] },
+      { id: 'sw24-7', no: '7', t: '水仙为什么不结籽', type: 'single', pts: 25, a: 1, fig: 'narcissus',
+        hint: '三倍体，染色体三份一组。要两两配对，配得成吗？',
+        q: p('中国水仙是一种三倍体观赏花卉。传统生产采用分球茎繁殖，周期长、产率低、花色单调，还易积累病毒。下列措施<b class="em">无法</b>达到改良目的的是（　　）'),
+        o: ['用水仙鳞片进行植物组织培养以提高产率', '利用单倍体育种对中国水仙进行品种选育', '选用水仙幼嫩组织作为外植体获得脱毒苗', '通过基因工程技术引入外源基因改变花色'] },
+      { id: 'sw24-10', no: '10', t: '被改掉的一个字母', type: 'single', pts: 25, a: 0,
+        hint: '改的是信使，DNA 没有动。先把字母换回去，再配对，念的方向别弄反。',
+        q: p('人肠道细胞中载脂蛋白 B 基因转录后，其 mRNA 上特定位置的碱基 C 在相关酶的作用下转变为碱基 U，造成该位置相应的密码子变为终止密码子 UAA。该终止密码子对应的 DNA 模板链序列为（　　）'),
+        o: ['5′-TTG-3′', '5′-ATT-3′', '5′-GTT-3′', '5′-TTA-3′'] }
+    ] }
+  ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
+
   const essayPrompt = p('围棋里，本手是合乎棋理的正规下法，妙手是出人意料的精妙下法，俗手是貌似合理、从全局看却通常受损的下法。初学者往往一心追求妙手，却忽略了更常用的本手。对本手理解得深，才可能出现妙手；否则难免下出俗手。', '以上材料对我们颇具启示意义。请结合材料写一篇文章，体现你的感悟与思考。') + '<p class="req">要求：选准角度，确定立意，前后一致；不要套作，不得抄袭；不少于 800 字。</p>';
   const essayPrompt23 = p('好的故事，能帮我们表达和沟通，能触动心灵、启迪智慧；好的故事，可以改变一个人的命运，可以展现一个民族的形象……故事是有力量的。', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
+  const essayPrompt24 = p('随着互联网的普及、人工智能的应用，越来越多的问题能很快得到答案。那么，我们的问题是否会越来越少？', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
 
   // Unicode 上下标在宋体里大小不一，统一换成标签
   const tx = t => t.replace(/([₀-₉]+)|([⁰¹²³⁴-⁹⁺⁻]+)|′/g, (m, b, s) =>
     b ? '<sub>' + [...b].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '</sub>'
       : s ? '<sup>' + [...s].map(c => '0123456789+−'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(c)]).join('') + '</sup>' : '\'');
-  for (const s of [...subjects, ...more, ...next]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
+  for (const s of [...subjects, ...more, ...next, ...fj24]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
 
   // 首选物理或历史，再选四选二，一共十二种。次序写进档案码，只能往后加；第一个是默认的物化地
   const pool = [...subjects, ...more];
   const COMBOS = ['wl', 'ls'].flatMap(first => ['hxdl', 'hxzz', 'hxsw', 'dlzz', 'dlsw', 'zzsw'].map(rest => first + rest));
-  // 往后的年份在组合后面接两位年份，如 wlhxdl23；COMBOS 里的十二种不写，就是 2022
+  // 哪一份卷子，接在组合后面：不写是 2022 年福建卷，wlhxdl23 是 2023 年，wlhxdlfj24 是 2024 年。
+  // key 是接在后面的那几个字，base 是档案码里组合编号的起点，都已经存在朋友的档案里，只能往后加
+  const MARK22 = { hard: ['sx7', 'sx8', 'sx12'], hardText: ['比大小、正四棱锥、抽象函数', 'number comparison, pyramids and abstract functions'], single: 'sx12', easy: 'yy30', easyText: ['embark on 是「开始」的意思，这题没拿到。', '“Embark on” means “begin”. You missed this one.'] };
+  const MARK23 = { hard: ['sx23-12', 'wl23-3', 'yy23-33'], hardText: ['装箱子、液流导光、群体智慧', 'packing the cube, the bent light beam and the wisdom of crowds'], single: 'sx23-12', easy: 'yy23-52', easyText: ['a big deal 是「了不起的大事」，这题没拿到。', '“A big deal” means something important. You missed this one.'] };
+  const MARK24 = { hard: ['sx24-8', 'sx24-11', 'sx24-19'], hardText: ['抽象函数、一条丝带、可分数列', 'the runaway function, the ribbon curve and the divisible sequence'], single: 'sx24-11', easy: 'yy24-46', easyText: ['有狗在后面追，也不失为一种跑法（way）。这题没拿到。', 'A big dog behind you is one way to start running. You missed this one.'] };
+  const PAPERS = [
+    { key: '', year: 2022, base: 0, pool, marks: MARK22, prompt: essayPrompt },
+    { key: '23', year: 2023, base: 100, pool: next, marks: MARK23, prompt: essayPrompt23 },
+    { key: 'fj24', year: 2024, base: 300, pool: fj24, marks: MARK24, prompt: essayPrompt24 }
+  ];
   const build = (c, from) => ['yw', 'sx', c.slice(0, 2), 'yy', c.slice(2, 4), c.slice(4)].map(id => from.find(x => x.id === id));
-  const plans = Object.fromEntries([...COMBOS.map((c, i) => [c, !i ? subjects : build(c, pool)]), ...COMBOS.map(c => [c + 23, build(c, next)]).filter(x => x[1].every(Boolean))]);
+  const plans = Object.fromEntries(PAPERS.flatMap(P => COMBOS.map((c, i) => [c + P.key, !i && !P.key ? subjects : build(c, P.pool)])).filter(x => x[1].every(Boolean)));
   // 这个组合要考的六科，按开考先后
   const plan = (combo = COMBOS[0]) => plans[combo];
   const known = c => typeof c === 'string' && Object.hasOwn(plans, c);
-  const year = c => c && c.length > 6 ? 2023 : 2022;
   const electives = (c = COMBOS[0]) => c.slice(0, 6);
-  // 换一年考同样的选科；卷子没配齐就是 null
-  const shift = (c, y) => { const x = electives(c) + (y === 2023 ? '23' : ''); return known(x) ? x : null; };
-  // 档案码里的组合编号：2022 是 0 到 11，2023 从 100 起
-  const code = c => COMBOS.indexOf(electives(c)) + (year(c) === 2023 ? 100 : 0);
-  const decode = n => { const c = COMBOS[n % 100]; return !Number.isInteger(n) || n < 0 || !c || n > 199 ? null : shift(c, n > 99 ? 2023 : 2022); };
+  const paper = c => PAPERS.find(P => P.key === (c || '').slice(6)) || PAPERS[0];
+  const year = c => paper(c).year;
+  // 换一份卷子考同样的选科，to 写年份或 key；卷子没配齐就是 null
+  const shift = (c, to) => { const P = PAPERS.find(P => P.year === to || P.key === to), x = P && electives(c) + P.key; return known(x) ? x : null; };
+  // 档案码里的组合编号：2022 是 0 到 11，2023 从 100 起，2024 从 300 起
+  const code = c => COMBOS.indexOf(electives(c)) + paper(c).base;
+  const decode = n => { const P = PAPERS.find(P => n >= P.base && n < P.base + 100), c = P && COMBOS[n - P.base]; return Number.isInteger(n) && c ? shift(c, P.key) : null; };
+  // 这份卷子以后还有哪些能考的，早的在前
+  const later = c => PAPERS.slice(PAPERS.indexOf(paper(c)) + 1).filter(P => shift(c, P.key));
   // 画像要点名的题：压轴的三道、只选了一个的多选、送分的一道
-  const marks = c => year(c) === 2023
-    ? { hard: ['sx23-12', 'wl23-3', 'yy23-33'], hardText: ['装箱子、液流导光、群体智慧', 'packing the cube, the bent light beam and the wisdom of crowds'], single: 'sx23-12', easy: 'yy23-52', easyText: ['a big deal 是「了不起的大事」，这题没拿到。', '“A big deal” means something important. You missed this one.'] }
-    : { hard: ['sx7', 'sx8', 'sx12'], hardText: ['比大小、正四棱锥、抽象函数', 'number comparison, pyramids and abstract functions'], single: 'sx12', easy: 'yy30', easyText: ['embark on 是「开始」的意思，这题没拿到。', '“Embark on” means “begin”. You missed this one.'] };
-  const prompt = c => year(c) === 2023 ? essayPrompt23 : essayPrompt;
+  const marks = c => paper(c).marks;
+  const prompt = c => paper(c).prompt;
 
   const PREVIEW = 5, LOW = 15; // 提前五分钟发卷；最后十五分钟广播
   const PRAY_WAIT = 15, PRAY_COST = 5, FRET_WAIT = 4; // 至少看过四秒，才判断是不是烦了
-  const data = { subjects, pool, next, plan, COMBOS, known, year, electives, shift, code, decode, marks, prompt, essayHead: ['四、写作'], essayPrompt, essayPts: 60, essayNo: '23', PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
+  const data = { subjects, pool, next, fj24, PAPERS, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ['四、写作'], essayPrompt, essayPts: 60, essayNo: '23', PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
   if (typeof window !== 'undefined') window.GAOKAO_DATA = data;
   if (typeof module !== 'undefined') module.exports = data;
 })();

@@ -34,7 +34,7 @@
   }
   function score(s) {
     let circled=0, correct=0, count=0, ms=0, changed=0, hard=0, prayers=0, missed=false;
-    const subjects=plan(s.combo), M=marks(s.combo);
+    const subjects=plan(s.combo), M=marks(s.combo), single=subjects.flatMap(x=>x.qs).find(q=>q.id===M.single).no;
     const results=subjects.map(({id,name,full,base,qs,essay})=>{
       const absent=!qs.some(q=>answered(q,s.ans[q.id])) && !(essay && s.essay.some(Boolean));
       const rows=[{id:'base',no:'',t:'送分题',got:absent?0:base,full:base,ok:!absent,mine:'—',right:'—',pray:null}];
@@ -82,7 +82,7 @@
       `You circled answers to ${circled} questions on the paper but left them blank on the answer sheet.`+
       (correct?` You got ${correct} of them right.`:''));
     if (s.ans[M.single]?.length===1) add('single','多选题当单选题做','One answer for a multi-select',
-      '数学第 12 题是多选，你只选了一个。','Maths question 12 allowed multiple answers. You chose just one.');
+      `数学第 ${single} 题是多选，你只选了一个。`,`Maths question ${single} allowed multiple answers. You chose just one.`);
     if (prayers>=4) add('prayers','临时抱佛脚','Last-minute prayers',
       `六科下来，祈请了 ${prayers} 次。`,`You asked for help ${prayers} times across six subjects.`);
     if (!prayers && !blank.length) add('alone','谁也没求','Asked no one',
