@@ -89,9 +89,15 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .fig-zhuge svg { flex:0 0 150px; width:150px; margin:0 }
 .gk .fig-zhuge .verse { flex:0 0 34px; padding-top:8px; font:24px/34px var(--kai,"Kaiti SC","STKaiti",serif); letter-spacing:4px; writing-mode:vertical-rl; text-align:left; white-space:nowrap }
 .gk .fig-tea svg { max-width:640px }
-.gk .fig-bao svg,.gk .fig-carry svg,.gk .fig-letter svg,.gk .fig-drown svg { max-width:380px }
+.gk .fig-bao svg,.gk .fig-carry svg,.gk .fig-letter svg { max-width:380px }
+.gk .fig-jet svg,.gk .fig-ring svg { max-width:300px }
+.gk .fig-drown svg { max-width:300px }
+.gk .fig-bow { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:640px }
+.gk .fig-bow figure { flex:1 1 240px; max-width:315px; margin:0 }
 .gk .question table.given,.gk .open table.given { width:auto; margin:10px auto; border-collapse:collapse; font-size:15px; line-height:1.5 }
 .gk .question table.given td,.gk .open table.given td { padding:4px 12px; border:1px solid currentColor; text-align:center }
+.gk .stem table.given.wide td:last-child { text-align:left }
+.gk .given.wide td:not(:last-child) { white-space:nowrap }
 .gk .figure svg .f { fill:#eee }
 .gk .figure svg text { font-family:var(--song) }
 .gk .fig-pyramid text { font-style:italic }
