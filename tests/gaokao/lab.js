@@ -136,7 +136,12 @@
     clock:t=>mix(4,20,t),
     high:(lat,h,sun=23.4)=>Math.asin(Math.sin(lat*D)*Math.sin(sun*D)+Math.cos(lat*D)*Math.cos(sun*D)*Math.cos((h-12)*15*D))/D,
     // 虹的顶端离地面多高：42° 减去太阳高度。太阳没出来就没有
-    bow:sun=>sun>0?Math.max(0,42-sun):0
+    bow:sun=>sun>0?Math.max(0,42-sun):0,
+    // 橄榄苗：五组在 1、3、5 小时的鲜重，照原图量的；中间按直线连
+    soak:[[2.15,2.15,2.15],[2.6,2.75,2.26],[2.66,1.92,1.77],[3,2.95,2.56],[3.21,1.97,1.82]],
+    olive:(k,h)=>{ const v=law.soak[k], n=(h-1)/2; return n<1?mix(v[0],v[1],n):mix(v[1],v[2],n-1); },
+    // 载体：转一圈搬两个离子，下面少两个，上面多两个
+    pump:t=>({open:clamp((t-.42)/.16),load:clamp(t/.3),drop:clamp((t-.64)/.3)})
   });
   // 站在平地上，左东右西。太阳在一边，虹在另一边
   function sky(cx,base,lat,h,R,name) {
@@ -233,6 +238,32 @@
       // 只记拖到过的时段：细线是天亮，粗线是能见到虹
       const log=(lat,y)=>Array.from({length:Math.round((b-a)*10)},(_,i)=>{ const v=a+i/10+.05, sun=law.high(lat,v); return sun<=0?'':`<rect x="${f(X(v-.05))}" y="${law.bow(sun)?y-3:y-.6}" width="2" height="${law.bow(sun)?6:1.2}" fill="${ink}"/>`; }).join('');
       return sky(88,100,28,h,66,'南方')+sky(252,100,46,h,66,'北方')+log(28,130)+log(46,144)+text(10,134,'南',mid)+text(10,148,'北',mid)+line(`M${f(X(h))} 124V150`,'s','stroke-dasharray="2 3"')+hours(340,171);
+    }},
+    'sw23-8':{w:330,h:168,t:0,tip:['拖动，多泡一会儿','Drag to soak them longer'],name:'五棵橄榄苗，第一棵泡清水，后面依次是低浓度和高浓度的 IBA、低浓度和高浓度的 NAA。泡的时间不同，苗的大小也不同',draw(t) {
+      const h=mix(1,5,t), base=112;
+      const plant=(x,g)=>{ const H=g*31, n=Math.round(g*3.4), leaf=(y,s,k)=>`<path class="f" d="M${x} ${f(y)}q${f(s*9*k)} ${f(-13*k)} ${f(s*23*k)} ${f(-9*k)}q${f(-s*8*k)} ${f(11*k)} ${f(-s*23*k)} ${f(9*k)}Z" style="fill:#999"/>`;
+        return line(`M${x} ${base}V${f(base-H)}`,'s','style="stroke-width:2.4"')+Array.from({length:n},(_,i)=>{ const q=(i+1)/n; return leaf(base-H*(.18+.8*q),i%2?1:-1,mix(1,.62,q)); }).join('')+
+          line(`M${x} ${base}v20M${x} ${base+3}q-9 5 -12 13M${x} ${base+3}q9 5 12 13M${x} ${base+9}q-4 4 -5 11M${x} ${base+9}q4 4 5 11`,'s','style="stroke-width:1.2"'); };
+      return line(`M6 ${base}H324`)+law.soak.map((_,k)=>plant(34+k*65.5,law.olive(k,h))).join('')+['清水','低','高','低','高'].map((s,k)=>text(34+k*65.5,base+36,s,mid+' style="font-size:12px"')).join('')+
+        line(`M84 ${base+41}H181M215 ${base+41}H312`,'s','style="stroke-width:1"')+text(132,base+54,'IBA',mid+' style="font-size:12px"')+text(263,base+54,'NAA',mid+' style="font-size:12px"');
+    }},
+    'sw23-9':{w:330,h:150,t:0,tip:['拖动，让核糖体干活','Drag to run the ribosome'],name:'基因被敲除的细胞。核糖体停在内质网膜上，新做出来的肽链直接穿进膜里面，做好的蛋白 P 一个个留在腔里',draw(t) {
+      const N=7, k=Math.min(N,Math.floor(t*N)), q=t>=1?0:t*N-k, y=52, X=88;
+      const blob=(x,y)=>`<path class="f" d="M${x-7} ${y}q-2 -9 6 -8q9 -3 9 5q3 9 -6 9q-8 2 -9 -6Z" style="fill:#777"/>`;
+      const chain=Array.from({length:Math.round(q*13)},(_,i)=>`<circle cx="${f(X+Math.sin(i*.9)*5)}" cy="${f(y+7+i*4.6)}" r="3" fill="#777" stroke="${ink}" stroke-width=".8"/>`).join('');
+      return line(`M18 ${y}H${X-6}M${X+6} ${y}H300Q318 ${y} 318 ${y+18}V118Q318 136 300 136H18M18 ${y+6}H${X-6}M${X+6} ${y+6}H296Q312 ${y+6} 312 ${y+20}V116Q312 130 296 130H18`)+
+        line(`M24 ${y-13}H${f(mix(110,250,t))}`,'s','stroke-dasharray="7 3"')+`<ellipse cx="${X}" cy="${y-21}" rx="19" ry="12" fill="#fff" stroke="${ink}" stroke-width="1.6"/><ellipse cx="${X}" cy="${y-8}" rx="13" ry="7" fill="#ddd" stroke="${ink}" stroke-width="1.6"/>`+chain+
+        Array.from({length:k},(_,i)=>blob(130+i%4*44+(i>3?20:0),i>3?112:82)).join('')+text(46,98,'内质网腔',mid+' style="font-size:12px"');
+    }},
+    'sw23-14':{w:320,h:168,t:0,tip:['拖动，让载体转一轮','Drag through one cycle'],name:'嵌在膜里的载体，开口从朝下变成朝上，两个钙离子先从下面进来，再从上面出去',draw(t) {
+      const {open:e,load,drop}=law.pump(t), X=160, a=58, b=106, heads=y=>Array.from({length:16},(_,i)=>10+i*20).filter(x=>Math.abs(x-X)>42).map(x=>`<circle cx="${x}" cy="${y}" r="8" fill="#eee" stroke="${ink}"/>`).join('');
+      const tails=Array.from({length:16},(_,i)=>10+i*20).filter(x=>Math.abs(x-X)>42).map(x=>`M${x-3} ${a+8}v13M${x+3} ${a+8}v13M${x-3} ${b-8}v-13M${x+3} ${b-8}v-13`).join('');
+      const top=mix(4,24,e), low=mix(24,4,e), wing=s=>`<path class="f" d="M${f(X+s*top)} ${a-18}Q${f(X+s*(top+20))} ${a-22} ${f(X+s*(top+18))} ${a-4}L${f(X+s*(low+18))} ${b+4}Q${f(X+s*(low+20))} ${b+22} ${f(X+s*low)} ${b+18}L${X+s*3} ${(a+b)/2}Z" style="fill:#888"/>`;
+      const ion=(x,y)=>`<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="#fff" stroke="${ink}" stroke-width="2"/>`, go=(p,q,k)=>p.map((v,i)=>mix(v,q[i],k));
+      const own=[[[134,150],[X-4,90],[X-5,74],[128,20]],[[190,152],[X+5,94],[X+5,78],[190,16]]].map(([p,q,r,s])=>drop>0?go(r,s,drop):e>0?go(q,r,e):go(p,q,load));
+      const P=t<.12?0:t<.42?clamp((t-.12)/.12):1-clamp((t-.58)/.14);
+      return line(tails,'s','style="stroke-width:1.2"')+heads(a)+heads(b)+wing(-1)+wing(1)+[[60,20],[84,10],[104,28],[222,12],[238,30],[262,16],[40,32],[284,34]].map(p=>ion(...p)).join('')+[[92,146],[236,142]].map(p=>ion(...p)).join('')+own.map(p=>ion(...p)).join('')+
+        (P>.05?`<g opacity="${f(P)}"><circle cx="208" cy="122" r="9" fill="#fff" stroke="${ink}"/>`+text(208,126,'P',mid+' style="font-size:12px"')+'</g>':'');
     }}
   };
 
