@@ -68,7 +68,7 @@
   const {L}=PA;
   const label=(f,list=[...FIRST,...SECOND])=>list.filter(([id])=>picked(f).includes(id)).map(x=>L(x[1],x[2])).join(L('、',', '));
   const track=f=>f.first==='ls'?L('历史科目组','History'):L('物理科目组','Physics');
-  const day=x=>L(`${x.date[0]} 月 ${x.date[1]} 日`,`${['June','July'][x.date[0]-6]} ${x.date[1]}`);
+  const day=x=>L(`${x.date[0]} 月 ${x.date[1]} 日`,`${['May','June','July'][x.date[0]-5]} ${x.date[1]}`);
   const time=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 
   function show(view,f,ctx,{save,enter}) {
@@ -82,7 +82,7 @@
     }
     const nameRow=`<tr><th><label for="gk-name">${L('姓名','Name')}</label></th><td><input id="gk-name" type="text" autocomplete="off" spellcheck="false" placeholder="${L('可以不填','Optional')}">
       <small>${L('只存在这台设备上，会印在准考证、成绩单和通知书上。','Stays on this device. It appears on your ticket, score report and letter.')}</small></td></tr>`;
-    const schoolRow=`<tr><th><label for="gk-school">${L('毕业学校','School')}</label></th><td><input id="gk-school" type="text" autocomplete="off" spellcheck="false" placeholder="${L('可以不填','Optional')}">
+    const schoolRow=()=>`<tr><th><label for="gk-school">${L('毕业学校','School')}</label></th><td><input id="gk-school" type="text" autocomplete="off" spellcheck="false" placeholder="${L('可以不填','Optional')}">
       <small>${L(inSh(f)?'只存在这台设备上。上海的答题纸没有学校这一栏，空着也行。':'只存在这台设备上，会印在智学网的答题卡上。',inSh(f)?'Stays on this device. Shanghai answer sheets have no school field, so leave it blank if you like.':'Stays on this device. It appears on your Zhixue answer sheets.')}</small></td></tr>`;
     function bind(id,key,limit,then=()=>{}) {
       const el=$(id);
@@ -142,7 +142,7 @@
       sheet(`<h1 tabindex="-1">${L('普通高考报名表','Gaokao registration form')}</h1>
         <table><tbody><tr><th><label for="gk-year">${L('年份','Year')}</label></th><td><select id="gk-year">${peers(paper(combo(f))).map(P=>{ const gone=lack(f,P); return `<option value="${P.key}" ${gone.length?'disabled':''}>${gone.length?L(`${P.year}（${gone.map(x=>x.name).join('、')}卷还没到）`,`${P.year} (no ${gone.map(x=>x.en).join(' or ')} paper yet)`):P.year}</option>`; }).join('')}</select></td></tr>
         <tr><th><label for="gk-where">${L('省份','Province')}</label></th><td><select id="gk-where"><option value="fj">${L('福建','Fujian')}</option><option value="sh">${L('上海','Shanghai')}</option>${[['北京','Beijing'],['江苏','Jiangsu'],['河南','Henan'],['广东','Guangdong']].map(x=>`<option disabled>${L(x[0]+'（还没设考点）',x[1]+' (no site yet)')}</option>`).join('')}</select></td></tr>
-        ${nameRow}${schoolRow}
+        ${nameRow}${schoolRow()}
         ${inSh(f)?'':`<tr><th>${L('科类','Track')}</th><td>${track(f)}</td></tr>`}
         <tr><th>${L('选考科目','Electives')}</th><td>${label(f,inSh(f)?SIX:SECOND)}</td></tr>
         <tr><th>${L('外语语种','Language')}</th><td>${L('英语，听力免考','English, no listening test')}</td></tr></tbody></table>

@@ -686,17 +686,156 @@
     ] }
   ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
 
+  // 2024 年上海卷。语数英是秋考，选考是五月的等级考。这一年网上流传的多是考生回忆的本子，
+  // 每道题至少对过两份；化学、地理有几道各家给的不一样，那几道没有用，见 设计稿
+  const sh24 = [
+    { id: 'yw', paper: '上海卷', date: [6, 7], start: 540, end: 690, full: 150, base: 24, blocks: [[2, 6], [12, 13], [20, 22]], qs: [
+      { id: 'yws24-1', no: '1（2）', t: '风急天高', type: 'blank', pts: 19, part: 9, head: ['一、积累运用'], a: ['渚清沙白鸟飞回', '登高'],
+        hint: '上句抬头看天，下句低头看水边。题目两个字，说的是他站在哪儿。',
+        q: p('按要求填空：风急天高猿啸哀，________。（杜甫《________》）') },
+      { id: 'yws24-2', box: 2, no: '2（2）', t: '震惊！小龙虾', type: 'single', pts: 19, a: 1, fig: 'xiaolongxia',
+        hint: '别管它说了什么。先看是谁说的，再看它急不急。',
+        q: p('吃小龙虾的季节到了，关于“小龙虾不安全”的说法又成了人们关心的话题。小明从报刊和网络上读到一些相关内容，以下最不可信的一项是（　　）'),
+        o: ['标题：《小龙虾干不干净，食客越来越懂经》，来源：《解放日报》', '标题：《震惊！盘中餐竟然长在污水里》，来源：“最新发现”公众号', '标题：《小龙虾或与多种疾病有关》，来源：某网站“健康养生”专栏', '标题：《连续多年抽检合格，本地小龙虾放心吃》，来源：某刊“求证辟谣”专栏'] },
+      { id: 'yws24-20', no: '20', t: '荆巫', type: 'single', pts: 18, a: 3, head: ['二、阅读'],
+        hint: '酒肉越来越多，祈的福越来越少。前后一比，乡里人才会想不通。',
+        material: '<div class="poem prose">荆楚人淫祀者旧矣。有巫颇闻于乡闾。其初，为人祀也，筵席寻常，歌迎舞将，祈疾者健起，祈岁者丰穰。其后，为人祀也，羊猪鲜肥，清酤满卮，祈疾者得死，祈岁者得饥。里人忿焉，而思之未得。（罗隐《荆巫》）</div>',
+        q: p('对这一段内容分析恰当的一项是（　　）'),
+        o: ['荆巫的超人能力让祭祀成为荆地风尚。', '祭祀仪式越盛大，祭祀效果越不明显。', '里人的诚意如何决定了神祇赐福与否。', '祭祀效果的前后对比构成了故事张力。'] }
+    ] },
+    { id: 'sx', paper: '上海卷', date: [6, 7], start: 900, end: 1020, full: 150, base: 45, blocks: [[13, 16]], qs: [
+      { id: 'sxs24-10', no: '10', t: '混进来一个奇数', type: 'single', pts: 26, a: 1,
+        head: ['一、填空题（本大题共有 12 题，满分 54 分，第 1～6 题每题 4 分，第 7～12 题每题 5 分）'],
+        hint: '两个奇数碰在一起就露馅。那么奇数最多能混进来几个？',
+        q: p('设集合 <var>A</var> 中的元素皆为无重复数字的三位正整数，且元素中任意两者之积皆为偶数，则集合中元素个数的最大值为（　　）'),
+        o: ['328', '329', '360', '648'] },
+      { id: 'sxs24-11', no: '11', t: '站在 T 点往回看', type: 'single', pts: 26, a: 2,
+        hint: '两边一样长，是两个三角形共用的把柄。先让一个角站住，再去凑另一个。',
+        q: p('已知点 <var>A</var> 在点 <var>O</var> 正东方向，点 <var>B</var> 在点 <var>O</var> 正北方向，<var>O</var> 到 <var>A</var>、<var>B</var> 的距离相等，∠<var>BTO</var> = 16.5°，∠<var>ATO</var> = 37°，则 ∠<var>BOT</var> 约为（　　）'),
+        o: ['4.2°', '5.9°', '7.8°', '10.1°'] },
+      { id: 'sxs24-12', no: '12', t: '相减以后不许断', type: 'single', pts: 25, a: 3,
+        hint: '相减以后得到三截。项数越往后，中间那道缝越藏不住。',
+        q: p('等比数列 {<var>a</var><sub><var>n</var></sub>} 首项 <var>a</var>₁＞0，公比 <var>q</var>＞1，记 <var>I</var><sub><var>n</var></sub> = {<var>x</var> − <var>y</var> | <var>x</var>，<var>y</var> ∈ [<var>a</var>₁，<var>a</var>₂] ∪ [<var>a</var><sub><var>n</var></sub>，<var>a</var><sub><var>n</var>+1</sub>]}，若对任意正整数 <var>n</var>，<var>I</var><sub><var>n</var></sub> 都是闭区间，则 <var>q</var> 的取值范围是（　　）'),
+        o: ['(1，2]', '(1，3]', '[' + fr('3', '2') + '，+∞)', '[2，+∞)'] },
+      { id: 'sxs24-16', no: '16', t: '比左边谁都高', type: 'single', pts: 28, a: 1,
+        head: ['二、选择题（本大题共有 4 题，满分 18 分，第 13～14 题每题 4 分，第 15～16 题每题 5 分）每题有且只有一个正确答案。'],
+        hint: '最大值可以一样高的有好几处。只有头一回到那个高度的，才算数。',
+        q: p('已知函数 <var>f</var>(<var>x</var>) 的定义域为 R，定义集合 <var>M</var> = {<var>x</var>₀ | <var>x</var>₀ ∈ R，对任意 <var>x</var> ∈ (−∞，<var>x</var>₀)，<var>f</var>(<var>x</var>)＜<var>f</var>(<var>x</var>₀)}。在使得 <var>M</var> = [−1，1] 的所有 <var>f</var>(<var>x</var>) 中，下列成立的是（　　）'),
+        o: ['存在 <var>f</var>(<var>x</var>) 是偶函数', '存在 <var>f</var>(<var>x</var>) 在 <var>x</var> = 2 处取最大值', '存在 <var>f</var>(<var>x</var>) 是严格增函数', '存在 <var>f</var>(<var>x</var>) 在 <var>x</var> = −1 处取到极小值'] }
+    ] },
+    { id: 'wl', paper: '上海卷', date: [5, 5], start: 930, end: 990, full: 70, base: 30, blocks: [[1, 4], [5, 8], [9, 12], [13, 16]], qs: [
+      { id: 'wls24-8', box: 8, no: '8（1）', t: '彗星赶路', type: 'single', pts: 20, a: 2, fig: 'huixing', head: ['四、引力场中的运动'],
+        hint: '离太阳近的那一段，它跑得飞快。四分之一的日子，走的可不止四分之一的路。',
+        q: p('图示虚线为某彗星绕日运行的椭圆形轨道，<var>a</var>、<var>c</var> 为椭圆轨道长轴端点，<var>b</var>、<var>d</var> 为椭圆轨道短轴端点，彗星沿图中箭头方向运行。该彗星某时刻位于 <var>a</var> 点，经过四分之一周期该彗星位于轨道的（　　）'),
+        o: ['<var>ab</var> 之间', '<var>b</var> 点', '<var>bc</var> 之间', '<var>c</var> 点'] },
+      { id: 'wls24-12', box: 12, no: '12（2）', t: '车轮带着磁铁转', type: 'single', pts: 25, a: 0, fig: 'fadian', head: ['六、自行车发电照明系统'],
+        hint: '电流不看穿过去多少，看它变得多快。正对着的那一下，变得最慢。',
+        q: p('自行车所装车灯发电机如图所示，车轮带动摩擦轮，摩擦轮又带动磁铁一起转动，使铁芯中磁通量发生变化。在磁铁从图示位置匀速转过 90° 的过程中，灯泡 L₁ 中的电流（　　）'),
+        o: ['逐渐变大', '逐渐变小', '先变大后变小', '先变小后变大'] },
+      { id: 'wls24-15', box: 15, no: '15（1）', t: '越骑越快', type: 'single', pts: 25, a: 2, fig: 'utu',
+        hint: '骑得越快，磁铁转得越快。变的不只是波有多高，还有波有多挤。',
+        q: p('在自行车匀加速行驶过程中，车灯发电机输出电压 <var>u</var> 随时间 <var>t</var> 变化的关系可能为（　　）'),
+        o: ['图 A', '图 B', '图 C', '图 D'] }
+    ] },
+    { id: 'yy', paper: '上海卷', date: [6, 8], start: 900, end: 1020, full: 150, base: 45, blocks: [[1, 5], [6, 10], [11, 15], [16, 20], [41, 45], [46, 50], [51, 55], [56, 60], [61, 66]], qs: [
+      { id: 'yys24-72', no: '72', t: '上海值得去的地方', type: 'single', pts: 35, a: 2, head: ['V. Translation'],
+        hint: 'worth 后面直接跟动名词。那些地方是被人去的，可是被动不用说出口。',
+        q: p('我的外国朋友不禁感叹：上海值得去的地方太多了。<span class="nb">(worth)</span> 译得对的一句是（　　）'),
+        o: ['My foreign friend couldn’t help exclaiming that there are so many places in Shanghai worth to visit.', 'My foreign friend couldn’t help exclaiming that there are so many places in Shanghai worth being visited.', 'My foreign friend couldn’t help exclaiming that there are so many places in Shanghai worth visiting.', 'My foreign friend couldn’t help exclaiming that so many places in Shanghai worth visiting.'] },
+      { id: 'yys24-73', no: '73', t: '把书法穿在身上', type: 'single', pts: 35, a: 1,
+        hint: 'employ 后面先接用的东西，再说用在哪儿。是用在里头，不是用给它。',
+        q: p('她不断尝试将书法这一元素运用到京剧戏服的设计中。<span class="nb">(employ)</span> 译得对的一句是（　　）'),
+        o: ['She keeps trying to employ calligraphy to the design of Peking Opera costumes.', 'She keeps trying to employ calligraphy in the design of Peking Opera costumes.', 'She keeps trying to be employed by calligraphy in the design of Peking Opera costumes.', 'She keeps try to employ calligraphy in the design of Peking Opera costumes.'] },
+      { id: 'yys24-75', no: '75', t: '把乡村搬进一间屋', type: 'single', pts: 35, a: 0, fig: 'bowuguan',
+        hint: '奇妙之处是主语，开头那个词自己得在句子里有活干。',
+        q: p('这个博物馆的奇妙之处在于将乡村的变迁、时光的痕迹、童年的回忆，融合到一个固定的空间里。<span class="nb">(what)</span> 译得对的一句是（　　）'),
+        o: ['What is wonderful about the museum is that it blends rural changes, traces of time and childhood memories into a fixed space.', 'What the museum is wonderful is that it blends rural changes, traces of time and childhood memories into a fixed space.', 'What is wonderful about the museum is what it blends rural changes, traces of time and childhood memories into a fixed space.', 'What is wonderful about the museum, it blends rural changes, traces of time and childhood memories into a fixed space.'] }
+    ] },
+    { id: 'hx', paper: '上海卷', date: [5, 5], start: 540, end: 600, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'hxs24-1', no: '1', t: '氟的几个第一', type: 'single', pts: 20, a: 2, head: ['一、氟及其化合物'],
+        hint: '论个头，氢更小；论守得紧，氦更紧。氟抢别人的电子，谁也抢不过。',
+        q: p('下列关于氟元素的性质说法正确的是（　　）'),
+        o: ['原子半径最小', '原子第一电离能最大', '元素的电负性最强', '最高正化合价为 +7'] },
+      { id: 'hxs24-5', box: 5, no: '5（3）', t: '逼惰性气体开口', type: 'multi', pts: 25, part: 10, a: [0, 1], fig: 'boyin',
+        hint: '氙本来什么都不肯给。哪两步里，它丢了电子？',
+        q: p('PtF₆ 是极强的氧化剂，用 Xe 和 PtF₆ 可制备稀有气体离子化合物，制备方式如图所示。上述过程中属于氧化还原反应的是（　　）（多选）'),
+        o: ['②', '③', '④', '⑤'] },
+      { id: 'hxs24-6', box: 6, no: '6（5）', t: '熬盐', type: 'single', pts: 25, a: 2, fig: 'rongjie', head: ['二、粗盐水的精制'],
+        hint: '两条线，一条平，一条陡。锅一凉，陡的那个就要跟着掉出来。',
+        q: p('粗盐水依次除去杂质离子，再滴入盐酸调好 pH，最后经“一系列操作”得到精盐。已知 KCl 和 NaCl 的溶解度如图所示，“一系列操作”是指（　　）'),
+        o: ['蒸发至晶膜形成后，趁热过滤', '蒸发至晶膜形成后，冷却结晶', '蒸发至大量晶体析出后，趁热过滤', '蒸发至大量晶体析出后，冷却结晶'] }
+    ] },
+    { id: 'zz', paper: '上海卷', date: [5, 5], start: 780, end: 840, full: 70, base: 30, blocks: [[1, 4], [5, 8], [9, 12]], qs: [
+      { id: 'zzs24-4', box: 4, no: '4（1）', t: '进厂三年，不算员工', type: 'multi', pts: 20, part: 10, a: [0, 1, 2], head: ['一、呼唤卓越工程师'],
+        hint: '没有劳动合同，也得守人家的规矩。哪一样是有了合同才谈得上的？',
+        q: p('卓越工程师学院的学子结束 1 年专业课后，将进入企业开启为期 3 年的实践课程。虽然与企业未建立劳动关系，但在企业实践期间，他们也应自觉（　　）（多选）'),
+        o: ['维护劳动安全', '遵守生产纪律', '保守技术秘密', '缴纳社会保险'] },
+      { id: 'zzs24-7', box: 7, no: '7（1）', t: '水利专家的推理', type: 'single', pts: 25, a: 1, head: ['二、探源中华文明'],
+        hint: '先说水总得有个出口，再说人凿不动山，最后才说去哪儿找。',
+        q: p('发现良渚的防洪高坝遗址后，水利专家判断必定存在用于泄洪分水的山口，后通过考古得以印证。水利专家作出判断的推理过程是（　　）', '①良渚人未掌握冶金术，无法开凿分水通道<br>②有堵有疏是建造水利工程的基本规律<br>③我国古代水利工程常借地形分水，如都江堰'),
+        o: ['①→②→③', '②→①→③', '②→③→①', '③→②→①'] },
+      { id: 'zzs24-8', no: '8', t: '怎样才算文明社会', type: 'multi', pts: 25, part: 10, a: [1, 3],
+        hint: '新标准是添了一扇门，不是多了一道锁。',
+        q: p('长期以来，国内外学术界以“三要素齐备”（冶金术、文字、城市）作为进入文明社会的标准，而良渚文化的确认又增加了一个新标准——出现国家形态。由此可知，确认进入文明社会，（　　）（多选）'),
+        o: ['只有三要素齐备', '只要三要素齐备', '需要出现国家形态和三要素齐备', '需要出现国家形态或三要素齐备'] }
+    ] },
+    { id: 'sw', paper: '上海卷', date: [5, 6], start: 930, end: 990, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20], [21, 25], [26, 30], [31, 36]], qs: [
+      { id: 'sws24-4', no: '4', t: '药不毒鱼，鱼却少了', type: 'single', pts: 20, a: 1, fig: 'nongyao', head: ['一、稻田农药与海湾渔场'],
+        hint: '鱼没中毒，是饭碗没了。谁既怕这种药，又正好是鱼吃的？',
+        q: p('水溶性含氯有机农药主要对昆虫、浮游动物等无脊椎动物有毒，而对鱼类等脊椎动物相对安全。据图，使用农药后 M 鱼年产量变化的原因是（　　）'),
+        o: ['浮游藻类下降', '浮游动物下降', '浮游藻类增加', '浮游动物增加'] },
+      { id: 'sws24-14', no: '14', t: '肠道里的细菌，眼睛里的病', type: 'single', pts: 25, a: 3, fig: 'yanjing', head: ['二、致盲眼病与肠道细菌'],
+        hint: '细胞和细胞的缝里是一种液，血管里是另一种。出了血管，又回到哪一种？',
+        q: p('CRB1 基因突变会导致不可逆的致盲眼病。科学家利用小鼠研究，发现它的发生与肠道细菌有关。据图，细菌从小鼠肠道进入视网膜的体液途径是（　　）'),
+        o: ['淋巴液→组织液→血浆', '组织液→淋巴液→组织液', '血浆→组织液→血浆', '组织液→血浆→组织液'] },
+      { id: 'sws24-27', no: '27', t: '水稻中暑', type: 'single', pts: 25, a: 2, fig: 'shuidao', head: ['四、水稻对高温的响应'],
+        hint: '看箭头的粗细。右边那根粗的，把闯祸的那个送去了哪里？',
+        q: p('科学家对抗高温能力弱的水稻 W 进行改良，获得了水稻 S。图中 T1 和 T2 为不同蛋白，T2 在液泡中被降解，箭头的粗细代表物质的量。相同高温条件下，与水稻 W 相比，水稻 S 增产的原因是（　　）'),
+        o: ['进入液泡内的 T1 更多', '细胞质基质内 T1 更少', '进入液泡内的 T2 更多', '细胞质基质内 T2 更少'] }
+    ] },
+    { id: 'ls', paper: '上海卷', date: [5, 6], start: 540, end: 600, full: 70, base: 30, blocks: [[1, 4], [5, 8], [9, 12]], qs: [
+      { id: 'lss24-3', no: '3', t: '中国皇后号', type: 'single', pts: 20, a: 3, fig: 'shangchuan', head: ['一、瓷器的全球流动'],
+        hint: '那年头洋船只能停一个口岸，做买卖也只能找官府点了头的那几家。',
+        q: p('1784 年，美国商船“中国皇后号”抵达中国港口，其与中国的瓷器贸易由官方指定机构代理，该机构是（　　）'),
+        o: ['宣政院', '市舶司', '中书省', '广州十三行'] },
+      { id: 'lss24-6', no: '6', t: '德国人捏的中国人', type: 'multi', pts: 25, part: 10, a: [0, 2], fig: 'yueshi',
+        hint: '捏的人没见过，就自己想，想完再照自己的喜好重新拼一个。',
+        q: p('图中是德意志制作的“中国风”瓷塑。其中的人物形象与中国当时的实际形象不甚相符，表现出欧洲人自身的趣味和风尚，这一现象折射出（　　）（双选）'),
+        o: ['西方对中国文化的想象', '西方对中国文化的传承', '西方对中国文化的重构', '中西方文化之间的冲突'] },
+      { id: 'lss24-9', no: '9', t: '有地产的穷人', type: 'multi', pts: 25, part: 10, a: [1, 3], head: ['二、商业贸易与西欧社会转型'],
+        hint: '地还在手里，钱却跑到别人那儿去了。那时候，谁手里的地最多？',
+        q: p('有学者指出，12、13 世纪以来，西欧社会新兴阶层崛起，同时，许多人成为“有地产的穷人”。“有地产的穷人”意指（　　）（双选）'),
+        o: ['农民失去地产', '土地贵族贫困', '穷人获得土地', '教会财富贬值'] }
+    ] },
+    { id: 'dl', paper: '上海卷', date: [5, 6], start: 780, end: 840, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'dls24-2', no: '2', t: '隔着屏幕看树', type: 'multi', pts: 20, part: 10, a: [0, 3], fig: 'jiejing', head: ['一、探究城市行道树'],
+        hint: '你就当自己站在街边。眼睛看得见的，才能从照片里看见。',
+        q: p('街景地图为用户提供城市、街道或其他环境的 360 度全景图像。利用街景系统来观察树，可以看出树的哪些属性（　　）（多选）'),
+        o: ['树的科属', '树的蒸腾量', '树的根深', '树干的直径'] },
+      { id: 'dls24-15', no: '15', t: '盆地从前很湿', type: 'multi', pts: 25, part: 10, a: [1, 2], head: ['三、“聚宝盆”再开发'],
+        hint: '要湿润，还要是陆地。一个住在海里，一个最不怕旱。',
+        q: p('柴达木盆地本是湿润的陆地地理环境，下列哪些化石可以提供证据（　　）（多选）'),
+        o: ['珊瑚', '常绿阔叶林', '大象和犀牛', '沙葱'] },
+      { id: 'dls24-16', no: '16', t: '石油躲在哪儿', type: 'single', pts: 25, a: 2, fig: 'youtian',
+        hint: '油比水轻，在石头缝里也往上走。走到哪儿就走不动了？',
+        q: p('图为柴达木盆地某处的地层剖面。石油储存在____岩石里面，图中大型的油田应该存储在____区域（　　）'),
+        o: ['岩浆岩，乙', '沉积岩，甲', '沉积岩，乙', '沉积岩，丙'] }
+    ] }
+  ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
+
   const essayPrompt = p('围棋里，本手是合乎棋理的正规下法，妙手是出人意料的精妙下法，俗手是貌似合理、从全局看却通常受损的下法。初学者往往一心追求妙手，却忽略了更常用的本手。对本手理解得深，才可能出现妙手；否则难免下出俗手。', '以上材料对我们颇具启示意义。请结合材料写一篇文章，体现你的感悟与思考。') + '<p class="req">要求：选准角度，确定立意，前后一致；不要套作，不得抄袭；不少于 800 字。</p>';
   const essayPrompt23 = p('好的故事，能帮我们表达和沟通，能触动心灵、启迪智慧；好的故事，可以改变一个人的命运，可以展现一个民族的形象……故事是有力量的。', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
   const essayPrompt24 = p('随着互联网的普及、人工智能的应用，越来越多的问题能很快得到答案。那么，我们的问题是否会越来越少？', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
   const essayPromptS22 = p('小时候人们喜欢发问，长大后往往看重结论。对此，有人感到担忧，有人觉得正常，你有怎样的思考？请写一篇文章，谈谈你的认识。') + '<p class="req">要求：（1）自拟题目；（2）不少于 800 字。</p>';
   const essayPromptS23 = p('一个人乐意去探索陌生世界，仅仅是因为好奇心吗？请写一篇文章，谈谈你对这个问题的认识和思考。') + '<p class="req">要求：（1）自拟题目；（2）不少于 800 字。</p>';
 
+  const essayPromptS24 = p('生活中，人们常用认可度判别事物，区分高下。请写一篇文章，谈谈你对“认可度”的认识和思考。') + '<p class="req">要求：（1）自拟题目；（2）不少于 800 字。</p>';
+
   // Unicode 上下标在宋体里大小不一，统一换成标签
   const tx = t => t.replace(/([₀-₉]+)|([⁰¹²³⁴-⁹⁺⁻]+)|′/g, (m, b, s) =>
     b ? '<sub>' + [...b].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '</sub>'
       : s ? '<sup>' + [...s].map(c => '0123456789+−'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(c)]).join('') + '</sup>' : '\'');
-  for (const s of [...subjects, ...more, ...next, ...fj24, ...sh22, ...sh23]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
+  for (const s of [...subjects, ...more, ...next, ...fj24, ...sh22, ...sh23, ...sh24]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
 
   // 首选物理或历史，再选四选二，一共十二种。次序写进档案码，只能往后加；第一个是默认的物化地
   const pool = [...subjects, ...more];
@@ -715,9 +854,11 @@
   // 作文七十分，题号也不同，写在 essay 里；福建各年都是第 23 题六十分
   const MARKS22 = { hard: ['sxs22-12', 'sxs22-16', 'sxs22-19'], hardText: ['自己套自己的函数、一串泡泡、五边形', 'the self-nesting function, the string of circles and the pentagon'], easy: 'sws22-1', easyText: ['听曲子用耳蜗。这题没拿到。', 'You hear music with the cochlea. You missed this one.'] };
   const MARKSS23 = { hard: ['sxs23-12', 'sxs23-15', 'sxs23-16'], hardText: ['再添两个点、两段正弦、自相关曲线', 'the two extra points, the two stretches of sine and the self-related curve'], easy: 'wls23-10', easyText: ['一根炮管，一辈子只忙了五秒。这题没拿到。', 'A gun barrel works for five seconds in its whole life. You missed this one.'] };
+  const MARKSS24 = { hard: ['sxs24-11', 'sxs24-12', 'sxs24-16'], hardText: ['站在 T 点往回看、相减以后不许断、比左边谁都高', 'the view back from T, the interval that must not break and the running record'], easy: 'yws24-2', easyText: ['标题里写着「震惊」。这题没拿到。', 'The headline began with “Shocking!” You missed this one.'] };
   const SHANGHAI = [
     { key: 'sh22', year: 2022, base: 500, area: 'sh', pool: sh22, marks: MARKS22, prompt: essayPromptS22, essay: { pts: 70, no: '25', head: ['三、写作'], title: '三、写作（70分）' } },
-    { key: 'sh23', year: 2023, base: 600, area: 'sh', pool: sh23, marks: MARKSS23, prompt: essayPromptS23, essay: { pts: 70, no: '24', head: ['三、写作'], title: '三、写作（70分）' } }
+    { key: 'sh23', year: 2023, base: 600, area: 'sh', pool: sh23, marks: MARKSS23, prompt: essayPromptS23, essay: { pts: 70, no: '24', head: ['三、写作'], title: '三、写作（70分）' } },
+    { key: 'sh24', year: 2024, base: 700, area: 'sh', pool: sh24, marks: MARKSS24, prompt: essayPromptS24, essay: { pts: 70, no: '23', head: ['三、写作'], title: '三、写作（70分）' } }
   ];
   const SH_COMBOS = [...COMBOS, 'wllshx', 'wllsdl', 'wllszz', 'wllssw', 'hxdlzz', 'hxdlsw', 'hxzzsw', 'dlzzsw'];
   const ALL = [...PAPERS, ...SHANGHAI], ESSAY = { pts: 60, no: '23', head: ['四、写作'], title: '四、写作（60分）' };
@@ -749,7 +890,7 @@
 
   const PREVIEW = 5, LOW = 15; // 提前五分钟发卷；最后十五分钟广播
   const PRAY_WAIT = 15, PRAY_COST = 5, FRET_WAIT = 4; // 至少看过四秒，才判断是不是烦了
-  const data = { subjects, pool, next, fj24, sh22, sh23, PAPERS, SHANGHAI, ALL, AREAS, SH_COMBOS, peers, area, essayOf, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ESSAY.head, essayPrompt, essayPts: ESSAY.pts, essayNo: ESSAY.no, PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
+  const data = { subjects, pool, next, fj24, sh22, sh23, sh24, PAPERS, SHANGHAI, ALL, AREAS, SH_COMBOS, peers, area, essayOf, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ESSAY.head, essayPrompt, essayPts: ESSAY.pts, essayNo: ESSAY.no, PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
   if (typeof window !== 'undefined') window.GAOKAO_DATA = data;
   if (typeof module !== 'undefined') module.exports = data;
 })();

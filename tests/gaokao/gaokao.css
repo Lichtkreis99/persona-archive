@@ -71,6 +71,7 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .material,.gk .writing details p { font-family:'GK Times',"Kaiti SC","STKaiti","KaiTi",var(--song) }
 .gk .poem { text-align:center; margin:10px auto; max-width:32em }
 .gk .poem p { text-align:left; text-indent:2em }
+.gk .poem.prose { text-align:left; text-indent:2em }
 .gk .em { font-weight:bold; text-emphasis:filled dot; text-emphasis-position:under right; -webkit-text-emphasis:filled dot; -webkit-text-emphasis-position:under }
 .gk .figure { --gk-mark:#000; margin:12px auto; text-align:center }
 .gk .figure svg { width:100%; max-width:330px; height:auto; display:block; margin:auto }
@@ -98,6 +99,10 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .fig-narcissus svg { max-width:260px }
 /* 上海卷 */
 .gk .fig-napolun svg { max-width:250px }
+.gk .fig-xiaolongxia svg,.gk .fig-bowuguan svg,.gk .fig-shangchuan svg { max-width:340px }
+.gk .fig-huixing svg:not(.lab),.gk .fig-yueshi svg { max-width:320px }
+.gk .fig-utu svg,.gk .fig-boyin svg,.gk .fig-rongjie svg:not(.lab),.gk .fig-yanjing svg { max-width:420px }
+.gk .fig-fadian svg:not(.lab),.gk .fig-nongyao svg,.gk .fig-shuidao svg,.gk .fig-jiejing svg,.gk .fig-youtian svg:not(.lab) { max-width:480px }
 .gk .fig-jiqiren svg,.gk .fig-minsu svg,.gk .fig-paoguan svg,.gk .fig-chuanfen svg:not(.lab),.gk .fig-chaoxi svg { max-width:380px }
 .gk .fig-jiangshui svg { max-width:460px }
 .gk .fig-dianjie svg:not(.lab) { max-width:240px }
