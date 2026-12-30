@@ -88,3 +88,5 @@
 /* 霞鹜文楷（OFL 1.1，见 assets/fonts/lxgw-wenkai/OFL.txt）：只裁了第十一册红楼用到的字，供该册标题、回目、人物名、印章用；由 tools/裁文楷.py 生成 */
 @font-face { font-family: 'PA LXGW WenKai'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/lxgw-wenkai/rbti.woff2) format('woff2'); }
 body[data-vol="rbti"] { --rb-kai-face: 'PA LXGW WenKai', var(--serif); }
+/* 龙仓手写体 Long Cang（OFL 1.1，见 assets/fonts/long-cang/OFL.txt）：只裁了高考册用到的字，供该册作文、答题卡、批注和签名用；由 tools/裁龙仓.py 生成 */
+@font-face { font-family: 'PA Long Cang'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/long-cang/gaokao.woff2) format('woff2'); }

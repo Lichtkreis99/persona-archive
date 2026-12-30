@@ -17,6 +17,7 @@
     scan('fig-bow-b.webp',902,796,'太阳高度角小于 42 度，彩虹的最高视点高出地平面，彩虹可见')
   ];
   // 2022 年上海历史：地图上标着①②③，下面是三种书的照片
+  const gongju=[scan('fig-gongju-a.webp',353,374,'一只扁圆的陶饼，中间有个小孔'),scan('fig-gongju-b.webp',379,365,'一根细长的骨头，一头尖，另一头穿着线'),scan('fig-gongju-c.webp',536,368,'一架很大的木机子，一位老人坐在前面，两只手都在忙')];
   const shuji = [
     scan('fig-map.webp',946,514,'欧亚非交界一带的地图：①在非洲东北部的大河边，②在西亚两条河之间，③在东亚的大河中游'),
     scan('fig-shuji-a.webp',188,210,'一排编在一起的竹木简，上面写着墨字'),
@@ -74,6 +75,18 @@
     shuji: shuji.join(''),
     liushu: scan('fig-liushu.webp',1137,830,'六本书的书影：《四书章句集注》《马可·波罗行纪》《天体运行论》《法国民法典》《国富论》《共产党宣言》'),
     diaofang: scan('fig-diaofang.webp',960,720,'荒山坡上几座石头砌的方楼，墙很厚，越往上越窄，窗户很小'),
+    // 2023 年上海卷。充电机器人、艺术节、炮、拿破仑原卷没有图
+    jiqiren: scan('fig-jiqiren.webp',960,478,'停车位旁一台矮矮胖胖的机器人，身子两侧挂着枪头，旁边的车主正低头看手机'),
+    minsu: scan('fig-minsu.webp',960,640,'学校礼堂的台上，两个学生舞着狮子，一个打鼓，一个举着皮影，台下的同学仰着头看'),
+    paoguan: scan('fig-paoguan.webp',960,637,'一门老式野战炮，炮管很长，两个士兵捂着耳朵，地上堆着许多空弹壳'),
+    dianchang: scan('fig-dianchang.webp',620,312,'两幅电场图，竖直向上。a 的电场线平行，b 的电场线往上越散越开。三角形倒着放，上面两个角是 +q，下面一个角是 −2q'),
+    dianjie: scan('fig-dianjie.webp',828,852,'直流电源连着两个电极 M 和 N，插在同一池溶液里。M 旁边有一个弯箭头，从 NH₃ 指向 N₂'),
+    chuanfen: scan('fig-chuanfen.webp',780,492,'左边是 A、B、C、D 四种花，花筒一个比一个短；右边是 a、b、c、d 四种口器，连线表示谁给谁传粉'),
+    gongju: gongju.join(''),
+    napolun: scan('fig-napolun.webp',672,770,'达维德的油画：拿破仑披着斗篷，骑在前蹄腾空的白马上，一手指向山顶'),
+    jiangshui: scan('fig-jiangshui.webp',1112,1008,'浙江省年降水量分布图，画着等降水量线、城市和经纬线'),
+    // 照考生回忆的图重画
+    chaoxi: `<svg viewBox="0 0 320 168" role="img" aria-label="一天的水位曲线，横轴是时间，14 点和 16 点画了竖虚线，曲线一共有三个高峰"><path class="s" d="M34 142V12M30 18L34 12 38 18M34 142H308M302 138L308 142 302 146"/><path class="s" stroke-width="1" d="M34 122h4M34 102h4M34 82h4M34 62h4M34 42h4M34 22h4"/><path class="r" d="M34 104C48 100 56 76 72 76S100 124 122 124S160 42 178 42S206 116 224 116S252 68 270 68S290 88 300 96"/><path class="s" stroke-dasharray="3 4" d="M178 42V142M224 116V142"/><text x="178" y="158" text-anchor="middle">14</text><text x="224" y="158" text-anchor="middle">16</text><text x="296" y="158" text-anchor="middle">时间</text><text x="44" y="18">水位</text>${[1,2,3,4,5].map(n=>`<text x="24" y="${147-20*n}" text-anchor="middle">${n}</text>`).join('')}</svg>`,
     // 照回忆版试卷上的曲线重画
     warm: `<svg viewBox="0 0 300 200" role="img" aria-label="体内温度是一条虚线，一直在 37 度上下；体表温度是一条实线，从 0 分钟的 34 度半一路升到 80 分钟的 36 度半以上"><path class="s" d="M46 172V14M42 20L46 14 50 20M46 172H288M282 168L288 172 282 176M46 142h5M46 97h5M46 52h5M146 172v-5M246 172v-5"/><path class="s" stroke-dasharray="6 5" d="M46 52Q146 49 246 52"/><path class="s" style="stroke-width:2.4" d="M46 108Q92 86 146 79T246 61"/><g text-anchor="end"><text x="40" y="147">33</text><text x="40" y="102">35</text><text x="40" y="57">37</text></g><g text-anchor="middle"><text x="46" y="190">0</text><text x="146" y="190">40</text><text x="246" y="190">80</text></g><text x="54" y="22" style="font-size:12px">温度（℃）</text><text x="292" y="162" text-anchor="end" style="font-size:12px">时间（分钟）</text><text x="150" y="42" text-anchor="middle" style="font-size:12px">体内温度</text><text x="150" y="106" text-anchor="middle" style="font-size:12px">体表温度</text></svg>`,
     // 原卷的扫描图太小，照方程重画；坐标轴和字母的位置照原图
@@ -85,7 +98,7 @@
   // tint：智学网里看原卷，换成彩色的那一份。考场上一律黑白
   function figure(key,ctx,extra='',tint=false) {
     if (!key) return '';
-    const rows={tulou:[tulou,['（a）承启楼','（b）剖面图','（c）四楼平面图']],xunzi:[xunzi,['荀子像','《荀子》书影']],bow:[bow,['','']],shuji:[shuji,['','居延汉简','纸草书卷','泥版文书']]};
+    const rows={tulou:[tulou,['（a）承启楼','（b）剖面图','（c）四楼平面图']],xunzi:[xunzi,['荀子像','《荀子》书影']],bow:[bow,['','']],shuji:[shuji,['','居延汉简','纸草书卷','泥版文书']],gongju:[gongju,['陶纺轮','骨针','脚踏织布机']]};
     const content=rows[key]?rows[key][0].map((svg,i)=>
       `<figure>${svg}${rows[key][1][i]?`<figcaption>${rows[key][1][i]}</figcaption>`:''}</figure>`).join(''):figs[key];
     const html=content.replace(/href="([^"]+)"/g,(_,path)=>`href="${ctx.asset(tint?path.replace('/fig-','/tint-'):path)}"`);

@@ -549,16 +549,154 @@
     ] }
   ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
 
+  // 2023 年上海卷：九科齐全，二十种选科都开。等级考的日子和钟点照考试院当年三月的通知，两天六场。
+  // 数学 11、12，物理 13，历史 1（1），地理 10、19 和英语三道原卷是填空、翻译，这里改成选择，条件和答案照原卷
+  const sh23 = [
+    { id: 'yw', paper: '上海卷', date: [6, 7], start: 540, end: 690, full: 150, base: 24, blocks: [[2, 6], [12, 13], [21, 22]], qs: [
+      { id: 'yws23-1', no: '1（3）', t: '梦游天姥', type: 'blank', pts: 19, part: 9, head: ['一、积累应用'], a: ['天姥连天向天横', '势拔五岳掩赤城'],
+        hint: '先写它横在天上，再拿五座名山来比。末了还有一座城，被它盖住了。',
+        q: p('李白《梦游天姥吟留别》中的“________，________”两句，正面描写出天姥山直插云霄、耸立天外的雄伟气势。') },
+      { id: 'yws23-2', box: 2, no: '2（1）', t: '会走路的充电宝', type: 'single', pts: 19, a: 2, fig: 'jiqiren',
+        hint: '先说清它是什么，再说它长什么样。扫码的，总得有个人。',
+        q: p('依次填入横线处，语意连贯的一项是（　　）', '某服务区，一批智能移动充电机器人已上岗半年有余。所谓充电机器人，____，____，____，____，只需扫描服务区内相关二维码进行操作，工作人员会将充电机器人移动到车辆旁边帮助充电。', '①充电枪位于身后两侧<br>②它的外形憨态可掬，像一辆小型面包车<br>③其实就是储冲一体化的移动充电宝<br>④车主需要充电时'),
+        o: ['②①③④', '②③④①', '③②①④', '③②④①'] },
+      { id: 'yws23-4', no: '4', t: '自私这个词变了脸', type: 'single', pts: 18, a: 0, head: ['二、阅读'],
+        hint: '同一个词，说的人是一个意思，听的人当成另一个意思。找那个词。',
+        material: '<div class="poem prose">有人说，既然基因是自私的，人又是基因的载体，那么自私的念头和行为都是合理的。作者认为这在生物学上站不住：基因的“自私”，和日常说人“自私”，含义并不一样。（据试读内容缩写）</div>',
+        q: p('文中“损人利己合理”的论证存在逻辑谬误。以下有相同逻辑谬误的一项是（　　）'),
+        o: ['医生告诉我这种病伴有放射性疼痛，但没说是哪种元素的放射性。', '我做的这些事都是我该做的，该我做的事我也都会做的。', '谈判陷入了僵局，双方既不愿意退让，又不愿意中止。', '这是他的个人诗集，收录了他创作的各类文学作品。'] }
+    ] },
+    { id: 'sx', paper: '上海卷', date: [6, 7], start: 900, end: 1020, full: 150, base: 45, blocks: [[13, 16]], qs: [
+      { id: 'sxs23-11', no: '11', t: '最省力气的坡', type: 'single', pts: 28, a: 0,
+        head: ['一、填空题（本大题共有 12 题，满分 54 分，第 1～6 题每题 4 分，第 7～12 题每题 5 分）'],
+        hint: '坡越平，路越长；坡越陡，一步越累。总账是一条先降后升的线，去找谷底。',
+        q: p('某公园欲修建一段斜坡，坡顶离水平地面 4 米，坡面与水平面所成夹角为 <var>θ</var>。行人每沿斜坡向上走 1 m，消耗的体力为 (1.025 − cos <var>θ</var>)。欲使行人走上斜坡所消耗的总体力最小，则 <var>θ</var> =（　　）'),
+        o: [`arccos ${fr('40', '41')}`, `arccos ${fr('9', '41')}`, `${fr('π', '6')}`, `${fr('π', '4')}`] },
+      { id: 'sxs23-12', no: '12', t: '再添两个点', type: 'single', pts: 26, a: 2,
+        hint: '这个三角形可能是一个侧面，也可能从正中间剖开了棱锥。两种都数，还要分两边。',
+        q: p('空间内存在三点 <var>A</var>、<var>B</var>、<var>C</var>，满足 <var>AB</var> = <var>AC</var> = <var>BC</var> = 1。在空间内取不同两点（不计顺序），使得这两点与 <var>A</var>、<var>B</var>、<var>C</var> 可以组成正四棱锥，不同的取法有（　　）'),
+        o: ['3 种', '6 种', '9 种', '12 种'] },
+      { id: 'sxs23-15', no: '15', t: '两段正弦', type: 'single', pts: 26, a: 3, head: ['二、选择题（本大题共有 4 题，满分 18 分，第 13～14 题每题 4 分，第 15～16 题每题 5 分）每题有且只有一个正确答案。'],
+        hint: '两段一样长，后一段紧接着前一段。整段都在水面上的，最长能有多长？',
+        q: p('已知函数 <var>f</var>(<var>x</var>) = sin <var>x</var>，记 <var>f</var>(<var>x</var>) 在 [<var>a</var>, 2<var>a</var>] 上的最小值为 <var>s</var><sub><var>a</var></sub>，在 [2<var>a</var>, 3<var>a</var>] 上的最小值为 <var>t</var><sub><var>a</var></sub>，当 <var>a</var> 变化时，以下<b class="em">不可能</b>的情形是（　　）'),
+        o: ['<var>s</var><sub><var>a</var></sub>＞0 且 <var>t</var><sub><var>a</var></sub>＞0', '<var>s</var><sub><var>a</var></sub>＜0 且 <var>t</var><sub><var>a</var></sub>＜0', '<var>s</var><sub><var>a</var></sub>＞0 且 <var>t</var><sub><var>a</var></sub>＜0', '<var>s</var><sub><var>a</var></sub>＜0 且 <var>t</var><sub><var>a</var></sub>＞0'] },
+      { id: 'sxs23-16', no: '16', t: '自相关曲线', type: 'single', pts: 25, a: 1,
+        hint: '一头要是能跑到无穷远，另一头就得贴到跟前来。贴得过来吗？',
+        q: p('在平面上，若曲线 <var>Γ</var> 具有如下性质：存在点 <var>M</var>，使得对于任意点 <var>P</var> ∈ <var>Γ</var>，都有 <var>Q</var> ∈ <var>Γ</var> 使得 |<var>PM</var>|·|<var>QM</var>| = 1，则称这条曲线为“自相关曲线”。判断下列两个命题：', '①所有椭圆都是“自相关曲线”；<br>②存在是“自相关曲线”的双曲线。', '正确的是（　　）'),
+        o: ['①成立，②成立', '①成立，②不成立', '①不成立，②成立', '①不成立，②不成立'] }
+    ] },
+    { id: 'wl', paper: '上海卷', date: [5, 6], start: 930, end: 990, full: 70, base: 30, blocks: [[1, 4], [5, 8], [9, 12]], qs: [
+      { id: 'wls23-10', no: '10', t: '炮管的一生', type: 'single', pts: 20, a: 0, fig: 'paoguan',
+        head: ['一、单项选择题（共 40 分，第 1～8 小题每题 3 分，第 9～12 小题每题 4 分。每小题只有一个正确答案）'],
+        hint: '一根炮管才几米长，炮弹一眨眼就出去了。再乘上几百回，也没有多久。',
+        q: p('炮管发射数百次炮弹后报废，炮弹飞出速度为 1000 m/s，则炮管报废前炮弹在炮管中运动的总时间约为（　　）'),
+        o: ['5 秒', '5 分钟', '5 小时', '5 天'] },
+      { id: 'wls23-11', no: '11', t: '三个电荷搭的架子', type: 'single', pts: 25, a: 1, fig: 'dianchang',
+        hint: '三个电荷加起来正好是零。可是电场线挤的地方，力气更大。',
+        q: p('如图所示，<var>a</var> 为匀强电场，<var>b</var> 为非匀强电场，三个电荷用轻棒连接为正三角形，则整个系统受合力的情况是（　　）'),
+        o: ['<var>a</var> 为 0，<var>b</var> 为 0', '<var>a</var> 为 0，<var>b</var> 不为 0', '<var>a</var> 不为 0，<var>b</var> 为 0', '<var>a</var> 不为 0，<var>b</var> 不为 0'] },
+      { id: 'wls23-13', no: '13', t: '突然停下的箱子', type: 'single', pts: 25, a: 3, head: ['二、填空题'],
+        hint: '箱子停了，里头的气体还想往前冲。这股劲不能凭空没了，去了哪儿？',
+        q: p('一个绝热密闭容器中含有一定质量的气体，容器原以一定速度平移，突然施力使其停止。此后气体的温度、分子碰撞容器壁的剧烈程度，变化依次是（　　）'),
+        o: ['变小，变小', '不变，不变', '不变，变大', '变大，变大'] }
+    ] },
+    { id: 'yy', paper: '上海卷', date: [6, 8], start: 900, end: 1020, full: 150, base: 45, blocks: [[1, 5], [6, 10], [11, 15], [16, 20], [41, 45], [46, 50], [51, 55], [56, 60], [61, 66]], qs: [
+      { id: 'yys23-72', no: '72', t: '艺术节', type: 'single', pts: 35, a: 2, fig: 'minsu', head: ['V. Translation'],
+        hint: '「正如预期」不用自己造主语。再看清楚，是谁引起了谁的兴趣。',
+        q: p('正如预期的那样，艺术节引起了学生对于民俗文化的兴趣。<span class="nb">(generate)</span> 译得对的一句是（　　）'),
+        o: ['As is expected, the art festival has been generated students’ interest in folk culture.', 'As it expected, the art festival has generated students’ interest in folk culture.', 'As is expected, the art festival has generated students’ interest in folk culture.', 'As is expected, students have generated the art festival’s interest in folk culture.'] },
+      { id: 'yys23-73', no: '73', t: '不成文的规矩', type: 'single', pts: 35, a: 1,
+        hint: 'every 后面跟一个，不跟一群。没写下来的规矩，也不是还没来得及写。',
+        q: p('你是否意识到这个地区的每一个部落有自己的不成文的规则？<span class="nb">(aware)</span> 译得对的一句是（　　）'),
+        o: ['Have you been aware that every tribe in this area have their own unwritten rules?', 'Have you been aware that every tribe in this area has its own unwritten rules?', 'Have you been aware of every tribe in this area has its own unwritten rules?', 'Have you been aware that every tribe in this area has its own not writing rules?'] },
+      { id: 'yys23-75', no: '75', t: '虚构的城市', type: 'single', pts: 35, a: 3,
+        hint: '城市后面那句话里，谁也不缺，只缺一个「在那里」。',
+        q: p('这部电视连续剧的剧情围绕某一虚拟的华南城市展开，在剧中汽车工业一直是该城市的骄傲。<span class="nb">(where)</span> 译得对的一句是（　　）'),
+        o: ['The TV series revolves around a fictional city in southern China, which the auto industry has always been the pride of the city.', 'The TV series is revolved around a fictional city in southern China, where the auto industry has always been the pride of the city.', 'The TV series revolves around a fictional city in southern China, where the auto industry has always proud of the city.', 'The TV series revolves around a fictional city in southern China, where the auto industry has always been the pride of the city.'] }
+    ] },
+    { id: 'hx', paper: '上海卷', date: [5, 6], start: 540, end: 600, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'hxs23-11', no: '11', t: '月亮上的铁锈', type: 'single', pts: 20, a: 0, head: ['一、选择题（每小题只有一个正确答案）'],
+        hint: '月亮上没有空气。原料得是那里本来就多的，做出来的得带三价铁。',
+        q: p('已知月球土壤中富含铁元素，主要以铁单质和亚铁离子的形式存在，但嫦娥五号取回的微陨石撞击处的月壤样品中存在大量的三价铁，有可能是以下哪个原因造成的（　　）'),
+        o: ['4FeO = Fe + Fe₃O₄', 'Fe₃O₄ = Fe₂O₃ + FeO', '4FeO + O₂ = 2Fe₂O₃', 'Fe₂O₃ + FeO = Fe₃O₄'] },
+      { id: 'hxs23-13', no: '13', t: '橡皮泥和火柴棒', type: 'single', pts: 25, a: 1,
+        hint: '颜色是三种，火柴是四根。双键一次就要用掉两根。',
+        q: p('现有 3 种不同颜色的橡皮泥代表着不同元素，还有 4 根火柴棒代表化学键，可以搭建的有机分子是（　　）'),
+        o: ['甲醇', '甲醛', '甲酸', 'CH₂ClF'] },
+      { id: 'hxs23-18', no: '18', t: '电走氨氮', type: 'single', pts: 25, a: 2, fig: 'dianjie',
+        hint: '两头过的电子一样多。凑成一个气体分子，哪一头要的电子多？',
+        q: p('电解食盐水间接氧化法去除工业废水中氨氮的原理如图所示，通过电解氨氮溶液（含有少量的 NaCl），将 NH₃ 转化为 N₂（无 Cl₂ 逸出），下列说法正确的是（　　）'),
+        o: ['M 为负极', 'N 极附近 pH 不变化', '<var>n</var>(N₂)＜<var>n</var>(H₂)', '电解后 <var>c</var>(Cl⁻) 上升'] }
+    ] },
+    { id: 'zz', paper: '上海卷', date: [5, 6], start: 780, end: 840, full: 70, base: 30, blocks: [[1, 4], [5, 8]], qs: [
+      { id: 'zzs23-2', box: 2, no: '2（2）', t: '盲盒，不退不换', type: 'multi', pts: 20, part: 10, a: [2, 3], head: ['一、建设国际消费中心城市'],
+        hint: '拆开才知道是什么，商家就能不认账吗？哪几句是替买的人着想？',
+        q: p('2022 年修改通过的《上海市消费者权益保护条例》，对新业态的监管盲区作出特别规定。以下经营者行为符合条例立法宗旨的有（　　）（多选）'),
+        o: ['销售盲盒时告知“签收即视为商品合格”', '销售盲盒时告知“盲盒产品，不退不换”', '直播带货时交付商品的质量与许诺一致', '直播带货时提供有关商品风险警示信息'] },
+      { id: 'zzs23-4', no: '4', t: '师父带徒弟', type: 'single', pts: 25, a: 1, head: ['二、致敬非遗“守艺人”'],
+        hint: '先说它摸不着，再说它附在谁身上，最后才说怎么传下去。',
+        q: p('昆曲表演的“手眼身步法”、篆刻的“使刀如使笔”等，一般通过师徒传习代代相传。对这种传承方式的解释，合乎逻辑的是（　　）', '①传承人的表现是非遗载体<br>②非遗是在实践创造中传承的<br>③非物质形态是非遗的特征'),
+        o: ['①→②→③', '③→①→②', '②→③→①', '②→①→③'] },
+      { id: 'zzs23-5', box: 5, no: '5（1）', t: '「或者」也算对', type: 'multi', pts: 25, part: 10, a: [0, 2],
+        hint: '两样都有的人，说他至少有一样，算不算说错？说他只能有一样呢？',
+        q: p('根据《中华人民共和国非物质文化遗产法》，非遗传承人应当符合：在特定领域内具有代表性，并在一定区域内具有较大影响。若申请人符合该条件，说明其（　　）（多选）'),
+        o: ['不但在特定领域内具有代表性，而且在一定区域内具有较大影响', '要么在特定领域内具有代表性，要么在一定区域内具有较大影响', '或者在特定领域内具有代表性，或者在一定区域内具有较大影响', '不是在特定领域内具有代表性，就是在一定区域内具有较大影响'] }
+    ] },
+    { id: 'sw', paper: '上海卷', date: [5, 7], start: 930, end: 990, full: 70, base: 30, blocks: [[1, 4], [5, 8]], qs: [
+      { id: 'sws23-1', box: 1, no: '1（5）', t: '花变浅了，嘴太长了', type: 'single', pts: 20, a: 3, fig: 'chuanfen', head: ['一、全球变暖与花粉传播'],
+        hint: '突变从来不看方向。花变浅了，嘴长的那些还占不占便宜？',
+        q: p('图示昆虫口器与花的传粉关系，L 表示蜜距。a 型口器昆虫熊蜂是 A 花型植物蓝翠雀花主要的传粉者。模拟增温后，蓝翠雀花的平均蜜距由 25 毫米变为 21 毫米。据此推测，全球气候变暖过程中，熊蜂的长口器基因最可能发生（　　）'),
+        o: ['定向突变且基因频率升高', '定向突变且基因频率降低', '非定向突变且基因频率升高', '非定向突变且基因频率降低'] },
+      { id: 'sws23-2', box: 2, no: '2（3）', t: '大儿子的基因', type: 'single', pts: 25, a: 0, head: ['二、弹性纤维和血管'],
+        hint: '人人都带着它，病的却只有两个。病的那个，身上带着几份？',
+        q: p('某家庭有两男两女四个孩子，两个儿子均患全身性动脉迂曲，双亲和两个女儿均表型正常。基因测序发现，所有人均含有致病 E 基因。不考虑分裂异常，下列关于大儿子的致病 E 基因的来源与分布，正确的是（　　）'),
+        o: ['其所有次级精母细胞均含有', '仅源自其父亲的精子', '仅其部分次级精母细胞含有', '仅源自其母亲的卵细胞'] },
+      { id: 'sws23-5', box: 5, no: '5（4）', t: '给电线包上皮', type: 'multi', pts: 25, part: 10, a: [2, 3], head: ['五、神经系统二三事'],
+        hint: '电线外面为什么要包一层皮？包了皮，电线自己还通不通电？',
+        q: p('人体中枢神经系统中，少突胶质细胞的突起包裹神经元的轴突，形成髓鞘。根据髓鞘的位置与形态，下列对髓鞘功能的推测正确的是（　　）（多选）'),
+        o: ['促进神经元增殖', '阻断同一轴突上电信号的传导', '保护轴突', '减少相邻轴突间的电信号干扰'] }
+    ] },
+    { id: 'ls', paper: '上海卷', date: [5, 7], start: 540, end: 600, full: 70, base: 30, blocks: [[1, 4], [5, 8], [9, 12]], qs: [
+      { id: 'lss23-1', box: 1, no: '1（1）', t: '三样织布的家什', type: 'single', pts: 20, a: 1, fig: 'gongju', head: ['一、科技与社会'],
+        hint: '细的能穿皮子，圆的会打转，最大的那件，人得坐上去。',
+        q: p('将下列三种工具与功能描述相配对，陶纺轮、骨针、脚踏织布机依次是（　　）', '①用于缝制兽皮<br>②可以手脚并用<br>③纺线的工具'),
+        o: ['①③②', '③①②', '②①③', '③②①'] },
+      { id: 'lss23-6', box: 6, no: '6（2）', t: '第一个自治区', type: 'single', pts: 25, a: 3, head: ['二、制度建设与精神传承'],
+        hint: '最早的那个，比新中国还大两岁。题目问的是「成立后」。',
+        q: p('根据民族区域自治原则，<b class="em">新中国成立后</b>建立的第一个自治区是（　　）'),
+        o: ['内蒙古自治区', '广西壮族自治区', '西藏自治区', '新疆维吾尔自治区'] },
+      { id: 'lss23-11', no: '11', t: '穷兵黩武的旁产品', type: 'multi', pts: 25, part: 10, a: [0, 3], fig: 'napolun', head: ['四、文明互动与文化塑型'],
+        hint: '「旁产品」是顺带出来的。哪一样是他本来想要的，哪一样是顺带的？',
+        q: p('陈衡哲《西洋史》说，法国革命的精神虽曾跟着拿破仑的马蹄走遍了欧洲的大半，但这只可以说是他的穷兵黩武的旁产品，不是他至诚的目的。符合这一观点的有（　　）（双选）'),
+        o: ['精神传播是手段，穷兵黩武是目的', '穷兵黩武是手段，精神传播是目的', '精神传播是主观意图，穷兵黩武是客观结果', '穷兵黩武是主观意图，精神传播是客观结果'] }
+    ] },
+    { id: 'dl', paper: '上海卷', date: [5, 7], start: 780, end: 840, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'dls23-1', no: '1', t: '落地还是同一天', type: 'single', pts: 20, a: 1, head: ['一、纽约和上海的三大机场比较'],
+        hint: '先算落地那一刻上海几点，再往西数十三个钟头。日历要往回翻。',
+        q: p('一架飞机 1 月 5 日 11:30 从上海（东八区）起飞，飞行 15 个小时，到达纽约（西五区）的当地时间为（　　）'),
+        o: ['1 月 5 日 12:30', '1 月 5 日 13:30', '1 月 6 日 13:00', '1 月 6 日 14:00'] },
+      { id: 'dls23-10', no: '10', t: '下午两点到四点的海', type: 'single', pts: 25, a: 3, fig: 'chaoxi', head: ['二、海南岛'],
+        hint: '早上来的和傍晚来的，名字不一样，傍晚那个字带个「夕」。再看线往哪边走。',
+        q: p('读海南岛某地潮汐水位图，14 点～16 点的潮水变化体现的是（　　）', '①潮　　②汐　　③涨潮　　④落潮'),
+        o: ['①③', '①④', '②③', '②④'] },
+      { id: 'dls23-19', no: '19', t: '绍兴下多少雨', type: 'single', pts: 25, a: 3, fig: 'jiangshui', head: ['四、绍兴“染缸”“酒缸”'],
+        hint: '别背书，看图。绍兴夹在哪两条线中间，北边那条往外是多了还是少了？',
+        q: p('读浙江省降水量分布图，绍兴主城区年降水量在（　　）以上'),
+        o: ['800 mm', '1000 mm', '1200 mm', '1400 mm'] }
+    ] }
+  ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
+
   const essayPrompt = p('围棋里，本手是合乎棋理的正规下法，妙手是出人意料的精妙下法，俗手是貌似合理、从全局看却通常受损的下法。初学者往往一心追求妙手，却忽略了更常用的本手。对本手理解得深，才可能出现妙手；否则难免下出俗手。', '以上材料对我们颇具启示意义。请结合材料写一篇文章，体现你的感悟与思考。') + '<p class="req">要求：选准角度，确定立意，前后一致；不要套作，不得抄袭；不少于 800 字。</p>';
   const essayPrompt23 = p('好的故事，能帮我们表达和沟通，能触动心灵、启迪智慧；好的故事，可以改变一个人的命运，可以展现一个民族的形象……故事是有力量的。', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
   const essayPrompt24 = p('随着互联网的普及、人工智能的应用，越来越多的问题能很快得到答案。那么，我们的问题是否会越来越少？', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
   const essayPromptS22 = p('小时候人们喜欢发问，长大后往往看重结论。对此，有人感到担忧，有人觉得正常，你有怎样的思考？请写一篇文章，谈谈你的认识。') + '<p class="req">要求：（1）自拟题目；（2）不少于 800 字。</p>';
+  const essayPromptS23 = p('一个人乐意去探索陌生世界，仅仅是因为好奇心吗？请写一篇文章，谈谈你对这个问题的认识和思考。') + '<p class="req">要求：（1）自拟题目；（2）不少于 800 字。</p>';
 
   // Unicode 上下标在宋体里大小不一，统一换成标签
   const tx = t => t.replace(/([₀-₉]+)|([⁰¹²³⁴-⁹⁺⁻]+)|′/g, (m, b, s) =>
     b ? '<sub>' + [...b].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '</sub>'
       : s ? '<sup>' + [...s].map(c => '0123456789+−'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(c)]).join('') + '</sup>' : '\'');
-  for (const s of [...subjects, ...more, ...next, ...fj24, ...sh22]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
+  for (const s of [...subjects, ...more, ...next, ...fj24, ...sh22, ...sh23]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
 
   // 首选物理或历史，再选四选二，一共十二种。次序写进档案码，只能往后加；第一个是默认的物化地
   const pool = [...subjects, ...more];
@@ -576,8 +714,10 @@
   // 上海从 500 起，2023、2024 年往后排。选考是六科任选三科，不分物理历史，前十二种和福建同一个次序，后八种只有上海有。
   // 作文七十分，题号也不同，写在 essay 里；福建各年都是第 23 题六十分
   const MARKS22 = { hard: ['sxs22-12', 'sxs22-16', 'sxs22-19'], hardText: ['自己套自己的函数、一串泡泡、五边形', 'the self-nesting function, the string of circles and the pentagon'], easy: 'sws22-1', easyText: ['听曲子用耳蜗。这题没拿到。', 'You hear music with the cochlea. You missed this one.'] };
+  const MARKSS23 = { hard: ['sxs23-12', 'sxs23-15', 'sxs23-16'], hardText: ['再添两个点、两段正弦、自相关曲线', 'the two extra points, the two stretches of sine and the self-related curve'], easy: 'wls23-10', easyText: ['一根炮管，一辈子只忙了五秒。这题没拿到。', 'A gun barrel works for five seconds in its whole life. You missed this one.'] };
   const SHANGHAI = [
-    { key: 'sh22', year: 2022, base: 500, area: 'sh', pool: sh22, marks: MARKS22, prompt: essayPromptS22, essay: { pts: 70, no: '25', head: ['三、写作'], title: '三、写作（70分）' } }
+    { key: 'sh22', year: 2022, base: 500, area: 'sh', pool: sh22, marks: MARKS22, prompt: essayPromptS22, essay: { pts: 70, no: '25', head: ['三、写作'], title: '三、写作（70分）' } },
+    { key: 'sh23', year: 2023, base: 600, area: 'sh', pool: sh23, marks: MARKSS23, prompt: essayPromptS23, essay: { pts: 70, no: '24', head: ['三、写作'], title: '三、写作（70分）' } }
   ];
   const SH_COMBOS = [...COMBOS, 'wllshx', 'wllsdl', 'wllszz', 'wllssw', 'hxdlzz', 'hxdlsw', 'hxzzsw', 'dlzzsw'];
   const ALL = [...PAPERS, ...SHANGHAI], ESSAY = { pts: 60, no: '23', head: ['四、写作'], title: '四、写作（60分）' };
@@ -609,7 +749,7 @@
 
   const PREVIEW = 5, LOW = 15; // 提前五分钟发卷；最后十五分钟广播
   const PRAY_WAIT = 15, PRAY_COST = 5, FRET_WAIT = 4; // 至少看过四秒，才判断是不是烦了
-  const data = { subjects, pool, next, fj24, sh22, PAPERS, SHANGHAI, ALL, AREAS, SH_COMBOS, peers, area, essayOf, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ESSAY.head, essayPrompt, essayPts: ESSAY.pts, essayNo: ESSAY.no, PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
+  const data = { subjects, pool, next, fj24, sh22, sh23, PAPERS, SHANGHAI, ALL, AREAS, SH_COMBOS, peers, area, essayOf, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ESSAY.head, essayPrompt, essayPts: ESSAY.pts, essayNo: ESSAY.no, PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
   if (typeof window !== 'undefined') window.GAOKAO_DATA = data;
   if (typeof module !== 'undefined') module.exports = data;
 })();

@@ -161,8 +161,9 @@
   function show(view,s,ctx,o) {
     const {save,form,again}=o, who=ctx.esc(form.name.trim()) || L('考生','Candidate');
     document.body.dataset.gk='lookup';
-    const sh=shanghai(s.combo);
-    view.innerHTML=`<div class="gk lookup${sh?' sh':''}"><div class="register"></div></div>`;
+    // 2023 年起上海在「随申办」里查分，顶上多一条金色标题栏，填写栏拉成整行
+    const sh=shanghai(s.combo), app=sh && year(s.combo)>=2023;
+    view.innerHTML=`<div class="gk lookup${sh?' sh':''}${app?' app':''}">${app?`<p class="bar"><a href="#/v/gaokao" aria-label="${L('返回','Back')}">‹</a><span>${L('高考成绩查询','Gaokao Results')}</span></p>`:''}<div class="register"></div></div>`;
     if (!sh) view.firstElementChild.style.backgroundImage=`url("data:image/svg+xml,${watermark}")`;
     view.firstElementChild.style.setProperty('--seal',`url("data:image/svg+xml,${encodeURIComponent(seal)}")`);
     window.scrollTo(0,0);
@@ -231,6 +232,7 @@
         ${row(L('密码：','Password:'),'<span aria-hidden="true">••••••</span>',L('馆里替你填好了','Filled in for you'))}
         ${row(L('验证码：','Code:'),'GK60',L('不区分大小写','Not case-sensitive'),'<i class="captcha" aria-hidden="true"><b>G</b><b>K</b><b>6</b><b>0</b></i>')}</dl>
         <button class="primary">${L('查询','Check results')}</button><p class="warn">${L('注：模拟查询，不是真实系统。','Note: simulation only. This is not an official service.')}</p>`;
+      if (app) $('.login').after($('.warn'));
       $('.primary').onclick=query;
     } else {
       box.innerHTML=`<h1>${L(`福建省 ${year(s.combo)} 年普通高考成绩查询`,`Fujian ${year(s.combo)} Gaokao Results`)}</h1>

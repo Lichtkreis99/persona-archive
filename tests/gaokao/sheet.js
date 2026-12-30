@@ -55,7 +55,7 @@
 
   // 上海的叫答题纸，照考试院设计的那种排：洋红色印，题号横着走，左边留一条白色检测区，右边是中缝
   function paper(x,sub,s,{who,plain,seat,no,pages,year},{blocks,at,asked}) {
-    const row=id=>x.rows.find(r=>r.id===id), few=blocks.length<4, k=few?1.22:1, step=few?72:52, wide=few?370:288, N=few?4:5, X=190;
+    const row=id=>x.rows.find(r=>r.id===id), few=blocks.length<4, k=few?1.22:1, step=few?72:52, wide=few?350:288, N=few?4:5, X=190;
     const level=!['yw','sx','yy'].includes(sub.id), title=year+(level?'年上海市普通高中学业水平等级性考试':'年上海市普通高校招生统一文化考试');
     const bar=(y,text)=>R(118,y,1652,54,'tone')+T(944,y+39,36,text,'black bold','text-anchor="middle" letter-spacing="14"');
     let grid='', scores='', marks='', y=838;

@@ -14,7 +14,7 @@
   const date = x=>L(`${x.date[0]} 月 ${x.date[1]} 日`,`${['June','July'][x.date[0]-6]} ${x.date[1]}`);
   const range = x=>time(x.start)+'—'+time(x.end);
   const title = L('高考','Gaokao');
-  const sub = L('福建 2022 到 2024 年 · 上海 2022 年 · 选科自己定','Fujian 2022 to 2024 · Shanghai 2022 · Pick your own subjects');
+  const sub = L('福建 2022 到 2024 年 · 上海 2022、2023 年 · 选科自己定','Fujian 2022 to 2024 · Shanghai 2022 and 2023 · Pick your own subjects');
   const desc = L('六科，十八九道当年的原题，加一篇作文。','Six subjects, 18 or 19 original questions and one essay.');
   const letters = 'ABCD';
   let audio, spoken;
@@ -698,7 +698,7 @@
     };
   }
   PA.register({
-    id:'gaokao', no:'19', title, sub:L('福建 2022 到 2024 · 上海 2022','Fujian 2022–2024 · Shanghai 2022'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
+    id:'gaokao', no:'19', title, sub:L('福建 2022 到 2024 · 上海 2022、2023','Fujian 2022–2024 · Shanghai 2022–2023'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
     color:'#c8233b', ready:true, draft:DRAFT, route,
     pack:R.pack, unpack:R.unpack, stamp:R.stamp, share:R.share, compare:R.compare
   });

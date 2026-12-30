@@ -421,6 +421,88 @@
     }}
   };
 
+  // 2023 年上海卷
+  Object.assign(law,{
+    // 坡高 4 米，坡角 θ（弧度）：一共费多少体力
+    climb23:a=>4*(1.025-Math.cos(a))/Math.sin(a), slopeAt:t=>mix(5,50,t)*D,
+    // 边长 1 的正方形以 BC 为轴翻转 p 弧度，A 到对面两个顶点有多远
+    hinge:p=>Math.sqrt(2-Math.sqrt(3)*Math.cos(p)),
+    // sin x 在一段上的最小值
+    low:(a,b)=>{ const k=Math.ceil((a-1.5*Math.PI)/(2*Math.PI)); return 1.5*Math.PI+2*Math.PI*k<=b?-1:Math.min(Math.sin(a),Math.sin(b)); },
+    // 自相关：椭圆长半轴 1、短半轴 0.6，M 在长轴的延长线上，最近和最远乘起来刚好是 1；双曲线取右支
+    near23:Math.SQRT2-1, oval:u=>[-Math.cos(u),.6*Math.sin(u)], horn:u=>[Math.cosh(u),.7*Math.sinh(u)],
+    // 电场：c 是 0 时均匀，越大散得越开
+    spread:(c,x,y)=>{ const r=Math.hypot(c*x,1+c*y)**3; return [c*x/r,(1+c*y)/r]; },
+    // 箱子停下，平移的那份动能变成分子乱撞的动能
+    jolt:(u,v)=>Math.hypot(u,v),
+    // 过了 e 个电子：左边出几个 N₂，右边出几个 H₂
+    gas:e=>({n:Math.floor(e/6+1e-9),h:Math.floor(e/2+1e-9)}),
+    nectar:t=>mix(25,21,t),
+    // 飞了 n 小时：上海几点、纽约几点（都从 1 月 5 日零点算起）
+    fly:n=>({sh:11.5+n,ny:11.5+n-13})
+  });
+  const SH23={
+    'sxs23-11':{w:330,h:190,t:.7,tip:['拖动，换一个坡度','Drag to change the slope'],name:'一段斜坡，坡顶高度不变，坡越平路越长。下面的曲线记下走过的每个坡度要花多少体力',draw(t,now,m) {
+      const a=law.slopeAt(t), k=6.6, x1=322, x0=x1-4/Math.tan(a)*k, X=u=>30+u*280, Y=u=>172-(law.climb23(law.slopeAt(u))-.75)*72;
+      m.lo=Math.min(m.lo ?? t,t); m.hi=Math.max(m.hi ?? t,t);
+      return `<path class="f" d="M${f(x0)} 50L${x1} ${f(50-4*k)}V50Z"/>`+line('M4 50H326','s','style="stroke-width:1.2"')+text(x0-9,46,'θ',mid+' font-style="italic"')+
+        `<g transform="translate(${f(mix(x0,x1,.42))} ${f(50-4*k*.42)})"><circle cy="-20" r="3.4" fill="${ink}"/>${line('M0 -16V-8L-4 0M0 -8L4 -1M-5 -11L0 -14 5 -10','s','style="stroke-width:2;stroke-linecap:round"')}</g>`+
+        line('M20 176V78M16 84L20 78 24 84M20 176H322M316 172L322 176 316 180')+text(30,88,'体力')+text(314,170,'θ',mid+' font-style="italic"')+
+        (m.hi>m.lo?line(plot(u=>[X(u),Y(u)],m.lo,m.hi,90),'s','style="stroke-width:1.8"'):'')+line(`M${f(X(t))} 176V${f(Y(t))}`,'s','stroke-dasharray="2 4" style="stroke-width:.8"')+`<circle cx="${f(X(t))}" cy="${f(Y(t))}" r="4.5" fill="${ink}"/>`;
+    }},
+    'sxs23-12':{w:330,h:210,t:.5,tip:['拖动，让正方形绕着 BC 翻','Drag to swing the square about BC'],name:'正三角形 ABC 不动，一个正方形以 BC 为轴翻转，虚线从 A 连到正方形的另外两个顶点。右边两根棍子比 AB 和虚线的长短',draw(t) {
+      const p=2*Math.PI*t, yaw=28*D, tilt=24*D, go=([x,y,z])=>{ const u=x*Math.cos(yaw)-y*Math.sin(yaw), v=x*Math.sin(yaw)+y*Math.cos(yaw); return [128+u*82,106-(z*Math.cos(tilt)+v*Math.sin(tilt))*82]; };
+      const V={A:[0,-Math.sqrt(3)/2,0],B:[-.5,0,0],C:[.5,0,0]}, far=x=>[x,-Math.cos(p),Math.sin(p)], j=(...v)=>'M'+v.map(q=>go(q).map(f).join(' ')).join('L');
+      return `<path d="${j(V.B,V.C,far(.5),far(-.5))}Z" fill="#999" fill-opacity=".35" stroke="${ink}" stroke-width="1.6"/>`+line(j(V.A,V.B,V.C)+'Z','r')+line(j(V.A,far(.5))+j(V.A,far(-.5)),'s',dash)+
+        [['A',0,17],['B',-11,5],['C',12,5]].map(([k,dx,dy])=>{ const [x,y]=go(V[k]); return text(x+dx,y+dy,k,mid+' font-style="italic"'); }).join('')+
+        line('M276 196H318','s','style="stroke-width:1"')+line(`M286 196V${f(196-74)}`,'r','style="stroke-width:4"')+line(`M308 196V${f(196-74*law.hinge(p))}`,'s','stroke-dasharray="6 4" style="stroke-width:3"')+text(286,209,'AB',mid+' style="font-size:11px"')+text(309,209,'虚线',mid+' style="font-size:11px"');
+    }},
+    'sxs23-15':{w:330,h:150,t:.12,tip:['拖动 a','Drag a'],name:'正弦曲线，从 a 到 2a 描粗，从 2a 到 3a 用虚线描粗，各自最低的地方有一个点',draw(t) {
+      const a=mix(.3,3.4,t), X=x=>14+x*29.5, Y=y=>74-y*50, at=x=>[X(x),Y(Math.sin(x))], bottom=(p,q)=>{ const v=law.low(p,q), x=v===-1?1.5*Math.PI+2*Math.PI*Math.ceil((p-1.5*Math.PI)/(2*Math.PI)):Math.sin(p)<Math.sin(q)?p:q; return [X(x),Y(v)]; };
+      const [u,v]=[bottom(a,2*a),bottom(2*a,3*a)];
+      return line('M4 74H326M320 70L326 74 320 78M14 140V10M10 16L14 10 18 16','s','style="stroke-width:1"')+line(plot(at,0,10.4,200),'s','style="stroke-width:1;stroke:#999"')+line(plot(at,a,2*a,80),'r','style="stroke-width:4"')+line(plot(at,2*a,3*a,80),'r','stroke-dasharray="7 4" style="stroke-width:4"')+
+        line([1,2,3].map(n=>`M${f(X(n*a))} 69v10`).join(''))+[1,2,3].map(n=>text(X(n*a),146,(n>1?n:'')+'a',mid+' font-style="italic"')+line(`M${f(X(n*a))} 80V132`,'s','stroke-dasharray="1 5" style="stroke-width:.8"')).join('')+
+        `<circle cx="${f(u[0])}" cy="${f(u[1])}" r="6" fill="${ink}"/><circle cx="${f(v[0])}" cy="${f(v[1])}" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/>`;
+    }},
+    'sxs23-16':{w:330,h:176,t:0,tip:['拖动，让 P 沿着曲线走','Drag P along the curves'],name:'左边是椭圆，右边是双曲线的一支，P 沿着曲线走。以 M 为圆心的虚线圆，半径是 PM 的倒数，Q 要在圆和曲线都经过的地方找',draw(t) {
+      const box=(id,x,at,M,s,cx,cy,from,to,u)=>{ const G=([p,q])=>[cx+p*s,cy-q*s], P=at(u), d=Math.hypot(P[0]-M[0],P[1]-M[1]), [mx,my]=G(M), [px,py]=G(P);
+        return `<defs><clipPath id="gk-self${id}"><rect x="${x}" y="4" width="158" height="168"/></clipPath></defs><g clip-path="url(#gk-self${id})">`+line(plot(v=>G(at(v)),from,to,120),'s','style="stroke-width:2"')+`<circle cx="${f(mx)}" cy="${f(my)}" r="${f(s/d)}" fill="none" stroke="${ink}" ${dash}/>`+line(`M${f(mx)} ${f(my)}L${f(px)} ${f(py)}`,'s','style="stroke-width:1"')+
+          `<circle cx="${f(mx)}" cy="${f(my)}" r="3" fill="${ink}"/><circle cx="${f(px)}" cy="${f(py)}" r="6" fill="${ink}"/>`+text(mx-9,my+16,'M',mid+' font-style="italic"')+text(px+11,py-7,'P',mid+' font-style="italic"')+`</g><rect class="s" x="${x}" y="4" width="158" height="168" style="stroke-width:.8"/>`; };
+      return box(1,4,law.oval,[-1-law.near23,0],33,102,88,0,2*Math.PI,mix(0,2*Math.PI,t))+box(2,168,law.horn,[.7,0],33,176,88,-2.6,2.6,mix(.2,1.86,t));
+    }},
+    'wls23-11':{w:300,h:200,t:0,tip:['拖动，让电场线慢慢散开','Drag to let the field lines spread'],name:'三个电荷连成倒着的三角形，放在竖直向上的电场里，每个电荷上的箭头是它受的力，电场线可以从平行变成散开',draw(t) {
+      const c=.42*t, G=([x,y])=>[150+x*74,92-y*74], q=[[-.5,.43,1],[.5,.43,1],[0,-.43,-2]], lines=[-1.5,-1,-.5,0,.5,1,1.5].map(x=>[-1.2,1.2].map(y=>G([x*(1+c*y),y]).map(f).join(' ')));
+      return line(lines.map(([a,b])=>`M${a}L${b}`).join(''),'s','style="stroke-width:1;stroke:#999"')+line('M'+q.map(p=>G(p).map(f).join(' ')).join('L')+'Z','s','style="stroke-width:2"')+
+        q.map(([x,y,n])=>{ const [u,v]=law.spread(c,x,y), [a,b]=G([x,y]), dx=u*n*20, dy=-v*n*20, k=Math.hypot(dx,dy), nx=dx/k, ny=dy/k, ex=a+dx+10*nx, ey=b+dy+10*ny;
+          return line(`M${f(a)} ${f(b)}L${f(ex)} ${f(ey)}M${f(ex-7*nx-4*ny)} ${f(ey-7*ny+4*nx)}L${f(ex)} ${f(ey)} ${f(ex-7*nx+4*ny)} ${f(ey-7*ny-4*nx)}`,'r')+`<circle cx="${f(a)}" cy="${f(b)}" r="10" fill="#fff" stroke="${ink}" stroke-width="1.6"/>`+text(a,b+4,n>0?'+q':'−2q',mid+' style="font-size:10px"'); }).join('');
+    }},
+    'wls23-13':{w:330,h:150,t:0,tip:['拖动时间，看箱子停下来','Drag time and watch the box stop'],name:'一箱气体往右平移，走到半路突然停住。每个小点是一个分子，后面拖着的线是它刚走过的路',draw(t) {
+      const stop=.42, u=1, v=1.25, hot=law.jolt(u,v), go=s=>s<stop?s*u:stop*u+(s-stop)*hot, X=s=>14+Math.min(s,stop)*v*230, W=118, H=100, fold=x=>{ const m=((x%2)+2)%2; return m>1?2-m:m; };
+      const dots=Array.from({length:16},(_,i)=>{ const a=i*2.4+.5, p=(i*.7549+.1)%1, q=(i*.5698+.3)%1, at=s=>[X(t)+8+(W-16)*fold(p+go(s)*2.1*Math.cos(a)),28+(H-16)*fold(q+go(s)*2.5*Math.sin(a))], s0=Math.max(0,t-.055);
+        const way=Array.from({length:7},(_,n)=>at(mix(s0,t,n/6)).map(f).join(' ')), [x,y]=at(t); return line('M'+way.join('L'),'s','style="stroke-width:1.2;stroke:#888"')+`<circle cx="${f(x)}" cy="${f(y)}" r="3.4" fill="${ink}"/>`; }).join('');
+      return line('M4 128H326')+`<rect x="${f(X(t))}" y="20" width="${W}" height="${H}" fill="none" stroke="${ink}" stroke-width="4"/>`+[22,W-22].map(d=>`<circle cx="${f(X(t)+d)}" cy="124" r="5" fill="#fff" stroke="${ink}" stroke-width="2"/>`).join('')+dots+(t<stop?line(`M${f(X(t)+W+10)} 70h26m-7 -5l7 5 -7 5`,'r'):'');
+    }},
+    'hxs23-18':{w:330,h:186,t:0,tip:['拖动，让电子一个个过去','Drag to push the electrons across'],name:'左右两个电极，电子从左边沿导线走到右边，两头各用一支倒扣的管子收集气泡',draw(t) {
+      const e=12*t, {n,h}=law.gas(e), tube=(x,k,s)=>line(`M${x-19} 150V44A19 19 0 0 1 ${x+19} 44V150`)+Array.from({length:k},(_,i)=>`<circle cx="${x}" cy="${40+i*18}" r="8" fill="#fff" stroke="${ink}" stroke-width="1.6"/>`).join('')+text(x,180,s,mid);
+      const on=Array.from({length:12},(_,i)=>{ const p=clamp(e-i), x=mix(108,222,p); return p>0 && p<1?`<circle cx="${f(x)}" cy="14" r="6" fill="${ink}"/>`:''; }).join('');
+      return `<path class="f" d="M14 92H316V162H14Z"/>`+line('M14 60V162H316V60')+tube(70,n,'N₂')+tube(260,h,'H₂')+line('M108 14H222M108 14V140M222 14V140','s','style="stroke-width:1.4"')+[108,222].map(x=>`<rect x="${x-5}" y="100" width="10" height="46" fill="#bbb" stroke="${ink}"/>`).join('')+on+text(108,180,'M',mid)+text(222,180,'N',mid)+text(165,34,'e⁻ →',mid);
+    }},
+    'sws23-1':{w:330,h:178,t:0,tip:['拖动，让天气一年年变暖','Drag to warm the years'],name:'三朵一样的花，花筒底下有蜜，三只熊蜂的长口器一只比一只长。拖动时花筒慢慢变浅',draw(t) {
+      const L=law.nectar(t), k=4, base=166, mouth=base-L*k;
+      return [[60,19],[165,22],[270,25]].map(([x,n])=>{ const tip=Math.max(base-3,0), deep=Math.min(n*k,L*k-3), head=mouth-(n*k-deep);
+        return line(`M${x-32} ${f(mouth-10)}Q${x-10} ${f(mouth)} ${x-8} ${f(mouth+12)}V${base-6}Q${x-8} ${base} ${x} ${base}T${x+8} ${base-6}V${f(mouth+12)}Q${x+10} ${f(mouth)} ${x+32} ${f(mouth-10)}`)+`<path d="M${x-7} ${base-9}H${x+7}Q${x+7} ${base-1} ${x} ${base-1}T${x-7} ${base-9}Z" fill="#777"/>`+
+          line(`M${x} ${f(head)}V${f(head+n*k)}`,'r','style="stroke-width:2"')+`<g transform="translate(${x} ${f(head-12)})"><ellipse cy="-12" rx="13" ry="16" fill="#fff" stroke="${ink}" stroke-width="2"/><path d="M-12 -8H12M-12 -15H12" stroke="${ink}" stroke-width="5"/><circle cy="6" r="7" fill="${ink}"/><path d="M-12 -16Q-32 -28 -30 -12T-11 -10M12 -16Q32 -28 30 -12T11 -10" fill="#fff" fill-opacity=".7" stroke="${ink}"/></g>`; }).join('')+line(`M8 ${base}H322`,'s','style="stroke-width:1"');
+    }},
+    'dls23-1':{w:330,h:226,t:0,tip:['拖动，让飞机飞十五个小时','Drag through the fifteen-hour flight'],name:'从北极上空往下看，地球逆时针转，外圈是不动的二十四小时刻度，右边是太阳。上海和纽约跟着地球转，飞机从上海飞向纽约',draw(t) {
+      const n=15*t, {sh,ny}=law.fly(n), cx=160, cy=112, at=(h,r)=>{ const a=(h-12)*15*D; return [cx+r*Math.cos(a),cy-r*Math.sin(a)]; }, xy=(h,r)=>at(h,r).map(f).join(' ');
+      const [px,py]=at(sh+11*t,mix(66,66,t)-34*Math.sin(Math.PI*t));
+      return `<circle class="s" cx="${cx}" cy="${cy}" r="70"/><path d="M${cx} ${cy-70}A70 70 0 0 0 ${cx} ${cy+70}Z" fill="#ccc"/>`+line(Array.from({length:24},(_,h)=>`M${xy(h,82)}L${xy(h,h%6?87:92)}`).join(''))+
+        [[0,'0点'],[6,'6点'],[12,'12点'],[18,'18点']].map(([h,s])=>{ const [x,y]=at(h,h%12?102:112); return text(x,y+5,s,mid+' style="font-size:12px"'); }).join('')+line([84,140].map(y=>`M326 ${y}H296M303 ${y-4}L296 ${y} 303 ${y+4}`).join(''),'s','style="stroke-width:1"')+text(311,76,'太阳',mid+' style="font-size:12px"')+
+        [[sh,'上海'],[ny,'纽约']].map(([h,s])=>{ const [x,y]=at(h,41); return line(`M${cx} ${cy}L${xy(h,80)}`,'r')+`<circle cx="${f(at(h,70)[0])}" cy="${f(at(h,70)[1])}" r="5" fill="${ink}"/><rect x="${f(x-15)}" y="${f(y-9)}" width="30" height="17" rx="3" fill="#fff"/>`+text(x,y+4,s,mid+' style="font-size:12px"'); }).join('')+
+        `<circle cx="${f(px)}" cy="${f(py)}" r="7" fill="#fff" stroke="${ink}" stroke-width="2"/><path d="M${f(px-4)} ${f(py)}H${f(px+4)}M${f(px)} ${f(py-4)}V${f(py+4)}" stroke="${ink}" stroke-width="2"/>`;
+    }}
+  };
+
   const LABS={
     sx4:{w:300,h:172,t:0,tip:['拖动竖线','Drag the upright line'],name:'水库剖面，竖线把斜坡改成直壁',draw(t) {
       const k=1.25, x0=24, y0=26, y1=134, X=a=>x0+a*k, w=law.block(t), at=(w-140)/40, cut=clamp(at), y=mix(y1,y0,cut);
@@ -550,7 +632,7 @@
       text(109,146,'θ')+text(50,169,'水平冰面');
   }
 
-  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id] || Y23[id] || FJ24[id] || SH22[id];
+  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id] || Y23[id] || FJ24[id] || SH22[id] || SH23[id];
   function html(id,L) {
     const o=get(id);
     return o?`<svg class="lab" data-lab="${id}" viewBox="0 0 ${o.w} ${o.h+22}" role="slider" tabindex="0" aria-label="${o.name}" aria-valuemin="0" aria-valuemax="100"></svg><p>${L(...o.tip)}</p>`:'';
@@ -592,7 +674,7 @@
     if (o.live) frame=requestAnimationFrame(run);
     return ()=>cancelAnimationFrame(frame);
   }
-  const api={LABS,MORE,Y23,FJ24,SH22,law,html,mount};
+  const api={LABS,MORE,Y23,FJ24,SH22,SH23,law,html,mount};
   if (typeof window!=='undefined') window.GAOKAO_LAB=api;
   if (typeof module!=='undefined') module.exports=api;
 })();

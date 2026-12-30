@@ -97,6 +97,15 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .fig-ribbon svg:not(.lab),.gk .fig-nitro svg:not(.lab) { max-width:230px }
 .gk .fig-narcissus svg { max-width:260px }
 /* 上海卷 */
+.gk .fig-napolun svg { max-width:250px }
+.gk .fig-jiqiren svg,.gk .fig-minsu svg,.gk .fig-paoguan svg,.gk .fig-chuanfen svg:not(.lab),.gk .fig-chaoxi svg { max-width:380px }
+.gk .fig-jiangshui svg { max-width:460px }
+.gk .fig-dianjie svg:not(.lab) { max-width:240px }
+.gk .fig-dianchang svg:not(.lab) { max-width:420px }
+.gk .fig-gongju { display:flex; align-items:end; justify-content:center; gap:14px; max-width:480px }
+.gk .fig-gongju figure { flex:1 1 90px; max-width:170px; margin:0 }
+.gk .fig-gongju figure:last-child { flex-grow:1.5; max-width:230px }
+.gk .fig-gongju figcaption { font-size:15px }
 .gk .fig-baoyu svg,.gk .fig-huanggua svg,.gk .fig-yeying svg,.gk .fig-diaofang svg { max-width:380px }
 .gk .fig-spiral svg:not(.lab) { max-width:180px }
 .gk .fig-cube svg:not(.lab),.gk .fig-penta svg:not(.lab),.gk .fig-coil svg:not(.lab) { max-width:270px }
@@ -359,6 +368,24 @@ body[data-gk] #view { animation:none }
 .gk .chop text { font:700 17px "Songti SC","STSong",SimSun,serif; fill:var(--warn) }
 .gk.sh .sums { display:flex; justify-content:center; gap:40px; margin:0; padding:16px 0; border-block:1px solid #ddd; font-size:18px }
 .gk.sh .sums b { margin-left:10px; font-size:1.35em; color:var(--lead) }
+/* 2023 年起在「随申办」里查：金色标题栏、整行的填写栏、橙色小注、圆头长按钮。金色比原页深一点，白字才看得清 */
+.gk.lookup.app { padding-top:0; --warn:#b4500f }
+.gk.app .bar { position:relative; display:flex; justify-content:center; align-items:center; min-height:50px; margin:0 calc(50% - 50vw) 34px; background:#957b3f; color:#fff; font:700 19px/1.2 var(--sans); letter-spacing:.04em }
+.gk.app .bar a { position:absolute; left:max(8px,calc(50vw - 330px)); display:grid; place-items:center; width:44px; height:44px; color:inherit; font-size:34px; font-weight:400; text-decoration:none }
+.gk.app h1 { color:#222; font-weight:700 }
+.gk.app .login { width:100%; border-top:1px solid #eee }
+.gk.app .login div { grid-template-columns:112px 1fr; margin:0; min-height:56px; border-bottom:1px solid #eee }
+.gk.app .login dt::before { content:'*'; margin-right:2px; color:#c8161d }
+.gk.app .login dd { flex-wrap:nowrap; justify-content:space-between }
+.gk.app .login .field { flex:1; width:auto; min-width:0; height:44px; padding:0; border:0; background:none }
+.gk.app .login div:last-child .field { width:auto }
+.gk.app .login small { flex:none; max-width:46% }
+.gk.app .captcha { order:3; flex:none }
+.gk.app .register>.warn { margin:14px 0 0; text-align:left }
+.gk.app .register .primary { width:100%; border-radius:99px; background:#957b3f }
+.gk.app .register .primary:enabled:hover { background:#7d6630 }
+.gk.app .chop { --warn:#c8161d }
+@media (width < 560px) { .gk.app .register:not(:has(.report)) { padding-inline:14px } }
 /* 红横幅 */
 .gk .rally { margin:0 0 20px; animation:gk-unfurl .5s ease-out both; transform-origin:top }
 @keyframes gk-unfurl { from { transform:scaleY(0) } }
