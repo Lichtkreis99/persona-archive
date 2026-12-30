@@ -40,10 +40,88 @@
     return `<path d="${d}" class="lead"/><path d="M${x+2} ${y+11}H${x+36}" class="lead soft"/>`;
   }
 
+  // 题目里的分数是标签拼的，手写到卡上改成斜线
+  const flat=t=>t.replace(/<span class="fr"><i>(.*?)<\/i><span>(.*?)<\/span><\/span>/g,(_,a,b)=>`${/[+−–-]/.test(a)?`(${a})`:a}/${b}`)
+    .replace(/<sup>(.*?)<\/sup>/g,(_,a)=>[...a].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c] || (c==='−'?'⁻':c)).join('')).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  // 非选择题：考到的先写，剩下的归到最后一行
+  function written(x,sub,s,at,asked) {
+    const wrote=sub.qs.filter(q=>!asked.has(at(q))).map(q=>{
+      const a=s.ans[q.id], r=x.rows.find(r=>r.id===q.id);
+      return {no:/\d$/.test(q.no)?q.no+'.':q.no,got:r.got,full:r.full,text:q.o?(a==null?'':flat(q.o[a]).replace(/（.*/,'')):(a || []).map(t=>t.trim()).join('　')};
+    });
+    wrote.push({no:'其余各题',got:x.rows[0].got,full:x.rows[0].full,text:x.absent?'':REST[sub.id]});
+    return wrote;
+  }
+
+  // 上海的叫答题纸，照考试院设计的那种排：洋红色印，题号横着走，左边留一条白色检测区，右边是中缝
+  function paper(x,sub,s,{who,plain,seat,no,pages,year},{blocks,at,asked}) {
+    const row=id=>x.rows.find(r=>r.id===id), few=blocks.length<4, k=few?1.22:1, step=few?72:52, wide=few?370:288, N=few?4:5, X=190;
+    const level=!['yw','sx','yy'].includes(sub.id), title=year+(level?'年上海市普通高中学业水平等级性考试':'年上海市普通高校招生统一文化考试');
+    const bar=(y,text)=>R(118,y,1652,54,'tone')+T(944,y+39,36,text,'black bold','text-anchor="middle" letter-spacing="14"');
+    let grid='', scores='', marks='', y=838;
+    blocks.forEach(([a,b])=>{
+      let got=0, full=0;
+      const from=y;
+      for (let no=a;no<=b;no++) {
+        const i=no-a, left=X+i%N*wide, top=from+Math.floor(i/N)*step, q=asked.get(no), given=q?[s.ans[q.id]].flat():[], drawn=q?[s.mark?.[q.id]].flat():[], key=q?[q.a].flat():[];
+        y=top;
+        if (!(i%N)) marks+=R(124,top+4,34,14,'ink');
+        grid+=T(left+(q && q.box?64:34),top+20*k,(q && q.box?22:25)*k,q?q.no:no,'black','text-anchor="end"');
+        let frame='';
+        for (let c=0;c<4;c++) {
+          const l=left+(q && q.box?74:46)+c*52*k, w=38*k, h=22*k;
+          // 括号形的格子，上下不封口
+          grid+=`<path d="M${l+7} ${top}Q${l} ${top} ${l} ${top+7}V${top+h-7}Q${l} ${top+h} ${l+7} ${top+h}M${l+w-7} ${top}Q${l+w} ${top} ${l+w} ${top+7}V${top+h-7}Q${l+w} ${top+h} ${l+w-7} ${top+h}" class="thin"/>`+T(l+w/2,top+18.5*k,20*k,'ABCD'[c],'print','text-anchor="middle"');
+          if (key.includes(c)) frame+=R(l+3,top-6*k,42*k,26*k,'right');
+          else if (given.includes(c)) frame+=R(l+3,top-6*k,42*k,26*k,'wrong');
+          if (given.includes(c)) grid+=`<g transform="translate(${l} ${top}) scale(${k})">${scribble(0,0,no+c)}</g>`;
+          else if (drawn.includes(c)) grid+=`<ellipse cx="${l+w/2}" cy="${top+h/2}" rx="${29*k}" ry="${20*k}" class="ring"/>`;
+        }
+        scores+=frame;
+        if (q) { got+=row(q.id).got; full+=row(q.id).full; }
+      }
+      if (full) scores+=sign(kind(got,full),1604,from-16,.95)+(got<full?T(1700,from+30,46,`-${full-got}`,'minus'):'');
+      y+=step+(few?26:20);
+    });
+    if (sub.id==='yy') grid+=T(1596,920,42,'听力免考','hand');
+    const end=y+8, h0=end+40, wrote=written(x,sub,s,at,asked);
+    const body=wrote.map((w,i)=>{
+      const y=h0+96+i*184;
+      return T(150,y+58,31,w.no,'black')+`<path d="M330 ${y+80}H1500M330 ${y+146}H1500" class="inkline"/>`+
+        T(366,y+64,fit(w.text,1100,64),w.text.replace(/&/g,'&amp;').replace(/</g,'&lt;'),'hand')+
+        sign(kind(w.got,w.full),1590,y+84,1.1)+(w.got<w.full?T(1690,y+50,52,`-${w.full-w.got}`,'minus','text-anchor="middle"'):'')+
+        (i?`<path d="M118 ${y-2}H1770" class="split"/>`:'');
+    }).join('');
+    const foot=h0+96+wrote.length*184, H=foot+132, name=sub.title || sub.name;
+    return `<svg class="face1 sh" viewBox="0 0 1900 ${H}" role="img" lang="zh-CN" aria-label="${name}答题纸，${x.absent?'缺考':x.raw+' 分'}">
+      ${R(20,30,40,40,'ink')}${R(20,250,40,40,'ink')}${R(20,330,40,40,'ink')}${R(1842,30,40,40,'ink')}
+      <path d="M118 42H1770M118 ${H-34}H1770" class="ticks"/>
+      ${R(76,30,24,H-60,'thin')}${down(88,430,Math.min(118,(H-560)/11),20,'白色检测区，请勿污染！','print')}
+      ${T(944,142,47,title,'print','text-anchor="middle" letter-spacing="3"')}${T(944,212,45,name+'　答题纸','black bold','text-anchor="middle" letter-spacing="4"')}
+      ${T(190,326,33,'姓　　名','black')}<path d="M340 336H760" class="inkline"/>${T(366,322,fit(plain,370,60),who,'hand')}
+      ${T(190,430,33,'准考证号','black')}${[...no].map((c,i)=>R(340+i*50,388,50,58,'thin')+T(352+i*50,434,46,c,'hand')).join('')}
+      <rect x="1080" y="256" width="600" height="222" rx="10" class="dash"/>${T(1125,300,28,`准考证号：${no}`,'sans black bold')}${T(1655,300,fit(plain,170,28),who,'sans black bold','text-anchor="end"')}
+      ${bars(no+sub.id,1125,316,510,96)}${T(1125,452,26,name,'sans black bold')}${T(1655,452,26,`座位 ${String(seat).padStart(2,'0')}`,'sans black bold','text-anchor="end"')}
+      ${R(118,510,1652,196,'thin')}<path d="M172 510V706M330 510V706M384 510V706" class="hair"/>
+      ${down(145,554,40,28,'填涂样例','print')}${T(251,548,24,'正确填涂','print','text-anchor="middle"')}${R(230,562,42,20,'ink')}
+      ${T(251,626,24,'错误填涂','print','text-anchor="middle"')}${[0,1,2].map(i=>R(190+i*44,648,34,18,'thin')).join('')}<path d="M194 656l8 8 18-18M238 645l26 24M264 645l-26 24" class="ring"/><ellipse cx="295" cy="657" rx="20" ry="12" class="ring"/>
+      ${down(357,554,40,28,'注意事项','print')}
+      ${['1. 答题前，先把姓名、准考证号填写清楚，再核对条形码上的信息。','2. 选择题用 2B 铅笔填涂；非选择题用黑色字迹的笔书写。','3. 在各题的答题区域内作答，写在区域外、草稿纸和试卷上都不算分。','4. 保持纸面清洁，不折叠，不破损。'].map((t,i)=>T(406,551+i*43,25.5,t,'print')).join('')}
+      ${T(1330,684,26,'缺考标记','black bold')}${R(1450,665,40,20,x.absent?'ink':'box')}${T(1508,684,22,'（考生不得填涂）','print')}
+      ${bar(734,'选择题')}${marks}${grid}<path d="M118 ${end}H1770" class="split"/>
+      <rect x="106" y="${h0-24}" width="1676" height="${foot-h0+54}" rx="26" class="thin"/>${T(944,h0+10,25,'请在各题对应的答题区域内作答，超出对应黑色矩形边框限定区域的作答无效','print','text-anchor="middle"')}
+      ${R(118,h0+26,1652,foot-h0-26,'frame')}${T(150,h0+72,32,'非选择题','black bold')}${body}
+      ${down(1838,Math.max(560,H*.38),Math.min(210,H*.12),62,'请勿折叠','print')}
+      ${T(118,foot+72,24,'人格档案馆设计与监制','print')}${T(944,foot+72,24,`第1页（共${pages}页）`,'black','text-anchor="middle"')}
+      <g class="review">${scores}</g>${T(118,244,96,`${x.raw}分`,'sumup')}</svg>`;
+  }
+
   // x：这一科的成绩；sub：题目；s：作答；esc 过的 who、school；no：智学号；klass：班级
   function front(x,sub,s,{who,plain,school,plainSchool,seat,no,klass,pages,year=2022}) {
-    // 原卷是填空、这里改成选择的题，不在涂卡区里，照样写在非选择题那边
-    const blocks=sub.blocks || BLOCKS[sub.id], asked=new Map(sub.qs.filter(q=>q.o && q.no===String(parseInt(q.no)) && blocks.some(([a,b])=>+q.no>=a && +q.no<=b)).map(q=>[+q.no,q]));
+    const sh=/sh\d\d$/.test(s.combo || '');
+    // box：题号带小问的选择题，占卡上第几行。原卷是填空、这里改成选择的题，不在涂卡区里，照样写在非选择题那边
+    const blocks=sub.blocks || BLOCKS[sub.id], at=q=>q.box || +q.no, asked=new Map(sub.qs.filter(q=>q.o && (q.box || q.no===String(parseInt(q.no))) && blocks.some(([a,b])=>at(q)>=a && at(q)<=b)).map(q=>[at(q),q]));
+    if (sh) return paper(x,sub,s,{who,plain,seat,no,pages,year},{blocks,at,asked});
     const row=id=>x.rows.find(r=>r.id===id), per=blocks.length>4?4:blocks.length, big=per<4;
     const step=big?46:37, wide=big?420:sub.id==='yy'?270:278, k=big?1.22:1, lines=Math.max(...blocks.map(b=>b[1]-b[0]+1));
     let grid='', scores='';
@@ -54,7 +132,7 @@
       let got=0, full=0;
       for (let j=0;j<=b-a;j++) {
         const y=top+j*step, no=a+j, q=asked.get(no), given=q?[s.ans[q.id]].flat():[], drawn=q?[s.mark?.[q.id]].flat():[], key=q?[q.a].flat():[];
-        grid+=T(left,y+18*k,24*k,no,'print','text-anchor="end"');
+        grid+=T(left,y+18*k,24*k,q?q.no:no,'print','text-anchor="end"');
         let frame='';
         for (let c=0;c<n;c++) {
           const at=left+22+c*47*k;
@@ -76,12 +154,7 @@
       if (sub.id==='yy' && i<4) grid+=T(left+20,top+lines*step*.62,70,'免考','hand');
     });
     const end=deep.at(-1)+18, h0=end+58;
-    // 非选择题：考到的先写，剩下的归到最后一行
-    const wrote=sub.qs.filter(q=>!asked.has(+q.no)).map(q=>{
-      const a=s.ans[q.id], r=row(q.id);
-      return {no:/\d$/.test(q.no)?q.no+'.':q.no,got:r.got,full:r.full,text:q.o?(a==null?'':q.o[a].replace(/（.*/,'')):(a || []).map(t=>t.trim()).join('　')};
-    });
-    wrote.push({no:'其余各题',got:x.rows[0].got,full:x.rows[0].full,text:x.absent?'':REST[sub.id]});
+    const wrote=written(x,sub,s,at,asked);
     const body=wrote.map((w,i)=>{
       const y=h0+44+i*196;
       return T(212,y+54,32,w.no,'print')+`<path d="M356 ${y+94}H1500M356 ${y+160}H1500" class="inkline"/>`+
@@ -121,18 +194,19 @@
   }
 
   // 作文那一面：标题写在线上，正文一行一行的方格
-  function essay(a,{P,grade,lay},essayNo,no) {
+  function essay(a,{P,PT,grade,lay},essayNo,no,title='四、写作（60分）',sh=false) {
     const COLS=16, {r,total,say}=grade(a);
+    const EDGE=sh?'请在各题对应的答题区域内作答，超出对应黑色矩形边框限定区域的作答无效':'请在各题目的答题区域内作答，超出黑色矩形边框限定区域的答案无效';
     const cell=(x,at)=>`<i class="${x.j>=at[0] && x.j<at[1]?'u':''}">${x.c}${x.p?`<b>${x.p}</b>`:''}</i>`;
     const parts=r.map(({pt,note},i)=>{
       const v=P[i][a[i]], from=v?v.t.indexOf(v.k):0;
       const text=i?`<div class="cells16">${v?lay(v.t,COLS).map(x=>cell(x,[from,from+v.k.length])).join(''):'<i></i>'.repeat(COLS*2)}</div>`
         :`<p class="headline">${v?v.t.slice(0,from)+`<u>${v.k}</u>`+v.t.slice(from+v.k.length):'　'}</p>`;
-      return text+`<p class="note">${mark(pt,12)}${note}</p>`;
+      return text+`<p class="note">${mark(pt,PT.合)}${note}</p>`;
     }).join('');
-    return `<div class="face2" lang="zh-CN"><span class="page">P2</span><p class="edge">请在各题目的答题区域内作答，超出黑色矩形边框限定区域的答案无效</p>
-      <div class="frame23"><div class="sum23">${mark(total,60)}</div><p class="ask23">四、写作（60分）<br>${essayNo}.</p>${parts}<p class="note all">总评：${say}</p></div>
-      <p class="edge">请在各题目的答题区域内作答，超出黑色矩形边框限定区域的答案无效</p><p class="pageno">语文第${no}面（共${no}面）</p></div>`;
+    return `<div class="face2${sh?' sh':''}" lang="zh-CN">${sh?'':'<span class="page">P2</span>'}<p class="edge">${EDGE}</p>
+      <div class="frame23"><div class="sum23">${mark(total,PT.合*5)}</div><p class="ask23">${title}<br>${essayNo}.</p>${parts}<p class="note all">总评：${say}</p></div>
+      <p class="edge">${EDGE}</p>${sh?'<p class="void">此区域答题无效</p>':''}<p class="pageno">${sh?`第${no}页（共${no}页）`:`语文第${no}面（共${no}面）`}</p></div>`;
   }
 
   const api={BLOCKS,REST,kind,fit,front,essay,mark};

@@ -333,6 +333,94 @@
     }}
   };
 
+  // 2022 年上海卷
+  Object.assign(law,{
+    pair:x=>1/(x+1),
+    // 正方体棱长为 1：A 在原点，B 在 x 轴，D 在 y 轴
+    cube:{A:[0,0,0],B:[1,0,0],C:[1,1,0],D:[0,1,0],A1:[0,0,1],B1:[1,0,1],C1:[1,1,1],D1:[0,1,1],P:[.5,0,0],Q:[1,.5,0],R:[1,0,.5],S:[.5,1,0]},
+    ball:k=>({x:k,y:k*k,r:2*Math.sqrt(Math.abs(k))}),
+    // 五边形：P 和 OB 的夹角从 C 到 M，面积用顶点算
+    turnP:t=>mix(Math.atan2(3*Math.sqrt(3),13),Math.PI/2,t),
+    five:a=>{ const x=14*Math.cos(a), y=14*Math.sin(a), v=[[-10,0],[10,0],[x,y],[0,14],[-x,y]];
+      return {v,area:v.reduce((n,[p,q],i)=>{ const [r,s]=v[(i+1)%5]; return n+p*s-r*q; },0)/2}; },
+    // 往里收的螺旋：转 u 弧度以后离中心多远；路程过半就走了一半，速率不变
+    coilR:u=>84-4.4*u,
+    ski:(()=>{ const end=4.3*Math.PI, n=1200, way=[0]; for (let i=1;i<=n;i++) { const r=84-4.4*(i-.5)*end/n; way.push(way[i-1]+Math.hypot(r,4.4)*end/n); }
+      return s=>{ const want=clamp(s)*way[n]; let i=way.findIndex(v=>v>=want); i=Math.max(1,i); return (i-1+(want-way[i-1])/(way[i]-way[i-1]))*end/n; }; })(),
+    // 开伞以后的速度，单位是最后稳定的速度；阻力和它成正比
+    fall:t=>1+2*Math.exp(-3.2*t),
+    // 线框边长 1，磁场宽 2.4：只有一条边在磁场里才减速，速度减掉多少和走过多远成正比
+    loop:(()=>{ const L=1, W=2.4, k=.36, dt=.002, xs=[-.7]; while (xs.at(-1)<W+L+.5) { const x=xs.at(-1), v=1-k*(clamp(x)+clamp(x-W)); xs.push(x+v*dt); }
+      return {L,W,k,dt,xs,v:x=>1-k*(clamp(x)+clamp(x-W))}; })(),
+    // 体表温度照原卷的曲线，屋里是 35℃
+    skin:m=>m<40?mix(34.5,35.8,m/40):mix(35.8,36.6,(m-40)/40),
+    // 农历几号，月亮在太阳东边多少度
+    moonAt:d=>(d-1)*360/29.53
+  });
+  const SH22={
+    'sxs22-12':{w:330,h:150,t:0,tip:['拖动上面的点','Drag the upper point'],name:'上下两条数轴刻度一样，上面的点是 x，连着下面的点 x+1 分之一，走过的地方描粗',draw(t,now,m) {
+      const X=v=>42+v*90, x=3*t, y=law.pair(x), tick=h=>[0,1,2,3].map(n=>line(`M${X(n)} ${h}v-6`)+text(X(n),h+17,n,mid)).join('');
+      m.lo=Math.min(m.lo ?? x,x); m.hi=Math.max(m.hi ?? x,x);
+      return line('M30 40H324M318 36L324 40 318 44M30 112H324M318 108L324 112 318 116')+tick(40)+tick(112)+text(16,45,'x',mid+' font-style="italic"')+text(8,108,'1')+line('M4 112H20')+text(3,126,'x+1','style="font-size:11px"')+
+        line(`M${f(X(m.lo))} 40H${f(X(m.hi))}M${f(X(law.pair(m.hi)))} 112H${f(X(law.pair(m.lo)))}`,'r','style="stroke-width:4"')+line(`M${f(X(x))} 40L${f(X(y))} 112`,'s',dash)+
+        `<circle cx="${f(X(x))}" cy="40" r="6" fill="${ink}"/><circle cx="${f(X(y))}" cy="112" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/>`;
+    }},
+    'sxs22-15':{w:320,h:236,t:.18,tip:['拖动，把正方体转个方向','Drag to turn the cube'],name:'可以转动的正方体，两条粗线是 A₁S 和 B₁D，虚线从 D₁ 连到 P、B、R、Q 四个点',draw(t) {
+      const a=mix(-150,30,t)*D, b=20*D, go=([x,y,z])=>{ const u=x-.5, v=y-.5, w=z-.5, p=u*Math.cos(a)-v*Math.sin(a), q=u*Math.sin(a)+v*Math.cos(a); return [160+p*138,118-(w*Math.cos(b)+q*Math.sin(b))*138]; };
+      const at=k=>go(law.cube[k]), join=(i,j)=>`M${at(i).map(f).join(' ')}L${at(j).map(f).join(' ')}`;
+      return line(['AB','BC','CD','DA'].map(([i,j])=>join(i,j)+join(i+1,j+1)).join('')+['A','B','C','D'].map(k=>join(k,k+1)).join(''),'s','style="stroke-width:1"')+line(['P','B','R','Q'].map(k=>join('D1',k)).join(''),'s','stroke-dasharray="3 4" style="stroke-width:1.2"')+line(join('A1','S')+join('B1','D'),'r')+
+        ['P','Q','R','B','S','A1','B1','D','D1'].map(k=>{ const [x,y]=at(k), dx=x-160, dy=y-118, n=Math.hypot(dx,dy) || 1; return `<circle cx="${f(x)}" cy="${f(y)}" r="${k==='D1'?5:3}" fill="${ink}"/>`+text(x+dx/n*13,y+dy/n*13+5,k[0]+(k[1]?'<tspan dy="3" style="font-size:10px">1</tspan>':''),mid+' font-style="italic"'); }).join('');
+    }},
+    'sxs22-16':{w:260,h:262,t:0,tip:['拖动，把直线往上推','Drag to push the line up'],name:'坐标平面上的一串圆，圆心沿抛物线往上排，一条横线可以上下移动',draw(t) {
+      const k=3.5, X=x=>130+x*k, Y=y=>246-y*k, y=60*t;
+      return line(`M20 ${Y(0)}H240M234 ${Y(0)-4}L240 ${Y(0)} 234 ${Y(0)+4}M130 260V6M126 12L130 6 134 12`,'s','style="stroke-width:1"')+text(240,Y(0)+15,'x',mid+' font-style="italic"')+text(142,14,'y',mid+' font-style="italic"')+
+        [-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7].map(n=>{ const c=law.ball(n); return `<circle cx="${f(X(c.x))}" cy="${f(Y(c.y))}" r="${f(Math.max(1.6,c.r*k))}" class="s" ${n?'':`style="fill:${ink}"`}/>`; }).join('')+line(`M36 ${f(Y(y))}H224`,'r')+text(24,Y(y)-5,'l','font-style="italic"');
+    }},
+    'sxs22-19':{w:330,h:176,t:0,tip:['拖动点 P，沿着弧走','Drag P along the arc'],name:'左边是五边形，P、Q 两点在弧上对称地移动；右边的曲线记下走过的每个位置面积是大是小',draw(t,now,m) {
+      const {v}=law.five(law.turnP(t)), X=x=>104+x*6.4, Y=y=>132-y*6.4, at=([x,y])=>`${f(X(x))} ${f(Y(y))}`, U=u=>226+u*92, V=u=>140-(law.five(law.turnP(u)).area-136)*1.1, h=3*Math.sqrt(3);
+      m.lo=Math.min(m.lo ?? t,t); m.hi=Math.max(m.hi ?? t,t);
+      return `<path class="f" d="M${v.map(at).join('L')}Z"/>`+line(`M${at([-10,0])}L${at([-13,h])}M${at([10,0])}L${at([13,h])}`)+line(`M${at([-13,h])}A${14*6.4} ${14*6.4} 0 0 1 ${at([13,h])}`,'s','style="stroke-width:1"')+
+        [['A',[-10,0],0,17],['B',[10,0],0,17],['O',[0,0],0,17],['C',[13,h],11,4],['D',[-13,h],-11,4],['M',[0,14],0,-8]].map(([s,p,dx,dy])=>text(X(p[0])+dx,Y(p[1])+dy,s,mid+' font-style="italic"')).join('')+
+        [[2,'P',11],[4,'Q',-11]].map(([i,s,dx])=>`<circle cx="${f(X(v[i][0]))}" cy="${f(Y(v[i][1]))}" r="5" fill="${ink}"/>`+(t<.9?text(X(v[i][0])+dx,Y(v[i][1])-8,s,mid+' font-style="italic"'):'')).join('')+
+        line('M226 152V14M222 20L226 14 230 20M226 152H324M318 148L324 152 318 156')+text(236,20,'面积')+(m.hi>m.lo?line(plot(u=>[U(u),V(u)],m.lo,m.hi,60),'s','style="stroke-width:1.8"'):'')+`<circle cx="${f(U(t))}" cy="${f(V(t))}" r="4.5" fill="${ink}"/>`;
+    }},
+    'wls22-6':{w:300,h:196,t:0,tip:['拖动，让他滑进去','Drag to let the skier glide in'],name:'从外往里收的雪道，隔相同时间留下一个箭头，箭头长短表示快慢',draw(t) {
+      const at=u=>{ const r=law.coilR(u), a=-2.5+u; return [150+r*Math.cos(a),98+r*Math.sin(a)]; }, end=4.3*Math.PI, N=22, n=Math.floor(t*N+1e-6);
+      const arrow=(s,wide)=>{ const u=law.ski(s), [x,y]=at(u), [p,q]=at(u+.01), a=Math.atan2(q-y,p-x)/D; return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)})" opacity="${wide?1:.45}">${line('M0 0H26M20 -4L26 0 20 4','s',`style="stroke-width:${wide?2.6:1.4}"`)}<circle r="${wide?5:2.4}" fill="${ink}"/></g>`; };
+      return line(plot(at,0,end,220),'s','style="stroke-width:1;stroke:#999"')+Array.from({length:n+1},(_,i)=>arrow(i/N,false)).join('')+arrow(t,true);
+    }},
+    'wls22-11':{w:300,h:216,t:0,tip:['拖动时间，看它往下落','Drag time and watch it fall'],name:'返回舱挂在降落伞下面，往上的箭头是阻力，往下的箭头是重力，左边的刻度跟着往上走',draw(t) {
+      const v=law.fall(t), far=2*(1-Math.exp(-3.2*t))/3.2+t, off=(far*190)%24, x=164;
+      return line(Array.from({length:9},(_,i)=>`M20 ${f(i*24+24-off)}h${i%2?12:12}`).join(''))+line('M20 0V216')+
+        `<path class="f" d="M${x-46} 74Q${x-44} 34 ${x} 34T${x+46} 74Q${x+34} 66 ${x+23} 74Q${x+12} 66 ${x} 74Q${x-12} 66 ${x-23} 74Q${x-34} 66 ${x-46} 74Z"/>`+line(`M${x-46} 74L${x-8} 118M${x-23} 74L${x-4} 118M${x+23} 74L${x+4} 118M${x+46} 74L${x+8} 118`,'s','style="stroke-width:1"')+
+        `<path d="M${x-9} 118H${x+9}L${x+17} 144Q${x} 152 ${x-17} 144Z" fill="#888" stroke="${ink}" stroke-width="2"/>`+
+        line(`M${x+62} 132V${f(132-36*v)}M${x+57} ${f(140-36*v)}L${x+62} ${f(132-36*v)} ${x+67} ${f(140-36*v)}M${x+62} 136V172M${x+57} 164L${x+62} 172 ${x+67} 164`,'r')+text(x+72,Math.max(20,132-18*v),'阻力')+text(x+72,162,'重力');
+    }},
+    'wls22-12':{w:330,h:172,t:0,tip:['拖动时间，看线框穿过去','Drag time to slide the loop through'],name:'线框从左往右穿过一段磁场，下面隔相同时间记一次前沿的位置',draw(t) {
+      const {W,xs}=law.loop, last=xs.length-1, k=50, X=x=>112+x*k, i=Math.round(t*last), x=xs[i], gap=100, n=Math.floor(i/gap);
+      const cross=(a,b)=>`M${a-4} ${b-4}l8 8M${a+4} ${b-4}l-8 8`;
+      return line(`M${X(0)} 8V120M${X(W)} 8V120`,'s','stroke-dasharray="6 5"')+line([22,48,74,100].flatMap(b=>[18,44,70,96].map(a=>cross(X(0)+a+3,b))).join(''),'s','style="stroke-width:1;stroke:#999"')+
+        `<rect x="${f(X(x-1))}" y="36" width="${k}" height="${k}" fill="none" stroke="${ink}" stroke-width="4"/>`+line(`M20 146H324`)+Array.from({length:n+1},(_,j)=>line(`M${f(X(xs[j*gap]))} 146v-10`)).join('')+`<circle cx="${f(X(x))}" cy="146" r="4" fill="${ink}"/>`+line(`M${f(X(x))} 90V140`,'s','stroke-dasharray="2 4" style="stroke-width:.8"');
+    }},
+    'hxs22-16':{w:330,h:168,t:0,tip:['拖动，把冰面上的水收进杯子','Drag to gather the water into the cup'],name:'一大片冰面，上面薄薄一层水可以全部收进旁边的纸杯里',draw(t) {
+      const e=clamp(t), at=(u,v)=>[16+u*170+v*52,136-v*74], q=(a,b,c,d)=>`M${[at(a,c),at(b,c),at(b,d),at(a,d)].map(p=>p.map(f).join(' ')).join('L')}Z`, rise=62*.1*e, wx=y=>17+(146-y)*.075;
+      return `<path d="${q(0,1,0,1)}" fill="#fff" stroke="${ink}" stroke-width="2"/>`+(e<1?`<path d="${q(e,1,0,1)}" fill="url(#gk-wet)"/><defs><pattern id="gk-wet" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q2 -2 4 0t4 0" fill="none" stroke="#777"/></pattern></defs>`:'')+line(`M${at(e,0).map(f).join(' ')}L${at(e,1).map(f).join(' ')}`,'r')+
+        `<g transform="translate(${f(at(.55,.3)[0])} ${f(at(.55,.3)[1])})"><circle cy="-30" r="4" fill="${ink}"/>${line('M0 -26L-3 -12 4 0M-3 -12L-9 -1M0 -22L9 -17M0 -22L-9 -18','s','style="stroke-width:2.6;stroke-linecap:round"')}</g>`+
+        (e>0?`<path d="M${f(284-wx(146-rise))} ${f(146-rise)}H${f(284+wx(146-rise))}L301 146H267Z" fill="#777"/>`:'')+line('M262 78L267 146H301L306 78Z')+line('M260 78H308','s','style="stroke-width:3"')+text(284,163,'纸杯',mid)+text(100,158,'冰面',mid);
+    }},
+    'sws22-17':{w:330,h:176,t:0,tip:['拖动时间','Drag the time'],name:'一个人坐在屋里，身上的箭头表示热往里进还是往外散，越长越多；下面是时间，单位分钟',draw(t) {
+      const d=law.skin(80*t)-35, n=22*d, cx=165, cy=78, ring=Array.from({length:14},(_,i)=>{ const a=(i/14*360-90)*D, p=r=>[cx+r*1.05*Math.cos(a),cy+r*Math.sin(a)], [x,y]=p(52), [u,v]=p(52+Math.abs(n)); if (Math.abs(n)<1) return ''; const [bx,by]=n>0?[u,v]:[x,y], s=n>0?1:-1, h=g=>`${f(bx-s*6*Math.cos(a+g))} ${f(by-s*6*Math.sin(a+g))}`; return `M${f(x)} ${f(y)}L${f(u)} ${f(v)}M${h(.5)}L${f(bx)} ${f(by)} ${h(-.5)}`; }).join('');
+      return `<g fill="${ink}"><circle cx="${cx}" cy="56" r="15"/><path d="M${cx-29} 114Q${cx-29} 77 ${cx} 77T${cx+29} 114Q${cx} 122 ${cx-29} 114Z"/></g>`+line(ring,'r','style="stroke-width:2"')+text(20,26,'室温 35℃')+
+        [0,20,40,60,80].map(v=>line(`M${f(mix(.07,.93,v/80)*330)} 172v5`)+text(mix(.07,.93,v/80)*330,168,v,mid+' style="font-size:12px"')).join('');
+    }},
+    'dls22-19':{w:330,h:206,t:0,tip:['拖动日子，让月亮绕着地球走','Drag the date to move the Moon'],name:'从北极上空往下看：中间是地球，弯箭头是自转方向，右边远处是太阳，月亮绕着地球走，底下是农历日子',draw(t) {
+      const d=mix(1,30,t), a=-law.moonAt(d)*D, cx=130, cy=92, R=70, mx=cx+R*Math.cos(a), my=cy+R*Math.sin(a), half=(x,y,r)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="#fff" stroke="${ink}" stroke-width="2"/><path d="M${f(x)} ${f(y-r)}A${r} ${r} 0 0 0 ${f(x)} ${f(y+r)}Z" fill="${ink}"/>`;
+      return `<circle class="s" cx="${cx}" cy="${cy}" r="${R}" stroke-dasharray="4 5" style="stroke-width:1"/>`+half(cx,cy,20)+line(`M${cx+30} ${cy+8}A31 31 0 0 0 ${cx+22} ${cy-22}M${cx+30} ${cy-20}L${cx+22} ${cy-22} ${cx+21} ${cy-13}`,'s','style="stroke-width:1.6"')+half(mx,my,9)+
+        line([30,72,114,156].map(y=>`M316 ${y}H262M269 ${y-4}L262 ${y} 269 ${y+4}`).join(''),'s','style="stroke-width:1"')+text(290,20,'太阳光',mid)+text(cx,cy+40,'地球',mid+' style="font-size:12px"')+
+        [[1,'初一'],[8,'初八'],[15,'十五'],[23,'廿三'],[30,'三十']].map(([n,s])=>{ const x=mix(.07,.93,(n-1)/29)*330; return line(`M${f(x)} 202v5`)+text(x,198,s,mid+' style="font-size:12px"'); }).join('');
+    }}
+  };
+
   const LABS={
     sx4:{w:300,h:172,t:0,tip:['拖动竖线','Drag the upright line'],name:'水库剖面，竖线把斜坡改成直壁',draw(t) {
       const k=1.25, x0=24, y0=26, y1=134, X=a=>x0+a*k, w=law.block(t), at=(w-140)/40, cut=clamp(at), y=mix(y1,y0,cut);
@@ -462,7 +550,7 @@
       text(109,146,'θ')+text(50,169,'水平冰面');
   }
 
-  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id] || Y23[id] || FJ24[id];
+  const RAIL=[.07,.93], get=id=>LABS[id] || MORE[id] || Y23[id] || FJ24[id] || SH22[id];
   function html(id,L) {
     const o=get(id);
     return o?`<svg class="lab" data-lab="${id}" viewBox="0 0 ${o.w} ${o.h+22}" role="slider" tabindex="0" aria-label="${o.name}" aria-valuemin="0" aria-valuemax="100"></svg><p>${L(...o.tip)}</p>`:'';
@@ -504,7 +592,7 @@
     if (o.live) frame=requestAnimationFrame(run);
     return ()=>cancelAnimationFrame(frame);
   }
-  const api={LABS,MORE,Y23,FJ24,law,html,mount};
+  const api={LABS,MORE,Y23,FJ24,SH22,law,html,mount};
   if (typeof window!=='undefined') window.GAOKAO_LAB=api;
   if (typeof module!=='undefined') module.exports=api;
 })();

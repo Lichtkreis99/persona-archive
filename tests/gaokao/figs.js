@@ -16,6 +16,13 @@
     scan('fig-bow-a.webp',892,796,'太阳高度角大于 42 度，彩虹的最高视点在地平面以下，彩虹不可见'),
     scan('fig-bow-b.webp',902,796,'太阳高度角小于 42 度，彩虹的最高视点高出地平面，彩虹可见')
   ];
+  // 2022 年上海历史：地图上标着①②③，下面是三种书的照片
+  const shuji = [
+    scan('fig-map.webp',946,514,'欧亚非交界一带的地图：①在非洲东北部的大河边，②在西亚两条河之间，③在东亚的大河中游'),
+    scan('fig-shuji-a.webp',188,210,'一排编在一起的竹木简，上面写着墨字'),
+    scan('fig-shuji-b.webp',326,238,'一幅彩色长卷，画着站立和跪坐的人物，四周写满象形文字'),
+    scan('fig-shuji-c.webp',314,238,'一块方形的泥板，正面密密地压着一行行楔形的字')
+  ];
   const figs = {
     xunzi: xunzi.join(''),
     hen: scan('fig-hen.webp',960,719,'养老院的花园里，老太太坐在长椅上抱着一只母鸡，老先生给地上的两只母鸡撒谷粒'),
@@ -55,6 +62,20 @@
     primer: scan('fig-primer.webp',960,722,'莫斯科的雪地集市，书摊主人高举一本薄薄的课本，大人和孩子挤在摊前伸手来要'),
     oil: scan('fig-oil.webp',924,340,'漫画两格：第一格，一个人弯腰看着油桶底下漏出的一点油；第二格，他把桶放倒了查看，油从桶口涌了出来'),
     narcissus: scan('fig-narcissus.webp',960,920,'水仙：大鳞茎两旁各带一个小鳞茎，底下是须根，上面开着两枝花'),
+    // 2022 年上海卷。红楼梦、黄瓜、露营、碉房原卷没有图
+    baoyu: scan('fig-baoyu.webp',575,530,'清代孙温画的《红楼梦》：厅堂里几个人围着一张长凳，凳上趴着一个人，院子里有人急着往外走'),
+    cube: scan('fig-cube.webp',797,728,'正方体 ABCD-A1B1C1D1，P、Q、R、S 分别在棱 AB、BC、BB1、CD 的中点，连着 A1S 和 B1D'),
+    penta: scan('fig-penta.webp',824,538,'底边 AB 的中点是 O，两腰 AD、BC 往外张开，上面是弧 CMD，P、Q 在弧上左右对称，虚线连着 D、Q、M、P、C'),
+    spiral: scan('fig-spiral.webp',474,540,'从外往里收的螺旋线，箭头指着前进的方向'),
+    coil: scan('fig-coil.webp',520,370,'正方形线框在左边，速度 v0 向右，右边两条竖直虚线之间是垂直纸面向里的磁场'),
+    huanggua: scan('fig-huanggua.webp',960,720,'楼道里，妈妈提着一网兜黄瓜递给邻居奶奶，奶奶身后的桌上已经放着满满一篮黄瓜'),
+    yeying: scan('fig-yeying.webp',960,656,'湖边的草地上支着帐篷，爸爸在躺椅上用草帽盖着脸，妈妈坐在野餐布上看书，小女孩趴着看蚂蚁'),
+    tank: scan('fig-tank.webp',880,460,'装着浓硫酸的金属贮存罐用导线连到直流电源，电源另一头连到地面上的辅助电极'),
+    shuji: shuji.join(''),
+    liushu: scan('fig-liushu.webp',1137,830,'六本书的书影：《四书章句集注》《马可·波罗行纪》《天体运行论》《法国民法典》《国富论》《共产党宣言》'),
+    diaofang: scan('fig-diaofang.webp',960,720,'荒山坡上几座石头砌的方楼，墙很厚，越往上越窄，窗户很小'),
+    // 照回忆版试卷上的曲线重画
+    warm: `<svg viewBox="0 0 300 200" role="img" aria-label="体内温度是一条虚线，一直在 37 度上下；体表温度是一条实线，从 0 分钟的 34 度半一路升到 80 分钟的 36 度半以上"><path class="s" d="M46 172V14M42 20L46 14 50 20M46 172H288M282 168L288 172 282 176M46 142h5M46 97h5M46 52h5M146 172v-5M246 172v-5"/><path class="s" stroke-dasharray="6 5" d="M46 52Q146 49 246 52"/><path class="s" style="stroke-width:2.4" d="M46 108Q92 86 146 79T246 61"/><g text-anchor="end"><text x="40" y="147">33</text><text x="40" y="102">35</text><text x="40" y="57">37</text></g><g text-anchor="middle"><text x="46" y="190">0</text><text x="146" y="190">40</text><text x="246" y="190">80</text></g><text x="54" y="22" style="font-size:12px">温度（℃）</text><text x="292" y="162" text-anchor="end" style="font-size:12px">时间（分钟）</text><text x="150" y="42" text-anchor="middle" style="font-size:12px">体内温度</text><text x="150" y="106" text-anchor="middle" style="font-size:12px">体表温度</text></svg>`,
     // 原卷的扫描图太小，照方程重画；坐标轴和字母的位置照原图
     ribbon: `<svg viewBox="0 0 250 240" role="img" aria-label="曲线 C：两头从左上和左下伸来，在原点 O 交叉，右边绕成一个圈，点 F 在圈里的横轴上"><path class="s" d="M10 120H242M236 116L242 120 236 124M70 234V6M66 12L70 6 74 12" style="stroke-width:1.2"/><path class="s" d="M25 10.3L26.5 16.4L28 22.2L29.5 27.8L31 33.1L32.5 38.2L34 43.1L35.5 47.8L37 52.3L38.5 56.6L40 60.8L41.5 64.8L43 68.7L44.5 72.4L46 76L47.5 79.5L49 82.8L50.5 86.1L52 89.2L53.5 92.2L55 95.2L56.5 98L58 100.8L59.5 103.5L61 106L62.5 108.5L64 111L65.5 113.3L67 115.6L68.5 117.8L70 120L74.7 113.7L79.3 108L83.8 102.9L88.2 98.4L92.6 94.3L96.9 90.6L101.1 87.3L105.2 84.3L109.2 81.7L113.2 79.4L117.1 77.3L120.9 75.5L124.6 73.9L128.3 72.5L131.9 71.4L135.4 70.4L138.8 69.6L142.1 69L145.4 68.6L148.6 68.3L151.7 68.1L154.7 68.1L157.6 68.2L160.5 68.4L163.3 68.7L166 69.1L168.6 69.7L171.2 70.3L173.7 71L176.1 71.9L178.4 72.7L180.6 73.7L182.8 74.8L184.9 75.9L186.9 77.1L188.8 78.3L190.6 79.7L192.4 81L194.1 82.4L195.7 83.9L197.2 85.4L198.7 87L200.1 88.6L201.4 90.3L202.6 91.9L203.7 93.7L204.8 95.4L205.8 97.2L206.7 99L207.5 100.8L208.2 102.7L208.9 104.6L209.5 106.5L210 108.4L210.4 110.3L210.8 112.2L211.1 114.2L211.3 116.1L211.4 118L211.4 120M25 229.7L26.5 223.6L28 217.8L29.5 212.2L31 206.9L32.5 201.8L34 196.9L35.5 192.2L37 187.7L38.5 183.4L40 179.2L41.5 175.2L43 171.3L44.5 167.6L46 164L47.5 160.5L49 157.2L50.5 153.9L52 150.8L53.5 147.8L55 144.8L56.5 142L58 139.2L59.5 136.5L61 134L62.5 131.5L64 129L65.5 126.7L67 124.4L68.5 122.2L70 120L74.7 126.3L79.3 132L83.8 137.1L88.2 141.6L92.6 145.7L96.9 149.4L101.1 152.7L105.2 155.7L109.2 158.3L113.2 160.6L117.1 162.7L120.9 164.5L124.6 166.1L128.3 167.5L131.9 168.6L135.4 169.6L138.8 170.4L142.1 171L145.4 171.4L148.6 171.7L151.7 171.9L154.7 171.9L157.6 171.8L160.5 171.6L163.3 171.3L166 170.9L168.6 170.3L171.2 169.7L173.7 169L176.1 168.1L178.4 167.3L180.6 166.3L182.8 165.2L184.9 164.1L186.9 162.9L188.8 161.7L190.6 160.3L192.4 159L194.1 157.6L195.7 156.1L197.2 154.6L198.7 153L200.1 151.4L201.4 149.7L202.6 148.1L203.7 146.3L204.8 144.6L205.8 142.8L206.7 141L207.5 139.2L208.2 137.3L208.9 135.4L209.5 133.5L210 131.6L210.4 129.7L210.8 127.8L211.1 125.8L211.3 123.9L211.4 122L211.4 120" style="stroke-width:2"/><circle cx="170" cy="120" r="2.8" fill="currentColor"/><text x="170" y="112" text-anchor="middle" font-style="italic">F</text><text x="238" y="138" text-anchor="middle" font-style="italic">x</text><text x="58" y="16" text-anchor="middle" font-style="italic">y</text><text x="60" y="136" text-anchor="middle" font-style="italic">O</text></svg>`,
     swap: `<svg viewBox="0 0 230 196" role="img" aria-label="一对同源染色体，靠内的两条染色单体在下段互换了一截。上段标着 A 和 a，下段标着 B 和 b"><g fill="none" stroke-width="10" stroke-linecap="round"><path stroke="var(--gk-ink)" d="M66 18V176M88 18V118"/><path stroke="#999" d="M164 18V176M142 18V118M88 136V176"/><path stroke="var(--gk-ink)" d="M142 136V176"/></g><path class="s" stroke-dasharray="4 4" d="M90 121 140 134M140 121 90 134"/><circle cx="77" cy="82" r="8" fill="var(--gk-ink)"/><circle cx="153" cy="82" r="8" fill="#999"/><text x="38" y="52">A</text><text x="182" y="52">a</text><text x="38" y="160">B</text><text x="182" y="160">b</text></svg>`,
@@ -64,7 +85,7 @@
   // tint：智学网里看原卷，换成彩色的那一份。考场上一律黑白
   function figure(key,ctx,extra='',tint=false) {
     if (!key) return '';
-    const rows={tulou:[tulou,['（a）承启楼','（b）剖面图','（c）四楼平面图']],xunzi:[xunzi,['荀子像','《荀子》书影']],bow:[bow,['','']]};
+    const rows={tulou:[tulou,['（a）承启楼','（b）剖面图','（c）四楼平面图']],xunzi:[xunzi,['荀子像','《荀子》书影']],bow:[bow,['','']],shuji:[shuji,['','居延汉简','纸草书卷','泥版文书']]};
     const content=rows[key]?rows[key][0].map((svg,i)=>
       `<figure>${svg}${rows[key][1][i]?`<figcaption>${rows[key][1][i]}</figcaption>`:''}</figure>`).join(''):figs[key];
     const html=content.replace(/href="([^"]+)"/g,(_,path)=>`href="${ctx.asset(tint?path.replace('/fig-','/tint-'):path)}"`);

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const node=typeof window==='undefined';
-  const {plan,pool,year,code,decode}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {plan,pool,year,code,decode,area}=node?require('./data.js'):window.GAOKAO_DATA;
   const {score}=node?require('./score.js'):window.GAOKAO_SCORE;
   const A=node?require('./admit.js'):window.GAOKAO_ADMIT;
   // 和 score.js 里十二种考场画像同名，顺序写进档案码，只能往后加
@@ -49,6 +49,8 @@
     const two=MIXES.filter(t=>t[3]?.length===2 && all(t[3]) && !used.some(u=>t[3].every(id=>u.includes(id)))).map(t=>t[0]);
     return [...three,...shape,...two].slice(0,3);
   };
+  // 语数外加横幅分，上海的专科只看这个
+  const core=r=>plan(r.combo).reduce((n,x,i)=>n+(['yw','sx','yy'].includes(x.id)?r.scores[i] || 0:0),r.boost || 0);
   const sum=scores=>scores.reduce((n,v)=>n+(v || 0),0);
   function record(s,date) {
     const r=score(s), scores=r.subjects.map(x=>x.absent?null:x.scaled);
@@ -64,14 +66,14 @@
     if (!Array.isArray(scores) || scores.length!==subjects.length || !scores.every((v,i)=>v===null || whole(v,0,subjects[i].full)) ||
         !whole(at,-1,schools.length-1) || !whole(asked,0,most) || !whole(tag,0,TAGS.length-1) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const bare=sum(scores), total=bare+(boost || 0), x=schools[at];
-    if (a.length>5 && !whole(boost,a.length-5>1?0:1,750-bare)) return null;
-    if (x && x[2]>total) return null;
+    if (a.length>5 && !whole(boost,a.length-5>1?0:1,area(combo).most-bare)) return null;
+    if (x && !A.reach(x,total,combo,core({scores,boost,combo}))) return null;
     return {scores,total,pick:x?[x[0],x[3]]:null,asked,tag:TAGS[tag][0],date,...(boost?{boost}:{}),...(combo?{combo}:{})};
   }
   // 历次成绩：每次重考前把上一次存下来，最早的在前
   const past=v=>Array.isArray(v)?v.map(unpack).filter(Boolean).slice(-20):[];
   // 220 分以下没有学校可报，去复读班
-  const place=r=>r.pick?r.pick[0]:A.list(r.total,false,r.combo).length?'':A.REPEAT;
+  const place=r=>r.pick?r.pick[0]:A.list(r.total,false,r.combo,core(r)).length?'':A.REPEAT;
   const api={record,pack,unpack,past,place,nicks,mixes,TAGS,NICKS,MIXES};
   if (node) { module.exports=api; return; }
 
@@ -98,6 +100,8 @@
     window.scrollTo(0,0);
   }
 
+  // 两个人考的不是同一个地方，年份前面就带上地名
+  const sat=(r,o)=>{ const x=area(r.combo), far=x!==area(o.combo); return L(`${far?x.zh+' ':''}${year(r.combo)} 年`,`${far?x.en+' ':''}${year(r.combo)}`); };
   function compare(a,b,names) {
     const esc=PA.ctx.esc, d=a.total-b.total, [p,q]=[place(a),place(b)];
     const line=p && p===q?L(`两个人都去了${p}。`,`You both ended up at ${p}.`):d?L(`总分差 ${Math.abs(d)} 分。`,`${Math.abs(d)} points apart in total.`):L('总分一样。','The same total.');
@@ -105,7 +109,7 @@
     return `<div class="gk versus"><p>${line}</p><table><thead><tr><th></th><th>${esc(names.me)}</th><th>${esc(names.them)}</th></tr></thead><tbody>
       ${pool.map(x=>[x,...[a,b].map(r=>{ const i=plan(r.combo).findIndex(v=>v.id===x.id); return i<0?null:mark(r.scores[i]); })]).filter(v=>v[1]!==null || v[2]!==null)
         .map(([x,m,n])=>row(L(x.name,x.en),m ?? '—',n ?? '—')).join('')}${row(L('总分','Total'),`<b>${a.total}</b>`,`<b>${b.total}</b>`)}
-      ${year(a.combo)!==year(b.combo)?row(L('卷子','Papers'),L(`${year(a.combo)} 年`,year(a.combo)),L(`${year(b.combo)} 年`,year(b.combo))):''}${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
+      ${year(a.combo)!==year(b.combo) || area(a.combo)!==area(b.combo)?row(L('卷子','Papers'),sat(a,b),sat(b,a)):''}${row(L('录取','School'),p || L('还没填','Not chosen'),q || L('还没填','Not chosen'))}${row(L('祈请','Asked for help'),L(`${a.asked} 次`,a.asked),L(`${b.asked} 次`,b.asked))}
       ${row(L('画像','Profile'),tag(a),tag(b))}${row(L('外号','Nickname'),nick(a),nick(b))}</tbody></table></div>`;
   }
 
@@ -165,7 +169,7 @@
     c.font=`42px ${KAI}`; c.fillStyle='#1b1a18';
     const lines=[`${who || '考生'}同学：`];
     let cur='　　';
-    for (const ch of A.body(again)) {
+    for (const ch of A.body(again,s.combo)) {
       // 标点不放行首
       if (c.measureText(cur+ch).width>W-220 && !'，。、；：'.includes(ch)) { lines.push(cur); cur=''; }
       cur+=ch;

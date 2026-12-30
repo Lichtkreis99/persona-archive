@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const {L} = PA, E = window.GAOKAO_EXAM;
-  const {plan,pool,essayNo,essayHead,prompt,year,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
+  const {plan,pool,essayOf,prompt,year,area,PREVIEW,LOW,PRAY_COST} = window.GAOKAO_DATA;
   const ESSAY = window.GAOKAO_ESSAY, {STEPS,lay} = ESSAY;
   const {roster,hint,animate,fretter} = window.GAOKAO_PRAY;
   const KEY = 'pa.gaokao.progress', BELL = 'pa.gaokao.bell', FORM = 'pa.gaokao.form', PAST = 'pa.gaokao.past';
@@ -11,10 +11,10 @@
   const LAB = window.GAOKAO_LAB, F = window.GAOKAO_PAPERS, R = window.GAOKAO_RECORD;
   const name = x=>L(x.name,x.en);
   const time = m=>Math.floor(m/60)+':'+String(Math.floor(m%60)).padStart(2,'0');
-  const date = x=>L(`6 月 ${x.date[1]} 日`,`June ${x.date[1]}`);
+  const date = x=>L(`${x.date[0]} 月 ${x.date[1]} 日`,`${['June','July'][x.date[0]-6]} ${x.date[1]}`);
   const range = x=>time(x.start)+'—'+time(x.end);
   const title = L('高考','Gaokao');
-  const sub = L('2022 到 2024 年 · 福建 · 选科自己定','2022 to 2024 · Fujian · Pick your own subjects');
+  const sub = L('福建 2022 到 2024 年 · 上海 2022 年 · 选科自己定','Fujian 2022 to 2024 · Shanghai 2022 · Pick your own subjects');
   const desc = L('六科，十八九道当年的原题，加一篇作文。','Six subjects, 18 or 19 original questions and one essay.');
   const letters = 'ABCD';
   let audio, spoken;
@@ -144,10 +144,10 @@
       const done=s?.seen && window.GAOKAO_SCORE.score(s);
       const table=done?`<table class="tally"><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('得分','Score')}</th></tr></thead>
         <tbody>${plan(s.combo).map((x,i)=>{ const r=done.subjects[i]; return `<tr><td>${date(x)}</td><td>${name(x)}</td><td>${r.absent?L('缺考','Absent'):`<b>${r.scaled}</b> / ${r.full}`}</td></tr>`; }).join('')}</tbody>
-        <tfoot><tr><th colspan="2">${L('总分','Total')}${done.boost?L(`（横幅喊了 ${done.boost} 分）`,` (banner +${done.boost})`):''}</th><td><b>${done.total}</b> / 750</td></tr></tfoot></table>`
+        <tfoot><tr><th colspan="2">${L('总分','Total')}${done.boost?L(`（横幅喊了 ${done.boost} 分）`,` (banner +${done.boost})`):''}</th><td><b>${done.total}</b> / ${area(s.combo).most}</td></tr></tfoot></table>`
         :`<table><thead><tr><th>${L('日期','Date')}</th><th>${L('科目','Subject')}</th><th>${L('起止时间','Time')}</th></tr></thead>
         <tbody>${timetable().map(([x,title])=>`<tr><td>${date(x)}</td><td>${title}</td><td>${range(x)}</td></tr>`).join('')}</tbody></table>`;
-      page(`<h1>${title}</h1><h2>${sub}</h2>${done?`<p>${window.GAOKAO_RESULT.line(done.total,s.combo)}</p>`:`<p>${desc}<br>
+      page(`<h1>${title}</h1><h2>${sub}</h2>${done?`<p>${window.GAOKAO_RESULT.line(done.total,s.combo,done.core)}</p>`:`<p>${desc}<br>
         ${L('先办一分钟手续，再考六科。考场上的一分钟，在这里是一秒，全程约十分钟。','A minute of paperwork, then six exams. One exam minute takes one second here. Allow about ten minutes.')}
         ${L('','<br>The questions stay in Chinese because this is an original Chinese exam paper.')}</p>`}${table}
         <div class="actions">${s?.seen?'':`<button class="primary">${!s?(form.step==='choose'?L('去报名','Register'):form.step==='ticket'?L('看准考证','View admission ticket'):L('接着办手续','Continue registration')):s.stage==='end'?L('查成绩','Check scores'):L('继续考试','Resume')}</button>`}
@@ -167,9 +167,10 @@
         cleanup = window.GAOKAO_RESULT.show(view,s,ctx,{save,form,again:past().length>0});
         return;
       }
+      const paper = area(s.combo).id==='sh' ? '答题纸' : '答题卡';
       const msg = !s.i ? L('请核对准考证，关闭手机。','Check your admission ticket and switch off your phone.')
-        : s.sub[s.i-1].early ? L('答题卡已收走。','Your answer sheet has been collected.')
-        : L('考试结束的铃声响了，答题卡已收走。','The bell rang. Your answer sheet has been collected.');
+        : s.sub[s.i-1].early ? L(paper+'已收走。','Your answer sheet has been collected.')
+        : L(`考试结束的铃声响了，${paper}已收走。`,'The bell rang. Your answer sheet has been collected.');
       page(`<small>${msg}</small><h1>${name(x)}</h1><h2>${date(x)}　${range(x)}</h2>
         <p>${x.qs.length} ${L('题','questions')}${x.essay?L('加作文',' and an essay'):''}</p>
         <div class="progress" aria-label="${s.i} / 6">${subjects.map((_,i)=>`<i class="${i<s.i?'filled':''}"></i>`).join('')}</div>
@@ -220,7 +221,7 @@
   function question(q,ctx,combo) {
     const head=(q.head || []).map(t=>`<h3>${t}</h3>`).join('');
     if (q.id==='essay') return `<section class="question writing" lang="zh-CN">${head}
-      <details ${matchMedia('(max-width:760px)').matches?'':'open'}><summary>${essayNo}. 阅读下面的材料，根据要求写作。</summary>${prompt(combo)}</details>
+      <details ${matchMedia('(max-width:760px)').matches?'':'open'}><summary>${essayOf(combo).no}. 阅读下面的材料，根据要求写作。</summary>${prompt(combo)}</details>
       <div class="work"><div><div class="caption"><span>${L('请在红色方格内作答','Write in the red grid')}</span><span class="count"></span></div>
       <div class="cells" aria-hidden="true"></div><div class="line800">▲ 800 ${L('字','characters')}</div></div>
       <div><nav class="steps" aria-label="${L('写作步骤','Essay steps')}"></nav><div class="opt"></div></div></div></section>`;
@@ -235,11 +236,12 @@
     return `<section class="question">${head}${q.material?`<div class="material">${q.material}</div>`:''}
       <div class="stem"><b class="number">${q.no}${q.no.endsWith('）')?'':'.'}</b>${stem}</div>
       ${fig?window.GAOKAO_FIGURE(fig,ctx):''}${lab?`<div class="figure">${lab}</div>`:''}
-      ${q.o?`<div class="choices ${size<=7.5?'short':size<=12?'medium':''}">${q.o.map((t,i)=>`<button data-id="${q.id}" data-v="${i}"><span>${letters[i]}．</span><span>${tie(t)}</span></button>`).join('')}</div>`:''}
+      ${q.o?`<div class="choices ${size<=5.5?'short':size<=12?'medium':''}">${q.o.map((t,i)=>`<button data-id="${q.id}" data-v="${i}"><span>${letters[i]}．</span><span>${tie(t)}</span></button>`).join('')}</div>`:''}
       <div class="prayer"><button hidden></button></div></section>`;
   }
-  function sheet(qs) {
-    return `<aside class="sheet"><strong>${L('答题卡','Answer sheet')}</strong>
+  // 福建叫答题卡，上海叫答题纸
+  function sheet(qs,sh) {
+    return `<aside class="sheet${sh?' sh':''}"><strong>${L(sh?'答题纸':'答题卡','Answer sheet')}</strong>
       <small>${L('按住来回涂满才算','Hold and scribble to fill')}</small>
       <nav>${qs.map((q,i)=>`<button data-jump="${i}">${q.no}</button>`).join('')}</nav>
       ${qs.map((q,i)=>`<div class="line"><div class="tip" role="status"></div><button data-jump="${i}">${q.no}</button>
@@ -385,16 +387,16 @@
       <div class="reveal" role="status"></div></div>`;
   }
   function exam(view,s,x,save,sound,confirm,show,bell,ctx) {
-    const qs=x.essay?[...x.qs,{id:'essay',no:essayNo,head:essayHead}]:x.qs;
-    const national=['yw','sx','yy'].includes(x.id), {P}=ESSAY.of(s.combo), blank=x.qs.find(q=>q.type==='blank')?.id;
+    const qs=x.essay?[...x.qs,{id:'essay',no:essayOf(s.combo).no,head:essayOf(s.combo).head}]:x.qs;
+    const national=['yw','sx','yy'].includes(x.id), sh=area(s.combo).id==='sh', {P}=ESSAY.of(s.combo), blank=x.qs.find(q=>q.type==='blank')?.id;
     view.innerHTML = `<div class="gk desk"><header class="top"><b>${name(x)}</b>
       <div>${clock} ${time(x.end)} ${L('收卷','finish')}</div><button class="primary">${L('交卷','Submit')}</button>
       <div class="broadcast" role="status"></div></header>
       <div class="room"><article lang="zh-CN">
-      <h1>${national?year(s.combo)+' 年普通高等学校招生全国统一考试':`福建省 ${year(s.combo)} 年普通高中学业水平选择性考试`}</h1>
+      <h1>${national?year(s.combo)+' 年普通高等学校招生全国统一考试'+(sh?'　上海':''):sh?`${year(s.combo)} 年上海市普通高中学业水平等级性考试`:`福建省 ${year(s.combo)} 年普通高中学业水平选择性考试`}</h1>
       <h2>${[...(x.title || x.name)].join('　')}</h2>
-      <p class="instructions">注意事项：选出答案后，用铅笔把答题卡上对应题目的答案标号涂黑。如需改动，用橡皮擦干净后，再选涂其他答案标号。本卷从原卷中抽题，题号照原卷，得分按抽到的题折算。</p>
-      ${qs.map(q=>question(q,ctx,s.combo)).join('')}<footer>第 1 页（共 1 页）</footer></article>${sheet(qs)}</div></div>`;
+      <p class="instructions">${sh?'考生注意：选择题用 2B 铅笔在答题纸上把选中的格子涂满。要改动，先用橡皮擦干净，再涂别的。在试卷上作答一律不算分。本卷从原卷中抽题，题号照原卷，得分按抽到的题折算。</p>':`注意事项：选出答案后，用铅笔把答题卡上对应题目的答案标号涂黑。如需改动，用橡皮擦干净后，再选涂其他答案标号。本卷从原卷中抽题，题号照原卷，得分按抽到的题折算。</p>`}
+      ${qs.map(q=>question(q,ctx,s.combo)).join('')}<footer>第 1 页（共 1 页）</footer></article>${sheet(qs,sh)}</div></div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector(sel), all=sel=>[...view.querySelectorAll(sel)];
     const sections=all('.question'), rows=all('.line'), inputs=all('input'), buttons=all('[data-v]');
@@ -696,7 +698,7 @@
     };
   }
   PA.register({
-    id:'gaokao', no:'19', title, sub:L('2022 到 2024 年 · 福建卷','2022 to 2024 · Fujian papers'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
+    id:'gaokao', no:'19', title, sub:L('福建 2022 到 2024 · 上海 2022','Fujian 2022–2024 · Shanghai 2022'), desc, meta:L('六科 · 约十分钟','Six subjects · About ten minutes'),
     color:'#c8233b', ready:true, draft:DRAFT, route,
     pack:R.pack, unpack:R.unpack, stamp:R.stamp, share:R.share, compare:R.compare
   });

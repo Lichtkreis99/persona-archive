@@ -4,16 +4,19 @@
   const node=typeof window==='undefined';
   const {schools,pick:open}=node?require('./schools.js'):window.GAOKAO_SCHOOLS;
   const {hui,ming}=node?require('./emblems.js'):window.GAOKAO_EMBLEMS;
-  const {year,shift,plan,paper,PAPERS}=node?require('./data.js'):window.GAOKAO_DATA;
+  const {year,shift,plan,paper,PAPERS,peers,area}=node?require('./data.js'):window.GAOKAO_DATA;
   const PAGE=12;
   // 名单已从高到低排好。每所：校名、城市、投档线、0 本科 1 专科、1 福建。combo 是选科组合，不写就是物化地
-  const list=(total,home,combo)=>open(combo).filter(x=>x[2]<=total && (!home || x[4]));
-  const near=(total,home,combo)=>open(combo).filter(x=>x[2]>total && (!home || x[4])).pop();
+  // 上海的专科只看语数外三门（core），别的都看总分
+  const mine=(x,total,combo,core)=>x[3] && core!==undefined && area(combo).id==='sh'?core:total;
+  const reach=(x,total,combo,core)=>x[2]<=mine(x,total,combo,core);
+  const list=(total,home,combo,core)=>open(combo).filter(x=>reach(x,total,combo,core) && (!home || x[4]));
+  const near=(total,home,combo,core)=>open(combo).filter(x=>!reach(x,total,combo,core) && (!home || x[4])).pop();
   // 按校名或城市找，不管够不够得着；几个词用空格隔开就要都对上
   const hunt=(text,home,combo)=>{ const w=text.split(/\s+/).filter(Boolean); return open(combo).filter(x=>(!home || x[4]) && w.every(k=>x[0].includes(k) || x[1].includes(k))); };
   // 38 所学校本科、专科都招，要连层次一起认
   const find=(pick,combo)=>Array.isArray(pick) && pick.length===2?open(combo).find(x=>x[0]===pick[0] && x[3]===pick[1]):undefined;
-  const valid=(pick,total,combo)=>{ const x=find(pick,combo); return !!x && x[2]<=total; };
+  const valid=(pick,total,combo,core)=>{ const x=find(pick,combo); return !!x && reach(x,total,combo,core); };
   const COLORS={
     北京大学:'#94070a',北京大学医学部:'#94070a',清华大学:'#660874',南京大学:'#6a005f',中国人民大学:'#ae0b2a',
     浙江大学:'#003f88',浙江大学医学院:'#003f88',复旦大学:'#0e419c',复旦大学医学院:'#0e419c',
@@ -31,21 +34,26 @@
   const kind=n=>(KINDS.find(([,re])=>re.test(n)) || ['classic'])[0];
   const color=n=>COLORS[n] || badge(n)?.[1] || REST[[...n].reduce((sum,c)=>sum+c.codePointAt(0),0)%4];
   const REPEAT='人格档案馆复读班';
-  const body=again=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
-    :'经福建省高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。';
+  const body=(again,combo)=>again?'你被录取到人格档案馆复读班。题目还在，时间重新算，不收学费。'
+    :`经${area(combo).id==='sh'?'上海市':'福建省'}高等学校招生委员会批准，你被录取到我校学习。请按学校通知的时间，持本通知书来校报到。`;
   const word=n=>ming[base(n)];
   const month=combo=>`二〇二${'二三四'[year(combo)-2022]}年八月`;
   // 复读一年考哪一份卷子：to 是先摆出来的那一份，2022 考完接 2023，配不齐就先重考 2022；more 是另外能考的
   function repeat(combo) {
     const keep=['这次的作答会清空，分数留在智学网的趋势图里。','Your answers will be erased. The score stays in your Zhixue trend chart.'], now=paper(combo);
     const turn=(P,to=P.key)=>({to,go:P===now?[`重考 ${P.year} 年`,`Retake ${P.year}`]:[`考 ${P.year} 年`,`Take ${P.year}`]});
+    // 福建考完接着考福建的，上海考完接着考上海的；换地方去报名表上换
+    if (peers(now)!==PAPERS) {
+      const list=peers(now).filter(P=>shift(combo,P.key)), at=list.indexOf(now), next=list[at+1] || now;
+      return {...turn(next),more:list.filter(P=>P!==next).map(P=>turn(P)),ask:[(next===now?'再考一年，还是这份卷子。':'再考一年，考哪一年的卷子？')+keep[0],(next===now?'Another year, same paper. ':'Another year. Which paper this time? ')+keep[1]]};
+    }
     const more=to=>PAPERS.filter(P=>P!==to && P!==now && shift(combo,P.key)).map(P=>turn(P)), [first,second]=PAPERS;
     if (now!==first) return {...turn(now,now.year<2024?now.year:now.key),more:more(now),ask:['再考一年，考哪一年的卷子？'+keep[0],'Another year. Which paper this time? '+keep[1]]};
     if (shift(combo,second.key)) return {...turn(second,second.year),more:more(second),ask:['后面几年的卷子都到了，换一套题再考？'+keep[0],'Newer papers are here. Try a new set of questions? '+keep[1]]};
     const lack=plan(combo).filter(x=>!second.pool.some(y=>y.id===x.id));
     return {...turn(first,first.year),more:more(first),ask:[`2023 年的${lack.map(x=>x.name).join('、')}卷还没到。换别的年份，还是把 2022 年的再做一遍？${keep[0]}`,`The 2023 ${lack.map(x=>x.en).join(' and ')} paper${lack.length>1?'s are':' is'} not in yet. Try another year, or take 2022 again? ${keep[1]}`]};
   }
-  const api={list,near,hunt,find,valid,color,base,badge,word,kind,body,month,repeat,schools,open,REPEAT,PAGE};
+  const api={list,near,reach,mine,hunt,find,valid,color,base,badge,word,kind,body,month,repeat,schools,open,REPEAT,PAGE};
   if (node) { module.exports=api; return; }
 
   const {L}=PA;
@@ -56,28 +64,31 @@
 
   function guide(view,s,ctx,total,o) {
     let page=0, home=false, key='';
+    const {combo}=s, here=area(combo), sh=here.id==='sh', {core}=window.GAOKAO_SCORE.score(s);
+    const top=x=>x[2]+(sh && x[2]===580?'+':'');
     view.innerHTML=`<div class="gk desk"><section class="guide">
       <h1>${L('志愿指南','School guide')}</h1>
-      <p class="mine"><b>${total}</b> ${L('分','points')}　${L('全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total,s.combo)}</b><br>${window.GAOKAO_RESULT.line(total,s.combo)}</p>
-      <small>${L((year(s.combo)>2022?`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，按各批次里的位置折成了 ${year(s.combo)} 年的分，`:`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，`)+`每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
+      <p class="mine"><b>${total}</b> ${L('分','points')}　${L(sh?'全市排名':'全省排名','Rank')} <b>${window.GAOKAO_RESULT.rank(total,s.combo)}</b><br>${window.GAOKAO_RESULT.line(total,s.combo,core)}</p>
+      <small>${sh?L(`投档线是 ${year(combo)} 年上海的，每校取最低的一个专业组，没有按选科筛。580 分以上官方不公布细线，写成 580+；北大、清华的线是网上整理的。专科只看语数外三门，满分 450。`,`Cutoffs are from Shanghai ${year(combo)}, each school’s lowest group, without checking subject requirements. Scores of 580 and above are published only as 580+. Junior colleges look at Chinese, Maths and English alone, out of 450.`):L((year(s.combo)>2022?`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，按各批次里的位置折成了 ${year(s.combo)} 年的分，`:`投档线是 2022 年福建${window.GAOKAO_RESULT.track(s.combo)}的，`)+`每校取${window.GAOKAO_RESULT.extra(s.combo)}能报的最低一条。`,
         `Cutoffs are from the 2022 Fujian ${window.GAOKAO_RESULT.track(s.combo)} track${year(s.combo)>2022?`, converted to ${year(s.combo)} scores by position within each batch`:''}. Each school shows its lowest line open to ${window.GAOKAO_RESULT.extra(s.combo).replace(', ',' and ')}.`)}</small>
       <div class="find"><input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="${L('搜学校或城市','Search school or city')}" aria-label="${L('搜学校或城市','Search school or city')}">
-        <label><input type="checkbox">${L('只看福建','Fujian only')}</label></div>
+        <label><input type="checkbox">${L(`只看${here.zh}`,`${here.en} only`)}</label></div>
       <div class="row head" aria-hidden="true"><span>${L('院校','School')}</span><span>${L('城市','City')}</span><span>${L('投档线','Cutoff')}</span><span>${L('你的分','You')}</span></div>
       <div class="rows"></div>
       <nav><button class="prev">${L('上一页','Previous')}</button><select aria-label="${L('翻到第几页','Go to page')}"></select><button class="next">${L('下一页','Next')}</button></nav>
       ${window.GAOKAO_RESULT.trail('apply',s)}</section></div>`;
     window.scrollTo(0,0);
     const $=sel=>view.querySelector('.guide '+sel), rows=$('.rows');
-    const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${x[2]}</span><span>${note}</span>`;
+    const cells=(x,note)=>`<span class="name" lang="zh-CN">${crest(ctx,x[0]) || '<i class="hui none"></i>'}<span>${x[0]}${x[3]?`<i>${L('专科','Junior')}</i>`:''}</span></span><span lang="zh-CN">${x[1]}</span><span>${top(x)}</span><span>${note}</span>`;
     function draw() {
       // 搜的时候够不着的也列出来，好知道差多少
-      const all=key?hunt(key,home,s.combo):list(total,home,s.combo), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=key?null:near(total,home,s.combo);
-      const part=k=>all.slice(k*PAGE,k*PAGE+PAGE), here=part(page), shown=here.filter(x=>x[2]<=total);
-      const far=x=>`<div class="row out">${cells(x,L(`还差 ${x[2]-total} 分`,`${x[2]-total} short`))}</div>`;
+      const all=key?hunt(key,home,s.combo):list(total,home,s.combo,core), pages=Math.max(1,Math.ceil(all.length/PAGE)), out=key?null:near(total,home,s.combo,core);
+      const part=k=>all.slice(k*PAGE,k*PAGE+PAGE), rowsNow=part(page), can=x=>reach(x,total,combo,core), gap=x=>Math.abs(x[2]-mine(x,total,combo,core)), shown=rowsNow.filter(can);
+      const plus=x=>sh && x[3]?L('语数外','Core '):'';
+      const far=x=>`<div class="row out">${cells(x,plus(x)+L(`还差 ${gap(x)} 分`,`${gap(x)} short`))}</div>`;
       rows.innerHTML=(!page && out?far(out):'')+
-        here.map(x=>x[2]>total?far(x):`<button class="row">${cells(x,x[2]===total?L('正好够到','Exact'):L(`高出 ${total-x[2]} 分`,`+${total-x[2]}`))}</button>`).join('')+
-        (all.length?'':`<p role="status">${key?L('没搜到。换个写法，或者它当年没在福建招这个选科。','Nothing found. Try another spelling, or it did not take your subjects in Fujian that year.'):L('省内没有够得着的学校，看看省外。','No Fujian school is within reach. Try the full list.')}</p>`);
+        rowsNow.map(x=>!can(x)?far(x):`<button class="row">${cells(x,!gap(x)?L('正好够到','Exact'):plus(x)+L(`高出 ${gap(x)} 分`,`+${gap(x)}`))}</button>`).join('')+
+        (all.length?'':`<p role="status">${key?L(`没搜到。换个写法，或者它当年没在${here.zh}${sh?'招生':'招这个选科'}。`,`Nothing found. Try another spelling, or it did not take ${sh?'students':'your subjects'} in ${here.en} that year.`):L(sh?'市内没有够得着的学校，看看外地。':'省内没有够得着的学校，看看省外。',`No ${here.en} school is within reach. Try the full list.`)}</p>`);
       $('nav:not(.trail)').hidden=pages<2;
       $('select').innerHTML=Array.from({length:pages},(_,k)=>{ const p=part(k), hi=p[0]?.[2], lo=p.at(-1)?.[2]; return `<option value="${k}"${k===page?' selected':''}>${L(`第 ${k+1}／${pages} 页`,`Page ${k+1}/${pages}`)}　${hi===lo?hi:`${hi}–${lo}`}${L(' 分','')}</option>`; }).join('');
       $('.prev').disabled=!page;
@@ -129,15 +140,15 @@
 
   function letter(view,s,ctx,o) {
     const who=ctx.esc((o.who || '').trim()) || '考生';
-    const again=!s.pick, name=again?REPEAT:s.pick[0], x=again?null:find(s.pick,s.combo), {total}=window.GAOKAO_SCORE.score(s);
+    const again=!s.pick, name=again?REPEAT:s.pick[0], x=again?null:find(s.pick,s.combo), {total,core}=window.GAOKAO_SCORE.score(s);
     const k=again?'classic':kind(name);
     view.innerHTML=`<div class="gk desk admit" style="--school:${again?REST[2]:color(name)}"><div class="letter k-${k}">
       <div class="flap"><button class="front" aria-label="${L('翻开录取通知书','Open the admission letter')}">${ART[k]}
         <span class="who">${crest(ctx,name)}${title(ctx,name)}</span>
         <span class="big" lang="zh-CN">录取通知书</span><span class="year">${year(s.combo)}</span><span class="opens">${L('点一下翻开','Tap to open')}</span></button>
         <div class="back" aria-hidden="true">${crest(ctx,name)}<span>${name}</span>
-          ${x?`<dl><div><dt>${L('城市','City')}</dt><dd>${x[1]}</dd></div><div><dt>${L('投档线','Cutoff')}</dt><dd>${x[2]}</dd></div><div><dt>${L('你的分','You')}</dt><dd>${total}</dd></div></dl>`:''}</div></div>
-      <article tabindex="-1" lang="zh-CN">${crest(ctx,name)}<header>${title(ctx,name)}</header><h1>录取通知书</h1><p>${who}同学：</p><p class="body">${body(again)}</p>
+          ${x?`<dl><div><dt>${L('城市','City')}</dt><dd>${x[1]}</dd></div><div><dt>${L('投档线','Cutoff')}</dt><dd>${x[2]}${x[2]===580 && area(s.combo).id==='sh'?'+':''}</dd></div><div><dt>${mine(x,total,s.combo,core)===total?L('你的分','You'):L('语数外','Core')}</dt><dd>${mine(x,total,s.combo,core)}</dd></div></dl>`:''}</div></div>
+      <article tabindex="-1" lang="zh-CN">${crest(ctx,name)}<header>${title(ctx,name)}</header><h1>录取通知书</h1><p>${who}同学：</p><p class="body">${body(again,s.combo)}</p>
         <div class="sign">${name}<br>${month(s.combo)}${seal}</div>
         <small>人格档案馆模拟，不是真实的录取通知书</small></article></div>
       <div class="actions"><button class="keep">${L('存成图片','Save as image')}</button><button class="send">${L('分享','Share')}</button>${again?'':`<button class="refill">${L('重新填志愿','Choose again')}</button>`}
@@ -165,8 +176,8 @@
   }
 
   function show(view,s,ctx,o) {
-    const {total}=window.GAOKAO_SCORE.score(s);
-    if (s.pick || !list(total,false,s.combo).length) letter(view,s,ctx,o);
+    const {total,core}=window.GAOKAO_SCORE.score(s);
+    if (s.pick || !list(total,false,s.combo,core).length) letter(view,s,ctx,o);
     else guide(view,s,ctx,total,o);
   }
   window.GAOKAO_ADMIT={...api,crest,show};

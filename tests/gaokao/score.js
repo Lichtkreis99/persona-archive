@@ -1,17 +1,22 @@
 /* 高考册 · 阅卷与考场画像 */
 (function () {
   'use strict';
-  const {plan,marks,essayPts,essayNo} = typeof window==='undefined' ? require('./data.js') : window.GAOKAO_DATA;
+  const {plan,marks,essayOf,area} = typeof window==='undefined' ? require('./data.js') : window.GAOKAO_DATA;
   const ESSAY = typeof window==='undefined' ? require('./essay.js') : window.GAOKAO_ESSAY;
   // 再选科目要赋分，首选科目不用
-  const SCALED = ['hx','dl','zz','sw'];
+  const SCALED = ['hx','dl','zz','sw'], NATIONAL = ['yw','sx','yy'];
+  const scaledIn = (id,combo)=>area(combo).id==='sh'?!NATIONAL.includes(id):SCALED.includes(id);
+  // 上海等级考按名次分十一级，A+ 70 分，往下每级少 3 分，到 E 40 分。这里没有全市的卷面分布，用卷面分代替名次，只是示意
+  const LETTERS = ['A+','A','B+','B','B-','C+','C','C-','D+','D','E'], CUTS = [92,86,80,74,68,62,56,50,44,36,0];
+  const step = raw=>CUTS.findIndex(n=>raw>=n), grade = v=>LETTERS[(70-v)/3];
   const bands = [[85,100,86,100],[70,85,71,85],[50,70,56,70],[30,50,41,55],[0,30,30,40]];
-  function scale(raw) {
+  function scale(raw,sh) {
+    if (sh===true) return 70-3*step(raw);
     const [a,b,c,d]=bands.find(([lo])=>raw>=lo);
     return Math.round(c+(raw-a)*(d-c)/(b-a));
   }
   // 默写题写了繁体也认，两个字一组
-  const TRAD = '駑驽馬马駕驾捨舍師师長长滿满淚泪顧顾頻频煩烦計计兩两開开濟济蓋盖國国陣阵圖图轉转遺遗諸诸肅肃據据紆纡籌筹萬万雲云見见呂吕揮挥蕭萧運运終终難难復复決决殲歼軍军務务勞劳載载誰谁間间處处尋寻錦锦';
+  const TRAD = '駑驽馬马駕驾捨舍師师長长滿满淚泪顧顾頻频煩烦計计兩两開开濟济蓋盖國国陣阵圖图轉转遺遗諸诸肅肃據据紆纡籌筹萬万雲云見见呂吕揮挥蕭萧運运終终難难復复決决殲歼軍军務务勞劳載载誰谁間间處处尋寻錦锦獨独臺台';
   const clean = t=>[...t.replace(/[\s\p{P}]/gu,'')].map(c=>{ const i=TRAD.indexOf(c); return i>=0 && i%2===0?TRAD[i+1]:c; }).join('');
   const escape = t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   function answered(q,a) {
@@ -34,7 +39,9 @@
   }
   function score(s) {
     let circled=0, correct=0, count=0, ms=0, changed=0, hard=0, prayers=0, missed=false;
-    const subjects=plan(s.combo), M=marks(s.combo), single=subjects.flatMap(x=>x.qs).find(q=>q.id===M.single).no;
+    const subjects=plan(s.combo), M=marks(s.combo), {pts:essayPts,no:essayNo}=essayOf(s.combo), sh=area(s.combo).id==='sh';
+    // 有的卷子没有多选题
+    const single=subjects.flatMap(x=>x.qs).find(q=>q.id===M.single)?.no;
     const results=subjects.map(({id,name,full,base,qs,essay})=>{
       const absent=!qs.some(q=>answered(q,s.ans[q.id])) && !(essay && s.essay.some(Boolean));
       const rows=[{id:'base',no:'',t:'送分题',got:absent?0:base,full:base,ok:!absent,mine:'—',right:'—',pray:null}];
@@ -66,7 +73,7 @@
           mine:s.essay.some(Boolean)?'见作文':'未作答',right:'—',pray:null});
       }
       const raw=rows.reduce((sum,r)=>sum+r.got,0);
-      const scaled=!absent && SCALED.includes(id)?scale(raw):raw;
+      const scaled=!absent && scaledIn(id,s.combo)?scale(raw,sh):raw;
       return {id,name,full,absent,raw,scaled,rows};
     });
 
@@ -75,13 +82,13 @@
     const templates=s.essay.slice(1).filter(v=>v==='套').length, left=s.essay.filter(v=>!v).length;
     if (templates>=3) add('template','万能素材储备员','Template collector',
       `作文里有 ${templates} 段，换个题目也能照用。`,`${templates} paragraphs could fit a different essay topic just as well.`);
-    if (left && s.sub[0]?.early===false) add('bell','铃响还在写','Still writing at the bell',
+    if (left && s.sub[subjects.findIndex(x=>x.essay)]?.early===false) add('bell','铃响还在写','Still writing at the bell',
       `作文还差 ${left} 步，铃先响了。`,`The bell rang with ${left} essay step${left===1?'':'s'} left.`);
     if (circled>=2) add('circled','圈了忘涂卡','Circled, not filled',
-      `有 ${circled} 题在卷子上圈了，没涂到答题卡上。`+(correct?`圈对了 ${correct} 题。`:''),
+      `有 ${circled} 题在卷子上圈了，没涂到${sh?'答题纸':'答题卡'}上。`+(correct?`圈对了 ${correct} 题。`:''),
       `You circled answers to ${circled} questions on the paper but left them blank on the answer sheet.`+
       (correct?` You got ${correct} of them right.`:''));
-    if (s.ans[M.single]?.length===1) add('single','多选题当单选题做','One answer for a multi-select',
+    if (single && s.ans[M.single]?.length===1) add('single','多选题当单选题做','One answer for a multi-select',
       `数学第 ${single} 题是多选，你只选了一个。`,`Maths question ${single} allowed multiple answers. You chose just one.`);
     if (prayers>=4) add('prayers','临时抱佛脚','Last-minute prayers',
       `六科下来，祈请了 ${prayers} 次。`,`You asked for help ${prayers} times across six subjects.`);
@@ -104,9 +111,11 @@
       '没有特别出格的地方，稳稳当当考完了。','You finished the exams at a steady pace with no surprises.');
     // 红横幅提的分只进总分和排名，单科不动
     const boost=s.boost || 0;
-    return {subjects:results,boost,total:results.reduce((sum,x)=>sum+x.scaled,boost),portraits:portraits.slice(0,3)};
+    // core：语数外加横幅分，上海的专科只看这个
+    const core=results.reduce((sum,x)=>sum+(NATIONAL.includes(x.id)?x.scaled:0),boost);
+    return {subjects:results,boost,core,total:results.reduce((sum,x)=>sum+x.scaled,boost),portraits:portraits.slice(0,3)};
   }
-  const api={score,scale,SCALED};
+  const api={score,scale,SCALED,scaledIn,grade,LETTERS};
   if (typeof window!=='undefined') window.GAOKAO_SCORE=api;
   if (typeof module!=='undefined') module.exports=api;
 })();

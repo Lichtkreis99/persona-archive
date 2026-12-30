@@ -1,7 +1,7 @@
 /* 高考册 · 发卷、作答与收卷 */
 (function () {
   'use strict';
-  const {plan, COMBOS, known, PREVIEW, PRAY_WAIT, PRAY_COST, FRET_WAIT} = typeof window === 'undefined' ? require('./data.js') : window.GAOKAO_DATA;
+  const {plan, COMBOS, known, area, PREVIEW, PRAY_WAIT, PRAY_COST, FRET_WAIT} = typeof window === 'undefined' ? require('./data.js') : window.GAOKAO_DATA;
   const {roster} = typeof window === 'undefined' ? require('./pray.js') : window.GAOKAO_PRAY;
   // 存档里没有 combo 就是 2022 年的物化地
   const special = c => known(c) && c!==COMBOS[0];
@@ -170,7 +170,9 @@
         v.used<=duration(s,i) && v.early===(v.used<duration(s,i)))) return false;
     if (!draft(s.essay) || !list(s.essayOrd,5,a=>list(a,3,k=>lines.includes(k)) && new Set(a).size===3)) return false;
     const count = s.i + Number(active || end);
-    if (!count && s.essay.some(Boolean)) return false;
+    // 上海先考等级考，语文不是第一场
+    const written = subjects.findIndex(x=>x.essay)<count;
+    if (!written && s.essay.some(Boolean)) return false;
     const qs = new Map(subjects.slice(0,count).flatMap(x=>x.qs.map(q=>[q.id,q])));
     // 第一版存档没有祈请记录。
     if (!('pray' in s)) s.pray = {};
@@ -194,21 +196,22 @@
       if (!q?.o || !allowed(q,v,false)) return false;
     }
     for (const [id,v] of Object.entries(s.log)) {
-      const essay = id==='essay' && count>0;
+      const essay = id==='essay' && written;
       if ((!essay && !qs.has(id)) || !obj(v) || !nonneg(v.ms) || !Array.isArray(v.seq) || ('fret' in v && v.fret!==true) || ('see' in v && !nonneg(v.see)) ||
           !Array.from(v.seq).every(a=>essay ? draft(a) : allowed(qs.get(id),a,true))) return false;
     }
     // 提分要查过分才有，加完不能超过满分。
     if ('boost' in s) {
       const {score} = typeof window==='undefined' ? require('./score.js') : window.GAOKAO_SCORE;
-      if (!end || !s.seen || !Number.isInteger(s.boost) || s.boost<1 || score(s).total>750) return false;
+      if (!end || !s.seen || !Number.isInteger(s.boost) || s.boost<1 || score(s).total>area(s.combo).most) return false;
     }
     // 志愿要查过分才能填，投档线不能高过总分。
     if ('pick' in s) {
       const node = typeof window==='undefined';
       const {score} = node ? require('./score.js') : window.GAOKAO_SCORE;
       const {valid:reach} = node ? require('./admit.js') : window.GAOKAO_ADMIT;
-      if (!end || !s.seen || !reach(s.pick,score(s).total,s.combo)) return false;
+      const {total,core} = score(s);
+      if (!end || !s.seen || !reach(s.pick,total,s.combo,core)) return false;
     }
     return true;
   }

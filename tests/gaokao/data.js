@@ -1,7 +1,7 @@
 /* 高考册 · 题目、答案、分值、考试时间
-   题干压缩过措辞，数据和选项照 2022 到 2024 年原卷（新高考 I 卷、新课标 I 卷、福建卷）。出处与核对情况见 素材/高考/设计稿.md。
+   题干压缩过措辞，数据和选项照 2022 到 2024 年原卷（新高考 I 卷、新课标 I 卷、福建卷、上海卷）。出处与核对情况见 素材/高考/设计稿.md。
    字段：id、no 题号、t 题名（只给内部与成绩单用）、type single/multi/blank、q 题干、o 选项、a 答案下标、pts 分值、part 部分分、fig 配图键、head 大题标题、material 阅读材料、
-   hint 祈请第一次给的提示、any 填空题另外也算对的写法、blocks 答题卡上选择题的分块 */
+   hint 祈请第一次给的提示、any 填空题另外也算对的写法、blocks 答题卡上选择题的分块、box 带小问的选择题占卡上第几行 */
 (function () {
   'use strict';
   const fr = (a, b) => `<span class="fr"><i>${a}</i><span>${b}</span></span>`;
@@ -421,15 +421,144 @@
     ] }
   ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
 
+  // 2022 年上海卷。选考是六科里任选三科的等级考，先考；语数外因疫情推迟到 7 月。政治卷没有公开的题，暂缺。
+  // 原卷第 12、19 题和英语三道都不是选择题，这里改成选择，条件和答案照原卷
+  const SHX = '二、选择题（本题共有 4 题，满分 20 分，每题 5 分）每题有且只有一个正确选项。', SHT = '一、选择题（共 40 分，每小题 2 分，每小题只有一个正确答案）';
+  const sh22 = [
+    { id: 'yw', paper: '上海卷', date: [7, 7], start: 540, end: 690, full: 150, base: 24, blocks: [[2, 5], [12, 13], [21, 22]], qs: [
+      { id: 'yws22-1', no: '1（3）', t: '登高', type: 'blank', pts: 19, part: 9, head: ['一、积累应用'], a: ['万里悲秋常作客', '百年多病独登台'],
+        hint: '先说离家有多远，再说身子有多差。诗题叫《登高》，最后总得登上去。',
+        q: p('杜甫《登高》中“________，________”一联，由眼前之景联想到沦落他乡、年老多病的处境。') },
+      { id: 'yws22-2', box: 2, no: '2（2）', t: '宝玉挨打', type: 'single', pts: 19, a: 2, fig: 'baoyu',
+        hint: '谁敢当面训贾政？再想想，谁在这种时候说得出风凉话，谁说不出。',
+        q: p('学校组织“《红楼梦》演出季”，某小组改编“宝玉挨打”，力求台词符合原著人物的身份与性格。以下台词最恰当的一项是（　　）'),
+        o: ['黛玉对宝玉说：早就对你说过，你真是执迷不悟啊！', '宝钗对宝玉说：这次活该你挨打，就是自食其果！', '贾母对贾政说：你想想，你父亲是怎么管教你的？', '王夫人对贾政说：我现在就死给你看，一了百了！'] },
+      { id: 'yws22-12', no: '12', t: '这首诗收在哪本书里', type: 'single', pts: 18, a: 2, head: ['二、阅读'],
+        hint: '数一数有几句，再看中间两联对不对仗。唐朝以前的书，收不进唐朝人。',
+        material: '<div class="poem"><strong>城中闲游</strong><br>（唐）刘禹锡<br>借问池台主，多居要路津。<br>千金买绝境，永日属闲人。<br>竹径萦纡入，花林委曲巡。<br>斜阳众客散，空锁一园春。</div>',
+        q: p('下列诗歌选集中，可能收录本诗的一项是（　　）'),
+        o: ['《古诗源》', '《乐府诗集》', '《唐宋近体诗集》', '《万首唐人绝句》'] }
+    ] },
+    { id: 'sx', paper: '上海卷', date: [7, 7], start: 900, end: 1020, full: 150, base: 45, blocks: [[13, 16]], qs: [
+      { id: 'sxs22-12', no: '12', t: '自己套自己的函数', type: 'single', pts: 28, a: 0,
+        head: ['一、填空题（本大题共有 12 题，满分 54 分，第 1～6 题每题 4 分，第 7～12 题每题 5 分）'],
+        hint: '两个自变量一一结成对子，函数值相同。哪一个数，是和自己结对的？',
+        q: p(`设函数 <var>f</var>(<var>x</var>) 的定义域为 [0, +∞)，满足 <var>f</var>(<var>x</var>) = <var>f</var>(${fr('1', '<var>x</var> + 1')})，值域为 <var>A</var>。若集合 {<var>y</var> | <var>y</var> = <var>f</var>(<var>x</var>)，<var>x</var> ∈ [0, <var>a</var>]} 总能取到 <var>A</var> 中所有的值，则 <var>a</var> 的取值范围是（　　）`),
+        o: [`[${fr('√5 − 1', '2')}, +∞)`, `[${fr('1', '2')}, +∞)`, '[1, +∞)', `[${fr('√5 + 1', '2')}, +∞)`] },
+      { id: 'sxs22-15', no: '15', t: '从 D₁ 看过去', type: 'single', pts: 26, a: 3, fig: 'cube', head: [SHX],
+        hint: '把眼睛放在 D₁ 上。两根线挡在面前，哪一点前面什么也没有？',
+        q: p('正方体 <var>ABCD</var>−<var>A</var>₁<var>B</var>₁<var>C</var>₁<var>D</var>₁ 中，<var>P</var>、<var>Q</var>、<var>R</var>、<var>S</var> 分别为棱 <var>AB</var>、<var>BC</var>、<var>BB</var>₁、<var>CD</var> 的中点，联结 <var>A</var>₁<var>S</var>、<var>B</var>₁<var>D</var>。对空间任意两点 <var>M</var>、<var>N</var>，若线段 <var>MN</var> 上不存在点在线段 <var>A</var>₁<var>S</var>、<var>B</var>₁<var>D</var> 上，则称 <var>M</var>、<var>N</var> 两点可视。下列选项中与点 <var>D</var>₁ 可视的为（　　）'),
+        o: ['点 <var>P</var>', '点 <var>B</var>', '点 <var>R</var>', '点 <var>Q</var>'] },
+      { id: 'sxs22-16', no: '16', t: '一串越吹越大的泡泡', type: 'single', pts: 26, a: 1,
+        hint: '圆心一个比一个跳得远，圆只长大一点点。要穿过无数个圆，线得跟着拐弯。',
+        q: p('设集合 <var>Ω</var> = {(<var>x</var>, <var>y</var>) | (<var>x</var> − <var>k</var>)² + (<var>y</var> − <var>k</var>²)² = 4|<var>k</var>|，<var>k</var> ∈ <b>Z</b>}。', '①存在直线 <var>l</var>，使得集合 <var>Ω</var> 中不存在点在 <var>l</var> 上，而存在点在 <var>l</var> 两侧；<br>②存在直线 <var>l</var>，使得集合 <var>Ω</var> 中存在无数点在 <var>l</var> 上。（　　）'),
+        o: ['①成立，②成立', '①成立，②不成立', '①不成立，②成立', '①不成立，②不成立'] },
+      { id: 'sxs22-19', no: '19（2）', t: '刷爆朋友圈的五边形', type: 'single', pts: 25, a: 2, fig: 'penta',
+        head: ['三、解答题（本大题共有 5 题，满分 76 分）'],
+        hint: '面积是正弦、余弦各带一个系数加起来的。两个系数当直角边，斜边就是顶。',
+        q: p('如图，<var>AD</var> = <var>BC</var> = 6，<var>AB</var> = 20，<var>O</var> 为 <var>AB</var> 中点，∠<var>DAB</var> = ∠<var>ABC</var> = 120°，曲线 <var>CMD</var> 上所有的点到 <var>O</var> 的距离相等，<var>MO</var> ⊥ <var>AB</var>，<var>P</var> 为曲线 <var>CM</var> 上的一动点，点 <var>Q</var> 与点 <var>P</var> 关于 <var>OM</var> 对称。五边形 <var>MQABP</var> 面积的最大值为（　　）'),
+        o: ['28√37', '168√2', '28√74', '336'] }
+    ] },
+    { id: 'wl', paper: '上海卷', date: [6, 18], start: 930, end: 990, full: 70, base: 30, blocks: [[1, 4], [5, 8], [9, 12]], qs: [
+      { id: 'wls22-6', no: '6', t: '往里收的雪道', type: 'single', pts: 20, a: 3, fig: 'spiral',
+        head: ['一、单项选择题（共 40 分，第 1～8 小题每题 3 分，第 9～12 小题每题 4 分。每小题只有一个正确答案）'],
+        hint: '快慢没有变，圈子越来越小。转一圈，花的时间多了还是少了？',
+        q: p('运动员滑雪时运动轨迹如图所示。已知该运动员滑行的速率保持不变，角速度为 <var>ω</var>，向心加速度为 <var>a</var>，则（　　）'),
+        o: ['<var>ω</var> 变小，<var>a</var> 变小', '<var>ω</var> 变小，<var>a</var> 变大', '<var>ω</var> 变大，<var>a</var> 变小', '<var>ω</var> 变大，<var>a</var> 变大'] },
+      { id: 'wls22-11', no: '11', t: '神舟十三号开伞', type: 'single', pts: 25, a: 0,
+        hint: '重力一直没变，阻力一点点变小。两个力，差得越来越多还是越来越少？',
+        q: p('神舟十三号在返回地面的过程中打开降落伞后，在大气层中经历了竖直向下的减速运动。若返回舱所受的空气阻力随速度的减小而减小，则加速度大小（　　）'),
+        o: ['一直减小', '一直增大', '先增大后减小', '先减小后增大'] },
+      { id: 'wls22-12', no: '12', t: '线框穿过磁场', type: 'single', pts: 25, a: 1, fig: 'coil',
+        hint: '进去要走这么宽，出来也要走这么宽。哪一趟走得快？',
+        q: p('如图，一个正方形导线框以初速 <var>v</var>₀ 向右穿过一个有界的匀强磁场。线框两次速度发生变化所用时间分别为 <var>t</var>₁ 和 <var>t</var>₂，这两段时间内克服安培力做的功分别为 <var>W</var>₁ 和 <var>W</var>₂，则（　　）'),
+        o: ['<var>t</var>₁＜<var>t</var>₂，<var>W</var>₁＜<var>W</var>₂', '<var>t</var>₁＜<var>t</var>₂，<var>W</var>₁＞<var>W</var>₂', '<var>t</var>₁＞<var>t</var>₂，<var>W</var>₁＜<var>W</var>₂', '<var>t</var>₁＞<var>t</var>₂，<var>W</var>₁＞<var>W</var>₂'] }
+    ] },
+    { id: 'yy', paper: '上海卷', date: [7, 8], start: 900, end: 1020, full: 150, base: 45, blocks: [[1, 5], [6, 10], [11, 15], [16, 20], [41, 45], [46, 50], [51, 55], [56, 60], [61, 66]], qs: [
+      { id: 'yys22-72', no: '72', t: '妈妈买了两次黄瓜', type: 'single', pts: 35, a: 1, fig: 'huanggua', head: ['IV. Translation'],
+        hint: 'forget 后面跟 to do，是忘了去做；跟 doing，是做过又忘了。',
+        q: p('妈妈忘了两天前刚给邻居买过黄瓜。<span class="nb">(forget)</span> 译得对的一句是（　　）'),
+        o: ['Mother forgot to buy some cucumbers for her neighbor two days ago.', 'Mother forgot having just bought some cucumbers for her neighbor two days ago.', 'Mother has forgotten to have bought some cucumbers for her neighbor since two days ago.', 'Mother forgot that she just buys some cucumbers for her neighbor two days ago.'] },
+      { id: 'yys22-73', no: '73', t: '去郊区露营', type: 'single', pts: 35, a: 0, fig: 'yeying',
+        hint: 'so that 后面要接一整句话。再看清楚，去郊区是为了什么。',
+        q: p('每逢节假日，我们都会去郊区露营，为的就是享受悠闲惬意的生活。<span class="nb">(so that)</span> 译得对的一句是（　　）'),
+        o: ['On holidays, we always go camping in the suburbs so that we can enjoy a leisurely and comfortable life.', 'On holidays, we always go camping in the suburbs so that enjoying a leisurely and comfortable life.', 'On holidays, we enjoy such a leisurely and comfortable life that we always go camping in the suburbs.', 'On holidays, we always go to camp in the suburbs so that a leisurely and comfortable life can enjoy.'] },
+      { id: 'yys22-74', no: '74', t: '细水长流', type: 'single', pts: 35, a: 3,
+        hint: '「见效」在英语里是「造成一点不同」，动词用哪个？前半句是劝人别做。',
+        q: p('切莫苛求运动强度和频率，细水长流才能见效。<span class="nb">(a difference)</span> 译得对的一句是（　　）'),
+        o: ['Don’t demand high intensity and frequency of exercise, and perseverance can do a difference.', 'Not demand high intensity and frequency of exercise, and perseverance can make a difference.', 'Don’t demand high intensity and frequency of exercise, and small water flowing long can make a difference.', 'Don’t demand high intensity and frequency of exercise, and perseverance can make a difference.'] }
+    ] },
+    { id: 'hx', paper: '上海卷', date: [6, 18], start: 540, end: 600, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'hxs22-2', no: '2', t: '给滑雪板打蜡', type: 'single', pts: 20, a: 3,
+        head: ['一、选择题（本题共 20 小题，每小题 2 分，共 40 分。每小题只有一项符合题目要求）'],
+        hint: '蜡烛摸着是什么样，泡在水里化不化？再想它是从哪种黑乎乎的东西里来的。',
+        q: p('雪蜡是冰雪运动的重要材料，主要成分为石蜡。以下关于石蜡的说法正确的是（　　）'),
+        o: ['常温下是气态', '易溶于水', '是纯净物', '是石油分馏产物'] },
+      { id: 'hxs22-16', no: '16', t: '冰上有多少个水分子', type: 'single', pts: 25, a: 2,
+        hint: '两百平方米听着很大，水薄得看不见。先算有几毫升，再算是几摩尔。',
+        q: p('冰层表面摩擦力小，原因可能是其表面有一层液态水。现有一冰面面积为 200 m²，液态水厚度为 10⁻⁷ m，水的密度为 1 g·cm⁻³，则液态水分子数约为（　　）'),
+        o: ['6.69×10²⁰', '1.20×10²²', '6.69×10²³', '1.20×10²⁵'] },
+      { id: 'hxs22-18', no: '18', t: '不会被硫酸吃掉的罐子', type: 'single', pts: 25, a: 2, fig: 'tank',
+        hint: '钝化膜是被氧化出来的。要让罐子丢电子，该把它接在电源的哪一头？',
+        q: p('浓硫酸贮存罐的钝化金属保护法如图，利用可钝化的金属与直流电源相连，控制合适的电压，使贮存罐表面形成致密的钝化膜，以减缓腐蚀。下列选项<b class="em">错误</b>的是（　　）'),
+        o: ['金属贮存罐可用钢制材料', '电子沿导线流入辅助电极', '贮存浓硫酸的金属罐与电源负极相连', '电压高到一定程度有可能会加剧腐蚀'] }
+    ] },
+    { id: 'sw', paper: '上海卷', date: [6, 19], start: 930, end: 990, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'sws22-1', no: '1', t: '大弦嘈嘈', type: 'single', pts: 20, a: 3, head: [SHT],
+        hint: '耳朵里有管声音的，也有管平衡的。晕船的是哪一个，听曲子的又是哪一个？',
+        q: p('“大弦嘈嘈如急雨，小弦切切如私语”描述了白居易在船中听乐声的场景。听乐声的感受器在（　　）'),
+        o: ['眼', '舌', '前庭器', '耳蜗'] },
+      { id: 'sws22-14', no: '14', t: '这只狗是什么颜色', type: 'single', pts: 25, a: 1,
+        hint: '先从表里看出谁压得住谁，排个大小。最大的那个在场，别的都不作声。',
+        q: p('狗的毛色受一组复等位基因控制，下表列举了基因型与毛色的对应关系，据此推测基因型 <var>S</var><sup>+</sup><var>S</var><sup>W</sup> 狗的毛色是（　　）') +
+          '<table class="given"><tbody>' + row('基因型', 'S<sup>+</sup>S<sup>+</sup>、S<sup>+</sup>S<sup>P</sup>、S<sup>+</sup>S<sup>V</sup>', 'S<sup>P</sup>S<sup>P</sup>、S<sup>P</sup>S<sup>V</sup>', 'S<sup>V</sup>S<sup>V</sup>、S<sup>V</sup>S<sup>W</sup>') + row('毛色', '纯有色（非白色）', '花斑', '面部、腰部、眼部白斑') + '</tbody></table>',
+        o: ['花斑', '纯有色（非白色）', '白色', '面部白斑'] },
+      { id: 'sws22-17', no: '17', t: '屋里忽然热了', type: 'single', pts: 25, a: 1, fig: 'warm',
+        hint: '一进热屋子，脸就红了。红的是什么？',
+        q: p('人体在室温 25℃ 保持安静 15 分钟后，将室温迅速提升至 35℃，不同部位温度变化如图，则 0—40 分钟之间人体（　　）'),
+        o: ['皮肤血管收缩', '皮肤血流量增加', '汗腺的分泌下降', '体温调节中枢兴奋性下降'] }
+    ] },
+    { id: 'ls', paper: '上海卷', date: [6, 19], start: 540, end: 600, full: 70, base: 30, blocks: [[1, 4]], qs: [
+      { id: 'lss22-1', box: 1, no: '1（1）', t: '三种书，三条河', type: 'single', pts: 20, a: 1, fig: 'shuji', head: ['一、材料阅读', '1．书籍的力量'],
+        hint: '尼罗河边长草，两河之间多泥，中国人削竹木。书就是用手边的东西做的。',
+        q: p('将下列书籍与地图所示的文明区域相匹配，①②③ 依次是（　　）'),
+        o: ['泥版文书、纸草书卷、居延汉简', '纸草书卷、泥版文书、居延汉简', '纸草书卷、居延汉简、泥版文书', '居延汉简、泥版文书、纸草书卷'] },
+      { id: 'lss22-2', box: 2, no: '1（2）', t: '用泥巴刻的字', type: 'single', pts: 25, a: 1,
+        hint: '四本书里，三本讲种地和走路。只有一本，什么新鲜事都记。',
+        q: p('“用胶泥刻字，每字为一印。欲印则密布字印作板，一板印刷，一板已自布字。”记载这一技术的文献是（　　）'),
+        o: ['《齐民要术》', '《梦溪笔谈》', '《徐霞客游记》', '《农政全书》'] },
+      { id: 'lss22-3', box: 3, no: '1（3）', t: '六本改变世界的书', type: 'single', pts: 25, a: 3, fig: 'liushu',
+        hint: '一本讲钱，一本讲天，一本讲法，一本讲考试。别让它们串了门。',
+        q: p('感悟“书籍的力量”。下列著作与它的影响，对应正确的一组是（　　）'),
+        o: ['《国富论》，成为大陆法系的代表', '《天体运行论》，标志着现代经济学的诞生', '《法国民法典》，以日心说取代了地心说', '《四书章句集注》，元朝以后成为科举考试的主要答题标准'] }
+    ] },
+    { id: 'dl', paper: '上海卷', date: [6, 19], start: 780, end: 840, full: 70, base: 30, blocks: [[1, 5], [6, 10], [11, 15], [16, 20]], qs: [
+      { id: 'dls22-13', no: '13', t: '老的小的谁来养', type: 'single', pts: 20, a: 0, head: [SHT],
+        hint: '抚养比是老小的人数，除以干活的人数。先算出两地各有多少人在干活。',
+        q: p('甲、乙两地人口年龄构成如表。下列说法正确的是（　　）') +
+          '<table class="given"><tbody>' + row('', '少年儿童', '老年人口') + row('甲地', '11%', '12%') + row('乙地', '23%', '13%') + '</tbody></table>',
+        o: ['甲地总人口抚养比较低', '甲地老年人口抚养比较高', '乙地少年儿童抚养比较低', '乙地总人口抚养比较低'] },
+      { id: 'dls22-17', no: '17', t: '石头砌的碉房', type: 'single', pts: 25, a: 2, fig: 'diaofang',
+        hint: '满山是石头，少见木头。墙那么厚，窗那么小，是在防什么？',
+        q: p('坚硬的石砌碉房属于哪一个文化区？（　　）'),
+        o: ['江南水乡文化区', '云贵高原文化区', '青藏高原文化区', '新疆荒漠—绿洲文化区'] },
+      { id: 'dls22-19', no: '19', t: '月亮和金星碰头', type: 'single', pts: 25, a: 0,
+        hint: '农历廿七，月亮瘦得快没了，紧跟在太阳旁边。这样的月亮，你见过几回？',
+        q: p('农历三月廿七，月球和金星离得最近。此时看到金星的时间和位置是（　　）'),
+        o: ['清晨，东边天空', '清晨，西边天空', '黄昏，东边天空', '黄昏，西边天空'] }
+    ] }
+  ].map(x => ({ ...[...subjects, ...more].find(y => y.id === x.id), ...x }));
+
   const essayPrompt = p('围棋里，本手是合乎棋理的正规下法，妙手是出人意料的精妙下法，俗手是貌似合理、从全局看却通常受损的下法。初学者往往一心追求妙手，却忽略了更常用的本手。对本手理解得深，才可能出现妙手；否则难免下出俗手。', '以上材料对我们颇具启示意义。请结合材料写一篇文章，体现你的感悟与思考。') + '<p class="req">要求：选准角度，确定立意，前后一致；不要套作，不得抄袭；不少于 800 字。</p>';
   const essayPrompt23 = p('好的故事，能帮我们表达和沟通，能触动心灵、启迪智慧；好的故事，可以改变一个人的命运，可以展现一个民族的形象……故事是有力量的。', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
   const essayPrompt24 = p('随着互联网的普及、人工智能的应用，越来越多的问题能很快得到答案。那么，我们的问题是否会越来越少？', '以上材料引发了你怎样的联想和思考？请写一篇文章。') + '<p class="req">要求：选准角度，确定立意，明确文体，自拟标题；不要套作，不得抄袭；不得泄露个人信息；不少于 800 字。</p>';
+  const essayPromptS22 = p('小时候人们喜欢发问，长大后往往看重结论。对此，有人感到担忧，有人觉得正常，你有怎样的思考？请写一篇文章，谈谈你的认识。') + '<p class="req">要求：（1）自拟题目；（2）不少于 800 字。</p>';
 
   // Unicode 上下标在宋体里大小不一，统一换成标签
   const tx = t => t.replace(/([₀-₉]+)|([⁰¹²³⁴-⁹⁺⁻]+)|′/g, (m, b, s) =>
     b ? '<sub>' + [...b].map(c => '₀₁₂₃₄₅₆₇₈₉'.indexOf(c)).join('') + '</sub>'
       : s ? '<sup>' + [...s].map(c => '0123456789+−'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(c)]).join('') + '</sup>' : '\'');
-  for (const s of [...subjects, ...more, ...next, ...fj24]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
+  for (const s of [...subjects, ...more, ...next, ...fj24, ...sh22]) for (const q of s.qs) { q.q = tx(q.q); if (q.o) q.o = q.o.map(tx); }
 
   // 首选物理或历史，再选四选二，一共十二种。次序写进档案码，只能往后加；第一个是默认的物化地
   const pool = [...subjects, ...more];
@@ -444,28 +573,43 @@
     { key: '23', year: 2023, base: 100, pool: next, marks: MARK23, prompt: essayPrompt23 },
     { key: 'fj24', year: 2024, base: 300, pool: fj24, marks: MARK24, prompt: essayPrompt24 }
   ];
-  const build = (c, from) => ['yw', 'sx', c.slice(0, 2), 'yy', c.slice(2, 4), c.slice(4)].map(id => from.find(x => x.id === id));
-  const plans = Object.fromEntries(PAPERS.flatMap(P => COMBOS.map((c, i) => [c + P.key, !i && !P.key ? subjects : build(c, P.pool)])).filter(x => x[1].every(Boolean)));
+  // 上海从 500 起，2023、2024 年往后排。选考是六科任选三科，不分物理历史，前十二种和福建同一个次序，后八种只有上海有。
+  // 作文七十分，题号也不同，写在 essay 里；福建各年都是第 23 题六十分
+  const MARKS22 = { hard: ['sxs22-12', 'sxs22-16', 'sxs22-19'], hardText: ['自己套自己的函数、一串泡泡、五边形', 'the self-nesting function, the string of circles and the pentagon'], easy: 'sws22-1', easyText: ['听曲子用耳蜗。这题没拿到。', 'You hear music with the cochlea. You missed this one.'] };
+  const SHANGHAI = [
+    { key: 'sh22', year: 2022, base: 500, area: 'sh', pool: sh22, marks: MARKS22, prompt: essayPromptS22, essay: { pts: 70, no: '25', head: ['三、写作'], title: '三、写作（70分）' } }
+  ];
+  const SH_COMBOS = [...COMBOS, 'wllshx', 'wllsdl', 'wllszz', 'wllssw', 'hxdlzz', 'hxdlsw', 'hxzzsw', 'dlzzsw'];
+  const ALL = [...PAPERS, ...SHANGHAI], ESSAY = { pts: 60, no: '23', head: ['四、写作'], title: '四、写作（60分）' };
+  // 两个地方不一样的：满分，一分一段表排到哪一分，等级考赋分以后的满分
+  const AREAS = { fj: { id: 'fj', zh: '福建', en: 'Fujian', most: 750 }, sh: { id: 'sh', zh: '上海', en: 'Shanghai', most: 660 } };
+  const combos = P => P.area === 'sh' ? SH_COMBOS : COMBOS, peers = P => P.area === 'sh' ? SHANGHAI : PAPERS;
+  const when = x => x.date[0] * 100 + x.date[1] + x.start / 1440;
+  const build = (c, P) => {
+    const ids = P.area === 'sh' ? ['yw', 'sx', 'yy', ...c.match(/../g)] : ['yw', 'sx', c.slice(0, 2), 'yy', c.slice(2, 4), c.slice(4)], list = ids.map(id => P.pool.find(x => x.id === id));
+    return P.area === 'sh' && list.every(Boolean) ? list.sort((a, b) => when(a) - when(b)) : list;
+  };
+  const plans = Object.fromEntries(ALL.flatMap(P => combos(P).map((c, i) => [c + P.key, !i && !P.key ? subjects : build(c, P)])).filter(x => x[1].every(Boolean)));
   // 这个组合要考的六科，按开考先后
   const plan = (combo = COMBOS[0]) => plans[combo];
   const known = c => typeof c === 'string' && Object.hasOwn(plans, c);
   const electives = (c = COMBOS[0]) => c.slice(0, 6);
-  const paper = c => PAPERS.find(P => P.key === (c || '').slice(6)) || PAPERS[0];
-  const year = c => paper(c).year;
-  // 换一份卷子考同样的选科，to 写年份或 key；卷子没配齐就是 null
-  const shift = (c, to) => { const P = PAPERS.find(P => P.year === to || P.key === to), x = P && electives(c) + P.key; return known(x) ? x : null; };
-  // 档案码里的组合编号：2022 是 0 到 11，2023 从 100 起，2024 从 300 起
-  const code = c => COMBOS.indexOf(electives(c)) + paper(c).base;
-  const decode = n => { const P = PAPERS.find(P => n >= P.base && n < P.base + 100), c = P && COMBOS[n - P.base]; return Number.isInteger(n) && c ? shift(c, P.key) : null; };
-  // 这份卷子以后还有哪些能考的，早的在前
-  const later = c => PAPERS.slice(PAPERS.indexOf(paper(c)) + 1).filter(P => shift(c, P.key));
+  const paper = c => ALL.find(P => P.key === (c || '').slice(6)) || PAPERS[0];
+  const year = c => paper(c).year, area = c => AREAS[paper(c).area || 'fj'], essayOf = c => paper(c).essay || ESSAY;
+  // 换一份卷子考同样的选科，to 写年份（在同一个地方里找）或 key；卷子没配齐就是 null
+  const shift = (c, to) => { const P = (typeof to === 'number' ? peers(paper(c)) : ALL).find(P => P.year === to || P.key === to), x = P && electives(c) + P.key; return known(x) ? x : null; };
+  // 档案码里的组合编号：福建 2022 是 0 到 11，2023 从 100 起，2024 从 300 起；上海 2022 从 500 起
+  const code = c => combos(paper(c)).indexOf(electives(c)) + paper(c).base;
+  const decode = n => { const P = ALL.find(P => n >= P.base && n < P.base + 100), c = P && combos(P)[n - P.base]; return Number.isInteger(n) && c ? shift(c, P.key) : null; };
+  // 同一个地方，这份卷子以后还有哪些能考的，早的在前
+  const later = c => { const list = peers(paper(c)); return list.slice(list.indexOf(paper(c)) + 1).filter(P => shift(c, P.key)); };
   // 画像要点名的题：压轴的三道、只选了一个的多选、送分的一道
   const marks = c => paper(c).marks;
   const prompt = c => paper(c).prompt;
 
   const PREVIEW = 5, LOW = 15; // 提前五分钟发卷；最后十五分钟广播
   const PRAY_WAIT = 15, PRAY_COST = 5, FRET_WAIT = 4; // 至少看过四秒，才判断是不是烦了
-  const data = { subjects, pool, next, fj24, PAPERS, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ['四、写作'], essayPrompt, essayPts: 60, essayNo: '23', PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
+  const data = { subjects, pool, next, fj24, sh22, PAPERS, SHANGHAI, ALL, AREAS, SH_COMBOS, peers, area, essayOf, plan, COMBOS, known, paper, year, electives, shift, later, code, decode, marks, prompt, essayHead: ESSAY.head, essayPrompt, essayPts: ESSAY.pts, essayNo: ESSAY.no, PREVIEW, LOW, PRAY_WAIT, PRAY_COST, FRET_WAIT };
   if (typeof window !== 'undefined') window.GAOKAO_DATA = data;
   if (typeof module !== 'undefined') module.exports = data;
 })();

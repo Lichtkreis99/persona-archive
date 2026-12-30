@@ -96,6 +96,20 @@ body[data-gk="exam"] .desk { min-height:100vh; padding:0 12px 36px }
 .gk .fig-dog svg,.gk .fig-glass svg,.gk .fig-primer svg { max-width:380px }
 .gk .fig-ribbon svg:not(.lab),.gk .fig-nitro svg:not(.lab) { max-width:230px }
 .gk .fig-narcissus svg { max-width:260px }
+/* 上海卷 */
+.gk .fig-baoyu svg,.gk .fig-huanggua svg,.gk .fig-yeying svg,.gk .fig-diaofang svg { max-width:380px }
+.gk .fig-spiral svg:not(.lab) { max-width:180px }
+.gk .fig-cube svg:not(.lab),.gk .fig-penta svg:not(.lab),.gk .fig-coil svg:not(.lab) { max-width:270px }
+.gk .fig-tank svg:not(.lab) { max-width:400px }
+.gk .fig-liushu svg { max-width:520px }
+.gk .fig-shuji { display:flex; flex-wrap:wrap; align-items:end; justify-content:center; gap:10px 14px; max-width:520px }
+.gk .fig-shuji figure { flex:1 1 90px; max-width:170px; margin:0 }
+.gk .fig-shuji figure:first-child { flex:0 0 100%; max-width:none }
+.gk .fig-shuji figure:first-child svg { max-width:460px }
+.gk .fig-shuji figure:nth-child(2) { flex-grow:.62 }
+.gk .fig-shuji figcaption { font-size:15px }
+/* 上海成绩通知：等级小一号跟在分数后面 */
+.gk .transcript .lv { margin-left:3px; font:normal .78em sans-serif; color:var(--gk-mut) }
 .gk .loop { width:1.7em; height:1em; vertical-align:-.14em; fill:none; stroke:currentColor; stroke-width:2 }
 .gk .fig-bow { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; max-width:640px }
 .gk .fig-bow figure { flex:1 1 240px; max-width:315px; margin:0 }
@@ -135,6 +149,8 @@ body[data-vol="gaokao"] .modal .gk p { font-size:17px }
 
 /* 答题卡 */
 .gk .sheet { position:sticky; top:92px; border:2px solid; padding:10px; color:var(--gk-red); background:var(--gk-paper); font:15px/1.4 var(--sans) }
+.gk .sheet.sh { color:#c01c78 }
+.gk .sheet.sh b { border-width:0 1.5px; border-radius:6px }
 .gk .sheet strong { display:block; text-align:center; letter-spacing:.15em }
 .gk .sheet small { display:block; text-align:center; padding:2px 0 6px; font-size:14px }
 .gk .sheet nav { display:none }
@@ -310,6 +326,39 @@ body[data-gk] #view { animation:none }
   .gk .transcript th:nth-child(12) { width:7.5% }
 }
 @media (width < 560px) { .gk .transcript:lang(en) { font-size:10px } }
+/* 上海的查分页：蓝字白底，照考试院那一页的样子；数字是蓝的，右下角一枚竖排方章 */
+.gk.lookup.sh { --lead:#0068b7; --warn:#c8161d }
+.gk.sh .brand { display:flex; justify-content:center; align-items:center; gap:14px; margin:0 0 26px; text-align:left }
+.gk.sh .brand span { font:700 clamp(28px,4.4vw,40px)/1.1 var(--sans); letter-spacing:.06em; color:var(--lead) }
+.gk.sh .brand small { display:block; margin-top:5px; font-size:.3em; font-weight:500; letter-spacing:.09em; color:inherit }
+.gk.sh h1 { display:block; margin:0 0 22px; color:#444; font-size:clamp(19px,2.5vw,26px); line-height:1.45; word-break:keep-all }
+/* 横幅照样拉满，只有考试院那一页是窄的 */
+.gk.sh .register:not(:has(.report)),.gk.sh .report>:not(.rally):not(.rolled):not(.after) { max-width:640px; margin-inline:auto }
+.gk .login { width:fit-content; max-width:100%; margin:0 auto; text-align:left }
+.gk .login div { display:grid; grid-template-columns:86px 1fr; align-items:center; margin-top:14px }
+.gk .login dd { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px }
+.gk .login .field { box-sizing:border-box; width:200px; height:38px; margin:0; padding:0 10px; display:flex; align-items:center; border:1px solid #ccc; background:#fff; font:17px/1 Arial,sans-serif; letter-spacing:.04em }
+.gk .login div:last-child .field { width:104px }
+.gk .login small,.gk.sh .warn { color:var(--warn); font-size:14px }
+.gk .captcha { width:86px; height:36px; display:flex; justify-content:space-evenly; align-items:center; font:italic 700 22px/1 Georgia,serif; background:repeating-linear-gradient(28deg,#dfe8d4 0 3px,#f1e5e6 3px 6px,#e3e6f1 6px 9px) }
+.gk .captcha b:nth-child(1) { color:#7a2d5c; transform:rotate(-14deg) } .gk .captcha b:nth-child(2) { color:#2c6a44; transform:translateY(3px) rotate(9deg) }
+.gk .captcha b:nth-child(3) { color:#30508f; transform:translateY(-3px) } .gk .captcha b:nth-child(4) { color:#8a5a1b; transform:rotate(15deg) }
+.gk.sh .register .primary { width:min(306px,100%); min-height:44px; margin:24px 0 10px; border-radius:3px; background:var(--lead); color:#fff; font-size:18px }
+.gk.sh .register .primary:enabled:hover { background:#00548f }
+.gk.sh .report section { position:relative; padding:0 0 22px }
+.gk.sh .report section+section { padding-top:26px; border-top:1px solid #ddd }
+.gk.sh .id { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 20px; margin:0; padding:0 10px 14px; border-bottom:1px solid #ddd; font-size:17px }
+.gk.lookup .slip { width:100%; table-layout:fixed; border:0; border-collapse:collapse; margin-top:12px; background:none }
+.gk .slip th,.gk .slip td { padding:4px 0; border:0; background:none; text-align:center; font-weight:400; font-size:18px; line-height:1.35; height:2.7em; vertical-align:middle }
+.gk .slip small { display:block; font-size:.86em }
+.gk .slip td { color:#2b3bc4; font-size:21px }
+.gk .slip b { font-weight:400 } .gk .slip .lv { margin-left:7px; font:normal .8em var(--sans); color:#555 }
+.gk.sh .foot { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:10px; padding:0 10px; text-align:left }
+.gk.sh .foot p { margin:0; color:var(--warn); font-size:15px }
+.gk .chop { flex:none; width:76px; height:auto; transform:rotate(1.5deg) } .gk .chop rect { fill:none; stroke:var(--warn); stroke-width:2.6 }
+.gk .chop text { font:700 17px "Songti SC","STSong",SimSun,serif; fill:var(--warn) }
+.gk.sh .sums { display:flex; justify-content:center; gap:40px; margin:0; padding:16px 0; border-block:1px solid #ddd; font-size:18px }
+.gk.sh .sums b { margin-left:10px; font-size:1.35em; color:var(--lead) }
 /* 红横幅 */
 .gk .rally { margin:0 0 20px; animation:gk-unfurl .5s ease-out both; transform-origin:top }
 @keyframes gk-unfurl { from { transform:scaleY(0) } }
@@ -410,6 +459,10 @@ body[data-gk] #view { animation:none }
 .gk .phone footer { display:grid; gap:14px; padding:4px 10px 36px; text-align:center }
 .gk .phone footer button { border-radius:24px; min-height:48px; border-color:var(--deep); color:var(--deep); background:#fff }
 
+/* 上海的答题纸是洋红色印的 */
+.gk .face1.sh,.gk .face2.sh { --print:#c4257f; --rule:#e886b6; --tone:#f7cfe0 }
+.gk .face1.sh .split { fill:none; stroke:#222; stroke-width:1.8 }
+.gk .face2.sh .void { margin:1cqw 0 0; padding:2.4cqw 0; text-align:center; background:var(--tone); font:5cqw/1.2 "Songti SC","STSong",var(--song); letter-spacing:.6em; text-indent:.6em }
 /* 原卷批阅：扫描出来的答题卡。整张是图，点开看大图；字号都跟着纸的宽度走 */
 .gk .card2.raw { padding-inline:0 }
 .gk .card2.raw>h2,.gk .card2.raw>.item { margin-inline:20px }
