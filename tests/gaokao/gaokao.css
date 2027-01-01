@@ -340,7 +340,7 @@ body[data-gk] #view { animation:none }
   .gk .transcript th:nth-child(12) { width:7.5% }
 }
 @media (width < 560px) { .gk .transcript:lang(en) { font-size:10px } }
-/* 上海的查分页：蓝字白底，照考试院那一页的样子；数字是蓝的，右下角一枚竖排方章 */
+/* 上海的查分页：蓝字白底，照考试院那一页的样子；数字是蓝的 */
 .gk.lookup.sh { --lead:#0068b7; --warn:#c8161d }
 .gk.sh .brand { display:flex; justify-content:center; align-items:center; gap:14px; margin:0 0 26px; text-align:left }
 .gk.sh .brand span { font:700 clamp(28px,4.4vw,40px)/1.1 var(--sans); letter-spacing:.06em; color:var(--lead) }
@@ -353,7 +353,7 @@ body[data-gk] #view { animation:none }
 .gk .login dd { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px }
 .gk .login .field { box-sizing:border-box; width:200px; height:38px; margin:0; padding:0 10px; display:flex; align-items:center; border:1px solid #ccc; background:#fff; font:17px/1 Arial,sans-serif; letter-spacing:.04em }
 .gk .login div:last-child .field { width:104px }
-.gk .login small,.gk.sh .warn { color:var(--warn); font-size:14px }
+.gk .login small { color:var(--warn); font-size:14px }
 .gk .captcha { width:86px; height:36px; display:flex; justify-content:space-evenly; align-items:center; font:italic 700 22px/1 Georgia,serif; background:repeating-linear-gradient(28deg,#dfe8d4 0 3px,#f1e5e6 3px 6px,#e3e6f1 6px 9px) }
 .gk .captcha b:nth-child(1) { color:#7a2d5c; transform:rotate(-14deg) } .gk .captcha b:nth-child(2) { color:#2c6a44; transform:translateY(3px) rotate(9deg) }
 .gk .captcha b:nth-child(3) { color:#30508f; transform:translateY(-3px) } .gk .captcha b:nth-child(4) { color:#8a5a1b; transform:rotate(15deg) }
@@ -367,10 +367,6 @@ body[data-gk] #view { animation:none }
 .gk .slip small { display:block; font-size:.86em }
 .gk .slip td { color:#2b3bc4; font-size:21px }
 .gk .slip b { font-weight:400 } .gk .slip .lv { margin-left:7px; font:normal .8em var(--sans); color:#555 }
-.gk.sh .foot { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:10px; padding:0 10px; text-align:left }
-.gk.sh .foot p { margin:0; color:var(--warn); font-size:15px }
-.gk .chop { flex:none; width:76px; height:auto; transform:rotate(1.5deg) } .gk .chop rect { fill:none; stroke:var(--warn); stroke-width:2.6 }
-.gk .chop text { font:700 17px "Songti SC","STSong",SimSun,serif; fill:var(--warn) }
 .gk.sh .sums { display:flex; justify-content:center; gap:40px; margin:0; padding:16px 0; border-block:1px solid #ddd; font-size:18px }
 .gk.sh .sums b { margin-left:10px; font-size:1.35em; color:var(--lead) }
 /* 2023 年起在「随申办」里查：金色标题栏、整行的填写栏、橙色小注、圆头长按钮。金色比原页深一点，白字才看得清 */
@@ -386,11 +382,9 @@ body[data-gk] #view { animation:none }
 .gk.app .login div:last-child .field { width:auto }
 .gk.app .login small { flex:none; max-width:46% }
 .gk.app .captcha { order:3; flex:none }
-.gk.app .register>.warn { margin:14px 0 0; text-align:left }
 .gk.app .register .primary { width:100%; border-radius:99px; background:#957b3f }
 .gk.app .register .primary:enabled:hover { background:#7d6630 }
-.gk.app .chop { --warn:#c8161d }
-@media (width < 560px) { .gk.app .register:not(:has(.report)) { padding-inline:14px } }
+@media (width < 560px) { .gk.app .register:not(:has(.report)) { padding-inline:14px } .gk.app .login dd { gap:6px } .gk.app .login .field { white-space:nowrap } .gk.app .login small { font-size:12px } }
 /* 红横幅 */
 .gk .rally { margin:0 0 20px; animation:gk-unfurl .5s ease-out both; transform-origin:top }
 @keyframes gk-unfurl { from { transform:scaleY(0) } }

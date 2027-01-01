@@ -55,10 +55,9 @@
   const full=x=>x.id==='zz'?x.title:x.name;
   const extra=combo=>(shanghai(combo)?order(combo).slice(3).map(id=>plan(combo).find(x=>x.id===id)):plan(combo).slice(4)).map(x=>L(full(x),x.en)).join(L('、',', '));
   // 上海的查分页：考试院那一页是蓝字白底的小表，三门统考和等级考分两张查，没有总分、排名和防伪码。
-  // 抬头换成馆名，方章也是馆里自己的字。总分和位次是馆里算了添在最下面的
+  // 抬头换成馆名，「模拟」只写在成绩说明里，表上不加注也不盖章。总分和位次是馆里算了添在最下面的
   const ticket=(form,Y)=>`${Y-2000}0019${String(form.seat).padStart(2,'0')}`;
   const brand=`<p class="brand"><img src="assets/img/icon.svg" alt="" width="52" height="52"><span>${'人格档案馆'}<small>PERSONALITY ARCHIVES</small></span></p>`;
-  const chop=`<svg class="chop" viewBox="0 0 76 116" aria-hidden="true"><rect x="2" y="2" width="72" height="112" rx="9"/>${['人格档案馆','模拟查分用','不是真的章'].map((t,i)=>[...t].map((c,k)=>`<text x="${61-i*23}" y="${24+k*21}" text-anchor="middle">${c}</text>`).join('')).join('')}</svg>`;
   const unified=Y=>L(`${Y}年上海市普通高校招生<wbr>统一文化考试成绩查询`,`${Y} Shanghai Gaokao Results`);
   function shTranscript(results,total,form,who,combo) {
     const Y=year(combo), list=order(combo).map(id=>results.find(x=>x.id===id)), {counts,top,low}=people(combo);
@@ -67,8 +66,7 @@
     const table=cells=>`<table class="slip"><thead><tr>${cells.map(c=>`<th scope="col">${c[0]}</th>`).join('')}</tr></thead><tbody><tr>${cells.map(c=>`<td>${c[1]}</td>`).join('')}</tr></tbody></table>`;
     const id=`<p class="id"><span>${L('姓名：','Name: ')}${who}</span><span>${L('准考证号：','Exam No.: ')}${ticket(form,Y)}</span></p>`;
     return `${brand}<section><h1>${unified(Y)}</h1>${id}
-      ${table([...list.slice(0,3).map(x=>[x.id==='yy'?L(`外语<small>(${Y===2022?7:6}月)</small>`,'Eng'):L(x.name,SHORT[x.id]),score(x)]),[L('附加分','Bonus'),`<span class="bonus">${boost}</span>`]])}
-      <div class="foot"><p>${L('注：考生成绩以收到的成绩通知单为准。这一张收不到。','Note: the mailed score notice prevails. This one never comes.')}</p>${chop}</div></section>
+      ${table([...list.slice(0,3).map(x=>[x.id==='yy'?L(`外语<small>(${Y===2022?7:6}月)</small>`,'Eng'):L(x.name,SHORT[x.id]),score(x)]),[L('附加分','Bonus'),`<span class="bonus">${boost}</span>`]])}</section>
       <section><h1>${L(`${Y}年上海市普通高中学业水平<wbr>等级性考试成绩查询`,`${Y} Shanghai Level Examination Results`)}</h1>
       ${table(list.slice(3).map(x=>[L(x.name,SHORT[x.id]),score(x,true)]))}</section>
       <p class="sums"><span>${L('总分','Total')}<b class="sum" hidden>0</b></span><span>${L('位次','Rank')}<b class="rank" hidden>${rank(total,combo)}</b></span></p>
@@ -231,8 +229,7 @@
         ${row(L('准考证号：','Exam No.:'),ticket(form,Y),L('馆里发给你的','Issued by the archive'))}
         ${row(L('密码：','Password:'),'<span aria-hidden="true">••••••</span>',L('馆里替你填好了','Filled in for you'))}
         ${row(L('验证码：','Code:'),'GK60',L('不区分大小写','Not case-sensitive'),'<i class="captcha" aria-hidden="true"><b>G</b><b>K</b><b>6</b><b>0</b></i>')}</dl>
-        <button class="primary">${L('查询','Check results')}</button><p class="warn">${L('注：模拟查询，不是真实系统。','Note: simulation only. This is not an official service.')}</p>`;
-      if (app) $('.login').after($('.warn'));
+        <button class="primary">${L('查询','Check results')}</button>`;
       $('.primary').onclick=query;
     } else {
       box.innerHTML=`<h1>${L(`福建省 ${year(s.combo)} 年普通高考成绩查询`,`Fujian ${year(s.combo)} Gaokao Results`)}</h1>
